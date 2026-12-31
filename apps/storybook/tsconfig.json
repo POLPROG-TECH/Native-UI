@@ -21,7 +21,10 @@
     "types": ["vite/client", "node"],
     "paths": {
       "@polprog/native-ui": ["../../packages/native-ui/src/index.ts"],
-      "@polprog/native-ui/*": ["../../packages/native-ui/src/*"],
+      "@polprog/native-ui/*": [
+        "../../packages/native-ui/src/*",
+        "../../packages/native-ui/src/modules/*"
+      ],
       "react-native": ["../../packages/native-ui/node_modules/react-native"]
     }
   },

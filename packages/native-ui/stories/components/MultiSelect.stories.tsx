@@ -80,7 +80,8 @@ export const Limit: Story = {
 
 /**
  * The list moves and draws rows only when the browser gives it a frame, and a
- * busy machine can hold frames back for seconds.
+ * busy machine can hold frames back for seconds. Rows outside of the view even
+ * wait for idle time, which may never come, so the story scrolls to them.
  */
 const ROWS_DRAWN = { timeout: 10000 };
 
@@ -108,7 +109,11 @@ export const ThousandOptions: Story = {
     await waitFor(() => expect(isInside(chosen, list)).toBe(true), ROWS_DRAWN);
     await expect(chosen).toBeChecked();
 
-    await within(list).findByText('Łucja Wójcik, team 35', undefined, ROWS_DRAWN);
+    list.scrollTop -= list.clientHeight;
+    const earlier = await within(list).findByText('Ewa Wójcik, team 35', undefined, ROWS_DRAWN);
+
+    await waitFor(() => expect(isInside(earlier, list)).toBe(true), ROWS_DRAWN);
+
     list.scrollTop = 0;
     const first = await within(list).findByText('Łucja Żak, team 1', undefined, ROWS_DRAWN);
 

@@ -122,7 +122,8 @@ never exported from `src/index.ts`. Anything a component needs is not a module.
 
 1. Add the entry to `scripts/shared/exportsBuilder.mjs`, then run
    `npm run exports:sync`.
-2. Add it to `tsup.config.ts`, `scripts/api-report.mjs` and `.size-limit.json`.
+2. Add it to `tsup.config.ts`, `scripts/api-report.mjs`, `.size-limit.json` and
+   the aliases in `apps/storybook/.storybook/main.ts`.
 3. Put its story in `stories/modules/` and its tests in
    `__tests__/modules/<name>/`.
 

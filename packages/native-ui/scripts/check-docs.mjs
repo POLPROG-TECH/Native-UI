@@ -61,12 +61,6 @@ function compilerOptions() {
     /* An example may leave out what it does not show, such as an unused setter. */
     noUnusedLocals: false,
     noUnusedParameters: false,
-    paths: {
-      '@polprog/native-ui': ['./src/index.ts'],
-      '@polprog/native-ui/tokens': ['./src/tokens/index.ts'],
-      '@polprog/native-ui/theme': ['./src/theme/index.ts'],
-      '@polprog/native-ui/*': ['./src/*'],
-    },
   };
 }
 

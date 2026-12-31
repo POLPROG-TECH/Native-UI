@@ -3,6 +3,8 @@ import { formatDecimal, getNumberFormat, readDecimal } from '../../src/utils/num
 const NBSP = '\u00a0';
 const NARROW_NBSP = '\u202f';
 
+const SWISS_GROUP = new Intl.NumberFormat('de-CH').format(1234).charAt(1);
+
 function read(text: string, locale: string) {
   return readDecimal(text, getNumberFormat(locale));
 }
@@ -72,7 +74,7 @@ describe('formatDecimal', () => {
         ['pl-PL', '12345.5', `12${NBSP}345,50`],
         ['de-DE', '1234567.5', '1.234.567,50'],
         ['en-US', '-1234.5', '-1,234.50'],
-        ['de-CH', '1234.5', '1’234.50'],
+        ['de-CH', '1234.5', `1${SWISS_GROUP}234.50`],
         ['en-IN', '1234567.5', '12,34,567.50'],
         ['bn-BD', '1234567.5', '12,34,567.50'],
         ['th-TH-u-nu-thai', '1234567.5', '1,234,567.50'],
