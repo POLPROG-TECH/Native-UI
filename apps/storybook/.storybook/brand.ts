@@ -1,8 +1,8 @@
+import type { Scheme } from '../shared/scheme';
+
 /**
- * Docs brand palette (indigo chrome around the library's own presets).
- * Shared by the manager theme and the Docs theme so light and dark stay in
- * sync. It is pure data: the manager bundle cannot load react-native, so it
- * cannot read the library's runtime tokens.
+ * Pure data: the manager bundle cannot load react-native, so it cannot read the
+ * tokens of the library.
  */
 export interface BrandPalette {
   primary: string;
@@ -18,6 +18,7 @@ export interface BrandPalette {
   inputBorder: string;
   buttonBg: string;
   booleanBg: string;
+  booleanSelectedBg: string;
 }
 
 export const BRAND = {
@@ -35,6 +36,7 @@ export const BRAND = {
     inputBorder: '#CBD5E1',
     buttonBg: '#F1F5F9',
     booleanBg: '#E2E8F0',
+    booleanSelectedBg: '#C7D2FE',
   },
   dark: {
     primary: '#A5B4FC',
@@ -50,10 +52,11 @@ export const BRAND = {
     inputBorder: '#334155',
     buttonBg: '#1E293B',
     booleanBg: '#1E293B',
+    booleanSelectedBg: '#4338CA',
   },
-} as const satisfies Record<'light' | 'dark', BrandPalette>;
+} as const satisfies Record<Scheme, BrandPalette>;
 
 export const BRAND_FONTS = {
   base: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  code: '"SF Mono", "JetBrains Mono", "Fira Code", monospace',
+  code: 'ui-monospace, "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace',
 } as const;

@@ -1,10 +1,6 @@
 import { Text, View, type LayoutChangeEvent, type StyleProp, type TextStyle } from 'react-native';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
-/**
- * Wide enough that the hidden measurement layer never wraps or clips the
- * text, so `onLayout` reports its intrinsic single-line width. Structural,
- * not a visual dimension.
- */
 const UNCONSTRAINED_MEASURE_WIDTH = 99999;
 
 export interface MarqueeMeasureLayerProps {
@@ -13,10 +9,6 @@ export interface MarqueeMeasureLayerProps {
   onLayout: (event: LayoutChangeEvent) => void;
 }
 
-/**
- * Invisible, unconstrained copy of the text that reports its intrinsic width
- * regardless of the container's constraints. Hidden from assistive technology.
- */
 export function MarqueeMeasureLayer({ text, style, onLayout }: MarqueeMeasureLayerProps) {
   return (
     <View
@@ -27,8 +19,7 @@ export function MarqueeMeasureLayer({ text, style, onLayout }: MarqueeMeasureLay
         alignItems: 'flex-start',
       }}
       pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility}
     >
       <Text key={text} style={style} onLayout={onLayout}>
         {text}

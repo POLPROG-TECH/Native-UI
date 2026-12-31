@@ -1,16 +1,10 @@
 import type { NativeUIConfig } from '@polprog/native-ui';
-import type { ResultKind, TokenKind } from './searchTypes';
+import { DOCS_GROUP } from '../../../shared/docsGroup';
+import { SCHEME, type Scheme } from '../../../shared/scheme';
+import { RESULT_KIND, type ResultKind, type TokenKind } from './searchTypes';
 
-/** Order of the result groups on the page. */
-export const RESULT_GROUP_ORDER: readonly ResultKind[] = [
-  'color',
-  'spacing',
-  'radius',
-  'typography',
-  'component',
-];
+export const RESULT_GROUP_ORDER: ReadonlyArray<ResultKind> = Object.values(RESULT_KIND);
 
-/** Theme object each token family is read from, which is also its path prefix in code. */
 export const TOKEN_PATH_PREFIX: Record<TokenKind, string> = {
   color: 'colors',
   spacing: 'spacing',
@@ -18,39 +12,28 @@ export const TOKEN_PATH_PREFIX: Record<TokenKind, string> = {
   typography: 'typography',
 };
 
-/**
- * Storybook titles of the token reference pages, most specific first. The
- * first title present in the index wins, so renaming one page only needs an
- * entry here.
- */
-export const TOKEN_DOCS_TITLES: Record<TokenKind, readonly string[]> = {
+/** Most specific first: the first title that the index contains wins. */
+export const TOKEN_DOCS_TITLES: Record<TokenKind, ReadonlyArray<string>> = {
   color: ['Tokens/Colors'],
   spacing: ['Tokens/Spacing', 'Tokens/Spacing & Radii'],
   radius: ['Tokens/Radius & Elevation', 'Tokens/Spacing & Radii'],
   typography: ['Tokens/Typography'],
 };
 
-/** Sidebar sections whose docs pages are listed as components. */
-export const COMPONENT_SECTIONS: readonly string[] = ['Components', 'Primitives'];
+export const COMPONENT_SECTIONS: ReadonlyArray<string> = Object.values(DOCS_GROUP);
 
-/**
- * Providers the token values are resolved through: the library defaults
- * (Aurora variant, default preset) in each color mode.
- */
-export const THEME_CONFIG: Record<'light' | 'dark', NativeUIConfig> = {
-  light: { colorMode: 'light' },
-  dark: { colorMode: 'dark' },
+export const THEME_CONFIG: Record<Scheme, NativeUIConfig> = {
+  light: { colorMode: SCHEME.light },
+  dark: { colorMode: SCHEME.dark },
 };
 
-/** Storybook endpoints, relative to the preview iframe so a sub-path deploy keeps working. */
+/** Relative to the preview iframe, so a deploy under a sub-path works. */
 export const STORYBOOK_URLS = {
   index: './index.json',
-  /* Resolved against the iframe URL, then opened in the manager (target _top). */
   docsPage: (id: string): string => `./?path=/docs/${id}`,
 } as const;
 
-/** Queries offered as one-click starting points in the empty state. */
-export const SUGGESTED_QUERIES: readonly string[] = [
+export const SUGGESTED_QUERIES: ReadonlyArray<string> = [
   'primary',
   'surface',
   'error',
@@ -60,15 +43,11 @@ export const SUGGESTED_QUERIES: readonly string[] = [
 ];
 
 export const SEARCH_LIMITS = {
-  /** Results shown per group before the "refine your query" note. */
   maxHitsPerGroup: 24,
-  /** Matched-token chips shown on a component row before the "+N" chip. */
   maxTokenChips: 4,
-  /** How long a copy button shows its confirmation. */
   copyFeedbackMs: 1600,
 } as const;
 
-/** Upper bounds for the visual previews, so large tokens do not stretch the row. */
 export const PREVIEW_LIMITS = {
   spacingBarPx: 56,
   radiusPx: 16,
@@ -76,8 +55,8 @@ export const PREVIEW_LIMITS = {
 } as const;
 
 /**
- * Relevance weights. A name match always outranks a value match, and a
- * component matched by name outranks one matched through a token it uses.
+ * A name match always outranks a value match, and a component matched by name
+ * outranks one matched through a token.
  */
 export const SCORE_WEIGHTS = {
   exact: 100,

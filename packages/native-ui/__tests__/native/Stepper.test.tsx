@@ -10,8 +10,8 @@ describe('Stepper (real React Native renderer)', () => {
           <Stepper accessibilityLabel="Guests" value={1} onChange={() => {}} min={1} max={8} />,
         );
 
-        expect(screen.getByRole('button', { name: decrease })).toBeDisabled();
-        expect(screen.getByRole('button', { name: increase })).toBeEnabled();
+        expect(screen.getByRole('button', { name: `${decrease}, Guests` })).toBeDisabled();
+        expect(screen.getByRole('button', { name: `${increase}, Guests` })).toBeEnabled();
         expect(screen.getByLabelText('Guests: 1')).toBeOnTheScreen();
       });
     });
@@ -25,7 +25,7 @@ describe('Stepper (real React Native renderer)', () => {
           <Stepper accessibilityLabel="Guests" value={1} onChange={onChange} min={1} max={8} />,
         );
 
-        await user.press(screen.getByRole('button', { name: increase }));
+        await user.press(screen.getByRole('button', { name: `${increase}, Guests` }));
 
         expect(onChange).toHaveBeenCalledWith(2);
       });
@@ -40,7 +40,7 @@ describe('Stepper (real React Native renderer)', () => {
           <Stepper accessibilityLabel="Guests" value={1} onChange={onChange} min={1} max={8} />,
         );
 
-        await user.press(screen.getByRole('button', { name: decrease }));
+        await user.press(screen.getByRole('button', { name: `${decrease}, Guests` }));
 
         expect(onChange).not.toHaveBeenCalled();
       });

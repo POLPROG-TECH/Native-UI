@@ -3,10 +3,6 @@ import { Banner } from '../../src/components/Banner';
 import type { IconRenderProps } from '../../src/primitives/iconSlot';
 import { captureTheme, renderWithTheme } from '../test-utils';
 
-/*
- * Content, actions, icons and labels. The alert role and the button names as
- * a screen reader sees them are proven in `__tests__/native/Banner.test.tsx`.
- */
 describe('Banner', () => {
   describe('GIVEN a banner with a title and a message', () => {
     describe('WHEN it is rendered', () => {

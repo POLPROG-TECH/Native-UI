@@ -29,7 +29,6 @@ function renderWithOverrides(ui: React.ReactElement, components?: ComponentOverr
   return renderWithTheme(ui, { config: { colorMode: 'light', components } });
 }
 
-/** Every layout component, rendered with `testID` so the root is addressable. */
 const subjects: ReadonlyArray<[string, React.ReactElement]> = [
   ['Card', <Card testID={TEST_ID}>{null}</Card>],
   [
@@ -82,7 +81,6 @@ describe('layout components: testID', () => {
   });
 });
 
-/** Returns the element whose style the token drives, given the root. */
 type TargetOf = (root: HTMLElement) => Element | null;
 const rootItself: TargetOf = (root) => root;
 const firstChild: TargetOf = (root) => root.firstElementChild;
@@ -172,10 +170,6 @@ const overrideCases: ReadonlyArray<
     { paddingTop: '10px', paddingBottom: '3px' },
   ],
   [
-    /*
-     * The Pressable mock passes function styles through unflattened, so the
-     * icon box (a plain View) carries the assertion for the tab geometry.
-     */
     'BottomTabBar icon box',
     <BottomTabBar testID={TEST_ID} items={tabItems} activeKey="home" onSelect={() => {}} />,
     { bottomTabBar: { iconWrapSize: 30 } },
@@ -347,23 +341,30 @@ describe('Countdown tick token', () => {
     jest.useRealTimers();
   });
 
-  describe('GIVEN a 10 minute countdown with a 5 s tick token', () => {
-    describe('WHEN one second passes the full tick interval passes', () => {
-      it('THEN the display has not ticked yet the display catches up', () => {
-        renderWithOverrides(<Countdown to={Date.now() + 600_000} format="ms" />, {
-          countdown: { tickMs: 5000 },
-        });
-        expect(screen.getByText('10m 00s')).toBeInTheDocument();
+  describe('GIVEN a countdown from 10 minutes and 4 seconds with a 5 s tick token', () => {
+    const renderCountdown = () =>
+      renderWithOverrides(<Countdown to={Date.now() + 604_000} format="ms" />, {
+        countdown: { tickMs: 5000 },
+      });
+    const pass = (ms: number) => act(() => jest.advanceTimersByTime(ms));
 
-        act(() => {
-          jest.advanceTimersByTime(1000);
-        });
-        expect(screen.getByText('10m 00s')).toBeInTheDocument();
+    describe('WHEN three seconds pass', () => {
+      it('THEN the display has not ticked yet', () => {
+        renderCountdown();
 
-        act(() => {
-          jest.advanceTimersByTime(4000);
-        });
-        expect(screen.getByText('9m 55s')).toBeInTheDocument();
+        pass(3000);
+
+        expect(screen.getByText('10m 04s')).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN it falls below the next 5 seconds', () => {
+      it('THEN the display catches up', () => {
+        renderCountdown();
+
+        pass(4001);
+
+        expect(screen.getByText('9m 59s')).toBeInTheDocument();
       });
     });
   });

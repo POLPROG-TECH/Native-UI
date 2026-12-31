@@ -1,10 +1,9 @@
 import { create } from 'storybook/theming/create';
 import type { ThemeVars } from 'storybook/theming';
+import { SCHEME, type Scheme } from '../shared/scheme';
 import { BRAND, BRAND_FONTS, type BrandPalette } from './brand';
 
-type SchemeName = keyof typeof BRAND;
-
-function themeFor(scheme: SchemeName): ThemeVars {
+function themeFor(scheme: Scheme): ThemeVars {
   const palette: BrandPalette = BRAND[scheme];
 
   return create({
@@ -12,7 +11,7 @@ function themeFor(scheme: SchemeName): ThemeVars {
     brandTitle: 'native-ui',
     brandUrl: '/',
     brandTarget: '_self',
-    brandImage: scheme === 'dark' ? './brand/logo-full-dark.svg' : './brand/logo-full.svg',
+    brandImage: scheme === SCHEME.dark ? './brand/logo-full-dark.svg' : './brand/logo-full.svg',
     fontBase: BRAND_FONTS.base,
     fontCode: BRAND_FONTS.code,
     colorPrimary: palette.primary,
@@ -34,15 +33,13 @@ function themeFor(scheme: SchemeName): ThemeVars {
     inputTextColor: palette.text,
     inputBorderRadius: 8,
     booleanBg: palette.booleanBg,
-    booleanSelectedBg: palette.primary,
+    booleanSelectedBg: palette.booleanSelectedBg,
     buttonBg: palette.buttonBg,
     buttonBorder: palette.inputBorder,
   });
 }
 
-/**
- * Storybook chrome themes (sidebar, toolbar, Docs host); they do not style
- * the stories, which follow the NativeUI theme globals.
- */
-export const lightTheme = themeFor('light');
-export const darkTheme = themeFor('dark');
+export const CHROME_THEMES: Record<Scheme, ThemeVars> = {
+  light: themeFor(SCHEME.light),
+  dark: themeFor(SCHEME.dark),
+};

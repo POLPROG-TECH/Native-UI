@@ -1,18 +1,14 @@
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTheme } from '../../theme';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 import { resolveSheetDurations } from './sheetTokens';
 
 export interface SheetBackdropProps {
-  /** Closes the sheet; `undefined` makes the backdrop inert. */
   onDismiss?: () => void;
   accessibilityLabel: string;
 }
 
-/**
- * Dimmed overlay behind the sheet. When it cannot dismiss, it is hidden from
- * assistive technology instead of being announced as a dead button.
- */
 export function SheetBackdrop({ onDismiss, accessibilityLabel }: SheetBackdropProps) {
   const theme = useTheme();
   const { enterMs } = resolveSheetDurations(theme);
@@ -27,7 +23,7 @@ export function SheetBackdrop({ onDismiss, accessibilityLabel }: SheetBackdropPr
         onPress={onDismiss}
         {...(onDismiss
           ? { accessibilityRole: 'button' as const, accessibilityLabel }
-          : { importantForAccessibility: 'no-hide-descendants' as const })}
+          : hiddenFromAccessibility)}
       />
     </Animated.View>
   );

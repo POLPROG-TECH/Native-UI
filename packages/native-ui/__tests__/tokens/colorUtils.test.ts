@@ -1,8 +1,11 @@
 import {
   contrastRatio,
   DARK_INK,
+  ensureReadable,
   getContrastText,
   LIGHT_INK,
+  lightenHex,
+  normaliseHex,
   resolveOnColor,
   withAlpha,
   WCAG_AA_TEXT_CONTRAST,
@@ -87,7 +90,6 @@ describe('resolveOnColor', () => {
         const ink = resolveOnColor('#DC2626', '#FFFFFF', aaa);
 
         expect(ink).toBe('#FFFFFF');
-        /* AND on a light fill the AAA minimum still picks the compliant ink */
         expect(resolveOnColor('#FBBF24', '#FFFFFF', aaa)).toBe(DARK_INK);
       });
     });
@@ -99,6 +101,68 @@ describe('resolveOnColor', () => {
         const ink = resolveOnColor('rgba(0,0,0,0.5)', '#FFFFFF');
 
         expect(ink).toBe('#FFFFFF');
+      });
+    });
+  });
+});
+
+describe('normaliseHex', () => {
+  describe('GIVEN a value from the settings of an app', () => {
+    describe('WHEN it is normalised', () => {
+      it.each([
+        { value: '#f0A', normalised: '#ff00AA' },
+        { value: '#1a2B3c', normalised: '#1a2B3c' },
+        { value: '#12345', normalised: null },
+        { value: '#12345678', normalised: null },
+        { value: 'rgb(0,0,0)', normalised: null },
+        { value: 'red', normalised: null },
+      ])('THEN $value becomes $normalised', ({ value, normalised }) => {
+        expect(normaliseHex(value)).toBe(normalised);
+      });
+    });
+  });
+});
+
+describe('lightenHex', () => {
+  describe('GIVEN a value that is not a hex color', () => {
+    describe('WHEN it is mixed toward white', () => {
+      it('THEN it counts as black', () => {
+        expect(lightenHex('red', 0.5)).toBe(lightenHex('#000000', 0.5));
+      });
+    });
+  });
+});
+
+describe('ensureReadable', () => {
+  const WHITE = '#FFFFFF';
+  const PALE_GREEN = '#CFF7E0';
+
+  describe('GIVEN a color that is too pale for its background', () => {
+    describe('WHEN a readable shade is asked for', () => {
+      it('THEN it is the same hue, dark enough for normal text', () => {
+        const shade = ensureReadable(PALE_GREEN, [WHITE]);
+
+        expect(contrastRatio(shade, WHITE)).toBeGreaterThanOrEqual(WCAG_AA_TEXT_CONTRAST);
+        expect(shade).not.toBe(getContrastText(WHITE));
+      });
+    });
+  });
+
+  describe('GIVEN backgrounds that no single color can stand out on', () => {
+    describe('WHEN a readable shade is asked for', () => {
+      it('THEN the ink of the first background is the best there is', () => {
+        expect(ensureReadable(PALE_GREEN, [WHITE, '#000000'])).toBe(getContrastText(WHITE));
+      });
+    });
+  });
+
+  describe('GIVEN a color or a background that cannot be measured', () => {
+    describe('WHEN a readable shade is asked for', () => {
+      it.each([
+        { color: 'rgba(0,0,0,0.2)', background: WHITE },
+        { color: PALE_GREEN, background: 'rgba(255,255,255,0.5)' },
+      ])('THEN the color stays as designed ($color on $background)', ({ color, background }) => {
+        expect(ensureReadable(color, [background])).toBe(color);
       });
     });
   });

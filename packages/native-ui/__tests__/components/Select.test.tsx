@@ -1,6 +1,8 @@
+import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react';
 import { Select } from '../../src/components/Select';
-import { renderWithTheme } from '../test-utils';
+import { Text } from '../../src/primitives/Text';
+import { captureTheme, renderWithTheme } from '../test-utils';
 
 const OPTIONS = [
   { value: 'usd', label: 'USD' },
@@ -9,43 +11,41 @@ const OPTIONS = [
 ];
 
 describe('Select', () => {
-  describe('GIVEN the Select export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is callable at runtime (function or object with call signature)', () => {
-        const actualType = typeof Select;
-
-        expect(['function', 'object']).toContain(actualType);
-      });
-    });
-  });
-
   describe('GIVEN a Select with a placeholder and no selected value', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the placeholder text is visible', () => {
+      it('THEN the placeholder is shown, quieter than a value', () => {
+        const { textTertiary } = captureTheme().colors;
+
         renderWithTheme(<Select options={OPTIONS} placeholder="Pick one" />);
 
-        expect(screen.getByText('Pick one')).toBeInTheDocument();
+        expect(screen.getByText('Pick one')).toHaveStyle({ color: textTertiary });
       });
     });
   });
 
   describe('GIVEN a Select pre-populated with a value', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the corresponding option label is shown', () => {
-        renderWithTheme(<Select options={OPTIONS} value="eur" />);
+      it('THEN the corresponding option label is shown in its place', () => {
+        const { textPrimary } = captureTheme().colors;
 
-        expect(screen.getByText('EUR')).toBeInTheDocument();
+        renderWithTheme(<Select options={OPTIONS} value="eur" placeholder="Pick one" />);
+
+        expect(screen.getByText('EUR')).toHaveStyle({ color: textPrimary });
+        expect(screen.queryByText('Pick one')).not.toBeInTheDocument();
       });
     });
   });
 
   describe('GIVEN a Select labelled and marked as required', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the label text and asterisk are both present', () => {
+      it('THEN a red asterisk follows the label and the name says it in words', () => {
+        const { errorText } = captureTheme().colors;
         renderWithTheme(<Select options={OPTIONS} label="Currency" required />);
 
-        expect(screen.getByText(/Currency/)).toBeInTheDocument();
-        expect(screen.getByText('*')).toBeInTheDocument();
+        const trigger = screen.getByRole('button', { name: 'Currency, required' });
+
+        expect(trigger.previousElementSibling).toHaveTextContent(/^Currency \*$/);
+        expect(screen.getByText('*')).toHaveStyle({ color: errorText });
       });
     });
   });
@@ -55,9 +55,7 @@ describe('Select', () => {
       it('THEN the error is exposed via the alert role', () => {
         renderWithTheme(<Select options={OPTIONS} error="Required field" />);
 
-        const alert = screen.getByRole('alert');
-        expect(alert).toBeInTheDocument();
-        expect(alert).toHaveTextContent('Required field');
+        expect(screen.getByRole('alert')).toHaveTextContent('Required field');
       });
     });
   });
@@ -71,6 +69,24 @@ describe('Select', () => {
 
         expect(screen.getByText('USD')).toBeInTheDocument();
         expect(screen.getByText('EUR')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a Select with a value', () => {
+    describe('WHEN its options are opened', () => {
+      it('THEN only the option with that value is announced as chosen', () => {
+        renderWithTheme(<Select options={OPTIONS} label="Currency" value="eur" />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Currency' }));
+
+        const options = screen.getAllByRole('radio');
+        expect(options.map((option) => option.textContent)).toEqual(['USD', 'EUR', 'GBP']);
+        expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual([
+          'false',
+          'true',
+          'false',
+        ]);
       });
     });
   });
@@ -102,25 +118,16 @@ describe('Select', () => {
   });
 
   describe('GIVEN an open Select modal', () => {
-    describe('WHEN the backdrop close button is pressed', () => {
-      it('THEN the option list is hidden', () => {
+    describe('WHEN the user leaves it without a choice', () => {
+      it.each([
+        { way: 'the backdrop', name: 'Close' },
+        { way: 'the Cancel button', name: 'Cancel' },
+      ])('THEN $way hides the option list', ({ name }) => {
         renderWithTheme(<Select options={OPTIONS} label="Currency" />);
         fireEvent.click(screen.getByRole('button', { name: 'Currency' }));
         expect(screen.getByText('USD')).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-        expect(screen.queryByText('USD')).not.toBeInTheDocument();
-      });
-    });
-
-    describe('WHEN the Cancel button is pressed', () => {
-      it('THEN the option list is hidden', () => {
-        renderWithTheme(<Select options={OPTIONS} label="Currency" />);
-        fireEvent.click(screen.getByRole('button', { name: 'Currency' }));
-        expect(screen.getByText('USD')).toBeInTheDocument();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        fireEvent.click(screen.getByRole('button', { name }));
 
         expect(screen.queryByText('USD')).not.toBeInTheDocument();
       });
@@ -145,23 +152,6 @@ describe('Select', () => {
     });
   });
 
-  describe('GIVEN a disabled Select.Trigger', () => {
-    describe('WHEN the trigger is clicked', () => {
-      it('THEN onPress is not invoked', () => {
-        const onPress = jest.fn();
-
-        renderWithTheme(
-          <Select.Trigger onPress={onPress} disabled>
-            <span>Locked trigger</span>
-          </Select.Trigger>,
-        );
-        fireEvent.click(screen.getByRole('button'));
-
-        expect(onPress).not.toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('GIVEN a selected Select.Option', () => {
     describe('WHEN the component is rendered', () => {
       it('THEN the node uses role=radio and is marked as selected', () => {
@@ -174,6 +164,50 @@ describe('Select', () => {
         const option = screen.getByRole('radio');
         expect(option).toHaveAttribute('aria-selected', 'true');
         expect(screen.getByText('Opt A')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a Select in a browser, where a button has no value of its own', () => {
+    const originalOs = Platform.OS;
+
+    afterEach(() => {
+      Platform.OS = originalOs;
+    });
+
+    describe('WHEN an option is chosen', () => {
+      it('THEN the name of the trigger includes it', () => {
+        Platform.OS = 'web';
+        renderWithTheme(<Select label="Currency" options={OPTIONS} value="eur" />);
+
+        expect(screen.getByRole('button', { name: 'Currency, EUR' })).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a disabled Select.Trigger and a disabled Select.Option', () => {
+    describe('WHEN they are pressed', () => {
+      it('THEN nothing happens and both are announced as disabled', () => {
+        const onPress = jest.fn();
+        renderWithTheme(
+          <>
+            <Select.Trigger onPress={onPress} disabled>
+              <Text>Pick</Text>
+            </Select.Trigger>
+            <Select.Option onPress={onPress} disabled>
+              <Text>Sold out</Text>
+            </Select.Option>
+          </>,
+        );
+        const trigger = screen.getByRole('button');
+        const option = screen.getByRole('radio');
+
+        fireEvent.click(trigger);
+        fireEvent.click(option);
+
+        expect(onPress).not.toHaveBeenCalled();
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
+        expect(option).toHaveAttribute('aria-disabled', 'true');
       });
     });
   });

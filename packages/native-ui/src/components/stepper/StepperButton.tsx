@@ -8,6 +8,7 @@ import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 export interface StepperButtonProps {
   glyph: Extract<SystemIconName, 'plus' | 'minus'>;
   accessibilityLabel: string;
+  'aria-describedby': string | undefined;
   disabled: boolean;
   onPress: () => void;
   testID: string | undefined;
@@ -18,7 +19,7 @@ function buttonStyle(theme: Theme, disabled: boolean) {
 
   return [
     styles.button,
-    { width: tokens.buttonSize, height: tokens.buttonSize },
+    { width: tokens.buttonSize, height: tokens.buttonSize, borderRadius: tokens.radius },
     disabled && { opacity: theme.opacity.disabled },
   ];
 }
@@ -35,6 +36,7 @@ export function StepperButton(props: StepperButtonProps) {
       {...focusProps}
       disabled={disabled}
       accessibilityLabel={props.accessibilityLabel}
+      aria-describedby={props['aria-describedby']}
       {...accessibilityStateProps('button', { disabled })}
       style={[buttonStyle(theme, disabled), focusRingStyle]}
     >

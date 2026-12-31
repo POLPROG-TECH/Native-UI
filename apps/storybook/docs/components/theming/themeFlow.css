@@ -1,0 +1,64 @@
+.nui-flow {
+  display: grid;
+  gap: 28px;
+  margin: 20px 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+  color: var(--docs-body);
+  font-family: var(--docs-sans);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.nui-flow li {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 14px 18px;
+  border: 1px solid var(--docs-border);
+  border-radius: 12px;
+  background: var(--docs-card);
+  counter-increment: step;
+}
+
+.nui-flow li:not(:last-child)::after {
+  content: '↓' / '';
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  color: var(--docs-muted);
+  font-size: 16px;
+}
+
+.nui-flow .is-theme {
+  border-color: var(--docs-accent);
+}
+
+.nui-flow strong {
+  color: var(--docs-accent);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nui-flow strong::before {
+  content: counter(step) ' · ';
+}
+
+.nui-flow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nui-flow code {
+  padding: 1px 6px;
+  border: 1px solid var(--docs-border);
+  border-radius: 6px;
+  background: var(--docs-surface);
+  color: var(--docs-ink);
+  font-family: var(--docs-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}

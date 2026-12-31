@@ -1,10 +1,5 @@
 import type { GestureResponderEvent, PanResponderGestureState } from 'react-native';
 
-/**
- * Fully typed PanResponder inputs for invoking captured gesture callbacks
- * directly. Only the fields a test cares about need overriding; the rest
- * describe a single finger at rest at the origin.
- */
 export function createGestureState(
   overrides: Partial<PanResponderGestureState> = {},
 ): PanResponderGestureState {
@@ -23,7 +18,6 @@ export function createGestureState(
   };
 }
 
-/** A touch event with no meaningful payload, for callbacks that ignore it. */
 export function createGestureEvent(): GestureResponderEvent {
   const touch = {
     changedTouches: [],

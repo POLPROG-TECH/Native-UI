@@ -8,10 +8,10 @@ import {
   useDocsGlobal,
   useDocsLanguage,
 } from '../../shared/docsGlobals';
+import { CopyRecovery } from '../docs/CopyRecovery';
 import { SCHEME_ATTRIBUTE, globalsOf, schemeForGlobals, watchOsScheme } from '../schemeSync';
-import { darkTheme, lightTheme } from '../theme';
+import { CHROME_THEMES } from '../theme';
 
-/* The scheme attribute drives every docs page and custom section's CSS. */
 function reflectOnDocument(): void {
   document.documentElement.setAttribute(SCHEME_ATTRIBUTE, schemeForGlobals(getDocsGlobals()));
 }
@@ -21,18 +21,12 @@ function onGlobals(payload: unknown): void {
   reflectOnDocument();
 }
 
-/* "System" mode re-resolves on an OS flip; a fresh object re-renders subscribers. */
+/* A new object, so the subscribers render again. */
 function onOsSchemeChange(): void {
   setDocsGlobals({ ...getDocsGlobals() });
   reflectOnDocument();
 }
 
-/**
- * Feeds the docs globals store from the channel, so docs pages, the
- * Introduction sections and the canvas background follow Mode and Locale
- * from the Appearance menu instead of only the OS. Returns a stop function
- * so a hot-reloaded preview does not stack a second set of listeners.
- */
 export function startDocsGlobalsSync(): () => void {
   if (typeof document === 'undefined') {
     return () => undefined;
@@ -52,12 +46,7 @@ export function startDocsGlobalsSync(): () => void {
   };
 }
 
-/**
- * Storybook's DocsContainer with the light or dark docs theme picked by the
- * Mode global. It also owns <html lang / dir> on docs pages: the text is in
- * the docs language and always left to right, even right after an RTL story
- * was shown in the same iframe (the story decorator sets them in story view).
- */
+/** Docs pages are always left to right, also right after an RTL story in the same iframe. */
 export function SchemeDocsContainer(props: ComponentProps<typeof DocsContainer>) {
   const scheme = useDocsGlobal(schemeForGlobals);
   const language = useDocsLanguage();
@@ -67,5 +56,10 @@ export function SchemeDocsContainer(props: ComponentProps<typeof DocsContainer>)
     document.documentElement.dir = 'ltr';
   }, [language]);
 
-  return <DocsContainer {...props} theme={scheme === 'dark' ? darkTheme : lightTheme} />;
+  return (
+    <>
+      <DocsContainer {...props} theme={CHROME_THEMES[scheme]} />
+      <CopyRecovery />
+    </>
+  );
 }

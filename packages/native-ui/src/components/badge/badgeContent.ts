@@ -1,4 +1,9 @@
-export type BadgeContent = { kind: 'hidden' } | { kind: 'dot' } | { kind: 'text'; text: string };
+export const BADGE_CONTENT = { hidden: 'hidden', dot: 'dot', text: 'text' } as const;
+
+export type BadgeContent =
+  | { kind: typeof BADGE_CONTENT.hidden }
+  | { kind: typeof BADGE_CONTENT.dot }
+  | { kind: typeof BADGE_CONTENT.text; text: string };
 
 export interface BadgeContentInput {
   count?: number;
@@ -7,26 +12,21 @@ export interface BadgeContentInput {
   hideZero: boolean;
 }
 
-/**
- * What a badge shows. A `label` always renders as text; otherwise a missing
- * `count` is a status dot, a non-positive count is hidden under `hideZero`,
- * and counts above `max` collapse to the overflow label (e.g. "99+").
- */
 export function resolveBadgeContent(
   { count, label, max, hideZero }: BadgeContentInput,
   countOverflow: (max: number) => string,
 ): BadgeContent {
   if (label !== undefined) {
-    return { kind: 'text', text: label };
+    return { kind: BADGE_CONTENT.text, text: label };
   }
 
   if (count === undefined) {
-    return { kind: 'dot' };
+    return { kind: BADGE_CONTENT.dot };
   }
 
   if (count <= 0 && hideZero) {
-    return { kind: 'hidden' };
+    return { kind: BADGE_CONTENT.hidden };
   }
 
-  return { kind: 'text', text: count > max ? countOverflow(max) : String(count) };
+  return { kind: BADGE_CONTENT.text, text: count > max ? countOverflow(max) : String(count) };
 }

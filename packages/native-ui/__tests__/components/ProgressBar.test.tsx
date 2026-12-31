@@ -1,104 +1,65 @@
 import { screen } from '@testing-library/react';
-import { ProgressBar } from '../../src/components/ProgressBar';
-import { renderWithTheme } from '../test-utils';
+import { ProgressBar, type ProgressBarProps } from '../../src/components/ProgressBar';
+import { PROGRESS_BAR_COLOR } from '../../src/components/progressBar/types';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+function renderBar(props: ProgressBarProps = {}) {
+  renderWithTheme(<ProgressBar testID="bar" {...props} />);
+
+  return { track: screen.getByTestId('bar'), fill: screen.getByTestId('bar-fill') };
+}
 
 describe('ProgressBar', () => {
-  describe('GIVEN the ProgressBar export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof ProgressBar;
-
-        expect(actualType).toBe('function');
+  describe('GIVEN a ProgressBar', () => {
+    describe('WHEN its progress is drawn', () => {
+      it.each([
+        { props: { value: 0.5 }, width: '50%' },
+        { props: { progress: 0.4 }, width: '40%' },
+        { props: { value: 0.75, progress: 0.25 }, width: '75%' },
+        { props: {}, width: '0%' },
+        { props: { value: 2 }, width: '100%' },
+        { props: { value: -0.5 }, width: '0%' },
+      ])('THEN $width of the track is filled for $props', ({ props, width }) => {
+        expect(renderBar(props).fill).toHaveStyle({ width });
       });
     });
-  });
 
-  describe('GIVEN a ProgressBar with a 50 % value', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN it exposes the progressbar role', () => {
-        renderWithTheme(<ProgressBar value={0.5} />);
+    describe('WHEN its color is the name of a theme color', () => {
+      it.each(Object.values(PROGRESS_BAR_COLOR))('THEN the fill has that color (%s)', (color) => {
+        const { colors } = captureTheme();
 
-        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(renderBar({ value: 0.5, color }).fill).toHaveStyle({
+          backgroundColor: colors[color],
+        });
       });
     });
-  });
 
-  describe('GIVEN a ProgressBar with both value and progress set', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element is present and accessible', () => {
-        renderWithTheme(<ProgressBar value={0.75} progress={0.25} accessibilityLabel="Wins" />);
-
-        expect(screen.getByLabelText('Wins')).toBeInTheDocument();
+    describe('WHEN its color is any other color', () => {
+      it('THEN the fill has exactly that color', () => {
+        expect(renderBar({ value: 0.5, color: '#123456' }).fill).toHaveStyle({
+          backgroundColor: '#123456',
+        });
       });
     });
-  });
 
-  describe('GIVEN a ProgressBar supplying only the progress alias', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN it exposes the progressbar role', () => {
-        renderWithTheme(<ProgressBar progress={0.4} accessibilityLabel="P" />);
+    describe('WHEN neither the color nor the height is set', () => {
+      it('THEN an accent fill lies on a track with the height of the token', () => {
+        const { colors, components } = captureTheme();
+        const { height } = components.progressBar;
 
-        expect(screen.getByLabelText('P')).toBeInTheDocument();
+        const { fill, track } = renderBar({ value: 0.5 });
+
+        expect(fill).toHaveStyle({ backgroundColor: colors.primary });
+        expect(track).toHaveStyle({ backgroundColor: colors.controlTrack, height: px(height) });
       });
     });
-  });
 
-  describe('GIVEN a ProgressBar with no value or progress prop', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element is present', () => {
-        renderWithTheme(<ProgressBar accessibilityLabel="Zero" />);
+    describe('WHEN its height is set', () => {
+      it('THEN the track and the fill are pills of that height', () => {
+        const { fill, track } = renderBar({ value: 0.5, height: 20 });
 
-        expect(screen.getByLabelText('Zero')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a ProgressBar with a value greater than 1', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element is present', () => {
-        renderWithTheme(<ProgressBar value={2} accessibilityLabel="Over" />);
-
-        expect(screen.getByLabelText('Over')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a ProgressBar with a negative value', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element is present', () => {
-        renderWithTheme(<ProgressBar value={-0.5} accessibilityLabel="Under" />);
-
-        expect(screen.getByLabelText('Under')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN the full list of semantic color keys', () => {
-    describe('WHEN each color is rendered with a matching accessibility label', () => {
-      it('THEN every color renders without crashing', () => {
-        const colors = ['primary', 'success', 'warning', 'error'] as const;
-
-        const renderAll = () => {
-          colors.forEach((c) => {
-            const { unmount } = renderWithTheme(
-              <ProgressBar value={0.5} color={c} accessibilityLabel={`col-${c}`} />,
-            );
-            expect(screen.getByLabelText(`col-${c}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a ProgressBar with a raw hex color', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element is present', () => {
-        renderWithTheme(<ProgressBar value={0.5} color="#123456" accessibilityLabel="hex" />);
-
-        expect(screen.getByLabelText('hex')).toBeInTheDocument();
+        expect(track).toHaveStyle({ height: '20px', borderRadius: '10px' });
+        expect(fill).toHaveStyle({ height: '100%', borderRadius: '10px' });
       });
     });
   });

@@ -11,11 +11,6 @@ const OPTIONS = [
   { value: 'system', label: 'System', disabled: true },
 ] as const;
 
-/*
- * Selection logic, haptics and tokens. Accessibility (radiogroup, checked and
- * disabled segments) is proven by the real renderer in
- * `__tests__/native/SegmentedControl.test.tsx`.
- */
 describe('SegmentedControl', () => {
   describe('GIVEN a control with injected haptics', () => {
     describe('WHEN another segment is pressed', () => {

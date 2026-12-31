@@ -1,149 +1,132 @@
-import { screen, fireEvent, act } from '@testing-library/react';
-import { IconButton } from '../../src/components/IconButton';
-import { renderWithTheme } from '../test-utils';
+import { screen, fireEvent } from '@testing-library/react';
+import { IconButton, type IconButtonProps } from '../../src/components/IconButton';
+import {
+  ICON_BUTTON_SIZE,
+  ICON_BUTTON_VARIANT,
+  type IconButtonVariant,
+} from '../../src/components/iconButton/types';
+import type { ColorScheme } from '../../src/tokens/colors';
+import { captureTheme, clickTwice, px, renderWithTheme, TRANSPARENT } from '../test-utils';
+
+const VARIANT_FILL: Record<IconButtonVariant, (colors: ColorScheme) => string> = {
+  default: (colors) => colors.surfaceSecondary,
+  primary: (colors) => colors.primaryLight,
+  ghost: () => TRANSPARENT,
+  danger: (colors) => colors.errorLight,
+};
+
+function renderIconButton(props: Partial<IconButtonProps> = {}) {
+  renderWithTheme(
+    <IconButton
+      icon={<span>★</span>}
+      accessibilityLabel="Favourite"
+      onPress={() => {}}
+      {...props}
+    />,
+  );
+
+  return screen.getByRole('button', { name: 'Favourite' });
+}
 
 describe('IconButton', () => {
-  describe('GIVEN the IconButton export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a React.memo exotic component', () => {
-        expect(IconButton).toHaveProperty('$$typeof', Symbol.for('react.memo'));
+  describe('GIVEN an IconButton with an icon and an accessibility label', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN the icon is drawn inside a button with that name', () => {
+        expect(renderIconButton()).toHaveTextContent('★');
       });
     });
   });
 
-  describe('GIVEN an IconButton with a span icon child', () => {
-    describe('WHEN the icon is queried', () => {
-      it('THEN it is present in the document', () => {
-        renderWithTheme(
-          <IconButton
-            icon={<span data-testid="icon-child">★</span>}
-            accessibilityLabel="Star"
-            onPress={() => {}}
-          />,
-        );
+  describe('GIVEN an IconButton that is pressed twice', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
 
-        expect(screen.getByTestId('icon-child')).toBeInTheDocument();
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const countPresses = (pauseMs: number) => {
+      const onPress = jest.fn();
+      clickTwice(renderIconButton({ onPress }), pauseMs);
+
+      return onPress.mock.calls.length;
+    };
+
+    describe('WHEN the second press comes within the time of the token', () => {
+      it('THEN it is ignored as an accidental double tap', () => {
+        const { debounceMs } = captureTheme().components.iconButton;
+
+        expect(countPresses(debounceMs - 1)).toBe(1);
       });
     });
-  });
 
-  describe('GIVEN an IconButton with a custom accessibility label', () => {
-    describe('WHEN the element is queried by its label', () => {
-      it('THEN it is discoverable', () => {
-        renderWithTheme(
-          <IconButton icon={<span>★</span>} accessibilityLabel="Favourite" onPress={() => {}} />,
-        );
+    describe('WHEN the second press comes later', () => {
+      it('THEN both count', () => {
+        const { debounceMs } = captureTheme().components.iconButton;
 
-        expect(screen.getByLabelText('Favourite')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN an IconButton with a mocked onPress', () => {
-    describe('WHEN the button is clicked three times in quick succession', () => {
-      it('THEN only the first click is forwarded to onPress', () => {
-        jest.useFakeTimers();
-        const onPress = jest.fn();
-        renderWithTheme(
-          <IconButton icon={<span>★</span>} accessibilityLabel="Click" onPress={onPress} />,
-        );
-
-        const btn = screen.getByLabelText('Click');
-        fireEvent.click(btn);
-        fireEvent.click(btn);
-        fireEvent.click(btn);
-
-        expect(onPress).toHaveBeenCalledTimes(1);
-
-        /* AND after the debounce window elapses a second click is accepted again */
-        act(() => {
-          jest.advanceTimersByTime(400);
-        });
-        fireEvent.click(btn);
-        expect(onPress).toHaveBeenCalledTimes(2);
-        jest.useRealTimers();
+        expect(countPresses(debounceMs)).toBe(2);
       });
     });
   });
 
   describe('GIVEN a disabled IconButton with a mocked onPress', () => {
     describe('WHEN the button is clicked', () => {
-      it('THEN onPress is never invoked', () => {
+      it('THEN it is announced as disabled, looks dimmed and onPress is never invoked', () => {
         const onPress = jest.fn();
-        renderWithTheme(
-          <IconButton icon={<span>★</span>} accessibilityLabel="Nope" onPress={onPress} disabled />,
-        );
+        const button = renderIconButton({ onPress, disabled: true });
 
-        fireEvent.click(screen.getByLabelText('Nope'));
+        fireEvent.click(button);
 
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(button).toHaveStyle({ opacity: captureTheme().opacity.disabled });
         expect(onPress).not.toHaveBeenCalled();
       });
     });
   });
 
-  describe('GIVEN a disabled IconButton', () => {
-    describe('WHEN the button element is inspected', () => {
-      it('THEN aria-disabled is "true"', () => {
-        renderWithTheme(
-          <IconButton
-            icon={<span>★</span>}
-            accessibilityLabel="Nope"
-            onPress={() => {}}
-            disabled
-          />,
-        );
+  describe('GIVEN each IconButton variant', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(Object.values(ICON_BUTTON_VARIANT))(
+        'THEN it has the fill of that variant (%s)',
+        (variant) => {
+          const fill = VARIANT_FILL[variant](captureTheme().colors);
 
-        expect(screen.getByLabelText('Nope')).toHaveAttribute('aria-disabled', 'true');
+          expect(renderIconButton({ variant })).toHaveStyle({ backgroundColor: fill });
+        },
+      );
+    });
+
+    describe('WHEN the variant is left out', () => {
+      it('THEN it has the neutral fill', () => {
+        const { surfaceSecondary } = captureTheme().colors;
+
+        expect(renderIconButton()).toHaveStyle({ backgroundColor: surfaceSecondary });
       });
     });
   });
 
-  describe('GIVEN the full list of IconButton variants', () => {
-    describe('WHEN each variant is rendered with a matching accessibility label', () => {
-      it('THEN every variant renders without crashing', () => {
-        const variants = ['default', 'primary', 'ghost', 'danger'] as const;
+  describe('GIVEN each IconButton size', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(Object.values(ICON_BUTTON_SIZE))(
+        'THEN it is a circle with the diameter of that size (%s)',
+        (size) => {
+          const diameter = captureTheme().components.iconButton[size];
 
-        const renderAll = () => {
-          variants.forEach((variant) => {
-            const { unmount } = renderWithTheme(
-              <IconButton
-                icon={<span>★</span>}
-                accessibilityLabel={`variant-${variant}`}
-                onPress={() => {}}
-                variant={variant}
-              />,
-            );
-            expect(screen.getByLabelText(`variant-${variant}`)).toBeInTheDocument();
-            unmount();
+          expect(renderIconButton({ size })).toHaveStyle({
+            width: px(diameter),
+            height: px(diameter),
+            borderRadius: px(diameter / 2),
           });
-        };
-
-        expect(renderAll).not.toThrow();
-      });
+        },
+      );
     });
-  });
 
-  describe('GIVEN the full list of IconButton sizes', () => {
-    describe('WHEN each size is rendered with a matching accessibility label', () => {
-      it('THEN every size renders without crashing', () => {
-        const sizes = ['sm', 'md', 'lg'] as const;
+    describe('WHEN the size is left out', () => {
+      it('THEN it has the medium diameter', () => {
+        const diameter = captureTheme().components.iconButton.md;
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(
-              <IconButton
-                icon={<span>★</span>}
-                accessibilityLabel={`size-${size}`}
-                onPress={() => {}}
-                size={size}
-              />,
-            );
-            expect(screen.getByLabelText(`size-${size}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
+        expect(renderIconButton()).toHaveStyle({ width: px(diameter) });
       });
     });
   });

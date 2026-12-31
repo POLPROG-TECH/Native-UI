@@ -1,13 +1,17 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { PinInput, type PinInputProps } from '../../src/components/PinInput';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { PinInputPlayground } from '../examples/PinInput/Playground';
+import { PinInputSecure } from '../examples/PinInput/Secure';
+import { PinInputInvalid } from '../examples/PinInput/Invalid';
+import { PinInputDisabled } from '../examples/PinInput/Disabled';
+import playgroundSource from '../examples/PinInput/Playground.tsx?raw';
+import secureSource from '../examples/PinInput/Secure.tsx?raw';
+import invalidSource from '../examples/PinInput/Invalid.tsx?raw';
+import disabledSource from '../examples/PinInput/Disabled.tsx?raw';
 
 const meta: Meta<PinInputProps> = {
   title: 'Components/PinInput',
-  tags: ['new'],
   component: PinInput,
   parameters: {
     docs: {
@@ -20,8 +24,14 @@ const meta: Meta<PinInputProps> = {
           '- Progress is spoken as its value ("3 of 6 digits entered", from `labels.pinProgress`).',
           '- `invalid` changes the border color only: pair it with a visible error text such as `FieldError`.',
           '',
+          '### Autofill',
+          'By default the system offers the code from an SMS. For a PIN the user knows by heart set `purpose="pin"`: nothing is suggested, filled in or saved. `secure` only hides the digits and can be combined with both.',
+          '',
           '### Theming',
           'Cell size, radius, gap and the default length come from `components.pinInput` and can be overridden in `NativeUIProvider`.',
+          '',
+          '### In a product',
+          '[Verification](?path=/story/product-examples-verification--verification) handles a wrong code, a correction and a new code.',
           '',
           '### Import',
           '```tsx',
@@ -36,31 +46,9 @@ const meta: Meta<PinInputProps> = {
 export default meta;
 type Story = StoryObj<PinInputProps>;
 
-function Code(props: Partial<PinInputProps>) {
-  const [code, setCode] = useState('');
-  const [done, setDone] = useState(false);
-
-  return (
-    <VStack gap="sm">
-      <PinInput
-        accessibilityLabel="Verification code"
-        value={code}
-        onChangeText={(next) => {
-          setCode(next);
-          setDone(false);
-        }}
-        onComplete={() => setDone(true)}
-        {...props}
-      />
-      <Text variant="caption" color="textTertiary">
-        {done ? 'Code complete' : 'Enter the code from the message'}
-      </Text>
-    </VStack>
-  );
-}
-
 export const Playground: Story = {
-  render: () => <Code length={4} />,
+  render: () => <PinInputPlayground />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -71,26 +59,16 @@ export const Playground: Story = {
 };
 
 export const Secure: Story = {
-  render: () => <Code length={4} secure accessibilityLabel="PIN" />,
+  render: () => <PinInputSecure />,
+  parameters: { docs: { source: { code: secureSource } } },
 };
 
 export const Invalid: Story = {
-  render: () => (
-    <VStack gap="xs">
-      <PinInput
-        accessibilityLabel="Verification code, the code is incorrect"
-        value="1234"
-        onChangeText={() => {}}
-        length={4}
-        invalid
-      />
-      <Text variant="caption" color="error">
-        The code is incorrect.
-      </Text>
-    </VStack>
-  ),
+  render: () => <PinInputInvalid />,
+  parameters: { docs: { source: { code: invalidSource } } },
 };
 
 export const Disabled: Story = {
-  render: () => <Code length={4} disabled />,
+  render: () => <PinInputDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

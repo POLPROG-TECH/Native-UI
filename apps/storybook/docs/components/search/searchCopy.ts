@@ -1,8 +1,8 @@
 import { useLocalized, type DocsLanguage } from '../../../shared/docsGlobals';
+import type { Scheme } from '../../../shared/scheme';
 import { polishNoun, type PolishNounForms } from './polishPlural';
 import type { ResultKind, TokenRelation } from './searchTypes';
 
-/** Every user-facing string of the search page, so wording changes in one place. */
 export interface SearchCopy {
   eyebrow: string;
   title: string;
@@ -12,7 +12,7 @@ export interface SearchCopy {
   clearHint: string;
   keyboardHint: string;
   groupLabels: Record<ResultKind, string>;
-  modeLabels: { light: string; dark: string };
+  modeLabels: Record<Scheme, string>;
   relationLabels: Record<TokenRelation, string>;
   emptyTitle: string;
   emptyBody: string;
@@ -128,7 +128,6 @@ const POLISH: SearchCopy = {
 
 export const SEARCH_COPY: Record<DocsLanguage, SearchCopy> = { en: ENGLISH, pl: POLISH };
 
-/** Search page copy in the language picked by the Locale global. */
 export function useSearchCopy(): SearchCopy {
   return useLocalized(SEARCH_COPY);
 }

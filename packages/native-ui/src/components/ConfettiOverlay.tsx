@@ -3,7 +3,10 @@ import { ConfettiBurst } from './confetti/ConfettiBurst';
 import { useConfettiBurst } from './confetti/useConfettiBurst';
 
 export interface ConfettiOverlayProps {
-  /** Triggers the burst when it transitions from `false` to `true`. */
+  /**
+   * Triggers the burst when it transitions from `false` to `true`. Turning it
+   * off lets the running burst finish.
+   */
   visible: boolean;
   /**
    * Total number of confetti pieces rendered.
@@ -19,7 +22,7 @@ export interface ConfettiOverlayProps {
    * Color palette; pieces are picked round-robin.
    * @default theme.components.confetti.colors
    */
-  colors?: readonly string[];
+  colors?: ReadonlyArray<string>;
   /** Called when the overlay auto-hides. */
   onComplete?: () => void;
   /**

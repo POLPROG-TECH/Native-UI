@@ -4,14 +4,13 @@ import { useTheme } from '../../theme';
 import type { ListItemTokens } from '../../tokens/components';
 import { useListSectionContext } from '../listSection/listSectionContext';
 
-/** Token-driven row geometry shared by the row and its label/trailing regions. */
-export function buildListItemStyles(tokens: ListItemTokens) {
+function buildListItemStyles(tokens: ListItemTokens) {
   return {
     ...StyleSheet.create({
       row: { minHeight: tokens.minHeight, gap: tokens.gap },
       iconContainer: { width: tokens.iconBoxSize, height: tokens.iconBoxSize },
       subtitle: { marginTop: tokens.subtitleMarginTop },
-      valueBeforeChevron: { marginRight: tokens.valueChevronGap },
+      valueBeforeChevron: { marginEnd: tokens.valueChevronGap },
       right: { gap: tokens.trailingGap },
     }),
     hitSlop: { top: tokens.pressHitSlop, bottom: tokens.pressHitSlop, left: 0, right: 0 },
@@ -20,17 +19,12 @@ export function buildListItemStyles(tokens: ListItemTokens) {
 
 export type ListItemStyles = ReturnType<typeof buildListItemStyles>;
 
-/** Memoized per token object, so re-renders reuse the same style references. */
 export function useListItemStyles(): ListItemStyles {
   const tokens = useTheme().components.listItem;
 
   return useMemo(() => buildListItemStyles(tokens), [tokens]);
 }
 
-/**
- * Inside a grouped ListSection the section is the card, so the row keeps only
- * its vertical rhythm; standalone rows draw their own card surface.
- */
 export function useRowSurfaceStyle(omitSpacing: boolean): ViewStyle {
   const theme = useTheme();
   const tokens = theme.components.listItem;
@@ -51,7 +45,6 @@ export function useRowSurfaceStyle(omitSpacing: boolean): ViewStyle {
   );
 }
 
-/** Muted color shared by the subtitle and the trailing value. */
 export function useSecondaryTextStyle(): TextStyle {
   const textTertiary = useTheme().colors.textTertiary;
 
@@ -70,8 +63,15 @@ export const listItemLayout = StyleSheet.create({
   labelContainer: {
     flex: 1,
   },
+  labelBesideValue: {
+    minWidth: '15%',
+  },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
+  },
+  value: {
+    flexShrink: 1,
   },
 });

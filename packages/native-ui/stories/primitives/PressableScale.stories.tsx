@@ -1,9 +1,14 @@
-import { Text as RNText, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
-import { HStack, VStack } from '../../src/primitives/Stack';
 import { PressableScale } from '../../src/primitives/PressableScale';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { PressableScaleProps } from '../../src/primitives/PressableScale';
+import { PressableScalePlayground } from '../examples/PressableScale/Playground';
+import { PressableScaleScaleValues } from '../examples/PressableScale/ScaleValues';
+import { PressableScaleCustomContent } from '../examples/PressableScale/CustomContent';
+import { PressableScaleRespectReduceAnimations } from '../examples/PressableScale/RespectReduceAnimations';
+import playgroundSource from '../examples/PressableScale/Playground.tsx?raw';
+import scaleValuesSource from '../examples/PressableScale/ScaleValues.tsx?raw';
+import customContentSource from '../examples/PressableScale/CustomContent.tsx?raw';
+import respectReduceAnimationsSource from '../examples/PressableScale/RespectReduceAnimations.tsx?raw';
 
 const meta: Meta<PressableScaleProps> = {
   title: 'Primitives/PressableScale',
@@ -55,114 +60,27 @@ export const Playground: Story = {
     scaleTo: 0.97,
     disabled: false,
   },
-  render: (args) => {
-    const theme = useTheme();
-
-    return (
-      <PressableScale {...args}>
-        <View
-          style={{
-            backgroundColor: theme.colors.primaryLight,
-            paddingHorizontal: 24,
-            paddingVertical: 14,
-            borderRadius: 12,
-          }}
-        >
-          <RNText
-            style={{
-              color: theme.colors.primaryText,
-              fontSize: 15,
-              fontWeight: '600',
-              textAlign: 'center',
-            }}
-          >
-            Press me (scale to {args.scaleTo})
-          </RNText>
-        </View>
-      </PressableScale>
-    );
-  },
+  render: (args) => <PressableScalePlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const ScaleValues: Story = {
   name: 'Different Scale Values',
-  render: () => {
-    const theme = useTheme();
-
-    return (
-      <HStack gap="md" wrap>
-        {[0.9, 0.93, 0.95, 0.97, 0.99].map((scale) => (
-          <PressableScale key={scale} scaleTo={scale} onPress={() => {}}>
-            <View
-              style={{
-                backgroundColor: theme.colors.primaryLight,
-                paddingHorizontal: 20,
-                paddingVertical: 12,
-                borderRadius: 10,
-              }}
-            >
-              <RNText style={{ color: theme.colors.primaryText, fontSize: 13, fontWeight: '600' }}>
-                {scale}
-              </RNText>
-            </View>
-          </PressableScale>
-        ))}
-      </HStack>
-    );
-  },
+  render: () => <PressableScaleScaleValues />,
+  parameters: { docs: { source: { code: scaleValuesSource } } },
 };
 
 export const CustomContent: Story = {
   name: 'Custom Pressable Content',
-  render: () => {
-    const theme = useTheme();
-
-    return (
-      <VStack gap="md" style={{ maxWidth: 320 }}>
-        <PressableScale onPress={() => {}}>
-          <View
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderRadius: 14,
-              padding: 16,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-            }}
-          >
-            <RNText style={{ fontSize: 16, fontWeight: '600', color: theme.colors.textPrimary }}>
-              Pressable Card
-            </RNText>
-            <RNText style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 4 }}>
-              Tap this card to see the scale animation. Works with any content.
-            </RNText>
-          </View>
-        </PressableScale>
-        <PressableScale onPress={() => {}} disabled>
-          <View
-            style={{
-              backgroundColor: theme.colors.surfaceSecondary,
-              borderRadius: 14,
-              padding: 16,
-              opacity: 0.5,
-            }}
-          >
-            <RNText style={{ fontSize: 16, fontWeight: '600', color: theme.colors.textPrimary }}>
-              Disabled
-            </RNText>
-            <RNText style={{ fontSize: 13, color: theme.colors.textSecondary, marginTop: 4 }}>
-              This item is not pressable.
-            </RNText>
-          </View>
-        </PressableScale>
-      </VStack>
-    );
-  },
+  render: () => <PressableScaleCustomContent />,
+  parameters: { docs: { source: { code: customContentSource } } },
 };
 
 export const RespectReduceAnimations: Story = {
   name: 'respectReduceAnimations (opt-out)',
   parameters: {
     docs: {
+      source: { code: respectReduceAnimationsSource },
       description: {
         story: [
           "`respectReduceAnimations` is `true` by default - when `theme.reduceAnimations` is enabled the spring collapses to an instant no-op so users with reduce-motion preferences don't get visible scaling.",
@@ -172,30 +90,5 @@ export const RespectReduceAnimations: Story = {
       },
     },
   },
-  render: () => {
-    const theme = useTheme();
-
-    return (
-      <VStack gap="md" style={{ maxWidth: 360 }}>
-        <PressableScale onPress={() => {}}>
-          <View
-            style={{ backgroundColor: theme.colors.primaryLight, padding: 14, borderRadius: 10 }}
-          >
-            <RNText style={{ color: theme.colors.primaryText, fontWeight: '600' }}>
-              Default (respects reduce-motion)
-            </RNText>
-          </View>
-        </PressableScale>
-        <PressableScale onPress={() => {}} respectReduceAnimations={false}>
-          <View
-            style={{ backgroundColor: theme.colors.textPrimary, padding: 14, borderRadius: 10 }}
-          >
-            <RNText style={{ color: theme.colors.background, fontWeight: '600' }}>
-              Forced animation (ignores the setting)
-            </RNText>
-          </View>
-        </PressableScale>
-      </VStack>
-    );
-  },
+  render: () => <PressableScaleRespectReduceAnimations />,
 };

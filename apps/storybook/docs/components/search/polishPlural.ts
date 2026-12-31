@@ -1,4 +1,3 @@
-/** Noun forms Polish picks between by count: 1 wynik, 2 wyniki, 5 wyników. */
 export interface PolishNounForms {
   one: string;
   few: string;
@@ -7,16 +6,9 @@ export interface PolishNounForms {
 
 const POLISH_PLURALS = new Intl.PluralRules('pl-PL');
 
-/**
- * The noun form for a whole-number count. CLDR also defines `other` for
- * fractions, which never occur in counts, so it shares the `many` form.
- */
+/** `other` is for fractions, which a count never is, so it shares the form of `many`. */
 export function polishNoun(count: number, forms: PolishNounForms): string {
-  const rule = POLISH_PLURALS.select(count);
+  const byRule: Partial<Record<Intl.LDMLPluralRule, string>> = forms;
 
-  if (rule === 'one' || rule === 'few') {
-    return forms[rule];
-  }
-
-  return forms.many;
+  return byRule[POLISH_PLURALS.select(count)] ?? forms.many;
 }

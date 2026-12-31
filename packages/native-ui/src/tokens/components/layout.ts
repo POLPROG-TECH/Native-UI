@@ -3,13 +3,6 @@ import type { ComponentTokenContext } from './merge';
 import { buildListTokens, type ListTokens } from './lists';
 import { buildDisplayTokens, type DisplayTokens } from './display';
 
-/**
- * Layout, list, navigation and motion primitives. Each entry holds every
- * dimension the component would otherwise hardcode; see
- * `NativeUIConfig.components`. List rows live in `lists.ts`, display and
- * motion primitives in `display.ts`; this file aggregates them.
- */
-
 export interface PressableTokens {
   /** Scale applied while pressed when no `scaleTo` prop is given. */
   scaleTo: number;
@@ -60,6 +53,10 @@ export interface ActionTileTokens {
   debounceMs: number;
 }
 
+export const TAB_INDICATOR = { pill: 'pill', none: 'none' } as const;
+
+export type TabIndicator = (typeof TAB_INDICATOR)[keyof typeof TAB_INDICATOR];
+
 export interface BottomTabBarTokens {
   /** Size passed to each item's `icon` renderer. */
   iconSize: number;
@@ -93,7 +90,7 @@ export interface BottomTabBarTokens {
    * active icon, because a tinted 10 pt label alone is too faint a cue (emoji
    * icons cannot be tinted at all). `'none'` keeps the label-only look.
    */
-  indicator: 'pill' | 'none';
+  indicator: TabIndicator;
   indicatorWidth: number;
   indicatorHeight: number;
   indicatorRadius: number;
@@ -133,7 +130,6 @@ export interface LayoutTokens extends ListTokens, DisplayTokens {
   countdown: CountdownTokens;
 }
 
-/* Unchanged from earlier releases so existing layouts keep their geometry. */
 const SCREEN_MAX_CONTENT_WIDTH = 768;
 const MS_PER_SECOND = 1000;
 
@@ -194,7 +190,7 @@ export function buildLayoutTokens(context: ComponentTokenContext): LayoutTokens 
       badgePaddingHorizontal: spacing.xs,
       badgeFontSize: 10,
       badgeLineHeight: spacing.smPlus,
-      indicator: 'pill',
+      indicator: TAB_INDICATOR.pill,
       indicatorWidth: spacing['3xl'],
       indicatorHeight: spacing.xl,
       indicatorRadius: borderRadius.full,

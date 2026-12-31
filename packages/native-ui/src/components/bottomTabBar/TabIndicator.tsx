@@ -8,7 +8,6 @@ interface TabIndicatorProps {
   readonly testID?: string;
 }
 
-/** 0 while the tab is inactive, 1 while active; eased between the two unless motion is reduced. */
 function useIndicatorProgress(active: boolean) {
   const theme = useTheme();
   const durationMs = theme.components.bottomTabBar.indicatorDurationMs;
@@ -17,25 +16,20 @@ function useIndicatorProgress(active: boolean) {
 
   useEffect(() => {
     const target = active ? 1 : 0;
-    progress.value = animated ? withTiming(target, { duration: durationMs }) : target;
+    progress.set(animated ? withTiming(target, { duration: durationMs }) : target);
   }, [active, animated, durationMs, progress]);
 
   return progress;
 }
 
-/**
- * Pill behind the icon of the active tab. Every tab keeps one mounted so the
- * outgoing pill can shrink and fade while the incoming one grows from the
- * icon centre, as in Material 3 navigation bars.
- */
 export function TabIndicator({ active, testID }: TabIndicatorProps) {
   const theme = useTheme();
   const tokens = theme.components.bottomTabBar;
   const progress = useIndicatorProgress(active);
   const fullWidth = tokens.indicatorWidth;
   const animatedStyle = useAnimatedStyle(() => ({
-    width: fullWidth * progress.value,
-    opacity: progress.value,
+    width: fullWidth * progress.get(),
+    opacity: progress.get(),
   }));
   const shapeStyle = {
     height: tokens.indicatorHeight,
@@ -53,10 +47,6 @@ export function TabIndicator({ active, testID }: TabIndicatorProps) {
 }
 
 const styles = StyleSheet.create({
-  /*
-   * No insets: the icon box centres absolutely positioned children on both
-   * axes, so the pill stays centred while its width animates.
-   */
   pill: {
     position: 'absolute',
   },

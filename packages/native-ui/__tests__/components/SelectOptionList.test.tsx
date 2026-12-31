@@ -10,7 +10,19 @@ const OPTIONS: { value: Currency; label: string }[] = [
   { value: 'pln', label: 'PLN' },
 ];
 
-/** Children of the list that are not options: the hairlines between rows. */
+function renderList(onSelect: (option: { value: Currency; label: string }) => void = jest.fn()) {
+  renderWithTheme(
+    <SelectOptionList<Currency>
+      options={OPTIONS}
+      selectedValues={['eur']}
+      optionRole="radio"
+      onSelect={onSelect}
+      query=""
+      footer={<></>}
+    />,
+  );
+}
+
 function separatorsIn(list: HTMLElement): Element[] {
   return Array.from(list.children).filter((child) => child.getAttribute('role') !== 'radio');
 }
@@ -22,9 +34,7 @@ describe('SelectOptionList', () => {
         const tokens = captureTheme().components.select;
         const windowHeight = renderHook(() => useWindowDimensions()).result.current.height;
 
-        renderWithTheme(
-          <SelectOptionList<Currency> options={OPTIONS} selectedValue="eur" onSelect={jest.fn()} />,
-        );
+        renderList();
 
         expect(screen.getByRole('radiogroup')).toHaveStyle({
           maxHeight: `${windowHeight * tokens.listMaxHeightRatio}px`,
@@ -38,9 +48,7 @@ describe('SelectOptionList', () => {
         const theme = captureTheme();
         const inset = `${theme.components.select.optionPaddingHorizontal}px`;
 
-        renderWithTheme(
-          <SelectOptionList<Currency> options={OPTIONS} selectedValue="eur" onSelect={jest.fn()} />,
-        );
+        renderList();
         const separators = separatorsIn(screen.getByRole('radiogroup'));
 
         expect(separators).toHaveLength(OPTIONS.length - 1);
@@ -56,15 +64,14 @@ describe('SelectOptionList', () => {
     });
 
     describe('WHEN the user picks PLN', () => {
-      it('THEN onSelect receives the typed value of that option', () => {
-        const onSelect = jest.fn<void, [Currency]>();
-        renderWithTheme(
-          <SelectOptionList<Currency> options={OPTIONS} selectedValue="eur" onSelect={onSelect} />,
-        );
+      it('THEN onSelect receives that option', () => {
+        const onSelect = jest.fn();
+
+        renderList(onSelect);
 
         fireEvent.click(screen.getByRole('radio', { name: 'PLN' }));
 
-        expect(onSelect).toHaveBeenCalledWith('pln');
+        expect(onSelect).toHaveBeenCalledWith({ value: 'pln', label: 'PLN' });
       });
     });
   });

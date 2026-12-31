@@ -9,10 +9,17 @@ import {
   type ElevationScale,
   type Elevation,
 } from '../tokens/spacing';
-import { DEFAULT_TYPOGRAPHY_DENSITY, type TypographyDensity } from '../tokens/typography';
+import {
+  DEFAULT_TYPOGRAPHY_DENSITY,
+  TYPOGRAPHY_DENSITY,
+  type TypographyDensity,
+} from '../tokens/typography';
 import { spaceGroteskFontFamilies, bloomFontFamilies, type FontFamilies } from '../tokens/fonts';
 
-export type ThemeVariantName = 'default' | 'bloom';
+/** Names of the built-in variants, the values of `NativeUIConfig.theme`. */
+export const THEME_VARIANT = { default: 'default', bloom: 'bloom' } as const;
+
+export type ThemeVariantName = (typeof THEME_VARIANT)[keyof typeof THEME_VARIANT];
 
 /**
  * A complete visual identity. Where `preset`/`colorMode` only swap accents,
@@ -38,12 +45,8 @@ export interface ThemeVariant {
   fontFamilies: FontFamilies;
 }
 
-/*
- * Wraps the library's original tokens by reference, so the default render path
- * is referentially identical to before this variant system existed.
- */
 export const defaultThemeVariant: ThemeVariant = {
-  id: 'default',
+  id: THEME_VARIANT.default,
   name: 'Aurora',
   colorPalette: defaultColorPalette,
   borderRadius,
@@ -62,29 +65,42 @@ const bloomBorderRadius: BorderRadiusScale = {
   full: 9999,
 };
 
+type RaisedElevation = Exclude<Elevation, 'none'>;
+
+const BLOOM_SHADOWS = {
+  xs: { height: 1, radius: 3, androidElevation: 1 },
+  sm: { height: 2, radius: 6, androidElevation: 2 },
+  md: { height: 4, radius: 14, androidElevation: 3 },
+  lg: { height: 10, radius: 24, androidElevation: 6 },
+  xl: { height: 16, radius: 36, androidElevation: 10 },
+} as const satisfies Record<RaisedElevation, object>;
+
 function bloomElevation(
   shadowColor: string,
-  opacity: Record<Exclude<Elevation, 'none'>, number>,
+  opacity: Record<RaisedElevation, number>,
 ): ElevationScale {
-  const step = (height: number, radius: number, o: number, androidElevation: number): ViewStyle =>
-    Platform.select({
+  const shadow = (step: RaisedElevation): ViewStyle => {
+    const { height, radius, androidElevation } = BLOOM_SHADOWS[step];
+
+    return Platform.select({
       ios: {
         shadowColor,
         shadowOffset: { width: 0, height },
-        shadowOpacity: o,
+        shadowOpacity: opacity[step],
         shadowRadius: radius,
       },
       android: { elevation: androidElevation },
       default: {},
     });
+  };
 
   return {
     none: elevation.none,
-    xs: step(1, 3, opacity.xs, 1),
-    sm: step(2, 6, opacity.sm, 2),
-    md: step(4, 14, opacity.md, 3),
-    lg: step(10, 24, opacity.lg, 6),
-    xl: step(16, 36, opacity.xl, 10),
+    xs: shadow('xs'),
+    sm: shadow('sm'),
+    md: shadow('md'),
+    lg: shadow('lg'),
+    xl: shadow('xl'),
   };
 }
 
@@ -104,12 +120,12 @@ const bloomElevationDark = bloomElevation('#000000', {
 });
 
 export const bloomThemeVariant: ThemeVariant = {
-  id: 'bloom',
+  id: THEME_VARIANT.bloom,
   name: 'Bloom',
   colorPalette: bloomColorPalette,
   borderRadius: bloomBorderRadius,
   elevation: { light: bloomElevationLight, dark: bloomElevationDark },
-  typographyDensity: 'compact',
+  typographyDensity: TYPOGRAPHY_DENSITY.compact,
   fontFamilies: bloomFontFamilies,
 };
 
@@ -137,13 +153,8 @@ export function resolveThemeVariant(
   return theme;
 }
 
-/**
- * Looks a variant up by name. Names can come from persisted settings written
- * by another app version, so an unknown one degrades to Aurora instead of
- * throwing, with a warning in development.
- */
+/** Names can come from settings saved by another app version, so an unknown one must not throw. */
 function resolveNamedVariant(name: ThemeVariantName): ThemeVariant {
-  /* Typed as possibly missing: the name is only trusted at compile time. */
   const variants: Partial<Record<string, ThemeVariant>> = THEME_VARIANTS;
   const variant = variants[name];
 

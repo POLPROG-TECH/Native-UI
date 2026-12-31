@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { Alert, Platform } from 'react-native';
-import type { InputPromptProps } from './types';
+import { Alert } from 'react-native';
+import { useLatestRef } from '../../hooks/useLatestRef';
+import { isIOS } from '../../utils/platform';
+import type { InputPromptProps, PromptKeyboard } from './types';
 
 export interface IOSAlertPromptOptions extends Pick<
   InputPromptProps,
@@ -8,34 +10,21 @@ export interface IOSAlertPromptOptions extends Pick<
 > {
   submitLabel: string;
   cancelLabel: string;
-  keyboardType: NonNullable<InputPromptProps['keyboardType']>;
+  keyboardType: PromptKeyboard;
 }
 
 /**
- * Latest callbacks accessed via refs so the prompt effect only re-runs on
- * content changes - this prevents stacking multiple Alert.prompt invocations
- * when parent-provided callbacks change identity while the prompt is open.
+ * The callbacks are read from refs: a new one must not show a second prompt on
+ * top of the open one.
  */
-function useLatestCallbacks(onSubmit: (value: string) => void, onCancel: () => void) {
-  const onSubmitRef = useRef(onSubmit);
-  const onCancelRef = useRef(onCancel);
-
-  useEffect(() => {
-    onSubmitRef.current = onSubmit;
-    onCancelRef.current = onCancel;
-  }, [onSubmit, onCancel]);
-
-  return { onSubmitRef, onCancelRef };
-}
-
-/** Shows the native `Alert.prompt` on iOS each time `visible` turns true. */
 export function useIOSAlertPrompt(options: IOSAlertPromptOptions): void {
   const { visible, title, message, cancelLabel, submitLabel, keyboardType } = options;
-  const { onSubmitRef, onCancelRef } = useLatestCallbacks(options.onSubmit, options.onCancel);
+  const onSubmitRef = useLatestRef(options.onSubmit);
+  const onCancelRef = useLatestRef(options.onCancel);
   const wasVisibleRef = useRef(false);
 
   useEffect(() => {
-    if (Platform.OS !== 'ios') {
+    if (!isIOS()) {
       return;
     }
 

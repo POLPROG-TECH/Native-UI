@@ -1,6 +1,6 @@
 import type React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusRing } from '../../hooks/useFocusRing';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
@@ -21,9 +21,9 @@ export interface TabButtonProps<T extends string> {
   tab: TabItem<T>;
   selected: boolean;
   disabled: boolean;
-  /** Equal-width tabs share the row; scrollable tabs keep their own width. */
   stretch: boolean;
   onSelect: (value: T) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 function buttonStyle(theme: Theme, stretch: boolean, disabled: boolean) {
@@ -58,7 +58,9 @@ export function TabButton<T extends string>(props: TabButtonProps<T>) {
   const { tab, selected, disabled } = props;
   const theme = useTheme();
   const tokens = theme.components.tabs;
-  const { focusProps, focusRingStyle } = useFocusRing();
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(
+    props.stretch ? FOCUS_RING_PLACEMENT.outside : FOCUS_RING_PLACEMENT.inset,
+  );
   const color = selected
     ? (tokens.activeColor ?? theme.colors.primaryText)
     : theme.colors.textSecondary;
@@ -67,6 +69,7 @@ export function TabButton<T extends string>(props: TabButtonProps<T>) {
     <Pressable
       testID={tab.testID}
       onPress={() => props.onSelect(tab.value)}
+      onLayout={props.onLayout}
       {...focusProps}
       disabled={disabled}
       accessibilityLabel={tab.accessibilityLabel ?? tab.label}

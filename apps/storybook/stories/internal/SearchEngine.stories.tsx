@@ -5,6 +5,7 @@ import { isUsageSources } from '../../docs/components/search/tokens/tokenUsageSo
 import { expect } from 'storybook/test';
 import { searchCatalog, type SearchInput } from '../../docs/components/search/engine/searchEngine';
 import { polishNoun } from '../../docs/components/search/polishPlural';
+import { RESULT_KIND, TOKEN_RELATION } from '../../docs/components/search/searchTypes';
 import { parseStorybookIndex } from '../../docs/components/search/data/storybookIndex';
 import {
   buildUsageIndex,
@@ -21,14 +22,8 @@ import {
   FIXTURE_USAGE,
 } from './searchFixtures';
 
-/** The `step` helper Storybook passes to play functions. */
 type Step = Parameters<NonNullable<StoryObj['play']>>[0]['step'];
 
-/**
- * Behavior checks for the pure parts of the docs Search page (ranking, index
- * parsing, token usage scanning). Hidden from the sidebar; run by
- * `npm test` like every other story.
- */
 const meta = preview.meta({
   title: 'Internal/Search engine',
   tags: ['!dev', '!autodocs'],
@@ -43,19 +38,19 @@ function kindsOf(query: string) {
 
 function tokenKeysOf(query: string) {
   return searchCatalog(INPUT, query).flatMap((group) =>
-    group.kind === 'component' ? [] : group.hits.map((hit) => hit.entry.key),
+    group.kind === RESULT_KIND.component ? [] : group.hits.map((hit) => hit.entry.key),
   );
 }
 
 function firstTokenHref(query: string) {
   const [group] = searchCatalog(INPUT, query);
 
-  return group?.kind === 'component' ? undefined : group?.hits[0]?.href;
+  return group?.kind === RESULT_KIND.component ? undefined : group?.hits[0]?.href;
 }
 
 function componentsOf(query: string) {
   return searchCatalog(INPUT, query).flatMap((group) =>
-    group.kind === 'component' ? group.hits : [],
+    group.kind === RESULT_KIND.component ? group.hits : [],
   );
 }
 
@@ -63,13 +58,16 @@ async function rankingChecks(step: Step) {
   await step('WHEN the query is "primary"', async () => {
     await step('THEN the exact token ranks first and groups follow page order', async () => {
       await expect(tokenKeysOf('primary')).toEqual(['primary', 'primaryText', 'textPrimary']);
-      await expect(kindsOf('primary')).toEqual(['color', 'component']);
+      await expect(kindsOf('primary')).toEqual([RESULT_KIND.color, RESULT_KIND.component]);
     });
     await step('THEN a component is found through the token it uses', async () => {
       const [button] = componentsOf('primary');
 
       await expect(button?.doc.name).toBe('Button');
-      await expect(button?.matchedTokens[0]).toEqual({ path: 'colors.primary', relation: 'uses' });
+      await expect(button?.matchedTokens[0]).toEqual({
+        path: 'colors.primary',
+        relation: TOKEN_RELATION.uses,
+      });
       await expect(button?.href).toBe('./?path=/docs/components-button--docs');
     });
   });

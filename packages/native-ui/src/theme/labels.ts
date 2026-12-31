@@ -44,6 +44,21 @@ export interface NativeUILabels {
   /** Accessible names of the Stepper buttons. */
   increase: string;
   decrease: string;
+  /** Search field inside the option sheet of Select and MultiSelect. */
+  search: string;
+  /** Shown when no option matches the search. */
+  noResults: string;
+  /** Trigger text of MultiSelect when several options are chosen, e.g. "3 selected". */
+  selectedCount: (count: number) => string;
+  /** Explains why more options cannot be chosen, e.g. "Choose up to 3". */
+  selectionLimit: (max: number) => string;
+  /** NumberInput: the text is not a number. */
+  numberInvalid: string;
+  /** NumberInput: outside the bounds, given in the format of the field. */
+  numberTooSmall: (min: string) => string;
+  numberTooLarge: (max: string) => string;
+  /** NumberInput: more decimal places than allowed; `0` means whole numbers only. */
+  numberTooPrecise: (maxFractionDigits: number) => string;
   /** Spoken value of PinInput, e.g. "3 of 6 digits entered". */
   pinProgress: (entered: number, total: number) => string;
   /** Accessible label of PaginationDots, e.g. "Step 2 of 5". */
@@ -79,6 +94,15 @@ export const defaultLabels: NativeUILabels = {
   dismiss: 'Dismiss',
   increase: 'Increase',
   decrease: 'Decrease',
+  search: 'Search',
+  noResults: 'No results',
+  selectedCount: (count) => `${count} selected`,
+  selectionLimit: (max) => `Choose up to ${max}`,
+  numberInvalid: 'Enter a number',
+  numberTooSmall: (min) => `Enter ${min} or more`,
+  numberTooLarge: (max) => `Enter ${max} or less`,
+  numberTooPrecise: (digits) =>
+    digits === 0 ? 'Enter a whole number' : `Decimal places allowed: ${digits}`,
   pinProgress: (entered, total) => `${entered} of ${total} digits entered`,
   stepOf: (current, total) => `Step ${current} of ${total}`,
   countOverflow: (max) => `${max}+`,

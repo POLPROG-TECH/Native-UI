@@ -1,7 +1,9 @@
 import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-export type DatePickerMode = 'date' | 'time' | 'datetime';
+export const DATE_PICKER_MODE = { date: 'date', time: 'time', datetime: 'datetime' } as const;
+
+export type DatePickerMode = (typeof DATE_PICKER_MODE)[keyof typeof DATE_PICKER_MODE];
 
 export interface DatePickerInputProps {
   label?: string;
@@ -11,13 +13,15 @@ export interface DatePickerInputProps {
    * - `'time'` mode: `HH:MM`
    * - `'datetime'` mode: ISO datetime `YYYY-MM-DDTHH:MM`
    *
-   * Pass an empty string to indicate no selection (shows `placeholder` if set).
+   * Pass an empty string to indicate no selection (shows `placeholder`).
    */
   value: string;
   onChange: (value: string) => void;
   minimumDate?: Date;
   maximumDate?: Date;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Help text below the control. */
+  hint?: string;
   error?: string;
   /** @default false */
   required?: boolean;
@@ -28,6 +32,10 @@ export interface DatePickerInputProps {
   mode?: DatePickerMode;
   /** @default false */
   disabled?: boolean;
+  /**
+   * Shown while `value` is empty.
+   * @default labels.selectPlaceholder from `NativeUIConfig.labels`
+   */
   placeholder?: string;
   /** Test ID of the root; the trigger receives `{testID}-trigger`, the clear button `{testID}-clear`. */
   testID?: string;

@@ -1,11 +1,16 @@
-import { fn } from 'storybook/test';
-import { View, Text as RNText } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Badge } from '../../src/components/Badge';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { IconButton } from '../../src/components/IconButton';
-import { Text } from '../../src/primitives/Text';
 import type { BadgeProps } from '../../src/components/Badge';
+import { BadgePlayground } from '../examples/Badge/Playground';
+import { BadgeVariants } from '../examples/Badge/Variants';
+import { BadgeCounts } from '../examples/Badge/Counts';
+import { BadgeMaxOverflow } from '../examples/Badge/MaxOverflow';
+import { BadgeOnIconButton } from '../examples/Badge/OnIconButton';
+import playgroundSource from '../examples/Badge/Playground.tsx?raw';
+import variantsSource from '../examples/Badge/Variants.tsx?raw';
+import countsSource from '../examples/Badge/Counts.tsx?raw';
+import maxOverflowSource from '../examples/Badge/MaxOverflow.tsx?raw';
+import onIconButtonSource from '../examples/Badge/OnIconButton.tsx?raw';
 
 const meta: Meta<BadgeProps> = {
   title: 'Components/Badge',
@@ -51,101 +56,29 @@ type Story = StoryObj<BadgeProps>;
 
 export const Playground: Story = {
   args: { count: 5, variant: 'error', max: 99, hideZero: true },
+  render: (args) => <BadgePlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Variants: Story = {
-  render: () => (
-    <HStack gap="xl">
-      {(['error', 'primary', 'warning', 'success'] as const).map((variant) => (
-        <VStack key={variant} gap="xs" align="center">
-          <Badge count={7} variant={variant} />
-          <Text variant="caption" color="textTertiary">
-            {variant}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <BadgeVariants />,
+  parameters: { docs: { source: { code: variantsSource } } },
 };
 
 export const Counts: Story = {
   name: 'Count Values',
-  render: () => (
-    <HStack gap="lg">
-      {[undefined, 0, 1, 5, 42, 99, 100, 150].map((count, i) => (
-        <VStack key={i} gap="xs" align="center">
-          <Badge count={count} />
-          <Text variant="caption" color="textTertiary">
-            {count === undefined ? 'dot' : String(count)}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <BadgeCounts />,
+  parameters: { docs: { source: { code: countsSource } } },
 };
 
 export const MaxOverflow: Story = {
   name: 'Max Overflow',
-  render: () => (
-    <VStack gap="md">
-      <HStack gap="lg">
-        <VStack gap="xs" align="center">
-          <Badge count={150} max={99} />
-          <Text variant="caption" color="textTertiary">
-            max=99 → "99+"
-          </Text>
-        </VStack>
-        <VStack gap="xs" align="center">
-          <Badge count={15} max={9} />
-          <Text variant="caption" color="textTertiary">
-            max=9 → "9+"
-          </Text>
-        </VStack>
-        <VStack gap="xs" align="center">
-          <Badge count={999} max={999} />
-          <Text variant="caption" color="textTertiary">
-            max=999
-          </Text>
-        </VStack>
-      </HStack>
-    </VStack>
-  ),
+  render: () => <BadgeMaxOverflow />,
+  parameters: { docs: { source: { code: maxOverflowSource } } },
 };
 
 export const OnIconButton: Story = {
   name: 'On Icon Button',
-  render: () => (
-    <HStack gap="xl">
-      <View style={{ position: 'relative' }}>
-        <IconButton
-          icon={<RNText style={{ fontSize: 20 }}>🔔</RNText>}
-          accessibilityLabel="Notifications"
-          onPress={fn()}
-        />
-        <View style={{ position: 'absolute', top: -4, right: -4 }}>
-          <Badge count={3} />
-        </View>
-      </View>
-      <View style={{ position: 'relative' }}>
-        <IconButton
-          icon={<RNText style={{ fontSize: 20 }}>✉️</RNText>}
-          accessibilityLabel="Messages"
-          onPress={fn()}
-        />
-        <View style={{ position: 'absolute', top: -4, right: -4 }}>
-          <Badge count={12} variant="primary" />
-        </View>
-      </View>
-      <View style={{ position: 'relative' }}>
-        <IconButton
-          icon={<RNText style={{ fontSize: 20 }}>⚙️</RNText>}
-          accessibilityLabel="Settings"
-          onPress={fn()}
-        />
-        <View style={{ position: 'absolute', top: -4, right: -4 }}>
-          <Badge />
-        </View>
-      </View>
-    </HStack>
-  ),
+  render: () => <BadgeOnIconButton />,
+  parameters: { docs: { source: { code: onIconButtonSource } } },
 };

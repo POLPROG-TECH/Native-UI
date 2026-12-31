@@ -42,9 +42,8 @@ export interface BannerProps {
 }
 
 /**
- * Title and message as one accessibility element with the alert role. The
- * group stops there on purpose: wrapping the whole banner would hide the
- * action and the close button from VoiceOver.
+ * Only the texts are grouped: a group around the whole banner would hide its
+ * buttons from VoiceOver.
  */
 function BannerText({ title, message }: Pick<BannerProps, 'title' | 'message'>) {
   const theme = useTheme();

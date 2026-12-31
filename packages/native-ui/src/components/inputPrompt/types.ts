@@ -1,3 +1,11 @@
+export const PROMPT_KEYBOARD = {
+  default: 'default',
+  decimalPad: 'decimal-pad',
+  numeric: 'numeric',
+} as const;
+
+export type PromptKeyboard = (typeof PROMPT_KEYBOARD)[keyof typeof PROMPT_KEYBOARD];
+
 export interface InputPromptProps {
   /** Whether the prompt dialog is visible. */
   visible: boolean;
@@ -5,10 +13,10 @@ export interface InputPromptProps {
   title: string;
   /** Optional descriptive message displayed below the title. */
   message?: string;
-  /** Placeholder text for the input field. */
+  /** Placeholder text for the input field. The native iOS prompt cannot show one. */
   placeholder?: string;
   /** Keyboard type forwarded to the underlying `TextInput`. */
-  keyboardType?: 'default' | 'decimal-pad' | 'numeric';
+  keyboardType?: PromptKeyboard;
   /** Label for the submit button. @default labels.confirm */
   submitLabel?: string;
   /** Label for the cancel button. @default labels.cancel */

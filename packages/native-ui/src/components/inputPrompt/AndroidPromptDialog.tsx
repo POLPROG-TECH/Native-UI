@@ -1,18 +1,27 @@
-import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, TextInput } from 'react-native';
+import { useCallback, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Box } from '../../primitives/Box';
 import { HStack } from '../../primitives/Stack';
 import { Text } from '../../primitives/Text';
 import { Heading } from '../../primitives/Heading';
 import { PressableScale } from '../../primitives/PressableScale';
+import { useAdjustOnChange } from '../../hooks/useAdjustOnChange';
+import { useDebouncedPress } from '../../hooks/useDebouncedPress';
 import { useTheme } from '../../theme';
+import type { Spacing } from '../../tokens/spacing';
+import type { TextColorToken } from '../../tokens/textTokens';
+import { KeyboardArea } from '../dialog/KeyboardArea';
+import { NamedModal } from '../dialog/NamedModal';
+import { isWeb } from '../../utils/platform';
+import { useFocusWhenShown } from './useFocusWhenShown';
 import type { IOSAlertPromptOptions } from './useIOSAlertPrompt';
 
 export type AndroidPromptDialogProps = IOSAlertPromptOptions & { placeholder?: string };
 
-/** The typed text; cleared after both submit and cancel so the next open starts empty. */
-function usePromptDraft(onSubmit: (value: string) => void, onCancel: () => void) {
+function usePromptDraft({ visible, onSubmit, onCancel }: AndroidPromptDialogProps) {
   const [value, setValue] = useState('');
+
+  useAdjustOnChange(visible, () => setValue(''));
 
   const handleSubmit = useCallback(() => {
     onSubmit(value);
@@ -27,19 +36,27 @@ function usePromptDraft(onSubmit: (value: string) => void, onCancel: () => void)
   return { value, setValue, handleSubmit, handleCancel };
 }
 
+const ACTION_PADDING: Spacing = 'md';
+
 interface PromptActionProps {
   label: string;
-  color: 'primary' | 'textSecondary';
+  color: TextColorToken;
   onPress: () => void;
 }
 
+/** A second tap while the dialog closes must not submit again, now with an empty draft. */
 function PromptAction({ label, color, onPress }: PromptActionProps) {
   const theme = useTheme();
+  const handlePress = useDebouncedPress(onPress);
 
   return (
     <PressableScale
-      onPress={onPress}
-      style={{ paddingVertical: theme.spacing.sm, paddingHorizontal: theme.spacing.md }}
+      onPress={handlePress}
+      accessibilityRole="button"
+      style={[
+        styles.action,
+        { paddingVertical: theme.spacing.sm, paddingHorizontal: theme.spacing[ACTION_PADDING] },
+      ]}
     >
       <Text variant="label" color={color}>
         {label}
@@ -48,19 +65,7 @@ function PromptAction({ label, color, onPress }: PromptActionProps) {
   );
 }
 
-interface PromptInputProps extends Pick<AndroidPromptDialogProps, 'keyboardType' | 'placeholder'> {
-  value: string;
-  onChangeText: (value: string) => void;
-  accessibilityLabel: string;
-}
-
-function PromptInput({
-  value,
-  onChangeText,
-  keyboardType,
-  placeholder,
-  accessibilityLabel,
-}: PromptInputProps) {
+function PromptInput(props: ComponentPropsWithRef<typeof TextInput>) {
   const theme = useTheme();
 
   return (
@@ -75,13 +80,9 @@ function PromptInput({
         marginBottom: theme.spacing.lg,
         textAlignVertical: 'center',
       }}
-      value={value}
-      onChangeText={onChangeText}
-      keyboardType={keyboardType}
-      placeholder={placeholder}
       placeholderTextColor={theme.colors.textTertiary}
-      autoFocus
-      accessibilityLabel={accessibilityLabel}
+      autoFocus={isWeb()}
+      {...props}
     />
   );
 }
@@ -94,45 +95,84 @@ function PromptHeader({ title, message }: Pick<AndroidPromptDialogProps, 'title'
       <Heading level={3} style={{ marginBottom: theme.spacing['2xs'] }}>
         {title}
       </Heading>
-      {message && (
+      {message ? (
         <Text variant="body" color="textSecondary" style={{ marginBottom: theme.spacing.lg }}>
           {message}
         </Text>
-      )}
+      ) : null}
     </>
   );
 }
 
-/** Android has no native text prompt, so the dialog is built from native-ui primitives. */
-export function AndroidPromptDialog(props: AndroidPromptDialogProps) {
-  const { visible, title, message, cancelLabel, submitLabel } = props;
+function PromptCard({ children }: { children: ReactNode }) {
   const theme = useTheme();
-  const draft = usePromptDraft(props.onSubmit, props.onCancel);
-  const backdrop = { padding: theme.spacing['3xl'], backgroundColor: theme.colors.overlay };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={draft.handleCancel}>
-      <KeyboardAvoidingView style={[styles.backdrop, backdrop]}>
-        <Box bg="surface" radius="lg" p="xl" style={styles.card}>
-          <PromptHeader title={title} message={message} />
-          <PromptInput
-            value={draft.value}
-            onChangeText={draft.setValue}
-            keyboardType={props.keyboardType}
-            placeholder={props.placeholder}
-            accessibilityLabel={message ?? title}
-          />
-          <HStack justify="flex-end" gap="lg">
-            <PromptAction label={cancelLabel} color="textSecondary" onPress={draft.handleCancel} />
-            <PromptAction label={submitLabel} color="primary" onPress={draft.handleSubmit} />
-          </HStack>
+    <KeyboardArea style={[styles.area, { backgroundColor: theme.colors.overlay }]}>
+      <View style={[styles.backdrop, { padding: theme.spacing['3xl'] }]}>
+        <Box bg="surface" radius="lg" style={styles.card}>
+          <ScrollView
+            alwaysBounceVertical={false}
+            keyboardShouldPersistTaps="always"
+            contentContainerStyle={{ padding: theme.spacing.xl }}
+          >
+            {children}
+          </ScrollView>
         </Box>
-      </KeyboardAvoidingView>
-    </Modal>
+      </View>
+    </KeyboardArea>
+  );
+}
+
+/**
+ * The row starts one padding earlier, because the empty space before the first
+ * label is no reason to wrap.
+ */
+function PromptActions({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+
+  return (
+    <HStack
+      justify="flex-end"
+      gap="lg"
+      wrap
+      style={{ marginStart: -theme.spacing[ACTION_PADDING] }}
+    >
+      {children}
+    </HStack>
+  );
+}
+
+export function AndroidPromptDialog(props: AndroidPromptDialogProps) {
+  const { visible, title, message, cancelLabel, submitLabel } = props;
+  const { value, setValue, handleSubmit, handleCancel } = usePromptDraft(props);
+  const { inputRef, handleShow } = useFocusWhenShown();
+
+  return (
+    <NamedModal name={title} visible={visible} fade onShow={handleShow} onClose={handleCancel}>
+      <PromptCard>
+        <PromptHeader title={title} message={message} />
+        <PromptInput
+          ref={inputRef}
+          value={value}
+          onChangeText={setValue}
+          keyboardType={props.keyboardType}
+          placeholder={props.placeholder}
+          accessibilityLabel={message ?? title}
+        />
+        <PromptActions>
+          <PromptAction label={cancelLabel} color="textSecondary" onPress={handleCancel} />
+          <PromptAction label={submitLabel} color="primary" onPress={handleSubmit} />
+        </PromptActions>
+      </PromptCard>
+    </NamedModal>
   );
 }
 
 const styles = StyleSheet.create({
+  area: {
+    flex: 1,
+  },
   backdrop: {
     flex: 1,
     justifyContent: 'center',
@@ -140,5 +180,10 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
+    maxHeight: '100%',
+    overflow: 'hidden',
+  },
+  action: {
+    maxWidth: '100%',
   },
 });

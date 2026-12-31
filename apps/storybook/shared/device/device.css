@@ -1,9 +1,3 @@
-/*
- * Device hardware shared by the Introduction hero and the story "Device
- * frame" global. Geometry comes from custom properties (DeviceFrame sets
- * radius/band/bezel per profile; the caller sizes --device-width/height),
- * and buttons are placed in percentages so any size keeps proportions.
- */
 .nui-device {
   --device-width: 300px;
   --device-height: 624px;
@@ -37,13 +31,11 @@
     0 60px 90px -36px var(--device-glow);
 }
 
-/* Pixel: matte "obsidian" aluminium instead of brushed titanium. */
 .nui-device[data-device='pixel'] {
   --device-finish: linear-gradient(90deg, #1c1d21, #3a3c42 6%, #24252a 50%, #3a3c42 94%, #1c1d21);
   --device-button: linear-gradient(90deg, #2a2b30, #6b6d74 55%, #2f3035);
 }
 
-/* Antenna breaks: four short dark slots across the band. */
 .nui-device::before {
   content: '';
   position: absolute;
@@ -97,7 +89,6 @@
   height: 14%;
 }
 
-/* Pixel keeps power and volume together on the right edge. */
 .nui-device[data-device='pixel'] .nui-device-button.is-volume-up {
   left: auto;
   right: -2.5px;
@@ -110,7 +101,6 @@
   height: 8%;
 }
 
-/* iPad: top button lies along the top edge. */
 .nui-device-button.is-top {
   top: -2.5px;
   right: 14%;
@@ -154,10 +144,6 @@
   background: #000;
 }
 
-/*
- * Content lays out at the profile's logical width and is scaled to the
- * drawn screen; useScreenScale keeps the factor in sync.
- */
 .nui-device-scaler {
   position: absolute;
   top: 0;
@@ -168,7 +154,6 @@
   transform-origin: 0 0;
 }
 
-/* Glass sheen across the display, light coming from the top left. */
 .nui-device-glare {
   position: absolute;
   inset: 0;
@@ -182,7 +167,6 @@
   );
 }
 
-/* Neutral grey reads on both light and dark content. */
 .nui-device-home {
   position: absolute;
   z-index: 3;

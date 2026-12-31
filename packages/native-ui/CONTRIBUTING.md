@@ -23,17 +23,9 @@ npm run build-storybook     # static build
 
 ## Proposing a component
 
-Every new component or primitive starts with an RFC:
-
-1. Copy `docs/RFC_TEMPLATE.md` to `docs/rfcs/YYYY-MM-DD-component-name.md`.
-2. Fill in every section, above all **Motivation** (which apps need it) and
-   **API Proposal**.
-3. Open a PR with the RFC and ask at least two consumer-app maintainers to
-   review it. Implementation starts once it is merged, and the implementation
-   PR links the RFC.
-
-Rule of thumb: a component only one app uses belongs in that app. Once two or
-more apps need it, it belongs here.
+A component only one app uses belongs in that app. Once two or more apps need
+it, it belongs here. Open an issue before you write code: name the apps and show
+a short usage example.
 
 ## Adding a new component
 
@@ -50,7 +42,8 @@ Every new component must ship with these artifacts in the same PR:
 2. **Exports** - add to `src/components/index.ts` **and** `src/index.ts`
    (value + type export).
 3. **Story** - `stories/components/<Name>.stories.tsx` with at least:
-   `Default`, `Variants`, and `Disabled` or a realistic edge case.
+   `Playground`, `Variants`, and `Disabled` or a realistic edge case.
+   `npm run stories:generate` writes a first version.
 4. **Unit tests** - `__tests__/components/<Name>.test.tsx` covering
    rendering, interactions, and accessibility roles.
    Add a test under `__tests__/native/` when the behavior depends on real
@@ -67,8 +60,19 @@ Every new component must ship with these artifacts in the same PR:
   file in `src/tokens/components/` and registers it in
   `src/tokens/components/index.ts`.
 - **Named vocabulary.** A closed set of values (variants, placements) is one
-  `as const` object with its type derived from it; component code never
-  compares against a bare string.
+  `as const` object with its type derived from it, next to the types of the
+  component. Code compares with the constant, never with a bare string
+  (`house/named-vocabulary`):
+
+  ```ts
+  export const CARD_SIZE = { sm: 'sm', md: 'md', lg: 'lg' } as const;
+  export type CardSize = (typeof CARD_SIZE)[keyof typeof CARD_SIZE];
+  ```
+
+  Values that are only the keys of a lookup table take their type from the
+  table (`keyof typeof TABLE`). The constant stays internal unless apps need
+  to list the values.
+
 - **`style` escape hatch.** The root element accepts `style?: StyleProp<ViewStyle>`
   and forwards `testID`.
 - **JSDoc with `@example`** on every exported component, and an exported
@@ -77,8 +81,18 @@ Every new component must ship with these artifacts in the same PR:
   and large text with high contrast.
 - **Both platforms.** Use `Platform.select()` for per-OS behavior and say why
   in a comment.
-- **Small functions.** ESLint caps functions in `src/` at 30 lines; extract a
-  hook, a subcomponent or a style builder into `src/components/<name>/`.
+- **Small functions.** ESLint caps functions in `src/` at 30 lines and three
+  parameters; extract a hook, a subcomponent or a style builder into
+  `src/components/<name>/`, and pass values that belong together as one object.
+- **Nothing leaks into the tree.** `{count && <Badge />}` renders the `0`, and a
+  bare number stops a React Native app. Compare first, or write
+  `label ? <Label text={label} /> : null`.
+- **Pure renders.** No clock, random number or ref is read while rendering, and
+  no effect copies a prop into state. Use a `useState` initializer, a store
+  with `useSyncExternalStore`, or `useAdjustOnChange` for state that must follow
+  a prop. Shared values of Reanimated go through `get()` and `set()`.
+- **Newest props in late handlers.** Gestures and timers read callbacks through
+  `useLatestRef`. A ref written in `useEffect` is one touch too late.
 
 ## Adding tokens
 
@@ -96,9 +110,21 @@ A new global token category also needs the `Theme` type in
 ## Adding a primitive
 
 Primitives (`Box`, `Text`, `VStack`, ...) shape every component above them, so
-a new one is rare and always goes through an RFC. It accepts token shorthand
-props (`p`, `m`, `gap`, `bg`, `radius`) and a `style` escape hatch, is exported
-from `src/primitives/index.ts`, and ships a story and tests like a component.
+a new one is rare. It accepts token shorthand props (`p`, `m`, `gap`, `bg`,
+`radius`) and a `style` escape hatch, is exported from
+`src/primitives/index.ts`, and ships a story and tests like a component.
+
+## Adding a module
+
+A module (`src/modules/<name>`) is an optional feature that most apps can do
+without, such as `forms`. It is imported from `@polprog/native-ui/<name>` and
+never exported from `src/index.ts`. Anything a component needs is not a module.
+
+1. Add the entry to `scripts/shared/exportsBuilder.mjs`, then run
+   `npm run exports:sync`.
+2. Add it to `tsup.config.ts`, `scripts/api-report.mjs` and `.size-limit.json`.
+3. Put its story in `stories/modules/` and its tests in
+   `__tests__/modules/<name>/`.
 
 ## Test projects
 
@@ -154,7 +180,9 @@ Helpers:
 ## Public API changes
 
 `api/native-ui.api.md` lists every export of the package with its type. CI
-fails (`npm run api:check`) when the source no longer matches it. After an
+fails (`npm run api:check`) when the source no longer matches it. A union that
+the package does not export by name is written out, because a new member would
+otherwise go unnoticed. After an
 intended API change, run `npm run api:report`, commit the updated report and
 pick the changeset level from the diff: removed or narrowed names are `major`,
 added names or widened types are `minor`.
@@ -194,7 +222,8 @@ describe('Button', () => {
 ## Tooling scripts and package checks
 
 - `npm run test:scripts` runs the `node:test` suites of the scripts in
-  `scripts/` (exports map, peer ranges).
+  `scripts/` (exports map, peer ranges). At the root of the repository it also
+  tests the ESLint rules in `eslint/`.
 - `npm run verify-tarball` (after `npm run build`) checks that every target of
   the `exports` map is in the tarball and that every subpath serves sources to
   Metro, so an app can never load two copies of the theme context.

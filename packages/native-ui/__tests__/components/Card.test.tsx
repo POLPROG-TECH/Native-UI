@@ -1,89 +1,65 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { Text } from 'react-native';
-import { Card } from '../../src/components/Card';
-import { renderWithTheme } from '../test-utils';
+import { Card, type CardProps } from '../../src/components/Card';
+import { CARD_SIZE } from '../../src/components/card/types';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+function renderCard(props: Partial<CardProps> = {}) {
+  renderWithTheme(
+    <Card testID="card" {...props}>
+      <Text>BODY</Text>
+    </Card>,
+  );
+
+  return screen.getByTestId('card');
+}
 
 describe('Card', () => {
-  describe('GIVEN the Card export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Card;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN a Card wrapping a text child', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the child content is present in the document', () => {
-        renderWithTheme(
-          <Card>
-            <Text>Hello card</Text>
-          </Card>,
-        );
+      it('THEN the child lies on a bordered surface', () => {
+        const { colors, components } = captureTheme();
 
-        expect(screen.getByText('Hello card')).toBeInTheDocument();
+        const card = renderCard();
+
+        expect(card).toHaveTextContent('BODY');
+        expect(card).toHaveStyle({
+          backgroundColor: colors.surface,
+          borderColor: colors.borderLight,
+        });
+        expect(card.style.borderWidth).toBe(px(components.card.borderWidth));
       });
     });
   });
 
   describe('GIVEN a Card with renderHeader and renderFooter render props', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN header, body, and footer are all present', () => {
-        renderWithTheme(
-          <Card renderHeader={() => <Text>HEADER</Text>} renderFooter={() => <Text>FOOTER</Text>}>
-            <Text>BODY</Text>
-          </Card>,
-        );
+      it('THEN the body stands between the header and the footer', () => {
+        const card = renderCard({
+          renderHeader: () => <Text>HEADER</Text>,
+          renderFooter: () => <Text>FOOTER</Text>,
+        });
 
-        expect(screen.getByText('HEADER')).toBeInTheDocument();
-        expect(screen.getByText('BODY')).toBeInTheDocument();
-        expect(screen.getByText('FOOTER')).toBeInTheDocument();
+        expect(card).toHaveTextContent('HEADERBODYFOOTER');
       });
     });
   });
 
-  describe('GIVEN the full list of Card sizes', () => {
-    describe('WHEN each size is rendered with a matching body', () => {
-      it('THEN every size renders its body without crashing', () => {
-        const sizes = ['compact', 'regular', 'spacious'] as const;
+  describe('GIVEN each Card size', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(Object.values(CARD_SIZE))('THEN it has the density of its tokens (%s)', (size) => {
+        const { padding, radius } = captureTheme().components.card[size];
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(
-              <Card size={size}>
-                <Text>{`size-${size}`}</Text>
-              </Card>,
-            );
-            expect(screen.getByText(`size-${size}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
+        expect(renderCard({ size })).toHaveStyle({
+          padding: px(padding),
+          borderRadius: px(radius),
+        });
       });
     });
-  });
 
-  describe('GIVEN the full list of Card elevations', () => {
-    describe('WHEN each elevation is rendered with a matching body', () => {
-      it('THEN every elevation renders its body without crashing', () => {
-        const elevations = ['xs', 'sm', 'md', 'lg'] as const;
-
-        const renderAll = () => {
-          elevations.forEach((el) => {
-            const { unmount } = renderWithTheme(
-              <Card elevation={el}>
-                <Text>{`el-${el}`}</Text>
-              </Card>,
-            );
-            expect(screen.getByText(`el-${el}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
+    describe('WHEN `padded` is false', () => {
+      it('THEN the content reaches the edges of the card', () => {
+        expect(renderCard({ padded: false }).style.padding).toBe('');
       });
     });
   });
@@ -92,29 +68,11 @@ describe('Card', () => {
     describe('WHEN the card surface is clicked', () => {
       it('THEN the onPress callback is invoked exactly once', () => {
         const onPress = jest.fn();
-        renderWithTheme(
-          <Card onPress={onPress}>
-            <Text>Tap me</Text>
-          </Card>,
-        );
+        renderCard({ onPress });
 
         fireEvent.click(screen.getByRole('button'));
 
         expect(onPress).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('GIVEN a Card configured with padded={false}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the child content is still present', () => {
-        renderWithTheme(
-          <Card padded={false}>
-            <Text>No pad</Text>
-          </Card>,
-        );
-
-        expect(screen.getByText('No pad')).toBeInTheDocument();
       });
     });
   });

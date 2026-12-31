@@ -32,8 +32,10 @@ that the code can change.
 └─────────────────────────────────────────────────────┘
 ```
 
-Each layer imports only from the layers below it. `npm run check:cycles`
-fails CI on a circular import.
+Each layer imports only from the layers below it. The full order, lowest
+first, is utils, tokens, theme, hooks, primitives, components, modules. ESLint
+reports an import that points upward (`house/layer-borders`), and
+`npm run check:cycles` fails CI on a circular import.
 
 - **Tokens** (`src/tokens`): plain values and the functions that derive them
   (contrast-safe text colors, type scales). No React.
@@ -47,8 +49,37 @@ fails CI on a circular import.
   `theme.components.<name>`. They use primitives where that helps and React
   Native host views directly where they need full control (pressables, text
   inputs, animated views).
-- **Hooks and utils** (`src/hooks`, `src/utils`): cross-component behavior
-  such as the keyboard focus ring, haptics and the accessibility prop helpers.
+- **Modules** (`src/modules`): optional features built from the other layers.
+  Each has an entry point of its own and is not part of the root entry. Nothing
+  in the library imports it, so apps that do not need it never load it. Code
+  that belongs in the root entry does not go here.
+  - `forms` (`@polprog/native-ui/forms`): `useForm` and the bindings for the
+    controls. Zod and React Hook Form connect through structural types and are
+    not dependencies.
+- **Hooks and utils** (`src/hooks`, `src/utils`): behavior that several
+  components share, such as the keyboard focus ring, haptics and the
+  accessibility prop helpers. A hook that one component or one family needs
+  lives in the folder of that component.
+
+### State outside React
+
+A render only computes: it reads no clock, no random number and no ref, so
+React may repeat or drop it and the React Compiler may cache it. ESLint checks
+this with every rule of `eslint-plugin-react-hooks`. What has to outlive a
+render without causing one sits in a small class with one instance per
+component, created by `useState`:
+
+- `FormStore`, `ToastStore` and `CountdownClock` are stores that components
+  read through `useSyncExternalStore`.
+- `SliderDrag` and `TabRowScroller` hold what a gesture knows between two
+  events, and `Timer` holds one delayed call.
+
+The classes know nothing about hooks, so their rules can be tested alone.
+
+Gestures, timers and dialogs of the system outlive the render that started them
+and still have to use the newest props. A layout effect hands those over, through
+`configure` or `useLatestRef`: a touch can arrive after a commit and before its
+passive effects.
 
 ---
 
@@ -108,11 +139,13 @@ override in `config.semanticTokens`, not an edit in every screen.
 
 - Every pressable has a role, an accessible name and its state.
 - Role and state go through `accessibilityStateProps(role, state)`. iOS and
-  Android read `accessibilityState`; React Native Web ignores it, so on web
-  the helper also writes the ARIA attributes that are valid for the role
-  (`aria-selected` for tabs, `aria-checked` for radios, checkboxes and
-  switches, `aria-pressed` for toggle buttons). Range values go through
-  `accessibilityValueProps` in the same way.
+  Android read `accessibilityState`; in a browser the helper writes the ARIA
+  attributes that are valid for the role instead (`aria-selected` for tabs,
+  `aria-checked` for radios, checkboxes and switches, `aria-pressed` for
+  toggle buttons). React Native Web copies the native state without looking at
+  the role. Range values go through `accessibilityValueProps` in the same way.
+- Every story is scanned with all axe rules, including the target size of
+  WCAG 2.2. Only `region` is off, because a story is not a whole page.
 - Text colors are derived, not picked: `primaryText`, `errorText` and the
   `on*` colors are computed to meet `minTextContrast` on their background.
 - Strings the library renders come from `labels`, never from literals.
@@ -131,7 +164,9 @@ src/
 │                       components/ (per-component tokens)
 ├── primitives/         Box, Stack, Text, ... plus a folder per complex primitive
 ├── components/         <Name>.tsx plus <name>/ for hooks, parts and styles
-├── hooks/              useFocusRing, useKeyboardLift, useTextField, ...
+├── modules/            optional features with an entry point of their own
+│   └── forms/          useForm, form context, control bindings, adapters
+├── hooks/              useFocusRing, useKeyboardLift, useLatestRef, ...
 └── utils/              haptics, number parsing, accessibility prop helpers
 ```
 
@@ -158,7 +193,8 @@ be imported. `npm run exports:sync` generates the map and
 | `dom` Jest project                       | Logic, styles and tokens on a hand-written React Native mock; coverage       |
 | `native` Jest project                    | Roles, names, state and press handling on the real React Native renderer     |
 | Storybook stories as Vitest tests        | Every story renders, plays and passes axe in light, dark, RTL and large text |
-| `npm run test:scripts`                   | The tooling scripts (exports map, peer ranges, docs stats)                   |
+| `npm run test:scripts`                   | The tooling scripts and the house rules of ESLint                            |
+| `npm run lint`                           | House style, layer borders, the Rules of React and the strictest type checks |
 | `api:check`, `exports:check`             | Public API and exports map changes are reviewed diffs                        |
 | `verify-tarball`, `package:lint`, `size` | The published package: files, types for ESM and CJS, bundle budgets          |
 | `peers:min` then `typecheck`             | The library compiles against the lowest peer versions it declares            |

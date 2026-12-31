@@ -1,0 +1,35 @@
+/* Colors and fonts shared by the component pages and the guides. */
+:root {
+  --docs-ink: #0f172a;
+  --docs-body: #475569;
+  --docs-muted: #64748b;
+  --docs-border: #e2e8f0;
+  --docs-surface: #f8fafc;
+  --docs-card: #ffffff;
+  --docs-accent: #4f46e5;
+  --docs-do: #047857;
+  --docs-do-bg: #ecfdf5;
+  --docs-dont: #dc2626;
+  --docs-dont-bg: #fef2f2;
+  --docs-info: #1d4ed8;
+  --docs-info-bg: #eff6ff;
+  --docs-scale: linear-gradient(135deg, #4f46e5, #7c3aed);
+  --docs-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --docs-mono: ui-monospace, 'SF Mono', Menlo, 'JetBrains Mono', Consolas, monospace;
+}
+
+:root[data-nui-scheme='dark'] {
+  --docs-ink: #f8fafc;
+  --docs-body: #cbd5e1;
+  --docs-muted: #94a3b8;
+  --docs-border: #26304a;
+  --docs-surface: #131a2e;
+  --docs-card: #131a2e;
+  --docs-accent: #a5b4fc;
+  --docs-do: #34d399;
+  --docs-do-bg: rgba(16, 185, 129, 0.12);
+  --docs-dont: #f87171;
+  --docs-dont-bg: rgba(239, 68, 68, 0.12);
+  --docs-info: #93c5fd;
+  --docs-info-bg: rgba(59, 130, 246, 0.14);
+}

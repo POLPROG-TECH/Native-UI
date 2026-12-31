@@ -31,7 +31,6 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'chi
 
 type PressableRef = React.ComponentRef<typeof Pressable>;
 
-/** Explicit type keeps the emitted declaration portable across React Native versions. */
 type PressableScaleType = React.ForwardRefExoticComponent<
   PressableScaleProps & React.RefAttributes<PressableRef>
 >;
@@ -53,7 +52,6 @@ export interface UsePressableScaleOptions {
 
 interface PressScaleConfig {
   scaleTo: number;
-  /** True when the scale animation must be skipped for reduced motion. */
   reduceMotion: boolean;
   damping: number;
   stiffness: number;
@@ -87,11 +85,11 @@ export function usePressableScale(
   const { scaleTo, reduceMotion, damping, stiffness } = usePressScaleConfig(scaleToProp, options);
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle<ViewStyle>(() =>
-    reduceMotion ? {} : { transform: [{ scale: scale.value }] },
+    reduceMotion ? {} : { transform: [{ scale: scale.get() }] },
   );
   const springTo = (target: number) => {
     if (!reduceMotion) {
-      scale.value = withSpring(target, { damping, stiffness });
+      scale.set(withSpring(target, { damping, stiffness }));
     }
   };
 
@@ -103,7 +101,6 @@ export function usePressableScale(
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/** Runs the scale handler first, then the consumer's own press callback. */
 function chainPressHandler(
   scaleHandler: () => void,
   consumerHandler: ((event: GestureResponderEvent) => void) | null | undefined,

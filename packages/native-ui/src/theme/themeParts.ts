@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { typedKeys } from '../utils/typedKeys';
 import { useColorScheme } from 'react-native';
 import { resolveColorScheme, type ColorScheme } from '../tokens/colors';
+import { FONT_COLOR } from '../tokens/palettes/types';
 import {
-  buildTypography,
-  compactTypography,
   FONT_SCALE,
+  FONT_SIZE,
+  scaleBuilderFor,
   type Typography,
   type TypographyDensity,
 } from '../tokens/typography';
@@ -18,7 +19,9 @@ import {
   type SemanticTokens,
 } from '../tokens/semantic';
 import { resolveComponentTokens, type ComponentTokens } from '../tokens/components';
-import { resolveLabels, type NativeUILabels } from './labels';
+import { fitLetterSpacing } from '../tokens/typeScales/joinedLetters';
+import { COLOR_MODE, isDarkMode } from './colorMode';
+import { DEFAULT_LOCALE, resolveLabels, type NativeUILabels } from './labels';
 import { useJsonStable } from './useJsonStable';
 import { useShallowStable } from './useShallowStable';
 import type { ThemeVariant } from './variants';
@@ -26,35 +29,18 @@ import type { NativeUIConfig } from './types';
 
 type TypographyResolver = (families: FontFamilies) => Typography;
 
-/** Maps `config.typography` to either a builder or a ready scale. */
 function typographyResolverFor(
   override: NativeUIConfig['typography'],
   density: TypographyDensity,
 ): TypographyResolver | Typography {
-  if (override == null) {
-    return density === 'compact' ? compactTypography : buildTypography;
-  }
-
-  if (typeof override === 'function') {
-    return override;
-  }
-
-  if (override === 'compact') {
-    return compactTypography;
-  }
-
-  if (override === 'regular') {
-    return buildTypography;
+  if (override == null || typeof override === 'string') {
+    return scaleBuilderFor(override ?? density);
   }
 
   return override;
 }
 
-/**
- * Applies the `fontSize` accessibility tier to every variant, so components
- * that read `theme.typography.<variant>` directly scale too, not only `<Text>`.
- */
-export function scaleTypography(base: Typography, fontScale: number): Typography {
+function scaleTypography(base: Typography, fontScale: number): Typography {
   if (!fontScale) {
     return base;
   }
@@ -92,10 +78,8 @@ export interface ScaleParts {
 }
 
 export function useColorParts(config: NativeUIConfig, variant: ThemeVariant): ColorParts {
-  const systemScheme = useColorScheme();
-  const mode = config.colorMode ?? 'system';
-  const isDark = mode === 'system' ? systemScheme === 'dark' : mode === 'dark';
-  const { preset, fontColor = 'default', highContrast = false } = config;
+  const isDark = isDarkMode(config.colorMode ?? COLOR_MODE.system, useColorScheme());
+  const { preset, fontColor = FONT_COLOR.default, highContrast = false } = config;
   const { customAccent = null, minTextContrast } = config;
 
   const colors = useMemo(
@@ -118,9 +102,10 @@ export function useColorParts(config: NativeUIConfig, variant: ThemeVariant): Co
 }
 
 export function useTypographyParts(config: NativeUIConfig, variant: ThemeVariant): TypographyParts {
-  const fontScale = FONT_SCALE[config.fontSize ?? 'default'];
+  const fontScale = FONT_SCALE[config.fontSize ?? FONT_SIZE.default];
   const familyOverrides = useJsonStable(config.fontFamilies);
   const typographyOverride = config.typography;
+  const locale = config.locale ?? DEFAULT_LOCALE;
 
   const fontFamilies = useMemo<FontFamilies>(
     () => ({ ...variant.fontFamilies, ...familyOverrides }),
@@ -131,8 +116,8 @@ export function useTypographyParts(config: NativeUIConfig, variant: ThemeVariant
     const resolver = typographyResolverFor(typographyOverride, variant.typographyDensity);
     const base = typeof resolver === 'function' ? resolver(fontFamilies) : resolver;
 
-    return scaleTypography(base, fontScale);
-  }, [fontFamilies, typographyOverride, fontScale, variant]);
+    return scaleTypography(fitLetterSpacing(base, locale), fontScale);
+  }, [fontFamilies, typographyOverride, fontScale, variant, locale]);
 
   return useMemo(
     () => ({ typography, fontFamilies, fontScale }),
@@ -178,7 +163,6 @@ export function useSemanticTokens(overrides: NativeUIConfig['semanticTokens']): 
   );
 }
 
-/** Labels may hold functions (`stepOf`), which JSON hashing would drop. */
 export function useLabelParts(overrides: NativeUIConfig['labels']): NativeUILabels {
   const stable = useShallowStable(overrides);
 

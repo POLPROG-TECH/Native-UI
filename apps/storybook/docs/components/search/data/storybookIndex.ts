@@ -1,16 +1,13 @@
+import { isRecord } from '../../../../shared/isRecord';
+import { VIEW_MODE } from '../../../../shared/viewMode';
 import { COMPONENT_SECTIONS, STORYBOOK_URLS } from '../searchConfig';
 import type { ComponentDoc, StorybookDocsIndex } from '../searchTypes';
 
-/** The fields of a Storybook `index.json` entry this page relies on. */
 interface IndexEntry {
   id: string;
   title: string;
   type: string;
   importPath: string;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isIndexEntry(value: unknown): value is IndexEntry {
@@ -23,7 +20,6 @@ function isIndexEntry(value: unknown): value is IndexEntry {
   );
 }
 
-/** A docs entry under one of the component sections, or null for any other page. */
 function toComponentDoc(entry: IndexEntry): ComponentDoc | null {
   const segments = entry.title.split('/');
   const section = segments[0] ?? '';
@@ -36,8 +32,7 @@ function toComponentDoc(entry: IndexEntry): ComponentDoc | null {
   return { id: entry.id, name, section, importPath: entry.importPath };
 }
 
-/** One component per name, sorted, so a title with two docs entries is listed once. */
-function uniqueComponents(entries: readonly IndexEntry[]): ComponentDoc[] {
+function uniqueComponents(entries: ReadonlyArray<IndexEntry>): ComponentDoc[] {
   const byTitle = new Map<string, ComponentDoc>();
 
   entries.forEach((entry) => {
@@ -51,11 +46,6 @@ function uniqueComponents(entries: readonly IndexEntry[]): ComponentDoc[] {
   return [...byTitle.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/**
- * Reads the docs pages out of a Storybook `index.json` payload. Entries
- * without the expected fields are skipped; a payload without `entries`
- * yields null.
- */
 export function parseStorybookIndex(payload: unknown): StorybookDocsIndex | null {
   if (!isRecord(payload) || !isRecord(payload.entries)) {
     return null;
@@ -63,7 +53,7 @@ export function parseStorybookIndex(payload: unknown): StorybookDocsIndex | null
 
   const docsEntries = Object.values(payload.entries)
     .filter(isIndexEntry)
-    .filter((entry) => entry.type === 'docs');
+    .filter((entry) => entry.type === VIEW_MODE.docs);
   const docsIdByTitle = new Map<string, string>();
 
   docsEntries.forEach((entry) => {
@@ -75,7 +65,6 @@ export function parseStorybookIndex(payload: unknown): StorybookDocsIndex | null
   return { components: uniqueComponents(docsEntries), docsIdByTitle };
 }
 
-/** Fetches and validates the index of the Storybook this page is served from. */
 export async function loadStorybookIndex(signal: AbortSignal): Promise<StorybookDocsIndex> {
   const response = await fetch(new URL(STORYBOOK_URLS.index, window.location.href), { signal });
 

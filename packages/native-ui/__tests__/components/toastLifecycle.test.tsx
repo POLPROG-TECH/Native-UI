@@ -12,7 +12,10 @@ describe('resolveDismissDelay', () => {
       it('THEN the default duration is used', () => {
         const tokens = readToastTokens();
 
-        const delay = resolveDismissDelay({ id: 1, message: 'Saved' }, 2500, tokens, false);
+        const delay = resolveDismissDelay(
+          { id: 1, message: 'Saved' },
+          { defaultDuration: 2500, tokens, isScreenReaderEnabled: false },
+        );
 
         expect(delay).toBe(2500);
       });
@@ -26,9 +29,7 @@ describe('resolveDismissDelay', () => {
 
         const delay = resolveDismissDelay(
           { id: 1, message: 'Hi', duration: 0 },
-          2500,
-          tokens,
-          false,
+          { defaultDuration: 2500, tokens, isScreenReaderEnabled: false },
         );
 
         expect(delay).toBeNull();
@@ -43,9 +44,7 @@ describe('resolveDismissDelay', () => {
 
         const delay = resolveDismissDelay(
           { id: 1, message: 'Hi', duration: 1000 },
-          2500,
-          tokens,
-          true,
+          { defaultDuration: 2500, tokens, isScreenReaderEnabled: true },
         );
 
         expect(delay).toBe(3000);
@@ -59,7 +58,13 @@ describe('resolveDismissDelay', () => {
         const tokens = readToastTokens({ stickyActionsWithScreenReader: true });
         const toast = { id: 1, message: 'Deleted', actionLabel: 'Undo', duration: 1000 };
 
-        expect(resolveDismissDelay(toast, 2500, tokens, true)).toBeNull();
+        expect(
+          resolveDismissDelay(toast, {
+            defaultDuration: 2500,
+            tokens,
+            isScreenReaderEnabled: true,
+          }),
+        ).toBeNull();
       });
     });
   });

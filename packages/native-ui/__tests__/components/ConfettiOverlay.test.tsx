@@ -1,6 +1,19 @@
-import { act } from '@testing-library/react';
-import { ConfettiOverlay } from '../../src/components/ConfettiOverlay';
-import { renderWithTheme } from '../test-utils';
+import { Activity } from 'react';
+import { renderToString } from 'react-dom/server';
+import { act, render } from '@testing-library/react';
+import { ConfettiOverlay, type ConfettiOverlayProps } from '../../src/components/ConfettiOverlay';
+import { NativeUIProvider } from '../../src/theme';
+import { captureTheme, renderWithTheme } from '../test-utils';
+
+const burst = (props: ConfettiOverlayProps) => (
+  <NativeUIProvider config={{ colorMode: 'light' }}>
+    <ConfettiOverlay particleCount={3} duration={1000} {...props} />
+  </NativeUIProvider>
+);
+
+function piecesIn(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(':scope > * > *'));
+}
 
 describe('ConfettiOverlay', () => {
   beforeEach(() => {
@@ -8,16 +21,7 @@ describe('ConfettiOverlay', () => {
   });
   afterEach(() => {
     jest.useRealTimers();
-  });
-
-  describe('GIVEN the ConfettiOverlay export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof ConfettiOverlay;
-
-        expect(actualType).toBe('function');
-      });
-    });
+    jest.restoreAllMocks();
   });
 
   describe('GIVEN a ConfettiOverlay configured with visible={false}', () => {
@@ -31,13 +35,39 @@ describe('ConfettiOverlay', () => {
   });
 
   describe('GIVEN a visible ConfettiOverlay', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the overlay wrapper element is mounted', () => {
+    describe('WHEN it sets no count and no colors', () => {
+      it('THEN the theme decides how many pieces fall and in which colors', () => {
+        const { particleCount, colors } = captureTheme().components.confetti;
+        const { container } = renderWithTheme(<ConfettiOverlay visible />);
+
+        const painted = piecesIn(container).map(({ style }) => style.backgroundColor);
+
+        expect(painted).toHaveLength(particleCount);
+        expect(new Set(painted).size).toBe(colors.length);
+      });
+    });
+
+    describe('WHEN it brings its own count and colors', () => {
+      it('THEN the pieces take the colors in turn', () => {
         const { container } = renderWithTheme(
-          <ConfettiOverlay visible forceAnimation particleCount={5} />,
+          <ConfettiOverlay visible particleCount={3} colors={['#ff0000', '#00ff00']} />,
         );
 
-        expect(container.firstChild).not.toBeNull();
+        const painted = piecesIn(container).map(({ style }) => style.backgroundColor);
+
+        expect(painted).toEqual(['rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(255, 0, 0)']);
+      });
+    });
+
+    describe('WHEN its screen renders again during the burst', () => {
+      it('THEN the pieces keep the size they started with', () => {
+        const { container, rerender } = render(burst({ visible: true }));
+        const sizesOf = () => piecesIn(container).map(({ style }) => style.width);
+        const before = sizesOf();
+
+        rerender(burst({ visible: true }));
+
+        expect(sizesOf()).toEqual(before);
       });
     });
   });
@@ -67,42 +97,184 @@ describe('ConfettiOverlay', () => {
 
   describe('GIVEN a ConfettiOverlay with particleCount=0', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN no error is thrown', () => {
-        const render = () =>
-          renderWithTheme(<ConfettiOverlay visible forceAnimation particleCount={0} />);
+      it('THEN the overlay is there without any piece', () => {
+        const { container } = renderWithTheme(<ConfettiOverlay visible particleCount={0} />);
 
-        expect(render).not.toThrow();
+        expect(container.firstChild).toBeInTheDocument();
+        expect(piecesIn(container)).toEqual([]);
       });
     });
   });
 
-  describe('GIVEN a custom color palette', () => {
-    describe('WHEN the overlay is rendered using that palette', () => {
-      it('THEN no error is thrown', () => {
-        const render = () =>
-          renderWithTheme(
-            <ConfettiOverlay
-              visible
-              forceAnimation
-              particleCount={2}
-              colors={['#ff0000', '#00ff00']}
-            />,
-          );
+  describe('GIVEN an overlay in reduce-motion mode', () => {
+    const config = { reduceAnimations: true };
 
-        expect(render).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a visible overlay without forceAnimation, in reduce-motion mode', () => {
-    describe('WHEN the component is mounted under a reduceAnimations provider', () => {
-      it('THEN no confetti pieces are mounted', () => {
-        const { container } = renderWithTheme(
-          <ConfettiOverlay visible particleCount={4} forceAnimation={false} />,
-          { config: { reduceAnimations: true } },
-        );
+    describe('WHEN it turns visible', () => {
+      it('THEN no pieces are mounted, but completion is reported', () => {
+        const onComplete = jest.fn();
+        const { container } = renderWithTheme(<ConfettiOverlay visible onComplete={onComplete} />, {
+          config,
+        });
 
         expect(container.firstChild).toBeNull();
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN React hides its page and shows it again', () => {
+      it('THEN completion is not reported again', () => {
+        const onComplete = jest.fn();
+        const page = (mode: 'visible' | 'hidden') => (
+          <NativeUIProvider config={{ colorMode: 'light', ...config }}>
+            <Activity mode={mode}>
+              <ConfettiOverlay visible onComplete={onComplete} />
+            </Activity>
+          </NativeUIProvider>
+        );
+        const { rerender } = render(page('visible'));
+
+        rerender(page('hidden'));
+        rerender(page('visible'));
+
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN the animation is forced', () => {
+      it('THEN the pieces fall anyway', () => {
+        const { container } = renderWithTheme(
+          <ConfettiOverlay visible forceAnimation particleCount={4} />,
+          { config },
+        );
+
+        expect(piecesIn(container)).toHaveLength(4);
+      });
+    });
+  });
+
+  describe('GIVEN a page from a server that opens with confetti', () => {
+    describe('WHEN React takes the page over', () => {
+      it('THEN the markup matches and the pieces fall', () => {
+        /* React reports a hydration mismatch only here. */
+        const complaints = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        const container = document.createElement('div');
+        container.innerHTML = renderToString(burst({ visible: true }));
+
+        render(burst({ visible: true }), { container, hydrate: true });
+
+        expect(complaints).not.toHaveBeenCalled();
+        expect(piecesIn(container)).toHaveLength(3);
+      });
+    });
+  });
+
+  describe('GIVEN an overlay with no time to play', () => {
+    describe('WHEN it turns visible', () => {
+      it('THEN nothing is shown and completion is reported at once', () => {
+        const onComplete = jest.fn();
+        const { container } = render(burst({ visible: true, duration: 0, onComplete }));
+
+        expect(container.firstChild).toBeNull();
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN it gets time to play later, while it is still visible', () => {
+      it('THEN no burst starts, because `visible` did not turn on', () => {
+        const { container, rerender } = render(burst({ visible: true, duration: 0 }));
+
+        rerender(burst({ visible: true, duration: 1000 }));
+
+        expect(container.firstChild).toBeNull();
+      });
+    });
+  });
+
+  describe('GIVEN an overlay that is not visible yet', () => {
+    describe('WHEN `visible` turns on', () => {
+      it('THEN the pieces fall for the whole duration', () => {
+        const onComplete = jest.fn();
+        const { container, rerender } = render(burst({ visible: false, onComplete }));
+
+        rerender(burst({ visible: true, onComplete }));
+        act(() => {
+          jest.advanceTimersByTime(999);
+        });
+
+        expect(piecesIn(container)).toHaveLength(3);
+        expect(onComplete).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a burst that is still playing', () => {
+    describe('WHEN the app turns `visible` off before the end', () => {
+      it('THEN the burst finishes, reports completion and leaves the screen', () => {
+        const onComplete = jest.fn();
+        const { container, rerender } = render(burst({ visible: true, onComplete }));
+
+        rerender(burst({ visible: false, onComplete }));
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(container.firstChild).toBeNull();
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN `visible` turns off and on again before the end', () => {
+      it('THEN a new burst takes over and completion is reported once, at its end', () => {
+        const onComplete = jest.fn();
+        const { container, rerender } = render(burst({ visible: true, onComplete }));
+        const [firstPiece] = piecesIn(container);
+
+        act(() => {
+          jest.advanceTimersByTime(600);
+        });
+        rerender(burst({ visible: false, onComplete }));
+        rerender(burst({ visible: true, onComplete }));
+        act(() => {
+          jest.advanceTimersByTime(999);
+        });
+        const callsBeforeTheEnd = onComplete.mock.calls.length;
+
+        expect(firstPiece).not.toBeInTheDocument();
+        expect(callsBeforeTheEnd).toBe(0);
+
+        act(() => {
+          jest.advanceTimersByTime(1);
+        });
+
+        expect(container.firstChild).toBeNull();
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN the app shortens the duration', () => {
+      it('THEN the burst still plays for the time it started with', () => {
+        const { container, rerender } = render(burst({ visible: true }));
+
+        rerender(burst({ visible: true, duration: 0 }));
+        act(() => {
+          jest.advanceTimersByTime(999);
+        });
+
+        expect(piecesIn(container)).toHaveLength(3);
+      });
+    });
+
+    describe('WHEN the screen unmounts', () => {
+      it('THEN completion is not reported to a screen that is gone', () => {
+        const onComplete = jest.fn();
+        const { unmount } = render(burst({ visible: true, onComplete }));
+
+        unmount();
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(onComplete).not.toHaveBeenCalled();
       });
     });
   });

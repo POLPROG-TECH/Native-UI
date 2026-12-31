@@ -1,14 +1,11 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
-import type { CardProps } from './types';
+import { CARD_ELEVATION, CARD_SIZE, type CardProps } from './types';
 
 export type CardStyleOptions = Pick<CardProps, 'size' | 'elevation' | 'padded' | 'style'>;
 
-/** Surface, elevation and density padding for a card, with the caller's style last. */
-export function buildCardStyle(
-  theme: Theme,
-  { size = 'regular', elevation = 'md', padded = true, style }: CardStyleOptions,
-): StyleProp<ViewStyle> {
+export function buildCardStyle(theme: Theme, options: CardStyleOptions): StyleProp<ViewStyle> {
+  const { size = CARD_SIZE.regular, elevation = CARD_ELEVATION.md, padded = true } = options;
   const tokens = theme.components.card;
   const sizeTokens = tokens[size];
 
@@ -21,6 +18,6 @@ export function buildCardStyle(
     },
     theme.elevation[elevation],
     padded ? { padding: sizeTokens.padding } : undefined,
-    style,
+    options.style,
   ];
 }

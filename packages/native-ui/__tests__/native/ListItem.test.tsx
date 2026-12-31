@@ -4,14 +4,14 @@ import { renderWithTheme, screen, userEvent } from './test-utils';
 describe('ListItem (real React Native renderer)', () => {
   describe('GIVEN a pressable row', () => {
     describe('WHEN the user presses it', () => {
-      it('THEN it is a button named by its title and onPress is called', async () => {
+      it('THEN it is a button named by its texts and onPress is called', async () => {
         const onPress = jest.fn();
         const user = userEvent.setup();
         await renderWithTheme(
-          <ListItem title="Profile" subtitle="Name and photo" onPress={onPress} />,
+          <ListItem title="Profile" subtitle="Name and photo" value="80%" onPress={onPress} />,
         );
 
-        await user.press(screen.getByRole('button', { name: 'Profile' }));
+        await user.press(screen.getByRole('button', { name: 'Profile, Name and photo, 80%' }));
 
         expect(onPress).toHaveBeenCalledTimes(1);
       });

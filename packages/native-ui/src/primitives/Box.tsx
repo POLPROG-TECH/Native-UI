@@ -1,10 +1,9 @@
-import React from 'react';
+import type React from 'react';
 import { View, type ViewStyle, type ViewProps, type StyleProp } from 'react-native';
 import { useTheme } from '../theme';
 import type { Spacing, BorderRadius, Elevation } from '../tokens/spacing';
 import { buildSurfaceStyle, takeSurfaceTokens, type ColorToken } from './surfaceTokens';
 
-/** Color key accepted by the `bg` prop; public because the props interface names it. */
 export type { ColorToken } from './surfaceTokens';
 
 export interface BoxProps extends Omit<ViewProps, 'style'> {

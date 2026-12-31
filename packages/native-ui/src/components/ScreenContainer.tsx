@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   View,
   StyleSheet,
@@ -9,6 +9,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 
+const SCREEN_EDGE = { top: 'top', bottom: 'bottom' } as const;
+
+type ScreenEdge = (typeof SCREEN_EDGE)[keyof typeof SCREEN_EDGE];
+
 export interface ScreenContainerProps {
   children: React.ReactNode;
   /** Additional styles applied to the screen container. */
@@ -18,17 +22,34 @@ export interface ScreenContainerProps {
   /** Add default horizontal padding (default: true) */
   padded?: boolean;
   /** Safe area edges to respect */
-  edges?: ('top' | 'bottom')[];
+  edges?: ScreenEdge[];
 }
 
 interface ScreenFrameOptions {
-  edges: readonly ('top' | 'bottom')[];
+  edges: ReadonlyArray<ScreenEdge>;
   padded: boolean;
-  isTablet: boolean;
 }
 
-/** Background, requested safe-area edges, gutters and tablet centering. */
-function useScreenFrameStyle({ edges, padded, isTablet }: ScreenFrameOptions) {
+const CHILD_LAYOUT_PROPS = [
+  'alignContent',
+  'alignItems',
+  'columnGap',
+  'flexDirection',
+  'flexWrap',
+  'gap',
+  'justifyContent',
+  'rowGap',
+] as const satisfies ReadonlyArray<keyof ViewStyle>;
+
+/** On a tablet the children sit in a centered column, so the caller's layout has to apply there. */
+function childLayoutOf(style: StyleProp<ViewStyle>): ViewStyle {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const present = CHILD_LAYOUT_PROPS.filter((prop) => flat[prop] !== undefined);
+
+  return Object.fromEntries(present.map((prop) => [prop, flat[prop]]));
+}
+
+function useScreenFrameStyle({ edges, padded }: ScreenFrameOptions) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { paddingHorizontal } = theme.components.screenContainer;
@@ -36,10 +57,9 @@ function useScreenFrameStyle({ edges, padded, isTablet }: ScreenFrameOptions) {
   return [
     styles.container,
     { backgroundColor: theme.colors.background },
-    edges.includes('top') && { paddingTop: insets.top },
-    edges.includes('bottom') && { paddingBottom: insets.bottom },
+    edges.includes(SCREEN_EDGE.top) && { paddingTop: insets.top },
+    edges.includes(SCREEN_EDGE.bottom) && { paddingBottom: insets.bottom },
     padded && { paddingHorizontal },
-    isTablet && { alignItems: 'center' as const },
   ];
 }
 
@@ -47,6 +67,9 @@ function useScreenFrameStyle({ edges, padded, isTablet }: ScreenFrameOptions) {
  * Full-screen container with safe area insets, background color,
  * and tablet-friendly max-width constraint. Padding and the content width cap
  * come from `theme.components.screenContainer`.
+ *
+ * The children keep their place in the tree on every width, so rotating a phone
+ * or resizing a window never resets what the user typed or scrolled.
  */
 export function ScreenContainer({
   children,
@@ -57,15 +80,12 @@ export function ScreenContainer({
 }: ScreenContainerProps) {
   const { maxContentWidth } = useTheme().components.screenContainer;
   const isTablet = useWindowDimensions().width > maxContentWidth;
-  const frameStyle = useScreenFrameStyle({ edges, padded, isTablet });
+  const frameStyle = useScreenFrameStyle({ edges, padded });
+  const columnStyle = [styles.column, { maxWidth: maxContentWidth }, childLayoutOf(style)];
 
   return (
-    <View style={[...frameStyle, style]} testID={testID}>
-      {isTablet ? (
-        <View style={[styles.content, { maxWidth: maxContentWidth }]}>{children}</View>
-      ) : (
-        children
-      )}
+    <View style={[...frameStyle, style, isTablet && styles.centered]} testID={testID}>
+      <View style={isTablet ? columnStyle : styles.passThrough}>{children}</View>
     </View>
   );
 }
@@ -74,7 +94,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  centered: {
+    alignItems: 'center',
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+  },
+  column: {
+    flex: 1,
     width: '100%',
+  },
+  passThrough: {
+    display: 'contents',
   },
 });

@@ -1,9 +1,3 @@
-/*
- * Style handling for the jsdom react-native mock: `StyleSheet` plus the
- * translation of RN style objects into something jsdom can render and
- * jest-dom can assert on.
- */
-
 const StyleSheet = {
   create: (styles) => styles,
   hairlineWidth: 0.5,
@@ -16,7 +10,6 @@ const StyleSheet = {
   },
 };
 
-/* Like RN's StyleSheet.flatten: nested arrays merge left to right. */
 function flattenDeep(style) {
   if (Array.isArray(style)) {
     return Object.assign({}, ...style.map(flattenDeep));
@@ -25,7 +18,6 @@ function flattenDeep(style) {
   return style && typeof style === 'object' ? { ...style } : {};
 }
 
-/* RN axis shorthands and the CSS longhands they expand to. */
 const AXIS_SHORTHANDS = [
   ['paddingHorizontal', 'paddingLeft', 'paddingRight'],
   ['paddingVertical', 'paddingTop', 'paddingBottom'],
@@ -55,18 +47,10 @@ function transformEntryToCss(entry) {
     .join(' ');
 }
 
-/**
- * Flatten RN array styles and translate RN-specific style props
- * (paddingHorizontal, marginVertical, etc.) to CSS equivalents.
- */
 function flattenAndTranslate(style) {
   const flat = flattenDeep(style);
   expandAxisShorthands(flat);
 
-  /*
-   * RN transform arrays become a CSS transform string, so suites can assert
-   * on it (e.g. "translateY(-240px) rotate(45deg)").
-   */
   if (Array.isArray(flat.transform)) {
     flat.transform = flat.transform.map(transformEntryToCss).join(' ');
   }

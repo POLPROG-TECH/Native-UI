@@ -14,7 +14,6 @@ import type { ThemePreset } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
 import { borderRadius, elevation } from '../../src/tokens/spacing';
 
-/** Run a block with `__DEV__` forced on (the suite defaults it to false). */
 function withDev(run: (warn: jest.SpyInstance) => void): void {
   const g = globalThis as typeof globalThis & { __DEV__: boolean };
   const prev = g.__DEV__;
@@ -45,11 +44,6 @@ const AURORA_PRESETS: ThemePreset[] = [
   'amoled',
 ];
 
-/*
- * Every (preset x mode x contrast) combination as one flat list, so the
- * backward-compatibility check reads as a single-level it.each instead of a
- * triple-nested loop with the assertion buried three levels deep.
- */
 const AURORA_COLOR_MATRIX = AURORA_PRESETS.flatMap((preset) =>
   ([false, true] as const).flatMap((isDark) =>
     ([false, true] as const).map((highContrast) => ({ preset, isDark, highContrast })),
@@ -199,7 +193,6 @@ describe('bloom color palette', () => {
         expect(light.primary).toBe('#EADCFF');
         expect(light.textInverse).toBe('#0C0C0F');
 
-        /* AND a dark custom accent yields light on-accent text */
         const dark = resolveColorScheme(
           { ...base, isDark: true, preset: 'violet', customAccent: '#3B0A75' },
           bloomColorPalette,
@@ -221,6 +214,37 @@ describe('bloom color palette', () => {
           expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown preset "midnight"'));
           expect(scheme.primary).toBe('#7658f3');
         });
+      });
+    });
+  });
+
+  describe('GIVEN a custom accent that is not a hex color', () => {
+    describe('WHEN the scheme is resolved', () => {
+      it('THEN it warns and keeps the accent of the preset', () => {
+        withDev((warn) => {
+          const options = { ...base, isDark: true, preset: 'violet' };
+          const scheme = resolveColorScheme(
+            { ...options, customAccent: 'tomato' },
+            bloomColorPalette,
+          );
+
+          expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('Invalid customAccent "tomato"'),
+          );
+          expect(scheme).toEqual(resolveColorScheme(options, bloomColorPalette));
+        });
+      });
+    });
+  });
+
+  describe('GIVEN a palette that defines no presets', () => {
+    describe('WHEN a scheme is resolved from it', () => {
+      it('THEN the error names the palette', () => {
+        const palette = { ...bloomColorPalette, id: 'half-made', presets: [] };
+
+        expect(() =>
+          resolveColorScheme({ ...base, isDark: true, preset: 'violet' }, palette),
+        ).toThrow('Palette "half-made" defines no presets');
       });
     });
   });

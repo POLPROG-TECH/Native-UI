@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
 import { PREVIEW_LIMITS } from '../searchConfig';
 import { useSearchCopy } from '../searchCopy';
-import type { TokenEntry } from '../searchTypes';
+import { TOKEN_KIND, type TokenEntry } from '../searchTypes';
 
-/** Token values reach the stylesheet as custom properties, so one rule set draws every preview. */
 type SwatchStyle = CSSProperties & { '--swatch-light': string; '--swatch-dark': string };
 type SizeStyle = CSSProperties & { '--preview-size': string };
 
@@ -12,27 +11,23 @@ function px(value: number, limit: number): string {
 }
 
 function previewStyle(entry: TokenEntry): SwatchStyle | SizeStyle {
-  if (entry.kind === 'color') {
+  if (entry.kind === TOKEN_KIND.color) {
     return { '--swatch-light': entry.light, '--swatch-dark': entry.dark };
   }
 
-  if (entry.kind === 'typography') {
+  if (entry.kind === TOKEN_KIND.typography) {
     return {
       '--preview-size': px(entry.fontSize, PREVIEW_LIMITS.typeSamplePx),
       fontWeight: entry.fontWeight,
     };
   }
 
-  const limit = entry.kind === 'spacing' ? PREVIEW_LIMITS.spacingBarPx : PREVIEW_LIMITS.radiusPx;
+  const limit =
+    entry.kind === TOKEN_KIND.spacing ? PREVIEW_LIMITS.spacingBarPx : PREVIEW_LIMITS.radiusPx;
 
   return { '--preview-size': px(entry.value, limit) };
 }
 
-/**
- * Decorative picture of a token: a light/dark split swatch for colors, a bar
- * for spacing, a rounded square for radius and a type sample for typography.
- * The value itself is announced by the copy button next to it.
- */
 export function TokenPreview({ entry }: { entry: TokenEntry }) {
   const { typeSample } = useSearchCopy();
 
@@ -42,12 +37,11 @@ export function TokenPreview({ entry }: { entry: TokenEntry }) {
       style={previewStyle(entry)}
       aria-hidden="true"
     >
-      {entry.kind === 'typography' ? typeSample : null}
+      {entry.kind === TOKEN_KIND.typography ? typeSample : null}
     </span>
   );
 }
 
-/** Up to two capitals of a component name, e.g. `LS` for ListSection. */
 function monogramOf(name: string): string {
   const capitals = (name.match(/[A-Z0-9]/g) ?? []).slice(0, 2).join('');
 

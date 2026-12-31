@@ -2,27 +2,30 @@ import type React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { FieldLabel } from '../FieldLabel';
 import { FieldError } from '../FieldError';
+import { FieldHint } from '../FieldHint';
+import type { FieldIds } from './fieldAccessibility';
 
 export interface FieldFrameProps {
   label?: string;
   required?: boolean;
+  hint?: string;
   error?: string;
+  ids?: FieldIds;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   children: React.ReactNode;
-  /** Rendered last, after the error: a modal or sheet that takes no layout space. */
   overlay?: React.ReactNode;
 }
 
-/** Label above, control in the middle, error below: the layout every form field shares. */
 export function FieldFrame(props: FieldFrameProps) {
-  const { label, required, error, style, testID, children } = props;
+  const { label, required, hint, error, ids, style, testID, children } = props;
 
   return (
     <View testID={testID} style={style}>
-      {label && <FieldLabel label={label} required={required} />}
+      {label ? <FieldLabel label={label} required={required} nativeID={ids?.label} /> : null}
       {children}
-      {error && <FieldError error={error} />}
+      {hint ? <FieldHint hint={hint} nativeID={ids?.hint} /> : null}
+      {error ? <FieldError error={error} nativeID={ids?.error} /> : null}
       {props.overlay}
     </View>
   );

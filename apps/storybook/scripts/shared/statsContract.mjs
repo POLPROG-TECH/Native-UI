@@ -1,8 +1,6 @@
 /**
- * Shape of `generated/stats.json`. The file is published at `/stats.json`
- * next to the Storybook, and the marketing site reads it from there, so it is
- * a public contract: bump `STATS_SCHEMA_VERSION` whenever a field is removed,
- * renamed or changes meaning. Adding a field is not a breaking change.
+ * Published as `/stats.json` and read by the marketing site: bump the version
+ * whenever a field is removed, renamed or changes meaning.
  */
 export const STATS_SCHEMA_VERSION = 1;
 
@@ -18,7 +16,8 @@ const INVENTORY_FIELDS = [
 const TEST_FIELDS = ['total', 'passed', 'suites'];
 const COVERAGE_FIELDS = ['lines', 'branches', 'functions', 'statements'];
 
-const isCount = (value) => Number.isInteger(value) && value >= 0;
+/** Zero is a mistake too: it means that a scan no longer finds what it counts. */
+const isCount = (value) => Number.isInteger(value) && value > 0;
 const isPercent = (value) => typeof value === 'number' && value >= 0 && value <= 100;
 
 function fieldProblems(owner, record, fields, isValid) {
@@ -27,7 +26,6 @@ function fieldProblems(owner, record, fields, isValid) {
     .map((field) => `${owner}${field}: unexpected value ${JSON.stringify(record[field])}`);
 }
 
-/** A group that is `null` when it was not measured (no Jest report on disk). */
 function optionalGroupProblems(name, group, fields, isValid) {
   if (group === null) {
     return [];

@@ -14,11 +14,6 @@ function TokenSearchView({ light, dark }: ThemePair) {
   return <SearchPanel tokens={tokens} index={index} usage={usage} onEngage={engage} />;
 }
 
-/**
- * Instant search across design tokens and component docs. Token values come
- * from the library theme; the component list comes from this Storybook's own
- * index, so neither can drift from what is published.
- */
 export function TokenSearch() {
   return <ResolvedThemes>{(themes) => <TokenSearchView {...themes} />}</ResolvedThemes>;
 }

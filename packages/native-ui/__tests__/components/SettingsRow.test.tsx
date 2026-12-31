@@ -1,35 +1,70 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { Text } from 'react-native';
-import { SettingsRow, SettingsSwitchRow } from '../../src/components/SettingsRow';
-import { renderWithTheme } from '../test-utils';
+import {
+  SettingsRow,
+  SettingsSwitchRow,
+  type SettingsRowProps,
+  type SettingsSwitchRowProps,
+} from '../../src/components/SettingsRow';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+const VECTOR_ICON = <Text>ICON</Text>;
+
+function renderRow(props: Partial<SettingsRowProps> = {}) {
+  renderWithTheme(<SettingsRow label="Categories" testID="row" {...props} />);
+
+  return screen.getByTestId('row');
+}
+
+function renderSwitchRow(props: Partial<SettingsSwitchRowProps> = {}) {
+  const onValueChange = jest.fn();
+  renderWithTheme(
+    <SettingsSwitchRow
+      label="Dark Mode"
+      value={false}
+      onValueChange={onValueChange}
+      testID="row"
+      {...props}
+    />,
+  );
+
+  return { onValueChange, row: screen.getByTestId('row') };
+}
 
 describe('SettingsRow', () => {
-  describe('GIVEN the SettingsRow export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof SettingsRow;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a SettingsRow with a "Categories" label', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label text is present', () => {
-        renderWithTheme(<SettingsRow label="Categories" icon="📁" />);
-
-        expect(screen.getByText('Categories')).toBeInTheDocument();
-      });
-    });
-  });
-
   describe('GIVEN a SettingsRow with a "📁" emoji icon', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the emoji is present in the document', () => {
-        renderWithTheme(<SettingsRow label="Categories" icon="📁" />);
+      it('THEN the emoji stands before the label', () => {
+        expect(renderRow({ icon: '📁' })).toHaveTextContent('📁Categories');
+      });
+    });
+  });
 
-        expect(screen.getByText('📁')).toBeInTheDocument();
+  describe('GIVEN a SettingsRow with a vector icon', () => {
+    describe('WHEN the component is rendered inside a theme provider', () => {
+      it('THEN the icon lies on a rounded square in the accent color', () => {
+        const { colors, components } = captureTheme();
+        const { iconBoxSize, iconRadius } = components.settingsRow;
+
+        renderRow({ icon: VECTOR_ICON });
+
+        expect(screen.getByText('ICON').parentElement).toHaveStyle({
+          width: px(iconBoxSize),
+          height: px(iconBoxSize),
+          borderRadius: px(iconRadius),
+          backgroundColor: colors.primary,
+        });
+      });
+    });
+
+    describe('WHEN the row is destructive', () => {
+      it('THEN the square and the label have the colors of errors', () => {
+        const { errorLight, errorText } = captureTheme().colors;
+
+        renderRow({ icon: VECTOR_ICON, destructive: true });
+
+        expect(screen.getByText('ICON').parentElement).toHaveStyle({ backgroundColor: errorLight });
+        expect(screen.getByText('Categories')).toHaveStyle({ color: errorText });
       });
     });
   });
@@ -38,9 +73,9 @@ describe('SettingsRow', () => {
     describe('WHEN the row is clicked', () => {
       it('THEN onPress is invoked exactly once', () => {
         const onPress = jest.fn();
-        renderWithTheme(<SettingsRow label="Open" icon="📁" onPress={onPress} />);
+        renderRow({ icon: '📁', onPress });
 
-        fireEvent.click(screen.getByLabelText('Open'));
+        fireEvent.click(screen.getByRole('button', { name: 'Categories' }));
 
         expect(onPress).toHaveBeenCalledTimes(1);
       });
@@ -50,69 +85,22 @@ describe('SettingsRow', () => {
   describe('GIVEN a SettingsRow supplying both an emoji icon and a renderIcon render prop', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
       it('THEN only the render prop output is present', () => {
-        renderWithTheme(
-          <SettingsRow label="Lang" icon="📁" renderIcon={() => <Text>RENDERED</Text>} />,
-        );
+        const row = renderRow({ icon: '📁', renderIcon: () => <Text>RENDERED</Text> });
 
-        expect(screen.getByText('RENDERED')).toBeInTheDocument();
-        expect(screen.queryByText('📁')).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a SettingsRow with an emoji outside the default colour map', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the emoji is still rendered', () => {
-        renderWithTheme(<SettingsRow label="Mystery" icon="🦄" />);
-
-        expect(screen.getByText('🦄')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a SettingsRow with a custom color map entry', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the emoji is still rendered', () => {
-        renderWithTheme(
-          <SettingsRow label="Mystery" icon="🦄" iconColorMap={{ '🦄': '#123456' }} />,
-        );
-
-        expect(screen.getByText('🦄')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a destructive SettingsRow', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label text is present', () => {
-        renderWithTheme(<SettingsRow label="Delete" icon="🗑️" destructive onPress={() => {}} />);
-
-        expect(screen.getByText('Delete')).toBeInTheDocument();
+        expect(row.textContent).toBe('RENDEREDCategories');
       });
     });
   });
 });
 
 describe('SettingsSwitchRow', () => {
-  describe('GIVEN the SettingsSwitchRow export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof SettingsSwitchRow;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN a SettingsSwitchRow with an emoji icon and value={true}', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label is present and the toggle is checked', () => {
-        renderWithTheme(
-          <SettingsSwitchRow label="Dark Mode" icon="🌙" value onValueChange={() => {}} />,
-        );
+      it('THEN the emoji stands before the label and the toggle is checked', () => {
+        const { row } = renderSwitchRow({ icon: '🌙', value: true });
 
-        expect(screen.getByText('Dark Mode')).toBeInTheDocument();
-        expect(screen.getByRole('switch')).toBeChecked();
+        expect(row).toHaveTextContent('🌙Dark Mode');
+        expect(screen.getByRole('switch', { name: 'Dark Mode' })).toBeChecked();
       });
     });
   });
@@ -120,15 +108,7 @@ describe('SettingsSwitchRow', () => {
   describe('GIVEN a SettingsSwitchRow with value={false} and a mocked onValueChange', () => {
     describe('WHEN the toggle is clicked', () => {
       it('THEN onValueChange is invoked with true', () => {
-        const onValueChange = jest.fn();
-        renderWithTheme(
-          <SettingsSwitchRow
-            label="Dark Mode"
-            icon="🌙"
-            value={false}
-            onValueChange={onValueChange}
-          />,
-        );
+        const { onValueChange } = renderSwitchRow();
 
         fireEvent.click(screen.getByRole('switch'));
 
@@ -137,19 +117,12 @@ describe('SettingsSwitchRow', () => {
     });
   });
 
-  describe('GIVEN a SettingsSwitchRow with a custom icon render prop', () => {
+  describe('GIVEN a SettingsSwitchRow supplying both an emoji icon and a renderIcon', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the custom icon is present', () => {
-        renderWithTheme(
-          <SettingsSwitchRow
-            label="Dark Mode"
-            renderIcon={() => <Text>CUSTOM</Text>}
-            value
-            onValueChange={() => {}}
-          />,
-        );
+      it('THEN only the render prop output is present', () => {
+        const { row } = renderSwitchRow({ icon: '🌙', renderIcon: () => <Text>CUSTOM</Text> });
 
-        expect(screen.getByText('CUSTOM')).toBeInTheDocument();
+        expect(row.textContent).toBe('CUSTOMDark Mode');
       });
     });
   });

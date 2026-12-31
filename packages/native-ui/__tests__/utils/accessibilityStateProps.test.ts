@@ -25,14 +25,16 @@ describe('accessibilityStateProps', () => {
     });
 
     describe('WHEN the props of a selected tab are built', () => {
-      it('THEN the selection is also written as aria-selected', () => {
+      it('THEN the selection is written as aria-selected', () => {
         const props = accessibilityStateProps('tab', { selected: true, disabled: false });
 
-        expect(props).toMatchObject({
-          accessibilityState: { selected: true, disabled: false },
-          'aria-selected': true,
-          'aria-disabled': false,
-        });
+        expect(props).toMatchObject({ 'aria-selected': true, 'aria-disabled': false });
+      });
+
+      it('THEN the native state is left out, so React Native Web cannot translate it again', () => {
+        const props = accessibilityStateProps('tab', { selected: true });
+
+        expect(props).not.toHaveProperty('accessibilityState');
       });
     });
 

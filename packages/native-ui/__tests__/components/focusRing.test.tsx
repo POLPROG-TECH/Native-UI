@@ -11,8 +11,7 @@ const OPTIONS = [
   { value: 'week', label: 'Week' },
 ] as const;
 
-/** Every control below that draws the ring from a plain (non-callback) style. */
-const controls: ReadonlyArray<[string, React.ReactElement, string]> = [
+const controls: ReadonlyArray<[string, React.ReactElement, string | RegExp]> = [
   [
     'a SegmentedControl segment',
     <SegmentedControl options={OPTIONS} value="day" onChange={() => {}} />,
@@ -21,7 +20,7 @@ const controls: ReadonlyArray<[string, React.ReactElement, string]> = [
   [
     'a DatePickerInput trigger',
     <DatePickerInput label="Start" value="2025-01-15" onChange={() => {}} />,
-    'Start',
+    /^Start,/,
   ],
   [
     'a DatePickerInput clear button',
@@ -41,7 +40,6 @@ const controls: ReadonlyArray<[string, React.ReactElement, string]> = [
   ],
 ];
 
-/** The themed ring as jest-dom compares it: computed CSS strings. */
 function readExpectedRing(): Record<string, string> {
   const theme = captureTheme();
   const tokens = theme.components.focusRing;
@@ -53,7 +51,6 @@ function readExpectedRing(): Record<string, string> {
   };
 }
 
-/** The modality tracker listens on `document` in the capture phase. */
 function pressKey(): void {
   act(() => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
@@ -66,7 +63,7 @@ function pressPointer(): void {
   });
 }
 
-function focusTarget(name: string): HTMLElement {
+function focusTarget(name: string | RegExp): HTMLElement {
   const target = screen.getByLabelText(name);
   fireEvent.focus(target);
 

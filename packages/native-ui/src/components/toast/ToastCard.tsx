@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { SystemIcon, type SystemIconName } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
-import { toastStore, type ActiveToast, type ToastPosition, type ToastVariant } from './toastStore';
+import { FONT_WEIGHT } from '../../tokens/fonts';
+import { toastStore } from './toastStore';
+import { TOAST_VARIANT, type ActiveToast, type ToastPosition, type ToastVariant } from './types';
 import {
   buildToastSurfaceStyle,
   resolveToastColors,
@@ -16,7 +18,8 @@ import {
   resolveToastMotion,
 } from './toastAppearance';
 
-const VARIANT_ICON: Record<Exclude<ToastVariant, 'default'>, SystemIconName> = {
+const VARIANT_ICON: Record<ToastVariant, SystemIconName | null> = {
+  default: null,
   success: 'check',
   warning: 'alert',
   error: 'close',
@@ -29,17 +32,11 @@ interface ToastIconProps {
   color: string;
 }
 
-/**
- * A consumer `icon` (even `null`) replaces the variant glyph and is drawn
- * with the same accent color and size.
- */
 function ToastIcon({ icon, variant, color }: ToastIconProps) {
   const { iconSize } = useTheme().components.toast;
-  const glyph =
-    variant === 'default' ? null : (
-      <SystemIcon name={VARIANT_ICON[variant]} color={color} size={iconSize} />
-    );
-  const iconNode = icon !== undefined ? renderIconSlot(icon, { color, size: iconSize }) : glyph;
+  const glyphName = VARIANT_ICON[variant];
+  const glyph = glyphName && <SystemIcon name={glyphName} color={color} size={iconSize} />;
+  const iconNode = icon === undefined ? glyph : renderIconSlot(icon, { color, size: iconSize });
 
   if (iconNode == null) {
     return null;
@@ -64,26 +61,28 @@ function ToastMessage({ message }: { message: string }) {
   );
 }
 
-/** Runs the toast's action, then dismisses it. */
+/**
+ * Dismissed before its action runs: otherwise a toast shown by the action would
+ * be dismissed at once.
+ */
 function ToastAction({ toast, color }: { toast: ActiveToast; color: string }) {
   const theme = useTheme();
-  const slop = theme.components.toast.actionHitSlop;
   const { focusProps, focusRingStyle } = useFocusRing();
   const handlePress = useCallback(() => {
-    toast.onAction?.();
     toastStore.hide();
+    toast.onAction?.();
   }, [toast]);
 
   return (
     <Pressable
       {...focusProps}
       onPress={handlePress}
-      hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
+      hitSlop={theme.components.toast.actionHitSlop}
       style={focusRingStyle}
       accessibilityRole="button"
       accessibilityLabel={toast.actionLabel}
     >
-      <Text style={[theme.typography.labelSmall, { color, fontWeight: '700' }]}>
+      <Text style={[theme.typography.labelSmall, { color, fontWeight: FONT_WEIGHT.bold }]}>
         {toast.actionLabel}
       </Text>
     </Pressable>
@@ -93,18 +92,16 @@ function ToastAction({ toast, color }: { toast: ActiveToast; color: string }) {
 export interface ToastCardProps {
   toast: ActiveToast;
   position: ToastPosition;
-  /** Distance from the screen edge, added to the safe-area inset. */
   offset: number;
 }
 
-/** The visible toast: accent border, optional icon, message and action. */
 export function ToastCard({ toast, position, offset }: ToastCardProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const variant = toast.variant ?? 'default';
+  const variant = toast.variant ?? TOAST_VARIANT.default;
   const accent = resolveAccent(variant, theme, toast.accent);
   const { entering, exiting } = resolveToastMotion(position, theme);
-  const edgeStyle = resolveEdgeStyle(position, insets, theme, offset);
+  const edgeStyle = resolveEdgeStyle(theme, { position, insets, offset });
 
   return (
     <Animated.View
@@ -116,21 +113,17 @@ export function ToastCard({ toast, position, offset }: ToastCardProps) {
         theme.elevation.lg,
         buildToastSurfaceStyle(theme, accent),
       ]}
-      /*
-       * Not `accessible`: grouping the container would hide the action
-       * button from VoiceOver / TalkBack focus. The live region still makes
-       * Android announce the message when the toast appears.
-       */
+      /* Not `accessible`: that would hide the action button from VoiceOver and TalkBack. */
       accessibilityLiveRegion="polite"
     >
       <ToastIcon icon={toast.icon} variant={variant} color={accent} />
       <ToastMessage message={toast.message} />
-      {toast.actionLabel && (
+      {toast.actionLabel ? (
         <ToastAction
           toast={toast}
           color={ensureReadable(accent, [resolveToastColors(theme).surface])}
         />
-      )}
+      ) : null}
     </Animated.View>
   );
 }

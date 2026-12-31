@@ -1,13 +1,23 @@
-function decimalsOf(step: number): number {
-  const [, fraction = ''] = String(step).split('.');
+/** A longer fraction is floating point noise, not an offset someone chose. */
+const MAX_BASE_DECIMALS = 10;
 
-  return fraction.length;
+/** Largest argument `toFixed` accepts. */
+const MAX_FIXED_DECIMALS = 100;
+
+function decimalsOf(value: number): number {
+  const [mantissa = '', exponent = '0'] = String(value).split('e');
+  const [, fraction = ''] = mantissa.split('.');
+
+  return Math.max(0, fraction.length - Number(exponent));
 }
 
 /**
- * Rounds away the float noise that adding multiples of `step` accumulates
- * (0.1 + 0.2 is 0.30000000000000004), keeping as many decimals as `step` has.
+ * Keeps the decimals of the base as well, so an offset such as 0.5 with a step
+ * of 1 is not rounded away.
  */
-export function roundToStepPrecision(value: number, step: number): number {
-  return Number(value.toFixed(decimalsOf(step)));
+export function roundToStepPrecision(value: number, step: number, base = 0): number {
+  const baseDecimals = Math.min(decimalsOf(base), MAX_BASE_DECIMALS);
+  const decimals = Math.max(decimalsOf(step), baseDecimals);
+
+  return Number(value.toFixed(Math.min(decimals, MAX_FIXED_DECIMALS)));
 }

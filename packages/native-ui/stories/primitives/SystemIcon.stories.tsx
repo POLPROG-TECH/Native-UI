@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { SystemIcon } from '../../src/primitives/SystemIcon';
 import type { SystemIconName, SystemIconProps } from '../../src/primitives/SystemIcon';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { SystemIconPlayground } from '../examples/SystemIcon/Playground';
+import { SystemIconGallery } from '../examples/SystemIcon/Gallery';
+import playgroundSource from '../examples/SystemIcon/Playground.tsx?raw';
+import gallerySource from '../examples/SystemIcon/Gallery.tsx?raw';
 
 const NAMES: readonly SystemIconName[] = [
   'close',
@@ -21,7 +23,6 @@ const NAMES: readonly SystemIconName[] = [
 
 const meta: Meta<SystemIconProps> = {
   title: 'Primitives/SystemIcon',
-  tags: ['new'],
   component: SystemIcon,
   parameters: {
     docs: {
@@ -51,19 +52,11 @@ type Story = StoryObj<SystemIconProps>;
 
 export const Playground: Story = {
   args: { name: 'check', size: 24 },
+  render: (args) => <SystemIconPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Gallery: Story = {
-  render: () => (
-    <HStack gap="lg" wrap>
-      {NAMES.map((name) => (
-        <VStack key={name} gap="xs" align="center">
-          <SystemIcon name={name} size={24} />
-          <Text variant="caption" color="textTertiary">
-            {name}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <SystemIconGallery />,
+  parameters: { docs: { source: { code: gallerySource } } },
 };

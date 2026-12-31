@@ -1,6 +1,5 @@
 /**
- * Writable view of `T`. React Native 0.87+ declares style types as readonly,
- * so primitives that assemble a style object key by key need a mutable draft
- * before handing it to React Native as a regular (readonly) style.
+ * Style types are readonly since React Native 0.87, so a style built key by key
+ * needs a mutable draft.
  */
 export type Mutable<T> = { -readonly [K in keyof T]: T[K] };

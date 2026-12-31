@@ -1,4 +1,5 @@
 import { Input } from '../../src/components/Input';
+import { TextArea } from '../../src/components/TextArea';
 import { renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('Input (real React Native renderer)', () => {
@@ -38,6 +39,22 @@ describe('Input (real React Native renderer)', () => {
 
         expect(field).toBeDisabled();
         expect(onChangeText).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN required text fields', () => {
+    describe('WHEN a screen reader lands on them', () => {
+      it('THEN the requirement is part of the name, since the asterisk is only visual', async () => {
+        await renderWithTheme(
+          <>
+            <Input label="Email" required testID="email" />
+            <TextArea label="Message" required error="Too short" testID="message" />
+          </>,
+        );
+
+        expect(screen.getByTestId('email')).toHaveAccessibleName('Email, required');
+        expect(screen.getByTestId('message')).toHaveAccessibleName('Message, required, Too short');
       });
     });
   });

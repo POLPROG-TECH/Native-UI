@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
+import { FONT_WEIGHT } from '../../tokens/fonts';
 import type { ColorScheme } from '../../tokens/colors';
 import type { BadgeVariant } from './types';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
 interface BadgeShapeProps {
   variant: BadgeVariant;
@@ -9,7 +11,6 @@ interface BadgeShapeProps {
   testID?: string;
 }
 
-/** Text token that stays legible on each variant's solid fill. */
 const ON_COLOR = {
   primary: 'onPrimary',
   error: 'onError',
@@ -18,7 +19,6 @@ const ON_COLOR = {
   info: 'onInfo',
 } as const satisfies Record<BadgeVariant, keyof ColorScheme>;
 
-/** Status dot; hidden from screen readers since it carries no text. */
 export function BadgeDot({ variant, style, testID }: BadgeShapeProps) {
   const theme = useTheme();
   const { dotSize } = theme.components.badge;
@@ -29,10 +29,9 @@ export function BadgeDot({ variant, style, testID }: BadgeShapeProps) {
     backgroundColor: theme.colors[variant],
   };
 
-  return <View testID={testID} style={[dotStyle, style]} accessibilityElementsHidden />;
+  return <View testID={testID} style={[dotStyle, style]} {...hiddenFromAccessibility} />;
 }
 
-/** Pill with a count or label, announced by its text. */
 export function BadgePill({ text, variant, style, testID }: BadgeShapeProps & { text: string }) {
   const theme = useTheme();
   const tokens = theme.components.badge;
@@ -62,6 +61,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
 });

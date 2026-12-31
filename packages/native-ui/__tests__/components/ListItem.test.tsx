@@ -1,46 +1,46 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { Text } from 'react-native';
 import { ListItem } from '../../src/components/ListItem';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, glyphMarkup, px, renderWithTheme, typeface } from '../test-utils';
 
 describe('ListItem', () => {
-  describe('GIVEN the ListItem export from the components module', () => {
-    describe('WHEN its runtime type is inspected React.memo wraps a function component into an object with $$typeof', () => {
-      it('THEN it is a memoized component (object) or function component', () => {
-        const actualType = typeof ListItem;
+  describe('GIVEN a ListItem with a title, a subtitle and a value', () => {
+    describe('WHEN the component is rendered inside a theme provider', () => {
+      it('THEN the title stands out and the other two texts are quieter', () => {
+        const { colors, typography } = captureTheme();
 
-        expect(['function', 'object']).toContain(actualType);
-        expect(ListItem).toBeDefined();
+        renderWithTheme(<ListItem title="Storage" subtitle="Photos" value="42 GB" testID="row" />);
+
+        expect(screen.getByTestId('row')).toHaveTextContent('StoragePhotos42 GB');
+        expect(screen.getByText('Storage')).toHaveStyle({
+          ...typeface(typography.body),
+          color: colors.textPrimary,
+        });
+        [screen.getByText('Photos'), screen.getByText('42 GB')].forEach((text) => {
+          expect(text).toHaveStyle({
+            ...typeface(typography.bodySmall),
+            color: colors.textTertiary,
+          });
+        });
       });
     });
   });
 
-  describe('GIVEN a ListItem with a "Profile" title', () => {
+  describe('GIVEN a ListItem followed by another row', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title text is present', () => {
-        renderWithTheme(<ListItem title="Profile" />);
+      it('THEN it keeps a distance, which the last row can leave out', () => {
+        const { marginBottom } = captureTheme().components.listItem;
 
-        expect(screen.getByText('Profile')).toBeInTheDocument();
-      });
-    });
-  });
+        renderWithTheme(
+          <>
+            <ListItem title="Alpha" testID="alpha" />
+            <ListItem title="Omega" testID="omega" omitSpacing />
+          </>,
+        );
 
-  describe('GIVEN a ListItem with a subtitle', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the subtitle text is present', () => {
-        renderWithTheme(<ListItem title="Profile" subtitle="View and edit" />);
-
-        expect(screen.getByText('View and edit')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a ListItem with a trailing value', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the value text is present', () => {
-        renderWithTheme(<ListItem title="Items" value="42" />);
-
-        expect(screen.getByText('42')).toBeInTheDocument();
+        const [alpha, omega] = ['alpha', 'omega'].map((id) => screen.getByTestId(id).firstChild);
+        expect(alpha).toHaveStyle({ marginBottom: px(marginBottom) });
+        expect(omega).toHaveStyle({ marginBottom: '0px' });
       });
     });
   });
@@ -58,12 +58,26 @@ describe('ListItem', () => {
     });
   });
 
-  describe('GIVEN a pressable ListItem without a trailing element', () => {
-    describe('WHEN the drawn chevron icon is queried', () => {
-      it('THEN it is present in the document', () => {
-        renderWithTheme(<ListItem title="Go" onPress={() => {}} testID="row" />);
+  describe('GIVEN a pressable ListItem and one that only shows something', () => {
+    describe('WHEN both are rendered', () => {
+      it('THEN only the pressable one has a chevron', () => {
+        const { colors, components } = captureTheme();
+        const chevron = glyphMarkup({
+          name: 'chevronRight',
+          size: components.listItem.chevronSize,
+          color: colors.textTertiary,
+          testID: 'link-chevron',
+        });
 
-        expect(screen.getByTestId('row-chevron')).toBeInTheDocument();
+        renderWithTheme(
+          <>
+            <ListItem title="Go" onPress={() => {}} testID="link" />
+            <ListItem title="Version" testID="info" />
+          </>,
+        );
+
+        expect(screen.getByTestId('link')).toContainHTML(chevron);
+        expect(screen.queryByTestId('info-chevron')).not.toBeInTheDocument();
       });
     });
   });
@@ -135,11 +149,14 @@ describe('ListItem', () => {
 
   describe('GIVEN a disabled ListItem with a mocked onPress', () => {
     describe('WHEN the list item is queried by its title', () => {
-      it('THEN no pressable role is attached to the row', () => {
+      it('THEN it is announced as an unavailable button and ignores the press', () => {
         const onPress = jest.fn();
         renderWithTheme(<ListItem title="Nope" onPress={onPress} disabled />);
 
-        expect(screen.queryByLabelText('Nope')).not.toBeInTheDocument();
+        const row = screen.getByRole('button', { name: 'Nope' });
+        fireEvent.click(row);
+
+        expect(row).toHaveAttribute('aria-disabled', 'true');
         expect(onPress).not.toHaveBeenCalled();
       });
     });
@@ -147,10 +164,10 @@ describe('ListItem', () => {
 
   describe('GIVEN a destructive ListItem', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title text is present', () => {
+      it('THEN its title has the color of errors', () => {
         renderWithTheme(<ListItem title="Delete" destructive onPress={() => {}} />);
 
-        expect(screen.getByText('Delete')).toBeInTheDocument();
+        expect(screen.getByText('Delete')).toHaveStyle({ color: captureTheme().colors.errorText });
       });
     });
   });

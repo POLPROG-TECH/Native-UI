@@ -1,18 +1,15 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 
-/**
- * Returns the previous reference while `value` serialises to the same JSON,
- * so inline config objects (`config={{ spacing: { md: 18 } }}`) don't rebuild
- * memoised theme values every render. Only for plain data: JSON drops
- * functions, which is why labels use `useShallowStable` instead.
- */
+/** Only for plain data: JSON drops functions, so labels use `useShallowStable`. */
 export function useJsonStable<T>(value: T): T {
   const key = value === undefined ? '' : JSON.stringify(value);
-  const ref = useRef({ key, value });
+  const [stable, setStable] = useState({ key, value });
 
-  if (ref.current.key !== key) {
-    ref.current = { key, value };
+  if (stable.key === key) {
+    return stable.value;
   }
 
-  return ref.current.value;
+  setStable({ key, value });
+
+  return value;
 }

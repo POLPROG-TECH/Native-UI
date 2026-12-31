@@ -11,7 +11,6 @@ function readOutlineColor(): string {
   return theme.components.focusRing.color ?? theme.colors.primaryText;
 }
 
-/** The modality tracker listens on `document` in the capture phase. */
 function pressKey(): void {
   act(() => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));

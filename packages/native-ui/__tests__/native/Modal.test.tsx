@@ -4,13 +4,7 @@ import { fireEvent, renderWithTheme, screen, userEvent } from './test-utils';
 
 const CLOSE_LABEL = 'Dismiss dialog';
 
-/**
- * The backdrop is a sibling of the dialog view, which sets
- * `accessibilityViewIsModal`. RNTL mirrors iOS VoiceOver, which ignores the
- * siblings of a modal view, so default queries treat the backdrop as hidden.
- * Backdrop queries opt in to hidden elements to test the props themselves;
- * they go by label because RNTL 13 `getByRole({ name })` ignores that option.
- */
+/** RNTL ignores the siblings of a modal view, as VoiceOver does, and the backdrop is one. */
 const INCLUDE_HIDDEN = { includeHiddenElements: true } as const;
 
 describe('Modal (real React Native renderer)', () => {

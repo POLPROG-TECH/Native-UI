@@ -1,11 +1,16 @@
 import { useCallback, type KeyboardEvent, type RefObject } from 'react';
 
-/** Marks the focusable link of a result row; rows without a docs page have none. */
 export const RESULT_LINK_ATTRIBUTE = 'data-search-result';
-/** Marks a result row, so arrows also work while a copy button in the row has focus. */
 export const RESULT_ROW_ATTRIBUTE = 'data-result-row';
 
-const STEP_BY_KEY: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
+const KEY = {
+  enter: 'Enter',
+  escape: 'Escape',
+  arrowDown: 'ArrowDown',
+  arrowUp: 'ArrowUp',
+} as const;
+
+const STEP_BY_KEY: Partial<Record<string, number>> = { [KEY.arrowDown]: 1, [KEY.arrowUp]: -1 };
 
 function resultLinks(container: HTMLElement | null): HTMLElement[] {
   if (container === null) {
@@ -15,7 +20,7 @@ function resultLinks(container: HTMLElement | null): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(`[${RESULT_LINK_ATTRIBUTE}]`));
 }
 
-function rowIndexOf(links: readonly HTMLElement[], target: EventTarget): number {
+function rowIndexOf(links: ReadonlyArray<HTMLElement>, target: EventTarget): number {
   if (!(target instanceof Node)) {
     return -1;
   }
@@ -35,10 +40,8 @@ export interface ResultsKeyboard {
 }
 
 /**
- * Keyboard model of the results: real focus moves between result links (so
- * screen readers announce each link and Enter opens it natively), ArrowUp from
- * the first result and Escape return to the field, and Enter in the field
- * opens the top result.
+ * Real focus moves between the links, so a screen reader announces each one and
+ * Enter opens it natively.
  */
 export function useResultsKeyboard({
   fieldRef,
@@ -49,20 +52,20 @@ export function useResultsKeyboard({
     (event: KeyboardEvent<HTMLInputElement>) => {
       const first = resultLinks(resultsRef.current)[0];
 
-      if (event.key === 'Escape') {
+      if (event.key === KEY.escape) {
         event.preventDefault();
         onClear();
 
         return;
       }
 
-      if (first === undefined || (event.key !== 'ArrowDown' && event.key !== 'Enter')) {
+      if (first === undefined || (event.key !== KEY.arrowDown && event.key !== KEY.enter)) {
         return;
       }
 
       event.preventDefault();
 
-      if (event.key === 'Enter') {
+      if (event.key === KEY.enter) {
         first.click();
 
         return;
@@ -77,7 +80,7 @@ export function useResultsKeyboard({
     (event: KeyboardEvent<HTMLElement>) => {
       const step = STEP_BY_KEY[event.key];
 
-      if (event.key === 'Escape') {
+      if (event.key === KEY.escape) {
         event.preventDefault();
         fieldRef.current?.focus();
 
@@ -89,7 +92,11 @@ export function useResultsKeyboard({
       }
 
       event.preventDefault();
-      moveFocus(resultLinks(resultsRef.current), event.target, step, fieldRef.current);
+      moveFocus(
+        { links: resultLinks(resultsRef.current), field: fieldRef.current },
+        event.target,
+        step,
+      );
     },
     [fieldRef, resultsRef],
   );
@@ -97,13 +104,12 @@ export function useResultsKeyboard({
   return { onFieldKeyDown, onResultsKeyDown };
 }
 
-/** Focuses the link `step` rows away from the focused row; above the first goes back to the field. */
-function moveFocus(
-  links: readonly HTMLElement[],
-  target: EventTarget,
-  step: number,
-  field: HTMLInputElement | null,
-): void {
+interface FocusStops {
+  links: ReadonlyArray<HTMLElement>;
+  field: HTMLInputElement | null;
+}
+
+function moveFocus({ links, field }: FocusStops, target: EventTarget, step: number): void {
   const next = rowIndexOf(links, target) + step;
 
   if (next < 0) {

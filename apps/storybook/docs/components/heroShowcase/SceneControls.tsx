@@ -3,23 +3,17 @@ import { presetAccent, sceneName, type ShowcaseScene } from './showcaseConfig';
 import { useShowcaseCopy, type ShowcaseCopy } from './showcaseCopy';
 
 interface SceneControlsProps {
-  scenes: readonly ShowcaseScene[];
+  scenes: ReadonlyArray<ShowcaseScene>;
   index: number;
   playing: boolean;
   onSelect: (index: number) => void;
   onTogglePlaying: () => void;
 }
 
-/** Spoken name of a scene: the preset id as in code, the colour mode in the docs language. */
 function sceneLabel(scene: ShowcaseScene, copy: ShowcaseCopy): string {
   return `${scene.preset} · ${copy.colorModes[scene.colorMode]}`;
 }
 
-/**
- * Native radio inputs (arrow keys, one tab stop, checked state for screen
- * readers) styled as accent dots, plus the pause control WCAG 2.2.2 asks for
- * on content that changes by itself.
- */
 export function SceneControls({
   scenes,
   index,

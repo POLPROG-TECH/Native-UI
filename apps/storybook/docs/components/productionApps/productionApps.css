@@ -1,9 +1,7 @@
 /*
- * "Shipped with native-ui" cards. Each card receives its brand colours as
- * --app-from / --app-to; banner text sits on a gradient that only mixes 40%
- * of the lighter brand colour in, which keeps white text above 4.5:1.
- * Heading rules carry `.nui-apps.sb-unstyled` to outrank the docs-wide
- * `.sbdocs-content h2/h3` spacing in preview-head.html.
+ * The gradient mixes in only 40% of the lighter brand color, which keeps the
+ * white text above 4.5:1. `.nui-apps.sb-unstyled` outranks the rules Storybook
+ * has for plain tags of a docs page.
  */
 .nui-apps {
   --apps-ink: #0f172a;
@@ -19,7 +17,6 @@
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Brand banners and CTAs keep their colours; only the page-facing surfaces flip. */
 :root[data-nui-scheme='dark'] .nui-apps {
   --apps-ink: #f8fafc;
   --apps-ink-muted: #cbd5e1;
@@ -123,7 +120,6 @@
   overflow: hidden;
 }
 
-/* Soft highlight in the corner opposite the text, for depth only. */
 .nui-app-banner::after {
   content: '';
   position: absolute;
@@ -259,7 +255,6 @@
   align-items: center;
   align-self: flex-start;
   gap: 8px;
-  /* Auto top margin pins the CTA to the card bottom, so both cards line up. */
   margin: auto 22px 22px;
   padding: 10px 16px;
   border-radius: 12px;

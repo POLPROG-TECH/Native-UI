@@ -1,8 +1,8 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import { resolveBadgeContent } from './badge/badgeContent';
+import { BADGE_CONTENT, resolveBadgeContent } from './badge/badgeContent';
 import { BadgeDot, BadgePill } from './badge/BadgeShapes';
-import type { BadgeVariant } from './badge/types';
+import { BADGE_VARIANT, type BadgeVariant } from './badge/types';
 export type { BadgeVariant } from './badge/types';
 
 export interface BadgeProps {
@@ -28,7 +28,7 @@ export interface BadgeProps {
 export function Badge({
   count,
   label,
-  variant = 'error',
+  variant = BADGE_VARIANT.error,
   max,
   hideZero = true,
   style,
@@ -40,11 +40,11 @@ export function Badge({
     theme.labels.countOverflow,
   );
 
-  if (content.kind === 'hidden') {
+  if (content.kind === BADGE_CONTENT.hidden) {
     return null;
   }
 
-  if (content.kind === 'dot') {
+  if (content.kind === BADGE_CONTENT.dot) {
     return <BadgeDot variant={variant} style={style} testID={testID} />;
   }
 

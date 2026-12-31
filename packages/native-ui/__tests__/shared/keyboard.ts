@@ -2,11 +2,6 @@ import { Keyboard, type KeyboardEvent, type KeyboardEventName } from 'react-nati
 
 export type KeyboardListener = (event: KeyboardEvent) => void;
 
-/**
- * Records the listeners code under test registers (so a test can fire them)
- * while still registering them for real, which keeps the returned
- * subscription typed. Undo with `jest.restoreAllMocks()`.
- */
 export function captureKeyboardListeners(): Map<KeyboardEventName, KeyboardListener> {
   const listeners = new Map<KeyboardEventName, KeyboardListener>();
   const register = Keyboard.addListener.bind(Keyboard);
@@ -19,7 +14,6 @@ export function captureKeyboardListeners(): Map<KeyboardEventName, KeyboardListe
   return listeners;
 }
 
-/** A keyboard event whose top edge sits at `screenY`. */
 export function keyboardAt(screenY: number): KeyboardEvent {
   return {
     duration: 0,

@@ -7,7 +7,7 @@ import { ErrorBoundary } from '../../src/components/ErrorBoundary';
 import { ListItem } from '../../src/components/ListItem';
 import { SettingsRow } from '../../src/components/SettingsRow';
 import { ToastCard } from '../../src/components/toast/ToastCard';
-import { renderWithTheme, captureTheme } from '../test-utils';
+import { captureTheme, glyphMarkup, renderWithTheme } from '../test-utils';
 
 function iconSpy() {
   return jest.fn((_props: { color: string; size: number }) => null);
@@ -148,13 +148,21 @@ describe('ErrorBoundary fallback icon', () => {
   describe('GIVEN a boundary without a fallbackIcon', () => {
     describe('WHEN a child throws', () => {
       it('THEN a drawn alert icon is shown instead of the warning emoji', () => {
+        const { colors, components } = captureTheme();
+        const alertIcon = glyphMarkup({
+          name: 'alert',
+          color: colors.errorText,
+          size: components.errorBoundary.iconSize,
+          testID: 'error-boundary-icon',
+        });
+
         renderWithTheme(
           <ErrorBoundary>
             <Thrower />
           </ErrorBoundary>,
         );
 
-        expect(screen.getByTestId('error-boundary-icon').childElementCount).toBeGreaterThan(0);
+        expect(screen.getByTestId('error-boundary-icon').parentElement).toContainHTML(alertIcon);
         expect(screen.queryByText('⚠️')).not.toBeInTheDocument();
       });
     });

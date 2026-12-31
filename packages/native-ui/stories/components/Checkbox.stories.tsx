@@ -1,11 +1,21 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { Card } from '../../src/components/Card';
 import type { CheckboxProps } from '../../src/components/Checkbox';
 import { Checkbox } from '../../src/components/Checkbox';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { CheckboxPlayground } from '../examples/Checkbox/Playground';
+import { CheckboxChecked } from '../examples/Checkbox/Checked';
+import { CheckboxSizes } from '../examples/Checkbox/Sizes';
+import { CheckboxDisabled } from '../examples/Checkbox/Disabled';
+import { CheckboxWithoutLabel } from '../examples/Checkbox/WithoutLabel';
+import { CheckboxFormExample } from '../examples/Checkbox/FormExample';
+import { CheckboxKeyboardFocus } from '../examples/Checkbox/KeyboardFocus';
+import playgroundSource from '../examples/Checkbox/Playground.tsx?raw';
+import checkedSource from '../examples/Checkbox/Checked.tsx?raw';
+import sizesSource from '../examples/Checkbox/Sizes.tsx?raw';
+import disabledSource from '../examples/Checkbox/Disabled.tsx?raw';
+import withoutLabelSource from '../examples/Checkbox/WithoutLabel.tsx?raw';
+import formExampleSource from '../examples/Checkbox/FormExample.tsx?raw';
+import keyboardFocusSource from '../examples/Checkbox/KeyboardFocus.tsx?raw';
 
 const meta: Meta<CheckboxProps> = {
   title: 'Components/Checkbox',
@@ -14,7 +24,7 @@ const meta: Meta<CheckboxProps> = {
     docs: {
       description: {
         component: [
-          'Binary selection control with optional label. Shows a checkmark (✓) when checked.',
+          'Binary selection control with optional label. Shows a checkmark when checked.',
           '',
           '### Accessibility',
           '- `accessibilityRole="checkbox"`',
@@ -24,12 +34,12 @@ const meta: Meta<CheckboxProps> = {
           '',
           '### Sizes',
           '- `sm`: 18px - compact lists, tables',
-          '- `md`: 22px - forms, settings (default)',
+          '- `md`: 20px - forms, settings (default)',
           '',
           '### Design tokens',
           '- Checked: `colors.primary` background',
-          '- Unchecked: `colors.border` border',
-          '- Border radius: `borderRadius.xs` (6px)',
+          '- Unchecked: `colors.controlBorder` border',
+          '- Border radius: `components.checkbox`, 4px (`sm`) or 5px (`md`)',
           '',
           '### Import',
           '```tsx',
@@ -51,24 +61,10 @@ const meta: Meta<CheckboxProps> = {
 export default meta;
 type Story = StoryObj<CheckboxProps>;
 
-const Interactive = ({ label = 'Accept terms', ...rest }: Partial<CheckboxProps>) => {
-  const [checked, setChecked] = useState(false);
-
-  return (
-    <Checkbox
-      checked={checked}
-      onChange={(v) => {
-        setChecked(v);
-        fn()(v);
-      }}
-      label={label}
-      {...rest}
-    />
-  );
-};
-
 export const Playground: Story = {
   args: { checked: false, label: 'I agree to terms', disabled: false, size: 'md', onChange: fn() },
+  render: (args) => <CheckboxPlayground key={String(args.checked)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const checkbox = canvas.getByRole('checkbox', { name: 'I agree to terms' });
@@ -79,74 +75,44 @@ export const Playground: Story = {
 };
 
 export const Checked: Story = {
-  render: () => (
-    <VStack gap="md">
-      <Checkbox checked={false} onChange={fn()} label="Unchecked" />
-      <Checkbox checked={true} onChange={fn()} label="Checked" />
-    </VStack>
-  ),
+  render: () => <CheckboxChecked />,
+  parameters: { docs: { source: { code: checkedSource } } },
 };
 
 export const Sizes: Story = {
-  render: () => (
-    <VStack gap="md">
-      <Checkbox checked={true} onChange={fn()} label="Small (sm)" size="sm" />
-      <Checkbox checked={true} onChange={fn()} label="Medium (md)" size="md" />
-    </VStack>
-  ),
+  render: () => <CheckboxSizes />,
+  parameters: { docs: { source: { code: sizesSource } } },
 };
 
 export const Disabled: Story = {
-  render: () => (
-    <VStack gap="md">
-      <Checkbox checked={false} onChange={fn()} label="Disabled unchecked" disabled />
-      <Checkbox checked={true} onChange={fn()} label="Disabled checked" disabled />
-    </VStack>
-  ),
+  render: () => <CheckboxDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };
 
 export const WithoutLabel: Story = {
   name: 'Without Label',
-  render: () => (
-    <HStack gap="lg">
-      <Checkbox checked={false} onChange={fn()} />
-      <Checkbox checked={true} onChange={fn()} />
-      <Checkbox checked={true} onChange={fn()} disabled />
-    </HStack>
-  ),
+  render: () => <CheckboxWithoutLabel />,
+  parameters: { docs: { source: { code: withoutLabelSource } } },
 };
 
 export const FormExample: Story = {
   name: 'Form Checklist',
-  render: () => (
-    <Card style={{ maxWidth: 360 }}>
-      <VStack gap="sm">
-        <Text variant="h3">Preferences</Text>
-        <Interactive label="Email notifications" />
-        <Interactive label="Push notifications" />
-        <Interactive label="Marketing emails" />
-        <Interactive label="Weekly digest" />
-      </VStack>
-    </Card>
-  ),
+  render: () => <CheckboxFormExample />,
+  parameters: { docs: { source: { code: formExampleSource } } },
 };
 
 export const KeyboardFocus: Story = {
   name: 'Keyboard focus',
   parameters: {
     docs: {
+      source: { code: keyboardFocusSource },
       description: {
         story:
           'Press Tab to focus each checkbox: the themed focus ring (`components.focusRing`) replaces the browser outline. Clicking with a pointer focuses the control without a ring, matching `:focus-visible`.',
       },
     },
   },
-  render: () => (
-    <VStack gap="md">
-      <Interactive label="Email notifications" />
-      <Interactive label="Push notifications" />
-    </VStack>
-  ),
+  render: () => <CheckboxKeyboardFocus />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const email = canvas.getByRole('checkbox', { name: 'Email notifications' });

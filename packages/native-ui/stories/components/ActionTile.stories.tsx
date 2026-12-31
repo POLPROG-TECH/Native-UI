@@ -2,9 +2,12 @@ import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ActionTile } from '../../src/components/ActionTile';
 import type { ActionTileProps } from '../../src/components/ActionTile';
-import { HStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
+import { ActionTilePlayground } from '../examples/ActionTile/Playground';
+import { ActionTileQuickActions } from '../examples/ActionTile/QuickActions';
+import { ActionTileDisabled } from '../examples/ActionTile/Disabled';
+import playgroundSource from '../examples/ActionTile/Playground.tsx?raw';
+import quickActionsSource from '../examples/ActionTile/QuickActions.tsx?raw';
+import disabledSource from '../examples/ActionTile/Disabled.tsx?raw';
 
 const meta: Meta<ActionTileProps> = {
   title: 'Components/ActionTile',
@@ -54,39 +57,25 @@ type Story = StoryObj<ActionTileProps>;
 
 export const Playground: Story = {
   args: {
-    icon: ({ color, size }) => <SystemIcon name="plus" color={color} size={size} />,
     label: 'Add entry',
     tone: 'primary',
     disabled: false,
   },
+  render: (args) => <ActionTilePlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const QuickActions: Story = {
   name: 'Quick actions grid',
-  render: (args) => (
-    <HStack gap="md" style={{ width: 360 }}>
-      <ActionTile
-        {...args}
-        icon={({ color, size }) => <SystemIcon name="plus" color={color} size={size} />}
-        label="Add"
-        tone="primary"
-      />
-      <ActionTile
-        {...args}
-        icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-        label="Search"
-        tone="neutral"
-      />
-      <ActionTile {...args} icon={<Text variant="h3">◎</Text>} label="Budgets" tone="success" />
-      <ActionTile {...args} icon={<Text variant="h3">◔</Text>} label="Analytics" tone="warning" />
-    </HStack>
-  ),
+  render: () => <ActionTileQuickActions />,
+  parameters: { docs: { source: { code: quickActionsSource } } },
 };
 
 export const Disabled: Story = {
   args: {
-    icon: ({ color, size }) => <SystemIcon name="plus" color={color} size={size} />,
     label: 'Disabled',
     disabled: true,
   },
+  render: (args) => <ActionTileDisabled {...args} />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

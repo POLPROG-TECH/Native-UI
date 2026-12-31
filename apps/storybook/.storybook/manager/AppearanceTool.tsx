@@ -1,8 +1,7 @@
 /** @jsxRuntime classic */
 /*
- * Storybook bundles manager addons with the classic JSX transform and only
- * exposes `react` (not `react/jsx-runtime`) as a manager global, so this file
- * compiles to `React.createElement` and needs `React` in scope.
+ * Storybook bundles manager addons with the classic JSX transform and does not
+ * provide `react/jsx-runtime`, so `React` has to be in scope.
  */
 import React from 'react';
 import { useGlobals, useStorybookApi, useStorybookState } from 'storybook/manager-api';
@@ -12,24 +11,23 @@ import { styled, type StorybookTheme } from 'storybook/theming';
 import {
   GLOBALS,
   GLOBAL_GROUPS,
+  GLOBAL_KEY,
   type GlobalDefinition,
   type GlobalGroup,
   type GlobalKey,
 } from '../globals/definitions';
 
-/** Globals summarised on the toolbar button, in order. */
-const SUMMARY_KEYS: readonly GlobalKey[] = ['theme', 'preset', 'device', 'locale'];
+const SUMMARY_KEYS: ReadonlyArray<GlobalKey> = [
+  GLOBAL_KEY.theme,
+  GLOBAL_KEY.preset,
+  GLOBAL_KEY.device,
+  GLOBAL_KEY.locale,
+];
 
-/*
- * The popover opens under the toolbar, so it may never be taller than the
- * window below it; the list scrolls inside instead of running off screen.
- */
+/* The popover opens below the toolbar, so it has to fit in the rest of the window. */
 const PANEL_MAX_HEIGHT = 'min(560px, calc(100vh - 96px))';
 
-/**
- * Muted text from `theme.ts`. Storybook sets it at runtime but types it only
- * through the theme's `any` index signature, so it is checked here.
- */
+/** Storybook types this only through the theme's `any` index signature, so it is checked here. */
 function mutedText(theme: StorybookTheme): string {
   const value: unknown = theme.textMutedColor;
 
@@ -61,7 +59,6 @@ const SectionTitle = styled.h2(({ theme }) => ({
 
 const Field = styled.div({ display: 'grid', gap: 6 });
 
-/* Stays visible while the settings scroll, so the scope note is never lost. */
 const Scope = styled.p(({ theme }) => ({
   position: 'sticky',
   top: 0,
@@ -111,10 +108,7 @@ function GlobalField({ globalKey }: { globalKey: GlobalKey }) {
 }
 
 function keysOf(group: GlobalGroup): GlobalKey[] {
-  return Object.entries(GLOBALS)
-    .filter(([, definition]) => definition.group === group)
-    .map(([key]) => key)
-    .filter((key): key is GlobalKey => key in GLOBALS);
+  return Object.values(GLOBAL_KEY).filter((key) => GLOBALS[key].group === group);
 }
 
 function AppearancePanel({ prosePage }: { prosePage: boolean }) {
@@ -133,10 +127,8 @@ function AppearancePanel({ prosePage }: { prosePage: boolean }) {
   );
 }
 
-/** Tag Storybook gives MDX pages that are not attached to any stories. */
 const PROSE_PAGE_TAG = 'unattached-mdx';
 
-/** Panel note: what the settings reach on the current page. */
 const SCOPE_NOTE = {
   previews:
     'Mode switches the whole Storybook; the other settings apply to stories and component previews.',
@@ -144,7 +136,6 @@ const SCOPE_NOTE = {
     'This guide has no live previews, so only Mode changes it. The other settings apply to stories and component pages.',
 } as const;
 
-/** True on MDX guides (Introduction, Theming...) where no story could pick up a global. */
 function useIsProsePage(): boolean {
   const api = useStorybookApi();
   const { storyId } = useStorybookState();
@@ -153,12 +144,6 @@ function useIsProsePage(): boolean {
   return Boolean(entry?.tags.includes(PROSE_PAGE_TAG));
 }
 
-/**
- * One "Appearance" menu instead of seven toolbar dropdowns: every preview
- * global, grouped (Theme, Device, Accessibility, Language), rendered from
- * the same definitions the preview reads. On guide pages without previews
- * it says that only Mode applies there, so other changes are not a mystery.
- */
 export function AppearanceTool() {
   const [globals] = useGlobals();
   const prosePage = useIsProsePage();

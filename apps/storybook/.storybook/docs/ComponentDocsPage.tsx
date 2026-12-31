@@ -14,6 +14,7 @@ import {
   appsUsing,
   isStatusTag,
   readGuidelines,
+  readPublicApi,
   sourceHref,
   splitTitle,
   type Guidelines,
@@ -22,24 +23,21 @@ import { useCopyFeedback } from '../../shared/useCopyFeedback';
 import './docsPage.css';
 
 const COPY_RESET_MS = 1600;
+const SETUP_PAGE = './?path=/docs/getting-started--docs';
 
-/** Renders `code` spans written with backticks in guideline strings. */
+/** Every second part of the split text stood between backticks. */
 function InlineCode({ text }: { text: string }) {
-  return (
-    <>
-      {text
-        .split('`')
-        .map((part, index) =>
-          index % 2 === 1 ? <code key={part}>{part}</code> : <span key={part}>{part}</span>,
-        )}
-    </>
-  );
+  return text.split('`').map((part, index) => {
+    const Tag = index % 2 === 1 ? 'code' : 'span';
+
+    return <Tag key={index}>{part}</Tag>;
+  });
 }
 
-function ImportSnippet({ name }: { name: string }) {
+function ImportSnippet({ names }: { names: ReadonlyArray<string> }) {
   const { status, copy } = useCopyFeedback(COPY_RESET_MS);
   const text = useLocalized(DOCS_PAGE_COPY);
-  const snippet = `import { ${name} } from '@polprog/native-ui';`;
+  const snippet = `import { ${names.join(', ')} } from '@polprog/native-ui';`;
   const label = { idle: text.copy, copied: text.copied, failed: text.copyFailed }[status];
 
   return (
@@ -52,7 +50,20 @@ function ImportSnippet({ name }: { name: string }) {
   );
 }
 
-function Badges({ tags, name }: { tags: readonly string[]; name: string }) {
+function ExamplesNote() {
+  const { examplesNote, setupLink } = useLocalized(DOCS_PAGE_COPY);
+  const [before, after] = examplesNote;
+
+  return (
+    <p className="nui-docs-note">
+      {before}
+      <a href={SETUP_PAGE}>{setupLink}</a>
+      {after}
+    </p>
+  );
+}
+
+function Badges({ tags, name }: { tags: ReadonlyArray<string>; name: string }) {
   const apps = appsUsing(name);
   const text = useLocalized(DOCS_PAGE_COPY);
 
@@ -110,16 +121,12 @@ function GuidelineList({ guidelines }: { guidelines: Guidelines }) {
   );
 }
 
-/**
- * Docs page for every component and primitive: a header with status badges,
- * the apps that ship it, a copyable import and a source link; then the
- * primary story, props, structured guidelines and the remaining stories.
- */
 export function ComponentDocsPage() {
   const { preparedMeta } = useOf('meta', ['meta']);
   const { group, name } = splitTitle(preparedMeta.title);
   const guidelines = readGuidelines(preparedMeta.parameters.guidelines);
-  const source = sourceHref(group, name);
+  const api = readPublicApi(preparedMeta.parameters.publicApi, name);
+  const source = sourceHref(group, api.sourceFile ?? name);
   const text = useLocalized(DOCS_PAGE_COPY);
 
   return (
@@ -129,18 +136,20 @@ export function ComponentDocsPage() {
         <Title />
         <Badges tags={preparedMeta.tags} name={name} />
         <Subtitle />
-        {/* Tokens and patterns are not importable components, so they get no snippet. */}
         {source ? (
           <div className="nui-docs-actions">
-            <ImportSnippet name={name} />
+            <ImportSnippet names={api.imports} />
             <a className="nui-docs-source" href={source} target="_blank" rel="noopener noreferrer">
               {text.viewSource}
             </a>
           </div>
         ) : null}
+        <ExamplesNote />
       </header>
       <Primary />
-      <Controls />
+      <div className="nui-props-scroll">
+        <Controls />
+      </div>
       {guidelines ? <GuidelineList guidelines={guidelines} /> : null}
       <Description />
       <Stories includePrimary={false} />

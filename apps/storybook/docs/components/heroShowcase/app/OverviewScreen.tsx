@@ -17,8 +17,13 @@ import {
 import { Inspectable } from '../ComponentInspector';
 import { useShowcaseCopy } from '../showcaseCopy';
 import { SpendingSplit } from './SpendingSplit';
-import { SHOWCASE_BUDGET_TOTAL, SHOWCASE_RECENT_COUNT, useFormatMoney } from '../showcaseData';
-import type { ShowcaseApp } from '../useShowcaseApp';
+import {
+  SHOWCASE_BUDGET_TOTAL,
+  SHOWCASE_RECENT_COUNT,
+  SHOWCASE_TAB,
+  useFormatMoney,
+} from '../showcaseData';
+import { QUOTE_STATUS, type ShowcaseApp } from '../useShowcaseApp';
 
 const PERCENT = 100;
 
@@ -44,7 +49,6 @@ function Greeting() {
   );
 }
 
-/** Dashboard card in CostBoard's layout: big figure, trend badge, bar, two stats. */
 function BudgetCard({ app }: { app: ShowcaseApp }) {
   const copy = useShowcaseCopy().overview;
   const formatMoney = useFormatMoney();
@@ -107,10 +111,10 @@ function Actions({ app }: { app: ShowcaseApp }) {
     <HStack gap="sm">
       <Inspectable slot="cta" flex={1}>
         <Button
-          title={app.quote === 'sent' ? copy.ctaDone : copy.cta}
+          title={app.quote === QUOTE_STATUS.sent ? copy.ctaDone : copy.cta}
           onPress={app.sendQuote}
-          loading={app.quote === 'sending'}
-          glow={app.quote !== 'sent'}
+          loading={app.quote === QUOTE_STATUS.sending}
+          glow={app.quote !== QUOTE_STATUS.sent}
           fullWidth
           haptic={false}
         />
@@ -118,7 +122,7 @@ function Actions({ app }: { app: ShowcaseApp }) {
       <Inspectable slot="secondary">
         <Button
           title={copy.expensesAction}
-          onPress={() => app.selectTab('expenses')}
+          onPress={() => app.selectTab(SHOWCASE_TAB.expenses)}
           variant="secondary"
           haptic={false}
         />
@@ -130,7 +134,7 @@ function Actions({ app }: { app: ShowcaseApp }) {
 function Recent({ app }: { app: ShowcaseApp }) {
   const copy = useShowcaseCopy().overview;
   const formatMoney = useFormatMoney();
-  const openExpenses = () => app.selectTab('expenses');
+  const openExpenses = () => app.selectTab(SHOWCASE_TAB.expenses);
   const lastIndex = SHOWCASE_RECENT_COUNT - 1;
 
   return (
@@ -168,7 +172,6 @@ function Recent({ app }: { app: ShowcaseApp }) {
   );
 }
 
-/** Budget at a glance; every number is derived from the Expenses tab. */
 export function OverviewScreen({ app }: { app: ShowcaseApp }) {
   return (
     <VStack gap="md">

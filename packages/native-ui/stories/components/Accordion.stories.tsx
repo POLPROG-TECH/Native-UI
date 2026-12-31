@@ -1,13 +1,15 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Accordion, type AccordionProps } from '../../src/components/Accordion';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { AccordionPlayground } from '../examples/Accordion/Playground';
+import { AccordionSingleOpen } from '../examples/Accordion/SingleOpen';
+import { AccordionDisabled } from '../examples/Accordion/Disabled';
+import playgroundSource from '../examples/Accordion/Playground.tsx?raw';
+import singleOpenSource from '../examples/Accordion/SingleOpen.tsx?raw';
+import disabledSource from '../examples/Accordion/Disabled.tsx?raw';
 
 const meta: Meta<AccordionProps> = {
   title: 'Components/Accordion',
-  tags: ['new'],
   component: Accordion,
   args: {
     title: 'Shipping',
@@ -42,11 +44,8 @@ type Story = StoryObj<AccordionProps>;
 const SHIPPING = 'Orders placed before noon ship the same day.';
 
 export const Playground: Story = {
-  render: (args) => (
-    <Accordion {...args}>
-      <Text color="textSecondary">{SHIPPING}</Text>
-    </Accordion>
-  ),
+  render: (args) => <AccordionPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const header = canvas.getByRole('button', { name: 'Shipping' });
@@ -62,42 +61,13 @@ export const Playground: Story = {
   },
 };
 
-type Topic = 'shipping' | 'returns' | 'warranty';
-
-const TOPICS: ReadonlyArray<{ id: Topic; title: string; body: string }> = [
-  { id: 'shipping', title: 'Shipping', body: SHIPPING },
-  { id: 'returns', title: 'Returns', body: 'Send any item back within 30 days.' },
-  { id: 'warranty', title: 'Warranty', body: 'Every product is covered for two years.' },
-];
-
-function SingleOpenGroup() {
-  const [open, setOpen] = useState<Topic | null>('shipping');
-
-  return (
-    <VStack>
-      {TOPICS.map((topic) => (
-        <Accordion
-          key={topic.id}
-          title={topic.title}
-          expanded={open === topic.id}
-          onExpandedChange={(expanded) => setOpen(expanded ? topic.id : null)}
-        >
-          <Text color="textSecondary">{topic.body}</Text>
-        </Accordion>
-      ))}
-    </VStack>
-  );
-}
-
 export const SingleOpen: Story = {
-  render: () => <SingleOpenGroup />,
+  render: () => <AccordionSingleOpen />,
+  parameters: { docs: { source: { code: singleOpenSource } } },
 };
 
 export const Disabled: Story = {
   args: { disabled: true },
-  render: (args) => (
-    <Accordion {...args}>
-      <Text color="textSecondary">{SHIPPING}</Text>
-    </Accordion>
-  ),
+  render: (args) => <AccordionDisabled {...args} />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

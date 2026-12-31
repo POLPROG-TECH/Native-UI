@@ -32,9 +32,9 @@
 
 ## Highlights
 
-- 📐 **Native-accurate metrics** - platform-native typography scale
-  (largeTitle 34/41, headline 17/22, body 17/22, footnote 13/18) with correct
-  letter-spacing and line heights.
+- 📐 **Two type densities** - `compact` (15 pt body, the default of both themes)
+  and `regular`, which follows the iOS text styles (17/22 body), each with
+  matching letter-spacing and line heights.
 - 🧩 **50+ production components** built on a small primitive layer
   (`Box`, `VStack`, `HStack`, `Text`, `PressableScale`, …).
 - 🎨 **Theme engine** - two visual variants (Aurora, Bloom), colour presets, dark/light/system mode, high contrast
@@ -46,26 +46,72 @@
 - 📦 **Tree-shakeable** ESM + CJS build with full `.d.ts` (via `tsup`).
 - ♿ **Accessible by default** - screen-reader labels, roles, reduced motion
   and keyboard support out of the box.
-- 🤖 **iOS + Android parity** - every component is rendered and tested on
-  both platforms; `Platform.select` is used internally for per-OS tweaks.
-- 🌐 **Web-compatible** via `react-native-web`.
+- 🤖 **One API on iOS and Android** - differences between the platforms are
+  handled inside the components.
+- 🌐 **Web preview** through `react-native-web`: Storybook renders every
+  component in a browser. iOS and Android are the supported targets.
 
 ---
 
 ## Installation
 
-```bash
-# Install the library
-npm install @polprog/native-ui
+The library has no native code of its own, but Reanimated, Worklets and Safe
+Area Context do. Install them in the app itself, because autolinking only sees
+packages listed in the `package.json` of the app.
 
-# Peer dependencies (required)
-npm install react-native-reanimated react-native-safe-area-context
+### React Native CLI
+
+```bash
+npm install @polprog/native-ui react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
-> **Monorepo users:** prefer linking the workspace package instead of
-> pulling from npm.
+These are the newest versions, for React Native 0.87 and later. For 0.84 to
+0.86 take the pair from [Compatibility](#compatibility).
 
-### Optional: Haptic Feedback
+Add the Worklets plugin to `babel.config.js`. It has to stay last in the list:
+
+```js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
+
+Install the pods, then rebuild with a clean Metro cache:
+
+```bash
+cd ios && pod install && cd ..
+npm start -- --reset-cache
+npm run ios        # in a second terminal, or: npm run android
+```
+
+### Expo
+
+Expo SDK 56 or newer (the first SDK with React Native 0.84 or later):
+
+```bash
+npx expo install @polprog/native-ui react-native-reanimated react-native-worklets react-native-safe-area-context
+npx expo start --clear
+```
+
+`expo install` picks the versions that match the SDK, and `babel-preset-expo`
+adds the Worklets plugin on its own, so there is no Babel step. Expo Go already
+contains these native modules; rebuild a development build after installing.
+
+New Expo projects are locked to the light mode. For `colorMode: 'system'`, set
+`"userInterfaceStyle": "automatic"` in `app.json` and rebuild.
+
+### Optional: date picker
+
+`DatePickerInput` and `DateRangePickerInput` open the system pickers of
+`@react-native-community/datetimepicker`. Without that package the app still
+bundles, and the two fields show their value read-only.
+
+```bash
+npm install @react-native-community/datetimepicker
+```
+
+### Optional: haptic feedback
 
 Haptics are pluggable - no native dependency is required by default.
 To enable, install and configure:
@@ -91,78 +137,82 @@ configureHaptics({
 
 ## Compatibility
 
-Peer dependency ranges start at the versions the library is verified on. CI
-runs the full suite on React Native 0.88, React 19.3, Reanimated 4.7 and Safe
-Area Context 5.11, and a separate job installs the lowest version of every
-required peer (React Native 0.84.0, React 19.2.3, Reanimated 4.2.3, Safe Area
-Context 5.0.0) and type-checks the library against them. The CostBoard app
-runs React Native 0.84 with React 19.2 in production.
+Reanimated decides which React Native versions it supports, and each of its
+releases needs one line of Worklets. These are the newest pairs that npm
+accepts. Reanimated 4 works only with the New Architecture.
 
-| Peer                                                | Supported                                                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `react`                                             | 19.2.3+ (what React Native 0.84 requires)                                                         |
-| `react-native`                                      | 0.84+                                                                                             |
-| `react-native-reanimated`                           | 4.2.3+ (the first release that supports React Native 0.84; with its `react-native-worklets` peer) |
-| `react-native-safe-area-context`                    | 5.0+                                                                                              |
-| `@react-native-community/datetimepicker` (optional) | 9.0+                                                                                              |
+| React Native | `react-native-reanimated` | `react-native-worklets` |
+| ------------ | ------------------------- | ----------------------- |
+| 0.87 to 0.89 | 4.9.x                     | 0.15.x                  |
+| 0.86         | 4.7.x                     | 0.13.x                  |
+| 0.84, 0.85   | 4.6.x                     | 0.12.x                  |
+
+Source: the
+[compatibility table of Reanimated](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/).
+
+The peer ranges start at the lowest versions POLPROG type-checks every release
+against. The full test suite runs on the versions in the last column.
+
+| Peer                                                | Minimum | Tests run on            |
+| --------------------------------------------------- | ------- | ----------------------- |
+| `react`                                             | 19.2.3  | 19.3                    |
+| `react-native`                                      | 0.84.0  | 0.88                    |
+| `react-native-reanimated`                           | 4.2.3   | 4.8                     |
+| `react-native-safe-area-context`                    | 5.0.0   | 5.11                    |
+| `@react-native-community/datetimepicker` (optional) | 9.0.0   | replaced by a test mock |
+
+Reanimated added support for React Native 0.84 in 4.2.2. The minimum here is
+4.2.3, the first release that also names 0.84 in its own peer range.
+
+Web is a preview and is tested in Chromium only. In a browser without scroll
+anchoring, a long `Select` with labels of several lines opens near the chosen
+option, not exactly at it.
 
 ## Quick Start
 
-### 1. Wrap your app with the provider
+Replace `App.tsx` with this file. The button changes the number on the screen,
+so you can see at once that state, theme and press handling work.
 
 ```tsx
-import { NativeUIProvider } from '@polprog/native-ui';
+import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  Button,
+  Card,
+  Heading,
+  NativeUIProvider,
+  ScreenContainer,
+  systemFontFamilies,
+  Text,
+  VStack,
+} from '@polprog/native-ui';
 
 export default function App() {
+  const [taps, setTaps] = useState(0);
+
   return (
     <SafeAreaProvider>
-      <NativeUIProvider
-        config={{
-          colorMode: 'system', // 'light' | 'dark' | 'system'
-          preset: 'default', // 'default' | 'midnight' | 'ocean' | ...
-          highContrast: false,
-          reduceAnimations: false,
-        }}
-      >
-        <YourApp />
+      <NativeUIProvider config={{ fontFamilies: systemFontFamilies }}>
+        <ScreenContainer edges={['top', 'bottom']}>
+          <Card>
+            <VStack gap="lg">
+              <Heading level={1}>Welcome</Heading>
+              <Text>Taps: {taps}</Text>
+              <Button title="Tap me" onPress={() => setTaps(taps + 1)} />
+            </VStack>
+          </Card>
+        </ScreenContainer>
       </NativeUIProvider>
     </SafeAreaProvider>
   );
 }
 ```
 
-### 2. Use components
+It uses `systemFontFamilies`, which needs no files. Without that option each
+theme expects its own fonts, see [Fonts](#fonts).
 
-```tsx
-import {
-  ScreenContainer,
-  Heading,
-  Button,
-  Card,
-  Input,
-  VStack,
-  useTheme,
-} from '@polprog/native-ui';
-
-function ProfileScreen() {
-  const theme = useTheme();
-
-  return (
-    <ScreenContainer edges={['top']}>
-      <VStack gap="lg">
-        <Heading level={1}>Profile</Heading>
-        <Card>
-          <Input label="Name" placeholder="Enter your name" />
-          <Input label="Email" placeholder="you@company.com" keyboardType="email-address" />
-        </Card>
-        <Button title="Save" onPress={() => {}} variant="primary" />
-        <Button title="Cancel" onPress={() => {}} variant="ghost" />
-      </VStack>
-    </ScreenContainer>
-  );
-}
-```
+`SafeAreaProvider` goes outside `NativeUIProvider`: `ScreenContainer`,
+`BottomTabBar` and `Toast` read the insets.
 
 ---
 
@@ -183,6 +233,9 @@ The `NativeUIProvider` accepts a `config` prop:
 | `minTextContrast`  | `number`                               | `4.5`       | Minimum contrast of text on solid fills (`colors.on*`); 7 = AAA |
 | `labels`           | `Partial<NativeUILabels>`              | English     | Strings the library renders itself (a11y labels, captions)      |
 | `locale`           | `string`                               | `'en-US'`   | BCP 47 locale for date formatting                               |
+| `typography`       | `'regular' \| 'compact' \| Typography` | `'compact'` | Type density, a full scale, or `(families) => Typography`       |
+| `fontFamilies`     | `Partial<FontFamilies>`                | per variant | Font names per weight, see [Fonts](#fonts)                      |
+| `semanticTokens`   | partial `SemanticTokens`               | -           | Aliases such as `surfaceCard`, pointing at tokens               |
 | `spacing`          | `Partial<SpacingScale>`                | -           | Overrides for single spacing steps                              |
 | `borderRadius`     | `Partial<BorderRadiusScale>`           | per variant | Overrides for single corner radii                               |
 | `components`       | `ComponentTokenOverrides`              | -           | Per-component tokens (paddings, sizes, durations, colors)       |
@@ -200,11 +253,15 @@ radii, elevation, type density, and default fonts - behind one name. Pass
 | **Bloom**  | `'bloom'`   | Violet/pink accents, rounded corners, purple-tinted, soft.            |
 
 ```tsx
-import { NativeUIProvider } from '@polprog/native-ui';
+import { NativeUIProvider, Text } from '@polprog/native-ui';
 
-<NativeUIProvider config={{ theme: 'bloom', colorMode: 'system' }}>
-  <App />
-</NativeUIProvider>;
+export function BloomApp() {
+  return (
+    <NativeUIProvider config={{ theme: 'bloom', colorMode: 'system' }}>
+      <Text>Violet, rounded and soft</Text>
+    </NativeUIProvider>
+  );
+}
 ```
 
 Each variant ships its own accent presets, selectable via `preset`:
@@ -214,18 +271,69 @@ Each variant ships its own accent presets, selectable via `preset`:
 
 #### Fonts
 
-Aurora defaults to Space Grotesk; Bloom pairs **Outfit** (headings, numerals)
-with **Plus Jakarta Sans** (body, labels). The library only references the
-family names - load the font files in your app and pass the matching preset:
+The library refers to fonts by name and does not ship font files.
+
+| Setup                                | What to do                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| System font                          | `fontFamilies: systemFontFamilies`, nothing to load                         |
+| Aurora with Space Grotesk            | Load the four weights below; the names match the defaults                   |
+| Bloom with Outfit, Plus Jakarta Sans | Load four weights of each; Bloom sets headings and numbers in Outfit        |
+| Own fonts                            | Load them and map `regular`, `medium`, `semiBold`, `bold` in `fontFamilies` |
+
+With Expo, load the files before the first render
+(`npx expo install @expo-google-fonts/space-grotesk expo-font`):
 
 ```tsx
-import { bloomFontFamilies } from '@polprog/native-ui';
-// load e.g. @expo-google-fonts/outfit + @expo-google-fonts/plus-jakarta-sans
-<NativeUIProvider config={{ theme: 'bloom', fontFamilies: bloomFontFamilies }} />;
+import type { ReactNode } from 'react';
+import {
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/space-grotesk';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  const [areFontsLoaded] = useFonts({
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  });
+
+  if (!areFontsLoaded) {
+    return null;
+  }
+
+  return <NativeUIProvider>{children}</NativeUIProvider>;
+}
 ```
 
-If a font is not loaded, React Native falls back to the system font - text stays
-readable but loses the branded feel.
+Without Expo, link the `.ttf` files (the iOS target and
+`android/app/src/main/assets/fonts`) and map the names. Name each file after its
+PostScript name, so one map works on both platforms. Add `_bold` to the name of
+the weight 700 file (`SpaceGrotesk-Bold_bold.ttf`): Android looks for bold text
+in a file with that suffix and otherwise draws it in the system font:
+
+```tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, type FontFamilies } from '@polprog/native-ui';
+
+const linkedFonts: FontFamilies = {
+  regular: 'SpaceGrotesk-Regular',
+  medium: 'SpaceGrotesk-Medium',
+  semiBold: 'SpaceGrotesk-SemiBold',
+  bold: 'SpaceGrotesk-Bold',
+};
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ fontFamilies: linkedFonts }}>{children}</NativeUIProvider>;
+}
+```
+
+A family that is not loaded falls back to the system font. A missing single
+weight falls back on its own, so load all four or the weights will mix fonts.
 
 > **Note:** Bloom renders its primary action as a solid violet fill. A
 > violet-to-pink gradient button is an app-level flourish, not a library
@@ -234,33 +342,35 @@ readable but loses the branded feel.
 ### Accessing the theme
 
 ```tsx
-import { useTheme, useColors } from '@polprog/native-ui';
+import { View } from 'react-native';
+import { Text, useColors, useTheme } from '@polprog/native-ui';
 
-function MyComponent() {
-  const theme = useTheme(); // Full theme object
-  const colors = useColors(); // Just the resolved colors
+export function Panel() {
+  const theme = useTheme(); // the whole theme
+  const colors = useColors(); // only the colors
 
   return (
     <View style={{ backgroundColor: colors.surface, padding: theme.spacing.lg }}>
-      <Text style={[theme.typography.h2, { color: colors.textPrimary }]}>Hello</Text>
+      <Text variant="h2">Hello</Text>
     </View>
   );
 }
 ```
 
-### Dynamic color mode switching
+### Switching the color mode
 
-Color mode lives in the `NativeUIProvider` `config` prop - control it with
-React state:
+The provider follows its `config`, so keep the mode in React state:
 
 ```tsx
-import { NativeUIProvider } from '@polprog/native-ui';
+import { useState } from 'react';
+import { NativeUIProvider, SettingsSwitchRow } from '@polprog/native-ui';
 
-function App() {
-  const [mode, setMode] = useState<'light' | 'dark' | 'system'>('system');
+export function ThemedApp() {
+  const [isDark, setIsDark] = useState(false);
+
   return (
-    <NativeUIProvider config={{ colorMode: mode, preset: 'ocean' }}>
-      <Root onToggle={() => setMode((m) => (m === 'dark' ? 'light' : 'dark'))} />
+    <NativeUIProvider config={{ colorMode: isDark ? 'dark' : 'light', preset: 'ocean' }}>
+      <SettingsSwitchRow label="Dark mode" value={isDark} onValueChange={setIsDark} />
     </NativeUIProvider>
   );
 }
@@ -268,23 +378,22 @@ function App() {
 
 ### Overriding semantic tokens
 
-Pass `semanticTokens` inside `config` to merge custom semantic color / spacing
-/ typography tokens on top of the active preset:
+A semantic token names an intent and points at a color, a spacing step or a
+text style. Repoint one to change it everywhere it is used:
 
 ```tsx
-<NativeUIProvider
-  config={{
-    preset: 'ocean',
-    colorMode: 'dark',
-    semanticTokens: {
-      colors: { brand: { primary: '#FF0080' } },
-      spacing: { section: 24 },
-    },
-  }}
->
-  <App />
-</NativeUIProvider>
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  semanticTokens: {
+    colors: { surfaceCard: 'surfaceSecondary' },
+    spacing: { cardPadding: 'xl' },
+  },
+};
 ```
+
+Read them with `useSemantic()`. To change a color itself, use `customAccent` or
+your own `ThemeVariant`.
 
 ### Text on colored fills
 
@@ -324,28 +433,28 @@ props (e.g. `Select.placeholder`, `Modal.closeAccessibilityLabel`) still win
 per instance.
 
 ```tsx
-<NativeUIProvider
-  config={{
-    locale: 'pl-PL',
-    labels: {
-      close: 'Zamknij',
-      cancel: 'Anuluj',
-      clear: 'Wyczyść',
-      selectPlaceholder: 'Wybierz...',
-      stepOf: (current, total) => `Krok ${current} z ${total}`,
-      countdownUnits: { hours: ' godz.', minutes: ' min', seconds: ' s' },
-    },
-  }}
->
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  locale: 'pl-PL',
+  labels: {
+    close: 'Zamknij',
+    cancel: 'Anuluj',
+    clear: 'Wyczyść',
+    selectPlaceholder: 'Wybierz...',
+    stepOf: (current, total) => `Krok ${current} z ${total}`,
+    countdownUnits: { hours: ' godz.', minutes: ' min', seconds: ' s' },
+  },
+};
 ```
 
 Complete translations ship with the library for Polish, Spanish, German and
 Arabic. Each pack covers every key, so nothing falls back to English:
 
 ```tsx
-import { NativeUIProvider, plLabels } from '@polprog/native-ui';
+import { plLabels, type NativeUIConfig } from '@polprog/native-ui';
 
-<NativeUIProvider config={{ locale: 'pl-PL', labels: plLabels }}>
+export const config: NativeUIConfig = { locale: 'pl-PL', labels: plLabels };
 ```
 
 | Export     | Language | Suggested `locale` |
@@ -354,6 +463,10 @@ import { NativeUIProvider, plLabels } from '@polprog/native-ui';
 | `esLabels` | Spanish  | `es-ES`            |
 | `deLabels` | German   | `de-DE`            |
 | `arLabels` | Arabic   | `ar`               |
+
+Set `locale` for Arabic, Persian and Urdu even without dates: it removes the
+letter spacing of the type scale, which pulls joined letters apart and on Android
+cuts the end off short labels.
 
 Spread a pack to change single strings: `labels: { ...plLabels, confirm: 'Gotowe' }`.
 Read them in your own components with `useLabels()`.
@@ -366,146 +479,310 @@ them per component; unspecified tokens keep their defaults, and defaults derived
 from the global scales follow `config.spacing` / `config.borderRadius`.
 
 ```tsx
-<NativeUIProvider
-  config={{
-    borderRadius: { xl: 28 },
-    components: {
-      bottomSheet: { backgroundColor: '#0F172A', footerLayout: 'fill' },
-      toast: { offset: 96, durationMs: 4000 },
-      headerBar: { titleAlign: 'left' },
-      emptyState: { defaultSize: 'sm' },
-    },
-  }}
->
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  borderRadius: { xl: 28 },
+  components: {
+    bottomSheet: { backgroundColor: '#0F172A', footerLayout: 'fill' },
+    toast: { offset: 96, durationMs: 4000 },
+    headerBar: { titleAlign: 'left' },
+    emptyState: { defaultSize: 'sm' },
+  },
+};
 ```
 
-### Subpath imports and tree-shaking
+### Forms
 
-The package is marked `"sideEffects": false`, so any bundler capable of
-tree-shaking (Metro 0.76+, Webpack, Rollup, ESBuild) will drop unused
-components from the barrel import:
+`useForm` holds the values, errors and submit state of a form. It has its own
+entry point, `@polprog/native-ui/forms`, and works with every control of the
+library:
+
+```tsx
+import { Button, Input, INVALID_NUMBER, NumberInput, VStack } from '@polprog/native-ui';
+import type { NumberInputValue } from '@polprog/native-ui';
+import { numberInputProps, textInputProps, useForm } from '@polprog/native-ui/forms';
+
+interface Expense {
+  title: string;
+  amount: NumberInputValue;
+}
+
+export function ExpenseForm({ save }: { save: (expense: Expense) => Promise<void> }) {
+  const form = useForm<Expense>({
+    initialValues: { title: '', amount: null },
+    validate: ({ title, amount }) => ({
+      fieldErrors: {
+        title: title ? undefined : 'Enter a title',
+        amount: amount === null || amount === INVALID_NUMBER ? 'Enter an amount' : undefined,
+      },
+    }),
+    onSubmit: save,
+    onSubmitError: () => ({ formError: 'Saving failed. Try again.' }),
+  });
+
+  return (
+    <VStack gap="md">
+      <Input label="Title" required {...textInputProps(form.field('title'))} />
+      <NumberInput
+        label="Amount"
+        required
+        min="0"
+        minFractionDigits={2}
+        maxFractionDigits={2}
+        {...numberInputProps(form.field('amount'))}
+      />
+      <Button title="Save" loading={form.isSubmitting} onPress={form.submit} />
+    </VStack>
+  );
+}
+```
+
+- After a submit with errors, the first invalid field takes the focus. A second
+  press while submitting is ignored, and a failed submit keeps every value.
+- `asyncValidators` check a field on a server after a pause in typing. A late
+  answer to an older value is dropped.
+- `createFormContext` shares a form with fields in other components.
+- `schemaValidator` accepts a Zod schema (or any Standard Schema), and
+  `fromController` connects React Hook Form. The package depends on neither.
+
+See **Modules / Forms** in Storybook for complete examples.
+
+#### Forms inside a ScrollView
+
+Two React Native defaults make a form harder to use:
+
+```tsx
+import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewProps } from 'react-native';
+
+export function FormScrollView(props: ScrollViewProps) {
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled={Platform.select({ android: true, default: false })}
+      style={{ flex: 1 }}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        {...props}
+      />
+    </KeyboardAvoidingView>
+  );
+}
+```
+
+- `keyboardShouldPersistTaps="handled"`: without it the first tap only closes
+  the keyboard. This also affects a `Select` with search, a `Modal` or an
+  `InputPrompt` rendered inside the `ScrollView`: their buttons need two taps.
+- `KeyboardAvoidingView`: on Android with edge-to-edge the window keeps its
+  height under the keyboard, so the last fields could not be reached. iOS does
+  the same with `automaticallyAdjustKeyboardInsets`. The dialogs and sheets of
+  the library need neither.
+
+### Subpath imports and bundle size
+
+The package is marked `"sideEffects": false`, so Webpack, Rollup and esbuild
+drop the components you do not import. Metro does not remove unused exports in
+its default setup: a root import adds the whole library to the bundle. Where
+that matters, import from subpaths:
 
 ```ts
-import { Button, Card } from '@polprog/native-ui'; // only those ship
+import { Button } from '@polprog/native-ui/components/Button';
+import { VStack } from '@polprog/native-ui/primitives/Stack';
 ```
 
-The package also exports subpaths for tools that cannot tree-shake a barrel:
-`@polprog/native-ui/components/<Name>`, `@polprog/native-ui/primitives/<Name>`,
-`@polprog/native-ui/tokens` and `@polprog/native-ui/theme`. Every subpath
-resolves to the same files as the root entry: the TypeScript sources under the
-`react-native` condition (Metro), the built ESM or CJS files elsewhere. Mixing
-the root and subpaths in one app is therefore safe and never loads a second
-copy of the theme context. Internal folders are closed: only the component
-and primitive files themselves can be imported. CI checks this on the published tarball
-(`npm run verify-tarball`).
+There is a subpath for every component (`/components/<Name>`) and primitive
+(`/primitives/<Name>`), plus `/forms`, `/tokens` and `/theme`. Root and subpath imports
+can be mixed: both resolve to the same files, so there is always one copy of
+the theme context. Internal folders are closed. CI checks this on the packed
+archive (`npm run verify-tarball`).
 
-`react-native-reanimated` is a required peer dependency. `Toast`,
-`BottomSheet`, `Skeleton`, `ConfettiOverlay`, `MarqueeText` and
-`PaginationDots` import it statically, and Metro resolves every import of the
-barrel at bundle time (tree-shaking does not skip module resolution), so the
-package must be installed even if you never render those components.
+### Re-exporting components from your own library
+
+Types of every component can be emitted into your `.d.ts` files. Four components
+need an annotation, because React Native keeps the types of their refs private:
+`Input`, `TextArea`, `NumberInput` and `PressableScale`.
+
+```tsx
+import { Button, Input } from '@polprog/native-ui';
+
+export const BrandButton = Button;
+export const BrandInput: typeof Input = Input;
+```
+
+### Testing your app with Jest
+
+Reanimated and Safe Area Context need a small setup. This one runs on a new
+React Native 0.88 app:
+
+```js
+/* jest.config.js */
+module.exports = {
+  preset: '@react-native/jest-preset',
+  resolver: 'react-native-reanimated/jest/resolver',
+  setupFiles: ['./jest.setup.js'],
+  transformIgnorePatterns: [
+    'node_modules/(?!(@polprog|@react-native|(@react-native-community|react-native)[^/]*)/)',
+  ],
+};
+```
+
+```js
+/* jest.setup.js */
+import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
+
+jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
+```
+
+Older versions differ in two lines:
+
+- Reanimated 4.6 has no resolver. Copy
+  [the file from a newer version](https://github.com/software-mansion/react-native-reanimated/blob/main/packages/react-native-reanimated/jest/resolver.js)
+  into your project and point `resolver` at the copy.
+- React Native 0.84 has the preset built in: `preset: 'react-native'`.
 
 ---
 
 ## Component Reference
 
-> Browse the full catalogue with live examples, accessibility notes and code
-> snippets in **[Storybook](https://polprog-tech.github.io/Native-UI)**.
+> Live examples, props and accessibility notes are in
+> **[Storybook](https://polprog-tech.github.io/Native-UI)**.
 
 ### Primitives
 
-| Component        | Description                                                               |
-| ---------------- | ------------------------------------------------------------------------- |
-| `Box`            | View wrapper with token-based `p`, `m`, `bg`, `radius`, `elevation` props |
-| `VStack`         | Vertical flexbox container with `gap`                                     |
-| `HStack`         | Horizontal flexbox container with `gap`                                   |
-| `Text`           | Typography primitive with `variant` and `color` token props               |
-| `Heading`        | Heading with `level` (1/2/3/display) and accessible header role           |
-| `Divider`        | Thin horizontal separator                                                 |
-| `PressableScale` | Pressable with spring-scale animation                                     |
+| Component           | Description                                                                |
+| ------------------- | -------------------------------------------------------------------------- |
+| `Box`               | View with token props `p`, `m`, `bg`, `radius`, `elevation`                |
+| `VStack` / `HStack` | Vertical and horizontal stacks with `gap`                                  |
+| `Text`              | Text with a `variant` of the type scale and a `color` token                |
+| `Heading`           | Heading with `level` 1, 2, 3 or `display` and the header role              |
+| `SectionLabel`      | Small caps label above a group                                             |
+| `Divider`           | Hairline separator, horizontal or vertical                                 |
+| `PressableScale`    | Pressable with a spring scale; `usePressableScale` is the headless version |
+| `SystemIcon`        | Small set of drawn icons (check, close, chevrons, search, ...)             |
+| `MarqueeText`       | Single line that scrolls when it does not fit                              |
+| `PaginationDots`    | Page indicator                                                             |
 
-### Form Controls
+### Actions
 
-| Component            | Description                                                                      |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `Button`             | Primary action button - `primary` / `secondary` / `outline` / `ghost` / `danger` |
-| `IconButton`         | Circular icon-only button                                                        |
-| `Input`              | Text input with label, error, focus state                                        |
-| `TextArea`           | Multiline text input                                                             |
-| `Select`             | Modal-based picker (no native dependencies)                                      |
-| `Checkbox`           | Checkbox with optional label                                                     |
-| `Switch`             | Toggle switch with label/subtitle                                                |
-| `Radio`              | Radio button with optional label                                                 |
-| `Chip` / `ChipGroup` | Selectable filter chips                                                          |
-| `SearchBar`          | Search input with debounce and clear                                             |
-| `Slider`             | Draggable value in a range; adjustable for screen readers                        |
-| `Stepper`            | Decrease / increase buttons around a number                                      |
-| `PinInput`           | One-time code or PIN entry in separate cells, with SMS autofill                  |
-| `DatePickerInput`    | Date, time (`mode="time"`) or date-time field over the native picker             |
+| Component    | Description                                                                            |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `Button`     | `primary`, `secondary`, `outline`, `ghost` or `danger`, with icons and a loading state |
+| `IconButton` | Icon-only button; needs an `accessibilityLabel`                                        |
+| `ActionTile` | Tile with an icon and a label for quick actions                                        |
+
+### Form controls
+
+| Component                                 | Description                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `Input` / `TextArea`                      | Single-line and multiline text with label, hint and error                |
+| `NumberInput`                             | Number or amount in the format of the locale, as an exact decimal string |
+| `Field`                                   | Label, hint and error around any control                                 |
+| `FieldLabel` / `FieldHint` / `FieldError` | The texts of `Field`, for a custom layout                                |
+| `Select`                                  | Single choice from a list in a bottom sheet, with optional search        |
+| `MultiSelect`                             | Several choices from the same list, with a limit and a confirm step      |
+| `Checkbox` / `Radio`                      | With an optional label                                                   |
+| `Switch`                                  | Toggle with an optional label and subtitle                               |
+| `Chip` / `ChipGroup`                      | Selectable filter chips                                                  |
+| `SegmentedControl`                        | Single choice from a few segments                                        |
+| `SearchBar`                               | Search text with debounce and a clear button                             |
+| `Slider`                                  | Draggable value in a range, adjustable for screen readers                |
+| `Stepper`                                 | Buttons that decrease and increase a number                              |
+| `PinInput`                                | One-time code or PIN in separate cells, with SMS autofill                |
+| `DatePickerInput`                         | Date, time or date-time over the native picker (optional peer)           |
+| `DateRangePickerInput`                    | Start and end date that bound each other                                 |
 
 ### Display
 
-| Component          | Description                                                      |
-| ------------------ | ---------------------------------------------------------------- |
-| `Card`             | Surface container with elevation. Pressable when `onPress` given |
-| `Badge`            | Count badge or status dot                                        |
-| `Avatar`           | Circular image or initials avatar                                |
-| `ProgressBar`      | Horizontal progress bar with semantic colors                     |
-| `Skeleton`         | Animated loading placeholder                                     |
-| `Spinner`          | Full-screen loading indicator                                    |
-| `EmptyState`       | Zero-state placeholder with icon, title, action; `sm`/`md`/`lg`  |
-| `SegmentedControl` | Single-choice segmented control (radio group)                    |
-| `Banner`           | Inline info, success, warning or error message with an action    |
-| `Tooltip`          | Hint on hover, focus or long press                               |
-| `Tabs`             | Tab row for switching views of one screen                        |
-| `Accordion`        | Collapsible section with a header button                         |
+| Component         | Description                                                |
+| ----------------- | ---------------------------------------------------------- |
+| `Card`            | Surface with elevation; pressable with `onPress`           |
+| `Badge`           | Count or status dot                                        |
+| `Avatar`          | Image with initials as the fallback                        |
+| `StatTile`        | Number with a label and a caption                          |
+| `Countdown`       | Time left until a date                                     |
+| `ProgressBar`     | Horizontal progress                                        |
+| `Skeleton`        | Animated placeholder while content loads                   |
+| `Spinner`         | Loading indicator with an optional label                   |
+| `Banner`          | Inline info, success, warning or error with an action      |
+| `EmptyState`      | Icon, title, text and action when there is nothing to show |
+| `Tooltip`         | Hint on hover, focus or long press                         |
+| `Accordion`       | Collapsible section with a header button                   |
+| `ConfettiOverlay` | Short celebration burst                                    |
+| `ErrorBoundary`   | Fallback screen with retry; also `withErrorBoundary`       |
 
-### Overlay
+### Overlays
 
-| Component            | Description                                 |
-| -------------------- | ------------------------------------------- |
-| `Modal`              | Centered dialog with title, content, footer |
-| `BottomSheet`        | Slide-up bottom sheet with drag-to-dismiss  |
-| `Toast` / `useToast` | Snackbar notification                       |
-| `ActionSheet`        | Menu of actions in a bottom sheet           |
+| Component                      | Description                                    |
+| ------------------------------ | ---------------------------------------------- |
+| `Modal`                        | Centered dialog with title, content and footer |
+| `BottomSheet`                  | Sheet with a drag handle                       |
+| `ActionSheet`                  | Menu of actions in a sheet                     |
+| `InputPrompt`                  | System prompt for one line of text             |
+| `Toast` / `toast` / `useToast` | Short message with an optional action          |
 
-### Layout
+### Navigation and layout
 
-| Component              | Description                                                          |
-| ---------------------- | -------------------------------------------------------------------- |
-| `ScreenContainer`      | Full-screen layout with safe area, background, tablet constraint     |
-| `Section`              | Content section with title header                                    |
-| `ListItem`             | Configurable list row (settings, menus, navigation)                  |
-| `KeyboardLiftedFooter` | Form action bar that stays above the keyboard (Android edge-to-edge) |
+| Component                           | Description                                                   |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `ScreenContainer`                   | Screen background, safe area and a centered column on tablets |
+| `HeaderBar`                         | Title, back button and a trailing slot                        |
+| `BottomTabBar`                      | Tab bar with badges                                           |
+| `Tabs`                              | Row of tabs inside one screen                                 |
+| `Section`                           | Titled group of content                                       |
+| `ListItem`                          | List row with icon, subtitle, value and chevron               |
+| `ListSection` / `ListHeader`        | Grouped rows and their title                                  |
+| `ListSwitchItem`                    | List row with a switch                                        |
+| `SettingsRow` / `SettingsSwitchRow` | Settings rows with a squared icon                             |
+| `KeyboardLiftedFooter`              | Action bar that stays above the keyboard                      |
 
 ---
 
 ## Design Tokens
 
-All tokens are exported and available for custom styling:
+Read tokens from the theme, so they follow the variant, the color mode and the
+overrides of the app:
 
 ```tsx
-import { spacing, borderRadius, typography, elevation } from '@polprog/native-ui';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { Text, useTheme } from '@polprog/native-ui';
 
-const myStyle = {
-  padding: spacing.lg, // 16
-  borderRadius: borderRadius.md, // 14
-  ...typography.body, // { fontSize: 15, lineHeight: 22, ... }
-  ...elevation.md, // platform-specific shadow
-};
+export function Notice({ children }: { children: ReactNode }) {
+  const { borderRadius, colors, elevation, spacing } = useTheme();
+
+  return (
+    <View
+      style={{
+        ...elevation.md,
+        backgroundColor: colors.surface,
+        borderRadius: borderRadius.md,
+        padding: spacing.lg,
+      }}
+    >
+      <Text>{children}</Text>
+    </View>
+  );
+}
 ```
 
-### Token Categories
+The default scales are also exported as plain objects (`spacing`,
+`borderRadius`, `elevation`, ...) for code outside React.
 
-- **spacing** - `2xs` (2) → `6xl` (64), 4-pt grid
-- **borderRadius** - `xs` (6) → `full` (9999)
-- **typography** - 14 variants (display, headings, body, labels, caption, mono)
-- **elevation** - `none` / `sm` / `md` / `lg` / `xl` (platform-specific shadows)
-- **iconSize** - `sm` (16) / `md` (20) / `lg` (24) / `xl` (32)
-- **duration** - `instant` (100 ms) / `fast` (200 ms) / `normal` (300 ms) / `slow` (500 ms)
-- **zIndex** - `base` (0) → `toast` (200)
-- **opacity** - `disabled` / `pressed` / `inactive` / `overlay`
-- **borderWidth** - `none` / `hairline` / `thin` / `thick`
+### Token categories
+
+| Token          | Steps                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `spacing`      | `2xs` 2, `xs` 4, `sm` 8, `smPlus` 12, `md` 16, `mdPlus` 20, `lg` 24, `xl` 32, `2xl` 40, `3xl` 56 |
+| `borderRadius` | Aurora: `xs` 6, `sm` 10, `md` 14, `lg` 18, `xl` 24, `2xl` 32, `full`. Bloom has its own scale.   |
+| `typography`   | Display, headings, title, body, label, caption, overline and mono variants                       |
+| `elevation`    | `none`, `xs`, `sm`, `md`, `lg`, `xl`, as iOS shadows or Android elevation                        |
+| `iconSize`     | `sm` 16, `md` 20, `lg` 24, `xl` 32                                                               |
+| `duration`     | `instant` 100 ms, `fast` 200 ms, `normal` 300 ms, `slow` 500 ms                                  |
+| `zIndex`       | `base` 0, `card` 1, `stickyHeader` 10, `overlay` 50, `modal` 100, `toast` 200                    |
+| `opacity`      | `disabled`, `pressed`, `inactive`, `overlay`, `overlayDark`                                      |
+| `borderWidth`  | `none`, `hairline`, `thin`, `thick`                                                              |
 
 ---
 
@@ -544,17 +821,13 @@ implementation, the steps below cover the most common cases.
 + </NativeUIProvider>
 ```
 
-### 3. Replace SettingsRow → ListItem
+### 3. Replace SettingsRow and SettingsSwitchRow
+
+Both exist here under the same names, with the same basic props:
 
 ```diff
 - import { SettingsRow, SettingsSwitchRow } from '@shared/ui';
-+ import { ListItem, Switch } from '@polprog/native-ui';
-
-- <SettingsRow label="Theme" value="Dark" onPress={...} icon="🎨" />
-+ <ListItem title="Theme" value="Dark" onPress={...} icon={<Text>🎨</Text>} />
-
-- <SettingsSwitchRow label="Dark Mode" value={isDark} onValueChange={...} />
-+ <Switch label="Dark Mode" value={isDark} onValueChange={...} />
++ import { SettingsRow, SettingsSwitchRow } from '@polprog/native-ui';
 ```
 
 ### 4. Replace LoadingScreen → Spinner
@@ -569,43 +842,12 @@ implementation, the steps below cover the most common cases.
 
 ### 5. Configure haptics
 
-```tsx
-// In your app entry point (index.js or App.tsx):
+```ts fragment
+/* In the entry point of the app; `haptics` is the module you already have. */
 import { configureHaptics } from '@polprog/native-ui';
-import { haptics } from './utils/haptics'; // Your existing haptics module
+import { haptics } from './utils/haptics';
 
 configureHaptics(haptics);
-```
-
----
-
-## Publishing
-
-### For monorepo consumption (recommended for internal use)
-
-Add to your root `package.json` workspaces:
-
-```json
-{
-  "workspaces": ["packages/*", "apps/*"]
-}
-```
-
-Then reference in consuming apps:
-
-```json
-{
-  "dependencies": {
-    "@polprog/native-ui": "workspace:*"
-  }
-}
-```
-
-### For the npm registry
-
-```bash
-cd packages/native-ui
-npm publish --access public
 ```
 
 ---
@@ -615,51 +857,30 @@ npm publish --access public
 ```
 packages/native-ui/
 ├── src/
-│   ├── tokens/      # Design tokens (colors, spacing, typography)
-│   ├── theme/       # ThemeProvider, useTheme, types
-│   ├── primitives/  # Low-level: Box, Stack, Text, Heading, Divider, PressableScale
-│   ├── components/  # Higher-level UI components
-│   ├── utils/       # Haptics, helpers
-│   └── index.ts     # Barrel export
-├── __tests__/       # Jest + @testing-library/react
-├── stories/         # Storybook stories (source of truth for docs)
-├── package.json
-├── tsconfig.json
-└── README.md
+│   ├── tokens/      # Colors, spacing, type scales, per-component tokens
+│   ├── theme/       # NativeUIProvider, hooks, labels, locales
+│   ├── primitives/  # Box, Stack, Text, Heading, ...
+│   ├── components/  # One file per component, its parts in a folder beside it
+│   ├── modules/     # Optional features with their own entry point, such as /forms
+│   ├── hooks/       # Focus ring, keyboard lift, text field, ...
+│   ├── utils/       # Haptics, number parsing, accessibility helpers
+│   └── index.ts     # Root entry
+├── __tests__/       # Jest: a DOM project and one on the real React Native renderer
+├── stories/         # Storybook stories and the examples they show
+└── docs/            # ARCHITECTURE.md
 ```
 
----
+[ARCHITECTURE.md](./docs/ARCHITECTURE.md) explains the layers,
+[CONTRIBUTING.md](./CONTRIBUTING.md) how to change them. Releases are published
+by CI from [changesets](https://github.com/changesets/changesets).
 
-## Assumptions & Notes
+## Out of scope
 
-1. **No native build step required** - ships TypeScript source for Metro bundling.
-   Apps using `react-native-builder-bob` can add a build step later.
-2. **react-native-reanimated** is a required peer dependency for `PressableScale`,
-   `Skeleton`, `Toast`, and `BottomSheet` animations.
-3. **react-native-safe-area-context** is required for `ScreenContainer` and `Toast` positioning.
-4. **Haptics are opt-in** - no-op by default, configure with `configureHaptics()`.
-5. **Select** uses a native `Modal` (no native picker dependency). For platform-native
-   pickers, consider wrapping `@react-native-picker/picker`.
-6. **BottomSheet** is a basic modal-based implementation. For gesture-driven sheets,
-   consider `@gorhom/bottom-sheet` and compose with the theme.
-7. **ErrorBoundary** and **DatePickerInput** are deferred - they require app-specific dependencies.
-8. **App-specific branding components** (e.g. `BrandIcon`, `BrandWordmark`) are
-   intentionally out of scope - add them in your application layer.
-
-## Deferred Components
-
-| Component                 | Reason                                                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Tab navigator             | Screens, swipe gestures and lazy mounting belong to the navigation library; `Tabs` renders the tab row only |
-| Popover with arbitrary UI | Needs a portal and collision handling; `Tooltip` covers text hints, `ActionSheet` covers menus              |
-| BrandIcon / BrandWordmark | App-specific branding assets (belong in the consuming app)                                                  |
-
-------------------------- | ----------------------------------------------------------------- |
-| DatePickerInput | Requires `@react-native-community/datetimepicker` + locale config |
-| ErrorBoundary | Requires app-specific error reporting integration |
-| InputPrompt | Cross-platform prompt - can be added when needed |
-| Tabs / TabBar | Navigation-coupled, best handled by app's navigation library |
-| BrandIcon / BrandWordmark | App-specific branding assets (belong in the consuming app) |
+| Not included              | Why                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Tab navigator             | Screens, swipe gestures and lazy mounting belong to the navigation library; `Tabs` is the tab row only |
+| Popover with arbitrary UI | Needs a portal and collision handling; `Tooltip` covers text hints, `ActionSheet` covers menus         |
+| Brand icons and wordmarks | Branding assets belong in the app; `HeaderBar.renderTitle` takes yours                                 |
 
 ---
 

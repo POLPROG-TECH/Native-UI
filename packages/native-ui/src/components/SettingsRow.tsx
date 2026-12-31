@@ -10,7 +10,10 @@ export interface SettingsRowProps {
   label: string;
   /** Secondary descriptive text displayed below the label. */
   subtitle?: string;
-  /** Tertiary value string shown on the right side (e.g. a count or date). */
+  /**
+   * Tertiary value string shown on the right side (e.g. a count or date). It
+   * stays on one line, so put a longer text in `subtitle`.
+   */
   value?: string;
   /**
    * Icon rendered inside a rounded square. Prefer a render function: it
@@ -31,7 +34,7 @@ export interface SettingsRowProps {
   destructive?: boolean;
   /** Dims the row and disables interaction. */
   disabled?: boolean;
-  /** Hides the bottom divider (use on the last row in a section). */
+  /** Leaves out the space below the row (use on the last row in a section). */
   isLast?: boolean;
   /** Additional styles applied to the row container. */
   style?: StyleProp<ViewStyle>;
@@ -51,6 +54,13 @@ export interface SettingsRowProps {
   renderIcon?: () => React.ReactNode;
   /** Optional custom chevron renderer (e.g. Lucide `<ChevronRight/>`). */
   renderChevron?: () => React.ReactNode;
+}
+
+function squareIcon({
+  icon,
+  ...iconProps
+}: Pick<SettingsRowProps, 'icon' | 'destructive' | 'iconColorMap'>) {
+  return icon ? <SettingsIcon icon={icon} {...iconProps} /> : undefined;
 }
 
 /**
@@ -81,11 +91,7 @@ export function SettingsRow({
     <ListItem
       {...rowProps}
       title={label}
-      icon={
-        renderIcon ? undefined : icon ? (
-          <SettingsIcon icon={icon} destructive={destructive} iconColorMap={iconColorMap} />
-        ) : undefined
-      }
+      icon={renderIcon ? undefined : squareIcon({ icon, destructive, iconColorMap })}
       renderIcon={renderIcon}
       trailing={rightElement}
       destructive={destructive}
@@ -101,8 +107,8 @@ export interface SettingsSwitchRowProps {
   subtitle?: string;
   /**
    * Icon rendered inside a rounded square. Prefer a render function: it
-   * receives `onPrimary` (drawn on a solid `primary` square, or `errorText`
-   * on `errorLight` when destructive) and `settingsRow.iconSize`:
+   * receives `onPrimary`, drawn on a solid `primary` square, and
+   * `settingsRow.iconSize`:
    * `icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}`.
    * Emoji strings are kept for backwards compatibility and keep their tint
    * from the emoji color map.
@@ -112,7 +118,9 @@ export interface SettingsSwitchRowProps {
   value: boolean;
   /** Called when the switch is toggled. */
   onValueChange: (value: boolean) => void;
-  /** Hides the bottom divider (use on the last row in a section). */
+  /** Dims the row and blocks the switch. @default false */
+  disabled?: boolean;
+  /** Leaves out the space below the row (use on the last row in a section). */
   isLast?: boolean;
   /**
    * Custom emoji → background-color mapping merged on top of
@@ -152,13 +160,7 @@ export function SettingsSwitchRow({
   return (
     <ListSwitchItem
       {...switchProps}
-      icon={
-        renderIcon ? (
-          renderIcon()
-        ) : icon ? (
-          <SettingsIcon icon={icon} iconColorMap={iconColorMap} />
-        ) : undefined
-      }
+      icon={renderIcon ? renderIcon() : squareIcon({ icon, iconColorMap })}
       omitSpacing={isLast}
     />
   );

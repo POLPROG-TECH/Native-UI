@@ -1,64 +1,31 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import type { TextInput } from 'react-native';
+import { useLatestRef } from '../../hooks/useLatestRef';
+import { useTimer } from '../../hooks/useTimer';
 import { useTheme } from '../../theme';
 
-/** Since React Native 0.87 `TextInput` as a type is the component, not its instance. */
 type TextInputRef = ComponentRef<typeof TextInput>;
 
-/**
- * Controls the lifecycle of a debounced emit timer. Returns `schedule` to
- * queue the next emit and `cancel` to drop any pending emit. `isPending` is a
- * read-only probe (true while a timer is queued) so callers can guard against
- * mid-flight prop echoes clobbering local state.
- */
-function useDebouncedEmit<T>(
-  emit: (value: T) => void,
-  delayMs: number,
-): {
+interface DebouncedEmit<T> {
   schedule: (value: T) => void;
   cancel: () => void;
   isPending: () => boolean;
-} {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+}
 
-  const cancel = useCallback(() => {
-    if (timerRef.current === null) {
-      return;
-    }
-
-    clearTimeout(timerRef.current);
-    timerRef.current = null;
-  }, []);
-
+function useDebouncedEmit<T>(emit: (value: T) => void, delayMs: number): DebouncedEmit<T> {
+  const { start, stop, isWaiting } = useTimer();
+  const latestEmit = useLatestRef(emit);
   const schedule = useCallback(
-    (value: T) => {
-      cancel();
-      timerRef.current = setTimeout(() => {
-        /*
-         * Null the ref *before* emitting so any prop-sync effects re-enabled
-         * by this emit see a clean slate and cannot observe a stale timer id.
-         */
-        timerRef.current = null;
-        emit(value);
-      }, delayMs);
-    },
-    [cancel, delayMs, emit],
+    (value: T) => start(() => latestEmit.current(value), delayMs),
+    [delayMs, latestEmit, start],
   );
 
-  const isPending = useCallback(() => timerRef.current !== null, []);
-
-  useEffect(() => cancel, [cancel]);
-
-  return { schedule, cancel, isPending };
+  return { schedule, cancel: stop, isPending: isWaiting };
 }
 
 /**
- * Sync from the controlled `value` prop only when no local edit is in flight.
- * Without this guard, a rapid-type + debounce echo cycle would clobber
- * newly-typed characters:
- *   user types "ab" -> debounce fires -> parent setState -> prop re-enters as
- *   "ab" -> effect resets `localValue`, erasing the "c" the user just typed
- *   while the echo was in flight.
+ * Skipped while an edit is in flight: the echo of an older value would erase
+ * what was typed since.
  */
 function useSyncFromProp(
   value: string,
@@ -81,11 +48,6 @@ export interface SearchBarState {
   handleClear: () => void;
 }
 
-/**
- * Local text state of the SearchBar: typing updates the field immediately and
- * emits `onChangeText` after the debounce, while clearing emits at once.
- * `debounceMs` defaults to `theme.components.searchBar.debounceMs`.
- */
 export function useSearchBarState(
   value: string,
   onChangeText: (text: string) => void,

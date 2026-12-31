@@ -7,7 +7,10 @@ export interface ListItemProps {
   title: string;
   /** Secondary descriptive text displayed below the title. */
   subtitle?: string;
-  /** Tertiary value string shown on the right side (e.g. a count or date). */
+  /**
+   * Tertiary value string shown on the right side (e.g. a count or date). It
+   * stays on one line, so put a longer text in `subtitle`.
+   */
   value?: string;
   /**
    * Leading icon rendered before the title. Prefer a render function, which

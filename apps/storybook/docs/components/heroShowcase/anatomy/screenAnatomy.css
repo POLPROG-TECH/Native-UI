@@ -1,7 +1,6 @@
 /*
- * "Screen anatomy" panel: summary on the left, an editor-style component
- * tree on the right. Heading rules carry `.nui-anatomy.sb-unstyled` to
- * outrank the docs-wide `.sbdocs-content h2/h3` spacing in preview-head.html.
+ * `.nui-anatomy.sb-unstyled` outranks the docs-wide `.sbdocs-content h2` and
+ * `h3` rules of preview-head.html.
  */
 .nui-anatomy {
   --anatomy-ink: #0f172a;
@@ -49,7 +48,6 @@
   padding: 0;
 }
 
-/* Queries the `.nui-page` container, so the Storybook sidebar width is accounted for. */
 @container (min-width: 760px) {
   .nui-anatomy {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -148,7 +146,7 @@
   border: 1px solid var(--anatomy-border);
   background: var(--anatomy-chip);
   color: var(--anatomy-ink);
-  font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  font-family: var(--docs-mono);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -167,7 +165,6 @@
   background: var(--anatomy-chip-hover);
 }
 
-/* ── Tree ── */
 .nui-anatomy-code {
   padding: 22px 18px;
   background: var(--anatomy-code-bg);
@@ -189,14 +186,15 @@
 .nui-anatomy-node,
 .nui-anatomy-close {
   display: block;
-  padding: 3px 8px;
+  padding: 3px 8px 3px 26px;
+  text-indent: -18px;
   border-radius: 6px;
   color: var(--anatomy-code-ink);
-  font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  font-family: var(--docs-mono);
   font-size: 12px;
   line-height: 1.5;
   text-decoration: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   transition: background 120ms ease;
 }
 

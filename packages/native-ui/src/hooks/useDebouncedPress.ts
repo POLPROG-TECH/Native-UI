@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback } from 'react';
+import { useLatestRef } from './useLatestRef';
+import { useTimer } from './useTimer';
+
+const DEFAULT_DELAY_MS = 400;
+
+const doNothing = () => undefined;
 
 /**
  * Returns a press handler that ignores repeat invocations for `delay` ms after
@@ -6,7 +12,9 @@ import { useCallback, useEffect, useRef } from 'react';
  *
  * The returned handler keeps a **stable identity** across renders (the latest
  * `onPress` is read from a ref), so it can be passed to memoized children
- * without invalidating their props. The pending timer is cleared on unmount.
+ * without invalidating their props. A running timer is the lock. It also stops
+ * when a React `<Activity>` hides the control, which has to work when it comes
+ * back.
  *
  * @param onPress Callback invoked on the leading edge of a press.
  * @param delay   Lock-out window in milliseconds. @default 400
@@ -19,38 +27,24 @@ import { useCallback, useEffect, useRef } from 'react';
  * });
  * ```
  */
-export function useDebouncedPress(onPress: () => void, delay = 400): () => void {
-  const pressedRef = useRef(false);
-  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onPressRef = useRef(onPress);
-  onPressRef.current = onPress;
-
-  useEffect(() => {
-    return () => {
-      if (resetTimerRef.current) {
-        clearTimeout(resetTimerRef.current);
-      }
-    };
-  }, []);
+export function useDebouncedPress(onPress: () => void, delay = DEFAULT_DELAY_MS): () => void {
+  const { start, isWaiting } = useTimer();
+  const latestPress = useLatestRef(onPress);
 
   return useCallback(() => {
-    if (pressedRef.current) {
+    if (isWaiting()) {
       return;
     }
 
-    pressedRef.current = true;
+    const lock = () => start(doNothing, delay);
+
+    lock();
 
     try {
-      onPressRef.current();
+      latestPress.current();
     } finally {
-      if (resetTimerRef.current) {
-        clearTimeout(resetTimerRef.current);
-      }
-
-      resetTimerRef.current = setTimeout(() => {
-        pressedRef.current = false;
-        resetTimerRef.current = null;
-      }, delay);
+      /* Counted from the end: taps that waited for a slow handler come right after it. */
+      lock();
     }
-  }, [delay]);
+  }, [delay, latestPress, start, isWaiting]);
 }

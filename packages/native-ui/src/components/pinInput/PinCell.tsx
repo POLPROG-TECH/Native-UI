@@ -48,7 +48,6 @@ function SecureDot() {
   );
 }
 
-/** One box of the code. Decorative: the hidden text field carries the value. */
 export function PinCell({ digit, state, secure, invalid }: PinCellProps) {
   const theme = useTheme();
   const typography = theme.typography[theme.components.pinInput.digitVariant];
@@ -65,6 +64,7 @@ export function PinCell({ digit, state, secure, invalid }: PinCellProps) {
 
 const styles = StyleSheet.create({
   cell: {
+    flexShrink: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

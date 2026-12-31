@@ -1,16 +1,8 @@
 import type { DimensionValue } from 'react-native';
 import type { ComponentTokenContext } from './merge';
 
-/*
- * Form controls and small indicators. Each entry holds every dimension the
- * component would otherwise hardcode; see `NativeUIConfig.components`.
- */
-
-/** Minimum touch target shared by row-style controls (iOS HIG 44pt). */
 const MIN_TOUCH_TARGET = 44;
-/** Unchecked outline of Checkbox / Radio, slightly heavier than a hairline. */
 const SELECTION_BORDER_WIDTH = 1.5;
-/** Field borders (Input, TextArea, date inputs). */
 const FIELD_BORDER_WIDTH = 1;
 /** Bottom margin every form field leaves below itself. */
 export interface FieldSpacingTokens {
@@ -104,6 +96,10 @@ export interface FieldLabelTokens {
 }
 
 export interface FieldErrorTokens {
+  marginTop: number;
+}
+
+export interface FieldHintTokens {
   marginTop: number;
 }
 
@@ -228,6 +224,7 @@ export interface ControlTokens {
   textArea: TextAreaTokens;
   fieldLabel: FieldLabelTokens;
   fieldError: FieldErrorTokens;
+  fieldHint: FieldHintTokens;
   searchBar: SearchBarTokens;
   datePicker: DatePickerTokens;
   dateRangePicker: DateRangePickerTokens;
@@ -297,6 +294,7 @@ export function buildControlTokens({
     },
     fieldLabel: { marginBottom: 6, letterSpacing: 0.6 },
     fieldError: { marginTop: spacing.xs },
+    fieldHint: { marginTop: spacing.xs },
     searchBar: {
       debounceMs: 300,
       radius: borderRadius.lg,

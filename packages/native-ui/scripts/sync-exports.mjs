@@ -1,11 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keeps the `exports` map in package.json in sync with the source folders:
- * every subfolder of `src/components` and `src/primitives` gets a `null`
- * target, so internal files cannot be imported through the wildcard
- * subpaths. `--check` only compares and fails on a difference (CI).
- *
- * Usage: node scripts/sync-exports.mjs [--check]
+ * Closes every subfolder of `src/components` and `src/primitives` in the
+ * `exports` map. `--check` only compares.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { buildExports } from './shared/exportsBuilder.mjs';

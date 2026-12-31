@@ -1,10 +1,9 @@
-import type { CountdownFormat, CountdownUnits } from './types';
+import { COUNTDOWN_FORMAT, type CountdownFormat, type CountdownUnits } from './types';
 
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_MINUTE = 60;
 
-/** Normalizes a Countdown target (Date, ms epoch, or ISO string) to ms epoch. */
 export function toEpochMs(value: Date | number | string): number {
   if (value instanceof Date) {
     return value.getTime();
@@ -21,10 +20,6 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-/**
- * Formats the remaining time. Negative input clamps to zero. The leading
- * segment is unpadded ("5m 09s") and only trailing segments are zero-padded.
- */
 export function formatCountdown(
   msRemaining: number,
   format: CountdownFormat,
@@ -38,13 +33,13 @@ export function formatCountdown(
   const minutesOnly = `${minutes}${units.minutes}`;
 
   switch (format) {
-    case 'hms':
+    case COUNTDOWN_FORMAT.hms:
       return `${h} ${mm} ${ss}`;
-    case 'hm':
+    case COUNTDOWN_FORMAT.hm:
       return `${h} ${mm}`;
-    case 'ms':
+    case COUNTDOWN_FORMAT.ms:
       return `${minutesOnly} ${ss}`;
-    case 'auto':
+    case COUNTDOWN_FORMAT.auto:
     default:
       return total >= SECONDS_PER_HOUR ? `${h} ${mm}` : `${minutesOnly} ${ss}`;
   }

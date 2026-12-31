@@ -1,11 +1,25 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from 'storybook/test';
-import { Box } from '../../src/primitives/Box';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import { DatePickerInput } from '../../src/components/DatePickerInput';
 import type { DatePickerInputProps } from '../../src/components/DatePickerInput';
+import { DatePickerInputPlayground } from '../examples/DatePickerInput/Playground';
+import { DatePickerInputWithValue } from '../examples/DatePickerInput/WithValue';
+import { DatePickerInputPlaceholder } from '../examples/DatePickerInput/Placeholder';
+import { DatePickerInputClearable } from '../examples/DatePickerInput/Clearable';
+import { DatePickerInputDisabled } from '../examples/DatePickerInput/Disabled';
+import { DatePickerInputErrorState } from '../examples/DatePickerInput/ErrorState';
+import { DatePickerInputDateConstraints } from '../examples/DatePickerInput/DateConstraints';
+import { DatePickerInputModes } from '../examples/DatePickerInput/Modes';
+import { DatePickerInputControlled } from '../examples/DatePickerInput/Controlled';
+import playgroundSource from '../examples/DatePickerInput/Playground.tsx?raw';
+import withValueSource from '../examples/DatePickerInput/WithValue.tsx?raw';
+import placeholderSource from '../examples/DatePickerInput/Placeholder.tsx?raw';
+import clearableSource from '../examples/DatePickerInput/Clearable.tsx?raw';
+import disabledSource from '../examples/DatePickerInput/Disabled.tsx?raw';
+import errorStateSource from '../examples/DatePickerInput/ErrorState.tsx?raw';
+import dateConstraintsSource from '../examples/DatePickerInput/DateConstraints.tsx?raw';
+import modesSource from '../examples/DatePickerInput/Modes.tsx?raw';
+import controlledSource from '../examples/DatePickerInput/Controlled.tsx?raw';
 
 const meta: Meta<DatePickerInputProps> = {
   title: 'Components/DatePickerInput',
@@ -86,182 +100,60 @@ export const Playground: Story = {
     error: '',
     onChange: fn(),
   },
+  render: (args) => <DatePickerInputPlayground key={String(args.value)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const WithValue: Story = {
   name: 'With Value',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput label="Start Date" value="2024-06-15" onChange={fn()} />
-      <DatePickerInput label="Meeting Time" value="14:30" mode="time" onChange={fn()} />
-      <DatePickerInput
-        label="Event Start"
-        value="2024-06-15T14:30"
-        mode="datetime"
-        onChange={fn()}
-      />
-    </VStack>
-  ),
+  render: () => <DatePickerInputWithValue />,
+  parameters: { docs: { source: { code: withValueSource } } },
 };
 
 export const Placeholder: Story = {
   name: 'Placeholder',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput
-        label="Appointment"
-        placeholder="Choose a date..."
-        value=""
-        onChange={fn()}
-      />
-      <Text variant="caption" color="textTertiary">
-        Placeholder is shown when value is empty
-      </Text>
-    </VStack>
-  ),
+  render: () => <DatePickerInputPlaceholder />,
+  parameters: { docs: { source: { code: placeholderSource } } },
 };
 
 export const Clearable: Story = {
   name: 'Clearable',
-  render: () => {
-    const ClearableExample = () => {
-      const [value, setValue] = useState('2024-03-20');
-
-      return (
-        <VStack gap="md" style={{ maxWidth: 360 }}>
-          <DatePickerInput
-            label="Due Date"
-            value={value}
-            onChange={setValue}
-            clearable
-            onClear={() => setValue('')}
-            placeholder="No date selected"
-          />
-          <Text variant="caption" color="textTertiary">
-            Current value: {value || '(empty)'}
-          </Text>
-        </VStack>
-      );
-    };
-
-    return <ClearableExample />;
-  },
+  render: () => <DatePickerInputClearable />,
+  parameters: { docs: { source: { code: clearableSource } } },
 };
 
 export const Disabled: Story = {
   name: 'Disabled',
   parameters: {
+    docs: { source: { code: disabledSource } },
     a11y: {
       /* WCAG 1.4.3 exempts inactive controls; the dimmed look is intentional. */
       options: { rules: { 'color-contrast': { enabled: false } } },
     },
   },
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput label="Locked Date" value="2024-01-01" disabled onChange={fn()} />
-      <Text variant="caption" color="textTertiary">
-        Disabled pickers have reduced opacity and cannot be opened
-      </Text>
-    </VStack>
-  ),
+  render: () => <DatePickerInputDisabled />,
 };
 
 export const ErrorState: Story = {
   name: 'Error State',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput
-        label="Deadline"
-        value=""
-        error="Please select a deadline"
-        required
-        placeholder="Required"
-        onChange={fn()}
-      />
-      <DatePickerInput
-        label="Start Date"
-        value="2024-12-31"
-        error="Date cannot be in the future"
-        onChange={fn()}
-      />
-    </VStack>
-  ),
+  render: () => <DatePickerInputErrorState />,
+  parameters: { docs: { source: { code: errorStateSource } } },
 };
 
 export const DateConstraints: Story = {
   name: 'Min/Max Date Constraints',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput
-        label="Booking Date"
-        value="2024-06-15"
-        minimumDate={new Date(2024, 0, 1)}
-        maximumDate={new Date(2024, 11, 31)}
-        onChange={fn()}
-      />
-      <Text variant="caption" color="textTertiary">
-        Constrained to year 2024 (Jan 1 - Dec 31)
-      </Text>
-    </VStack>
-  ),
+  render: () => <DatePickerInputDateConstraints />,
+  parameters: { docs: { source: { code: dateConstraintsSource } } },
 };
 
 export const Modes: Story = {
   name: 'All Modes',
-  render: () => (
-    <VStack gap="lg" style={{ maxWidth: 360 }}>
-      <Box>
-        <Text variant="caption" color="textTertiary">
-          mode=&quot;date&quot;
-        </Text>
-        <DatePickerInput label="Date" value="2024-06-15" mode="date" onChange={fn()} />
-      </Box>
-      <Box>
-        <Text variant="caption" color="textTertiary">
-          mode=&quot;time&quot;
-        </Text>
-        <DatePickerInput label="Time" value="09:30" mode="time" onChange={fn()} />
-      </Box>
-      <Box>
-        <Text variant="caption" color="textTertiary">
-          mode=&quot;datetime&quot;
-        </Text>
-        <DatePickerInput
-          label="DateTime"
-          value="2024-06-15T09:30"
-          mode="datetime"
-          onChange={fn()}
-        />
-      </Box>
-    </VStack>
-  ),
-};
-
-const ControlledExample = () => {
-  const [value, setValue] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <DatePickerInput
-        label="Controlled Picker"
-        value={value}
-        onChange={setValue}
-        isOpen={isOpen}
-        onOpen={() => setIsOpen(true)}
-        onClose={() => setIsOpen(false)}
-        clearable
-        onClear={() => setValue('')}
-        placeholder="Pick a date"
-      />
-      <Text variant="caption" color="textTertiary">
-        isOpen: {String(isOpen)} | value: {value || '(none)'}
-      </Text>
-    </VStack>
-  );
+  render: () => <DatePickerInputModes />,
+  parameters: { docs: { source: { code: modesSource } } },
 };
 
 export const Controlled: Story = {
   name: 'Controlled Open/Close',
-  render: () => <ControlledExample />,
+  render: () => <DatePickerInputControlled />,
+  parameters: { docs: { source: { code: controlledSource } } },
 };

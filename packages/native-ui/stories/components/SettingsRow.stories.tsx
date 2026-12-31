@@ -1,13 +1,27 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
-import { SettingsRow, SettingsSwitchRow } from '../../src/components/SettingsRow';
-import { Text } from '../../src/primitives/Text';
-import { VStack, HStack } from '../../src/primitives/Stack';
-import { DensityProvider } from '../shared/DensityProvider';
+import { SettingsRow } from '../../src/components/SettingsRow';
 import type { SettingsRowProps } from '../../src/components/SettingsRow';
+import { SettingsRowPlayground } from '../examples/SettingsRow/Playground';
+import { SettingsRowDefault } from '../examples/SettingsRow/Default';
+import { SettingsRowWithSystemIcons } from '../examples/SettingsRow/WithSystemIcons';
+import { SettingsRowWithSubtitle } from '../examples/SettingsRow/WithSubtitle';
+import { SettingsRowWithValue } from '../examples/SettingsRow/WithValue';
+import { SettingsRowWithSwitch } from '../examples/SettingsRow/WithSwitch';
+import { SettingsRowDestructive } from '../examples/SettingsRow/Destructive';
+import { SettingsRowDisabled } from '../examples/SettingsRow/Disabled';
+import { SettingsRowCompleteSettingsScreen } from '../examples/SettingsRow/CompleteSettingsScreen';
+import { SettingsRowDensity } from '../examples/SettingsRow/Density';
+import playgroundSource from '../examples/SettingsRow/Playground.tsx?raw';
+import defaultSource from '../examples/SettingsRow/Default.tsx?raw';
+import withSystemIconsSource from '../examples/SettingsRow/WithSystemIcons.tsx?raw';
+import withSubtitleSource from '../examples/SettingsRow/WithSubtitle.tsx?raw';
+import withValueSource from '../examples/SettingsRow/WithValue.tsx?raw';
+import withSwitchSource from '../examples/SettingsRow/WithSwitch.tsx?raw';
+import destructiveSource from '../examples/SettingsRow/Destructive.tsx?raw';
+import disabledSource from '../examples/SettingsRow/Disabled.tsx?raw';
+import completeSettingsScreenSource from '../examples/SettingsRow/CompleteSettingsScreen.tsx?raw';
+import densitySource from '../examples/SettingsRow/Density.tsx?raw';
 
 const meta: Meta<SettingsRowProps> = {
   title: 'Components/SettingsRow',
@@ -47,7 +61,7 @@ const meta: Meta<SettingsRowProps> = {
     showChevron: { control: 'boolean', description: 'Show trailing chevron' },
     destructive: { control: 'boolean', description: 'Red destructive styling' },
     disabled: { control: 'boolean', description: 'Disabled state' },
-    isLast: { control: 'boolean', description: 'Hide bottom divider' },
+    isLast: { control: 'boolean', description: 'Leave out the space below the row' },
     onPress: { action: 'onPress' },
   },
 };
@@ -66,217 +80,56 @@ export const Playground: Story = {
     isLast: false,
     onPress: fn(),
   },
+  render: (args) => <SettingsRowPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Default: Story = {
   name: 'Navigation Rows',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow label="General" icon="⚙️" onPress={fn()} />
-      <SettingsRow label="Notifications" icon="🔔" onPress={fn()} />
-      <SettingsRow label="Appearance" icon="🎨" onPress={fn()} />
-      <SettingsRow label="Privacy" icon="🔒" onPress={fn()} isLast />
-    </Box>
-  ),
+  render: () => <SettingsRowDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const WithSystemIcons: Story = {
   name: 'With SystemIcon render functions',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow
-        label="Search"
-        icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-        onPress={fn()}
-      />
-      <SettingsRow
-        label="About"
-        icon={({ color, size }) => <SystemIcon name="info" color={color} size={size} />}
-        onPress={fn()}
-      />
-      <SettingsRow label="Folders" icon="📁" subtitle="Emoji icon (legacy)" onPress={fn()} />
-      <SettingsRow
-        label="Remove account"
-        icon={({ color, size }) => <SystemIcon name="minus" color={color} size={size} />}
-        destructive
-        onPress={fn()}
-        isLast
-      />
-    </Box>
-  ),
+  render: () => <SettingsRowWithSystemIcons />,
+  parameters: { docs: { source: { code: withSystemIconsSource } } },
 };
 
 export const WithSubtitle: Story = {
   name: 'With Subtitle',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow label="Account" subtitle="john@example.com" icon="👤" onPress={fn()} />
-      <SettingsRow label="Storage" subtitle="2.3 GB of 5 GB used" icon="💾" onPress={fn()} />
-      <SettingsRow
-        label="Backup"
-        subtitle="Last backup: 2 hours ago"
-        icon="☁️"
-        onPress={fn()}
-        isLast
-      />
-    </Box>
-  ),
+  render: () => <SettingsRowWithSubtitle />,
+  parameters: { docs: { source: { code: withSubtitleSource } } },
 };
 
 export const WithValue: Story = {
   name: 'With Value',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow label="Language" icon="🌐" value="English" onPress={fn()} />
-      <SettingsRow label="Currency" icon="💱" value="EUR (€)" onPress={fn()} />
-      <SettingsRow label="Theme" icon="🎨" value="System" onPress={fn()} isLast />
-    </Box>
-  ),
+  render: () => <SettingsRowWithValue />,
+  parameters: { docs: { source: { code: withValueSource } } },
 };
 
 export const WithSwitch: Story = {
   name: 'With Switch (SettingsSwitchRow)',
-  render: () => {
-    const SwitchDemo = () => {
-      const [darkMode, setDarkMode] = useState(false);
-      const [notifs, setNotifs] = useState(true);
-      const [haptics, setHaptics] = useState(true);
-
-      return (
-        <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-          <SettingsSwitchRow
-            label="Dark Mode"
-            icon="🌙"
-            value={darkMode}
-            onValueChange={(v) => {
-              setDarkMode(v);
-              fn()(v);
-            }}
-          />
-          <SettingsSwitchRow
-            label="Notifications"
-            icon="🔔"
-            value={notifs}
-            onValueChange={(v) => {
-              setNotifs(v);
-              fn()(v);
-            }}
-          />
-          <SettingsSwitchRow
-            label="Haptic Feedback"
-            icon="📳"
-            value={haptics}
-            onValueChange={(v) => {
-              setHaptics(v);
-              fn()(v);
-            }}
-            isLast
-          />
-        </Box>
-      );
-    };
-
-    return <SwitchDemo />;
-  },
+  render: () => <SettingsRowWithSwitch />,
+  parameters: { docs: { source: { code: withSwitchSource } } },
 };
 
 export const Destructive: Story = {
   name: 'Destructive',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow label="Sign Out" icon="🚪" destructive onPress={fn()} />
-      <SettingsRow label="Delete Account" icon="🗑️" destructive onPress={fn()} isLast />
-    </Box>
-  ),
+  render: () => <SettingsRowDestructive />,
+  parameters: { docs: { source: { code: destructiveSource } } },
 };
 
 export const Disabled: Story = {
   name: 'Disabled',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <SettingsRow label="Available Feature" icon="✅" onPress={fn()} />
-      <SettingsRow
-        label="Premium Feature"
-        icon="👑"
-        subtitle="Upgrade to unlock"
-        disabled
-        onPress={fn()}
-      />
-      <SettingsRow label="Coming Soon" icon="🔮" subtitle="Not yet available" disabled isLast />
-    </Box>
-  ),
+  render: () => <SettingsRowDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };
 
 export const CompleteSettingsScreen: Story = {
   name: 'Complete Settings Screen',
-  render: () => {
-    const FullScreen = () => {
-      const [darkMode, setDarkMode] = useState(false);
-      const [notifs, setNotifs] = useState(true);
-
-      return (
-        <VStack gap="lg" style={{ maxWidth: 400 }}>
-          <Text variant="h2">Settings</Text>
-
-          <VStack gap="xs">
-            <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-              ACCOUNT
-            </Text>
-            <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-              <SettingsRow label="Profile" icon="👤" subtitle="John Doe" onPress={fn()} />
-              <SettingsRow label="Subscription" icon="⭐" value="Pro" onPress={fn()} isLast />
-            </Box>
-          </VStack>
-
-          <VStack gap="xs">
-            <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-              PREFERENCES
-            </Text>
-            <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-              <SettingsRow label="Language" icon="🌐" value="English" onPress={fn()} />
-              <SettingsRow label="Currency" icon="💱" value="EUR (€)" onPress={fn()} />
-              <SettingsSwitchRow
-                label="Dark Mode"
-                icon="🌙"
-                value={darkMode}
-                onValueChange={(v) => {
-                  setDarkMode(v);
-                  fn()(v);
-                }}
-              />
-              <SettingsSwitchRow
-                label="Notifications"
-                icon="🔔"
-                value={notifs}
-                onValueChange={(v) => {
-                  setNotifs(v);
-                  fn()(v);
-                }}
-                isLast
-              />
-            </Box>
-          </VStack>
-
-          <VStack gap="xs">
-            <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-              SUPPORT
-            </Text>
-            <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-              <SettingsRow label="Help Center" icon="❓" onPress={fn()} />
-              <SettingsRow label="Contact Us" icon="✉️" onPress={fn()} />
-              <SettingsRow label="Rate App" icon="⭐" onPress={fn()} isLast />
-            </Box>
-          </VStack>
-
-          <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-            <SettingsRow label="Sign Out" icon="🚪" destructive onPress={fn()} isLast />
-          </Box>
-        </VStack>
-      );
-    };
-
-    return <FullScreen />;
-  },
+  render: () => <SettingsRowCompleteSettingsScreen />,
+  parameters: { docs: { source: { code: completeSettingsScreenSource } } },
 };
 
 /**
@@ -288,71 +141,15 @@ export const Density: Story = {
   name: 'Density (regular vs compact)',
   parameters: {
     docs: {
+      source: { code: densitySource },
       description: {
         story: [
-          'Settings screens are the single biggest beneficiary of the `compact` typography density - a user with 40+ rows recovers nearly a full screen of content without any information loss.',
+          'Long settings screens gain most from the `compact` typography density, because every row gets shorter.',
           '',
           'Below: identical `SettingsRow` markup rendered under both densities. Note the reduced row height and tighter subtitle leading on the compact side.',
         ].join('\n'),
       },
     },
   },
-  render: () => {
-    const Column = ({ label }: { label: string }) => {
-      const [darkMode, setDarkMode] = useState(true);
-      const [notifs, setNotifs] = useState(true);
-
-      return (
-        <VStack gap="md" style={{ flex: 1, minWidth: 300 }}>
-          <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-            {label}
-          </Text>
-
-          <VStack gap="xs">
-            <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-              ACCOUNT
-            </Text>
-            <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-              <SettingsRow label="Profile" icon="👤" value="Damian" onPress={fn()} />
-              <SettingsRow label="Email" icon="✉️" value="damian@polprog.dev" onPress={fn()} />
-              <SettingsRow label="Subscription" icon="💎" value="Pro" onPress={fn()} isLast />
-            </Box>
-          </VStack>
-
-          <VStack gap="xs">
-            <Text variant="label" color="textTertiary" style={{ paddingLeft: 16 }}>
-              PREFERENCES
-            </Text>
-            <Box bg="surface" radius="lg" style={{ overflow: 'hidden' }}>
-              <SettingsRow label="Language" icon="🌐" value="English" onPress={fn()} />
-              <SettingsSwitchRow
-                label="Dark Mode"
-                icon="🌙"
-                value={darkMode}
-                onValueChange={setDarkMode}
-              />
-              <SettingsSwitchRow
-                label="Notifications"
-                icon="🔔"
-                value={notifs}
-                onValueChange={setNotifs}
-                isLast
-              />
-            </Box>
-          </VStack>
-        </VStack>
-      );
-    };
-
-    return (
-      <HStack gap="lg" align="flex-start" style={{ flexWrap: 'wrap' }}>
-        <DensityProvider typography="regular">
-          <Column label="REGULAR" />
-        </DensityProvider>
-        <DensityProvider typography="compact">
-          <Column label="COMPACT" />
-        </DensityProvider>
-      </HStack>
-    );
-  },
+  render: () => <SettingsRowDensity />,
 };

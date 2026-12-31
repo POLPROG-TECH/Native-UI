@@ -1,16 +1,11 @@
 import { USAGE_SOURCES as GENERATED } from 'virtual:nui-token-refs';
-import type { TokenKind } from '../searchTypes';
+import { isRecord } from '../../../../shared/isRecord';
+import { TOKEN_KIND, type TokenKind } from '../searchTypes';
 import type { RawTokenRef } from './tokenReferences';
 import type { RefFiles, UsageSources } from './tokenUsage';
 
-const TOKEN_KINDS: readonly TokenKind[] = ['color', 'spacing', 'radius', 'typography'];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isTokenKind(value: unknown): value is TokenKind {
-  return TOKEN_KINDS.some((kind) => kind === value);
+  return Object.values(TOKEN_KIND).some((kind) => kind === value);
 }
 
 function isRawRef(value: unknown): value is RawTokenRef {
@@ -33,12 +28,7 @@ export function isUsageSources(value: unknown): value is UsageSources {
   return isRecord(value) && isRefFiles(value.components) && isRefFiles(value.stories);
 }
 
-/**
- * Token references of the library sources and component stories, computed at
- * build time by .storybook/tokenRefsPlugin.ts. The browser gets a short list
- * of [kind, key] pairs per file instead of the source text. The shape is
- * checked here because the virtual module is untyped across the build step.
- */
+/** The virtual module is untyped, so its shape is checked here. */
 export function loadUsageSources(): UsageSources {
   if (!isUsageSources(GENERATED)) {
     throw new Error('virtual:nui-token-refs has an unexpected shape');

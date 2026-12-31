@@ -5,27 +5,18 @@ import { useReducedMotion } from './useReducedMotion';
 import { useSceneCycle, type SceneCycle } from './useSceneCycle';
 import { useShowcaseApp, type ShowcaseApp } from './useShowcaseApp';
 
-/** State the hero device and the anatomy panel share. */
 export interface ShowcaseContextValue {
   app: ShowcaseApp;
   cycle: SceneCycle;
   inspector: ComponentInspector;
   reducedMotion: boolean;
-  /** Hovering or focusing here holds the theme rotation. */
   stageRef: RefObject<HTMLDivElement | null>;
-  /** Coordinate space of the inspector outlines. */
   deviceRef: RefObject<HTMLDivElement | null>;
-  /** The interactive (non-outgoing) screen layer the anatomy tree reads. */
   liveLayerRef: RefObject<HTMLDivElement | null>;
 }
 
 const ShowcaseContext = createContext<ShowcaseContextValue | null>(null);
 
-/**
- * Owns the demo app, theme cycle and inspector, so the device in the hero and
- * the "Screen anatomy" panel below it stay in sync without prop drilling
- * across the MDX page.
- */
 export function ShowcaseProvider({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const deviceRef = useRef<HTMLDivElement>(null);

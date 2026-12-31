@@ -1,8 +1,7 @@
 import { useLocalized, type DocsLanguage } from '../../../shared/docsGlobals';
-import type { ShowcaseColorMode } from './showcaseConfig';
+import type { Scheme } from '../../../shared/scheme';
 import type { ExpenseFilter, ExpenseId, ShowcaseTab } from './showcaseData';
 
-/** Visible strings of the hero device and its controls, kept together for translation. */
 export interface ShowcaseCopy {
   clock: string;
   initials: string;
@@ -25,11 +24,9 @@ export interface ShowcaseCopy {
   expenses: {
     searchPlaceholder: string;
     filters: Record<ExpenseFilter, string>;
-    /** Demo expense titles; vendor names are proper names and stay as written. */
     titles: Record<ExpenseId, string>;
     paid: string;
     due: string;
-    togglePaidHint: string;
     emptyTitle: string;
     emptyMessage: string;
   };
@@ -57,13 +54,11 @@ export interface ShowcaseCopy {
   };
   regionLabel: string;
   scenePickerLabel: string;
-  /** Spoken names of the colour modes in the scene picker; preset ids stay as in code. */
-  colorModes: Record<ShowcaseColorMode, string>;
+  colorModes: Record<Scheme, string>;
   pauseLabel: string;
   playLabel: string;
   contrastLabel: string;
   accentLabel: string;
-  /** WCAG grade for a ratio that only passes for large text. */
   largeTextGrade: string;
   inspectHint: string;
 }
@@ -100,7 +95,6 @@ const ENGLISH: ShowcaseCopy = {
     },
     paid: 'Paid',
     due: 'Due',
-    togglePaidHint: 'Tap a row to mark it paid',
     emptyTitle: 'Nothing found',
     emptyMessage: 'Try another search or filter.',
   },
@@ -169,7 +163,6 @@ const POLISH: ShowcaseCopy = {
     },
     paid: 'Opłacone',
     due: 'Do zapłaty',
-    togglePaidHint: 'Dotknij wiersza, aby oznaczyć go jako opłacony',
     emptyTitle: 'Nic nie znaleziono',
     emptyMessage: 'Zmień wyszukiwaną frazę lub filtr.',
   },
@@ -208,7 +201,6 @@ const POLISH: ShowcaseCopy = {
 
 export const SHOWCASE_COPY: Record<DocsLanguage, ShowcaseCopy> = { en: ENGLISH, pl: POLISH };
 
-/** Hero copy in the language picked by the Locale global. */
 export function useShowcaseCopy(): ShowcaseCopy {
   return useLocalized(SHOWCASE_COPY);
 }

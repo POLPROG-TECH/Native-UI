@@ -1,8 +1,14 @@
-import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
 import { TextArea } from '../../src/components/TextArea';
-import { VStack } from '../../src/primitives/Stack';
 import type { TextAreaProps } from '../../src/components/TextArea';
+import { TextAreaPlayground } from '../examples/TextArea/Playground';
+import { TextAreaDefault } from '../examples/TextArea/Default';
+import { TextAreaDifferentHeights } from '../examples/TextArea/DifferentHeights';
+import { TextAreaWithError } from '../examples/TextArea/WithError';
+import playgroundSource from '../examples/TextArea/Playground.tsx?raw';
+import defaultSource from '../examples/TextArea/Default.tsx?raw';
+import differentHeightsSource from '../examples/TextArea/DifferentHeights.tsx?raw';
+import withErrorSource from '../examples/TextArea/WithError.tsx?raw';
 
 const meta: Meta<TextAreaProps> = {
   title: 'Components/TextArea',
@@ -14,7 +20,7 @@ const meta: Meta<TextAreaProps> = {
           'Multiline text input for longer content. Extends `TextInputProps` with `multiline` always enabled.',
           '',
           '### Props',
-          '- `lines` - Number of visible lines (default: 4). Sets minimum height.',
+          '- `lines` - Lines of text it has room for (default: 4). With more it grows, or scrolls on web',
           '- `label` - Label above the input',
           '- `error` - Error message below',
           '- `required` - Adds * to label',
@@ -56,44 +62,23 @@ export const Playground: Story = {
     required: false,
     error: '',
   },
+  render: (args) => <TextAreaPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Default: Story = {
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 400 }}>
-      <TextArea label="Notes" placeholder="Add your notes here..." onChangeText={fn()} />
-    </VStack>
-  ),
+  render: () => <TextAreaDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const DifferentHeights: Story = {
   name: 'Different Line Counts',
-  render: () => (
-    <VStack gap="lg" style={{ maxWidth: 400 }}>
-      {[2, 4, 6, 8].map((lines) => (
-        <TextArea
-          key={lines}
-          label={`${lines} lines`}
-          placeholder={`TextArea with ${lines} visible lines`}
-          lines={lines}
-          onChangeText={fn()}
-        />
-      ))}
-    </VStack>
-  ),
+  render: () => <TextAreaDifferentHeights />,
+  parameters: { docs: { source: { code: differentHeightsSource } } },
 };
 
 export const WithError: Story = {
   name: 'Error State',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 400 }}>
-      <TextArea
-        label="Description"
-        value="Too short"
-        error="Description must be at least 20 characters"
-        required
-        onChangeText={fn()}
-      />
-    </VStack>
-  ),
+  render: () => <TextAreaWithError />,
+  parameters: { docs: { source: { code: withErrorSource } } },
 };

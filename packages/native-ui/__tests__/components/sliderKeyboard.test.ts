@@ -46,6 +46,14 @@ describe('slider keys', () => {
       });
     });
 
+    describe('WHEN End is pressed and the maximum is not a whole number of steps away', () => {
+      it('THEN it stops at the last step, like a drag to the end of the track', () => {
+        const uneven = { ...AT_FORTY, value: 3, range: { min: 0, max: 10, step: 3 } };
+
+        expect(valueForKey('End', uneven)).toBe(9);
+      });
+    });
+
     describe('WHEN an unrelated key is pressed', () => {
       it('THEN the slider ignores it', () => {
         expect(valueForKey('Enter', AT_FORTY)).toBeNull();
@@ -147,7 +155,7 @@ describe('accessibilityValueProps', () => {
 
   describe('GIVEN React Native Web', () => {
     describe('WHEN a text-only native value has exact numbers for the browser', () => {
-      it('THEN the ARIA attributes carry the numbers', () => {
+      it('THEN only the ARIA attributes are returned, with the numbers', () => {
         jest.replaceProperty(Platform, 'OS', 'web');
 
         const props = accessibilityValueProps(
@@ -156,7 +164,6 @@ describe('accessibilityValueProps', () => {
         );
 
         expect(props).toEqual({
-          accessibilityValue: { text: '50%' },
           'aria-valuemin': 0,
           'aria-valuemax': 1,
           'aria-valuenow': 0.5,

@@ -1,22 +1,17 @@
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { screen } from '@testing-library/react';
 import { SystemIcon, type SystemIconName } from '../../src/primitives/SystemIcon';
-import { renderWithTheme } from '../test-utils';
+import { GLYPH_RENDERERS } from '../../src/primitives/systemIcon/glyphs';
+import { typedKeys } from '../../src/utils/typedKeys';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
 
-const NAMES: readonly SystemIconName[] = [
-  'close',
-  'check',
-  'alert',
-  'info',
-  'chevronDown',
-  'chevronUp',
-  'chevronLeft',
-  'chevronRight',
-  'plus',
-  'minus',
-  'search',
-  'more',
-];
+const NAMES = typedKeys(GLYPH_RENDERERS);
+
+function drawingOf(name: SystemIconName): string {
+  renderWithTheme(<SystemIcon name={name} testID={name} />);
+
+  return screen.getByTestId(name).innerHTML;
+}
 
 function chevronRotation(testID: string): string {
   const box = screen.getByTestId(testID);
@@ -36,16 +31,22 @@ describe('SystemIcon', () => {
 
   describe('GIVEN an icon of 24 points', () => {
     describe('WHEN it renders', () => {
-      it.each(NAMES)(
-        'THEN the box has the requested size and contains drawn strokes (%s)',
-        (name) => {
-          renderWithTheme(<SystemIcon name={name} size={24} testID="icon" />);
+      it.each(NAMES)('THEN the box has the requested size (%s)', (name) => {
+        renderWithTheme(<SystemIcon name={name} size={24} testID="icon" />);
 
-          const box = screen.getByTestId('icon');
-          expect(box).toHaveStyle({ width: '24px', height: '24px' });
-          expect(box.childElementCount).toBeGreaterThan(0);
-        },
-      );
+        expect(screen.getByTestId('icon')).toHaveStyle({ width: '24px', height: '24px' });
+      });
+    });
+  });
+
+  describe('GIVEN every icon of the set', () => {
+    describe('WHEN they are drawn', () => {
+      it('THEN none is empty and no two look the same', () => {
+        const drawings = NAMES.map(drawingOf);
+
+        expect(drawings).not.toContain('');
+        expect(new Set(drawings).size).toBe(NAMES.length);
+      });
     });
   });
 
@@ -88,9 +89,11 @@ describe('SystemIcon', () => {
   describe('GIVEN an icon without a size', () => {
     describe('WHEN it renders', () => {
       it('THEN the medium icon token is used', () => {
+        const { md } = captureTheme().iconSize;
+
         renderWithTheme(<SystemIcon name="close" testID="icon" />);
 
-        expect(screen.getByTestId('icon')).toHaveStyle({ width: '20px' });
+        expect(screen.getByTestId('icon')).toHaveStyle({ width: px(md) });
       });
     });
   });
@@ -107,6 +110,33 @@ describe('SystemIcon', () => {
 
         expect(chevronRotation('rtl')).not.toBe(ltr);
         expect(chevronRotation('rtl-right')).toBe(ltr);
+      });
+    });
+  });
+
+  describe('GIVEN glyphs drawn from the borders of a view', () => {
+    describe('WHEN the app reads from right to left and swaps left and right', () => {
+      it.each(['check', 'chevronDown', 'chevronUp', 'chevronLeft', 'chevronRight'] as const)(
+        'THEN the borders keep their sides (%s)',
+        (name) => {
+          I18nManager.isRTL = true;
+          renderWithTheme(<SystemIcon name={name} testID="icon" />);
+
+          expect(screen.getByTestId('icon').firstElementChild).toHaveStyle({ direction: 'ltr' });
+        },
+      );
+    });
+
+    describe('WHEN the app runs in a browser', () => {
+      it('THEN the glyph has no direction style, which React Native Web rejects', () => {
+        jest.replaceProperty(Platform, 'OS', 'web');
+        renderWithTheme(<SystemIcon name="check" testID="icon" />);
+
+        const glyph = screen.getByTestId('icon').firstElementChild;
+        jest.restoreAllMocks();
+
+        expect(glyph).toHaveAttribute('dir', 'ltr');
+        expect(glyph).not.toHaveStyle({ direction: 'ltr' });
       });
     });
   });

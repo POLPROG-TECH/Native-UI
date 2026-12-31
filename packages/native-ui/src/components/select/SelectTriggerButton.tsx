@@ -1,42 +1,45 @@
 import { Pressable, Text } from 'react-native';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
+import {
+  fieldAccessibleName,
+  fieldButtonAccessibility,
+  fieldHintProps,
+} from '../field/fieldAccessibility';
 import { buildSelectTriggerStyle } from './selectStyles';
-import type { SelectState } from './useSelectState';
-import { useSelectFocusRing } from './useSelectFocusRing';
+import type { SelectProps } from './types';
+import type { SheetState } from './useSelectState';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 
 interface SelectTriggerButtonProps {
-  state: Pick<SelectState<string>, 'selectedOption' | 'isOpen' | 'open'>;
-  /** Field label; the trigger's accessible name, falling back to the placeholder. */
-  label?: string;
-  /** @default labels.selectPlaceholder */
-  placeholder?: string;
-  error?: string;
-  disabled: boolean;
+  field: Pick<SelectProps, 'label' | 'placeholder' | 'required' | 'hint' | 'error' | 'disabled'>;
+  hintID: string;
+  sheet: Pick<SheetState, 'isOpen' | 'open'>;
+  valueText: string | undefined;
 }
 
-/** The field-styled button that shows the current choice and opens the sheet. */
 export function SelectTriggerButton(props: SelectTriggerButtonProps) {
-  const { state, error, disabled } = props;
+  const { field, hintID, sheet, valueText } = props;
+  const { required, error, disabled = false } = field;
   const theme = useTheme();
-  const placeholder = props.placeholder ?? theme.labels.selectPlaceholder;
-  const selectedLabel = state.selectedOption?.label;
-  const hasSelection = state.selectedOption !== undefined;
-  const textColor = hasSelection ? theme.colors.textPrimary : theme.colors.textTertiary;
-  const { focusProps, focusRingStyle } = useSelectFocusRing('outside');
+  const placeholder = field.placeholder ?? theme.labels.selectPlaceholder;
+  const textColor = valueText ? theme.colors.textPrimary : theme.colors.textTertiary;
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.outside);
+  const parts = { label: field.label ?? placeholder, required, error };
+  const name = fieldAccessibleName(parts, theme.labels.required);
 
   return (
     <Pressable
-      onPress={state.open}
+      onPress={sheet.open}
       {...focusProps}
       style={[buildSelectTriggerStyle(theme, Boolean(error), disabled), focusRingStyle]}
-      accessibilityLabel={props.label ?? placeholder}
-      accessibilityValue={hasSelection ? { text: selectedLabel } : undefined}
-      {...accessibilityStateProps('button', { disabled, expanded: state.isOpen })}
+      {...fieldButtonAccessibility(name, valueText)}
+      {...fieldHintProps(field.hint, hintID)}
+      {...accessibilityStateProps('button', { disabled, expanded: sheet.isOpen })}
     >
       <Text style={[theme.typography.body, { color: textColor, flex: 1 }]} numberOfLines={1}>
-        {selectedLabel ?? placeholder}
+        {valueText ?? placeholder}
       </Text>
       <SystemIcon
         name="chevronDown"

@@ -1,13 +1,13 @@
-import { Accordion, Section, Tabs, Text, VStack, type TabItem } from '@polprog/native-ui';
+import { Accordion, Section, Tabs, Text, VStack } from '@polprog/native-ui';
 import { useState } from 'react';
 
-type OrderTab = 'open' | 'done' | 'archived';
-
-const ORDER_TABS: ReadonlyArray<TabItem<OrderTab>> = [
+const ORDER_TABS = [
   { value: 'open', label: 'Open', testID: 'tab-open' },
   { value: 'done', label: 'Completed', testID: 'tab-done' },
   { value: 'archived', label: 'Archived', testID: 'tab-archived' },
-];
+] as const;
+
+type OrderTab = (typeof ORDER_TABS)[number]['value'];
 
 export function NavigationSection() {
   const [tab, setTab] = useState<OrderTab>('open');

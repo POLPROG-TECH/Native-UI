@@ -1,46 +1,39 @@
-import { Text } from 'react-native';
+import React from 'react';
+import { Text, type Pressable } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react';
-import { PressableScale } from '../../src/primitives/PressableScale';
+import { PressableScale, type PressableScaleProps } from '../../src/primitives/PressableScale';
 import { withSpring } from 'react-native-reanimated';
-import { renderWithTheme } from '../test-utils';
+import type { NativeUIConfig } from '../../src/theme/types';
+import { captureTheme, renderWithTheme } from '../test-utils';
+
+type ScaleOptions = Omit<PressableScaleProps, 'children'>;
+
+function renderScale(props: ScaleOptions = {}, config?: Omit<NativeUIConfig, 'colorMode'>) {
+  renderWithTheme(
+    <PressableScale accessibilityRole="button" {...props}>
+      <Text>Tap</Text>
+    </PressableScale>,
+    { config: { colorMode: 'light', ...config } },
+  );
+
+  return screen.getByRole('button');
+}
+
+function pressInAndOut(target: HTMLElement) {
+  fireEvent.mouseDown(target);
+  fireEvent.mouseUp(target);
+}
 
 describe('PressableScale', () => {
-  describe('GIVEN the PressableScale export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a forwardRef object (truthy and not a plain function)', () => {
-        const actualType = typeof PressableScale;
-
-        expect(actualType).toBe('object');
-      });
-    });
-  });
-
-  describe('GIVEN a PressableScale wrapping a Text child', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the child content is present', () => {
-        renderWithTheme(
-          <PressableScale onPress={() => {}}>
-            <Text>Tap</Text>
-          </PressableScale>,
-        );
-
-        expect(screen.getByText('Tap')).toBeInTheDocument();
-      });
-    });
-  });
-
   describe('GIVEN a PressableScale with an onPress spy', () => {
     describe('WHEN the underlying button is clicked', () => {
       it('THEN onPress is fired exactly once', () => {
         const onPress = jest.fn();
-        renderWithTheme(
-          <PressableScale onPress={onPress}>
-            <Text>Action</Text>
-          </PressableScale>,
-        );
+        const button = renderScale({ onPress });
 
-        fireEvent.click(screen.getByRole('button'));
+        fireEvent.click(button);
 
+        expect(button).toHaveTextContent('Tap');
         expect(onPress).toHaveBeenCalledTimes(1);
       });
     });
@@ -51,15 +44,8 @@ describe('PressableScale', () => {
       it('THEN each lifecycle handler is called exactly once', () => {
         const onPressIn = jest.fn();
         const onPressOut = jest.fn();
-        renderWithTheme(
-          <PressableScale onPress={() => {}} onPressIn={onPressIn} onPressOut={onPressOut}>
-            <Text>Lifecycle</Text>
-          </PressableScale>,
-        );
 
-        const target = screen.getByRole('button');
-        fireEvent.mouseDown(target);
-        fireEvent.mouseUp(target);
+        pressInAndOut(renderScale({ onPressIn, onPressOut }));
 
         expect(onPressIn).toHaveBeenCalledTimes(1);
         expect(onPressOut).toHaveBeenCalledTimes(1);
@@ -67,58 +53,34 @@ describe('PressableScale', () => {
     });
   });
 
-  describe('GIVEN a PressableScale configured with a custom scale target', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the child renders without crashing', () => {
+  describe('GIVEN a PressableScale with a ref', () => {
+    describe('WHEN it is mounted', () => {
+      it('THEN the ref points to the pressable element', () => {
+        const ref = React.createRef<React.ComponentRef<typeof Pressable>>();
+
         renderWithTheme(
-          <PressableScale onPress={() => {}} scaleTo={0.9}>
-            <Text>Scaled</Text>
+          <PressableScale ref={ref} accessibilityRole="button">
+            <Text>Tap</Text>
           </PressableScale>,
         );
 
-        expect(screen.getByText('Scaled')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a PressableScale that opts out of reduce-motion behaviour', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the child renders without crashing', () => {
-        renderWithTheme(
-          <PressableScale onPress={() => {}} respectReduceAnimations={false}>
-            <Text>Essential</Text>
-          </PressableScale>,
-        );
-
-        expect(screen.getByText('Essential')).toBeInTheDocument();
+        expect(ref.current).toBe(screen.getByRole('button'));
       });
     });
   });
 });
 
-describe('PressableScale tokens', () => {
+describe('PressableScale spring', () => {
   const withSpringMock = jest.mocked(withSpring);
 
   beforeEach(() => {
     withSpringMock.mockClear();
   });
 
-  function pressInAndOut() {
-    const target = screen.getByRole('button');
-    fireEvent.mouseDown(target);
-    fireEvent.mouseUp(target);
-  }
-
   describe('GIVEN a PressableScale without scaleTo under the default theme', () => {
     describe('WHEN it is pressed and released', () => {
       it('THEN it springs to 0.97 and back to 1 with the default spring config', () => {
-        renderWithTheme(
-          <PressableScale onPress={() => {}}>
-            <Text>Default</Text>
-          </PressableScale>,
-        );
-
-        pressInAndOut();
+        pressInAndOut(renderScale());
 
         const spring = { damping: 15, stiffness: 400 };
         expect(withSpringMock).toHaveBeenNthCalledWith(1, 0.97, spring);
@@ -130,19 +92,9 @@ describe('PressableScale tokens', () => {
   describe('GIVEN app-wide pressable token overrides', () => {
     describe('WHEN it is pressed and released', () => {
       it('THEN both springs use the overridden tokens', () => {
-        renderWithTheme(
-          <PressableScale onPress={() => {}}>
-            <Text>Themed</Text>
-          </PressableScale>,
-          {
-            config: {
-              colorMode: 'light',
-              components: { pressable: { scaleTo: 0.9, springDamping: 20, springStiffness: 300 } },
-            },
-          },
-        );
+        const pressable = { scaleTo: 0.9, springDamping: 20, springStiffness: 300 };
 
-        pressInAndOut();
+        pressInAndOut(renderScale({}, { components: { pressable } }));
 
         const spring = { damping: 20, stiffness: 300 };
         expect(withSpringMock).toHaveBeenNthCalledWith(1, 0.9, spring);
@@ -154,16 +106,32 @@ describe('PressableScale tokens', () => {
   describe('GIVEN a scale token and a conflicting scaleTo prop', () => {
     describe('WHEN it is pressed', () => {
       it('THEN the prop value is used', () => {
-        renderWithTheme(
-          <PressableScale onPress={() => {}} scaleTo={0.8}>
-            <Text>Explicit</Text>
-          </PressableScale>,
-          { config: { colorMode: 'light', components: { pressable: { scaleTo: 0.9 } } } },
+        const button = renderScale(
+          { scaleTo: 0.8 },
+          { components: { pressable: { scaleTo: 0.9 } } },
         );
 
-        fireEvent.mouseDown(screen.getByRole('button'));
+        fireEvent.mouseDown(button);
 
         expect(withSpringMock).toHaveBeenCalledWith(0.8, { damping: 15, stiffness: 400 });
+      });
+    });
+  });
+
+  describe('GIVEN a user who asked for less motion', () => {
+    describe('WHEN a PressableScale is pressed and released', () => {
+      it('THEN it does not move', () => {
+        pressInAndOut(renderScale({}, { reduceAnimations: true }));
+
+        expect(withSpringMock).not.toHaveBeenCalled();
+      });
+
+      it('THEN one with respectReduceAnimations={false} still gives its essential feedback', () => {
+        const { scaleTo } = captureTheme().components.pressable;
+
+        pressInAndOut(renderScale({ respectReduceAnimations: false }, { reduceAnimations: true }));
+
+        expect(withSpringMock.mock.calls.map(([scale]) => scale)).toEqual([scaleTo, 1]);
       });
     });
   });

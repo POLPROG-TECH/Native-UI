@@ -3,16 +3,14 @@ import { renderIconSlot, type IconRenderProps, type IconSlot } from '../../primi
 import { SystemIcon } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
 import { Button } from '../Button';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
-/** Fixed line cap of the built-in fallback; consumers wanting others pass their own UI. */
 const MESSAGE_MAX_LINES = 4;
 
-/** Drawn glyph instead of an emoji, so it matches the theme on every platform. */
 export function renderDefaultFallbackIcon({ color, size }: IconRenderProps) {
   return <SystemIcon name="alert" color={color} size={size} testID="error-boundary-icon" />;
 }
 
-/** Decorative icon in `errorText`; `null` hides it. */
 function FallbackIcon({ icon }: { icon: IconSlot }) {
   const theme = useTheme();
 
@@ -21,11 +19,7 @@ function FallbackIcon({ icon }: { icon: IconSlot }) {
   }
 
   return (
-    <View
-      style={{ marginBottom: theme.spacing.md }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={{ marginBottom: theme.spacing.md }} {...hiddenFromAccessibility}>
       {renderIconSlot(icon, {
         color: theme.colors.errorText,
         size: theme.components.errorBoundary.iconSize,
@@ -41,7 +35,6 @@ export interface DefaultFallbackProps {
   onReset: () => void;
 }
 
-/** Built-in fallback: icon, message and a retry button that resets the boundary. */
 export function DefaultFallback({ message, retryLabel, icon, onReset }: DefaultFallbackProps) {
   const theme = useTheme();
   const messageStyle: TextStyle = {

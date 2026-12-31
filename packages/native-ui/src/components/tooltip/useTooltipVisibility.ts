@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ViewProps } from 'react-native';
+import { useTimer } from '../../hooks/useTimer';
+import { getWebDocument, type WebKeyEvent } from '../../utils/webDocument';
 
-type Timer = ReturnType<typeof setTimeout>;
+const ESCAPE_KEY = 'Escape';
+const KEY_DOWN = 'keydown';
 
 export interface TooltipVisibilityOptions {
   longPressDelayMs: number;
@@ -22,55 +25,54 @@ export type TooltipHandlers = Required<
   >
 >;
 
-/** One pending timeout at a time; a new one replaces it and unmount clears it. */
-function useSingleTimer() {
-  const timer = useRef<Timer | null>(null);
-  const clear = useCallback(() => {
-    if (timer.current) {
-      clearTimeout(timer.current);
+/** WCAG 1.4.13. On the document, because a hovered trigger does not have to be focused. */
+function useEscapeDismiss(visible: boolean, dismiss: () => void) {
+  useEffect(() => {
+    const target = visible ? getWebDocument() : null;
+
+    if (!target) {
+      return;
     }
 
-    timer.current = null;
-  }, []);
-  const schedule = useCallback(
-    (run: () => void, delayMs: number) => {
-      clear();
-      timer.current = setTimeout(run, delayMs);
-    },
-    [clear],
-  );
+    const handleKeyDown = (event: WebKeyEvent) => {
+      if (event.key === ESCAPE_KEY) {
+        dismiss();
+      }
+    };
 
-  useEffect(() => clear, [clear]);
+    target.addEventListener(KEY_DOWN, handleKeyDown, true);
 
-  return { clear, schedule };
+    return () => target.removeEventListener(KEY_DOWN, handleKeyDown, true);
+  }, [visible, dismiss]);
 }
 
-/**
- * When the tooltip is shown. A pointer (mouse) or keyboard focus shows it at
- * once and hides it on leave or blur. A touch shows it after a long press and
- * keeps it for a moment after release, since there is no hover to end it.
- */
 export function useTooltipVisibility(options: TooltipVisibilityOptions) {
   const { longPressDelayMs, visibleDurationMs, disabled } = options;
   const [visible, setVisible] = useState(false);
-  const { clear, schedule } = useSingleTimer();
+  const { start, stop } = useTimer();
+  const dismiss = useCallback(() => {
+    stop();
+    setVisible(false);
+  }, [stop]);
+
+  useEscapeDismiss(visible && !disabled, dismiss);
 
   const handlers = useMemo((): TooltipHandlers => {
-    const set = (next: boolean) => () => {
-      clear();
-      setVisible(next);
+    const show = () => {
+      stop();
+      setVisible(true);
     };
 
     return {
-      onPointerEnter: set(true),
-      onPointerLeave: set(false),
-      onFocus: set(true),
-      onBlur: set(false),
-      onTouchStart: () => schedule(() => setVisible(true), longPressDelayMs),
-      onTouchEnd: () => schedule(() => setVisible(false), visibleDurationMs),
-      onTouchCancel: set(false),
+      onPointerEnter: show,
+      onPointerLeave: dismiss,
+      onFocus: show,
+      onBlur: dismiss,
+      onTouchStart: () => start(() => setVisible(true), longPressDelayMs),
+      onTouchEnd: () => start(() => setVisible(false), visibleDurationMs),
+      onTouchCancel: dismiss,
     };
-  }, [clear, schedule, longPressDelayMs, visibleDurationMs]);
+  }, [start, stop, dismiss, longPressDelayMs, visibleDurationMs]);
 
   return { visible: visible && !disabled, handlers };
 }

@@ -1,15 +1,19 @@
 import { fn, within, userEvent, expect } from 'storybook/test';
-import { Text as RNText } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { HStack, VStack } from '../../src/primitives/Stack';
 import { IconButton } from '../../src/components/IconButton';
-import { Text } from '../../src/primitives/Text';
 import type { IconButtonProps } from '../../src/components/IconButton';
-
-const EmojiIcon = ({ children }: { children: string }) => (
-  <RNText style={{ fontSize: 20 }}>{children}</RNText>
-);
+import { IconButtonPlayground } from '../examples/IconButton/Playground';
+import { IconButtonDisabledDoesNotFire } from '../examples/IconButton/DisabledDoesNotFire';
+import { IconButtonAllVariants } from '../examples/IconButton/AllVariants';
+import { IconButtonAllSizes } from '../examples/IconButton/AllSizes';
+import { IconButtonDisabledState } from '../examples/IconButton/DisabledState';
+import { IconButtonToolbarExample } from '../examples/IconButton/ToolbarExample';
+import playgroundSource from '../examples/IconButton/Playground.tsx?raw';
+import disabledDoesNotFireSource from '../examples/IconButton/DisabledDoesNotFire.tsx?raw';
+import allVariantsSource from '../examples/IconButton/AllVariants.tsx?raw';
+import allSizesSource from '../examples/IconButton/AllSizes.tsx?raw';
+import disabledStateSource from '../examples/IconButton/DisabledState.tsx?raw';
+import toolbarExampleSource from '../examples/IconButton/ToolbarExample.tsx?raw';
 
 const meta: Meta<IconButtonProps> = {
   title: 'Components/IconButton',
@@ -55,13 +59,14 @@ type Story = StoryObj<IconButtonProps>;
 
 export const Playground: Story = {
   args: {
-    icon: <EmojiIcon>⚙️</EmojiIcon>,
     accessibilityLabel: 'Settings',
     variant: 'default',
     size: 'md',
     disabled: false,
     onPress: fn(),
   },
+  render: (args) => <IconButtonPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: /settings/i });
@@ -78,11 +83,12 @@ export const Playground: Story = {
 export const DisabledDoesNotFire: Story = {
   name: 'Interaction · Disabled never fires',
   args: {
-    icon: <EmojiIcon>⚙️</EmojiIcon>,
     accessibilityLabel: 'Settings (disabled)',
     disabled: true,
     onPress: fn(),
   },
+  render: (args) => <IconButtonDisabledDoesNotFire {...args} />,
+  parameters: { docs: { source: { code: disabledDoesNotFireSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: /settings/i });
@@ -94,96 +100,24 @@ export const DisabledDoesNotFire: Story = {
 
 export const AllVariants: Story = {
   name: 'All Variants',
-  render: () => (
-    <HStack gap="lg">
-      {(['default', 'primary', 'ghost', 'danger'] as const).map((variant) => (
-        <VStack key={variant} gap="xs" align="center">
-          <IconButton
-            icon={<EmojiIcon>⚙️</EmojiIcon>}
-            variant={variant}
-            accessibilityLabel={variant}
-            onPress={fn()}
-          />
-          <Text variant="caption" color="textTertiary">
-            {variant}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <IconButtonAllVariants />,
+  parameters: { docs: { source: { code: allVariantsSource } } },
 };
 
 export const AllSizes: Story = {
   name: 'All Sizes',
-  render: () => (
-    <HStack gap="lg" align="center">
-      {(['sm', 'md', 'lg'] as const).map((size) => (
-        <VStack key={size} gap="xs" align="center">
-          <IconButton
-            icon={<EmojiIcon>🔔</EmojiIcon>}
-            size={size}
-            accessibilityLabel={`Notifications ${size}`}
-            onPress={fn()}
-          />
-          <Text variant="caption" color="textTertiary">
-            {size}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <IconButtonAllSizes />,
+  parameters: { docs: { source: { code: allSizesSource } } },
 };
 
 export const DisabledState: Story = {
   name: 'Disabled',
-  render: () => (
-    <HStack gap="lg">
-      {(['default', 'primary', 'ghost', 'danger'] as const).map((variant) => (
-        <IconButton
-          key={variant}
-          icon={<EmojiIcon>🔒</EmojiIcon>}
-          variant={variant}
-          disabled
-          accessibilityLabel="Locked"
-          onPress={fn()}
-        />
-      ))}
-    </HStack>
-  ),
+  render: () => <IconButtonDisabledState />,
+  parameters: { docs: { source: { code: disabledStateSource } } },
 };
 
 export const ToolbarExample: Story = {
   name: 'Toolbar Pattern',
-  render: () => (
-    <Box p="sm" bg="surface" radius="md" elevation="sm" style={{ maxWidth: 360 }}>
-      <HStack justify="space-between">
-        <HStack gap="xs">
-          <IconButton
-            icon={<EmojiIcon>◀️</EmojiIcon>}
-            variant="ghost"
-            size="sm"
-            accessibilityLabel="Back"
-            onPress={fn()}
-          />
-        </HStack>
-        <Text variant="label">Document Title</Text>
-        <HStack gap="xs">
-          <IconButton
-            icon={<EmojiIcon>🔍</EmojiIcon>}
-            variant="ghost"
-            size="sm"
-            accessibilityLabel="Search"
-            onPress={fn()}
-          />
-          <IconButton
-            icon={<EmojiIcon>⋯</EmojiIcon>}
-            variant="ghost"
-            size="sm"
-            accessibilityLabel="More options"
-            onPress={fn()}
-          />
-        </HStack>
-      </HStack>
-    </Box>
-  ),
+  render: () => <IconButtonToolbarExample />,
+  parameters: { docs: { source: { code: toolbarExampleSource } } },
 };

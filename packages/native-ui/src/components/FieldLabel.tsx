@@ -4,19 +4,21 @@ import { useTheme } from '../theme';
 export interface FieldLabelProps {
   label: string;
   required?: boolean;
+  /** Lets another element refer to this text, e.g. `aria-labelledby` on web. */
+  nativeID?: string;
   style?: StyleProp<TextStyle>;
   testID?: string;
 }
 
 /** Shared uppercase label used above form fields (Input, TextArea, Select). */
-export function FieldLabel({ label, required, style, testID }: FieldLabelProps) {
+export function FieldLabel({ label, required, nativeID, style, testID }: FieldLabelProps) {
   const theme = useTheme();
   const tokens = theme.components.fieldLabel;
 
   return (
     <Text
+      nativeID={nativeID}
       testID={testID}
-      /* Screen readers hear "Amount, required" instead of "Amount star". */
       accessibilityLabel={required ? `${label}, ${theme.labels.required}` : undefined}
       style={[
         theme.typography.labelSmall,

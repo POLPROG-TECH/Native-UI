@@ -1,33 +1,15 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
-import { Text as RNText } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
 import { ListSwitchItem } from '../../src/components/ListSwitchItem';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { ListSwitchItemProps } from '../../src/components/ListSwitchItem';
-
-const EmojiIcon = ({ children }: { children: string }) => {
-  const theme = useTheme();
-
-  return (
-    <RNText
-      style={{
-        fontSize: 20,
-        width: 36,
-        height: 36,
-        lineHeight: 36,
-        textAlign: 'center',
-        backgroundColor: theme.colors.surfaceSecondary,
-        borderRadius: 10,
-        overflow: 'hidden',
-      }}
-    >
-      {children}
-    </RNText>
-  );
-};
+import { ListSwitchItemPlayground } from '../examples/ListSwitchItem/Playground';
+import { ListSwitchItemDefault } from '../examples/ListSwitchItem/Default';
+import { ListSwitchItemWithSubtitleAndIcon } from '../examples/ListSwitchItem/WithSubtitleAndIcon';
+import { ListSwitchItemDisabled } from '../examples/ListSwitchItem/Disabled';
+import playgroundSource from '../examples/ListSwitchItem/Playground.tsx?raw';
+import defaultSource from '../examples/ListSwitchItem/Default.tsx?raw';
+import withSubtitleAndIconSource from '../examples/ListSwitchItem/WithSubtitleAndIcon.tsx?raw';
+import disabledSource from '../examples/ListSwitchItem/Disabled.tsx?raw';
 
 const meta: Meta<ListSwitchItemProps> = {
   title: 'Components/ListSwitchItem',
@@ -55,6 +37,7 @@ const meta: Meta<ListSwitchItemProps> = {
     subtitle: { control: 'text' },
     value: { control: 'boolean' },
     hideDivider: { control: 'boolean' },
+    disabled: { control: 'boolean' },
     onValueChange: { action: 'onValueChange' },
   },
 };
@@ -62,61 +45,24 @@ const meta: Meta<ListSwitchItemProps> = {
 export default meta;
 type Story = StoryObj<ListSwitchItemProps>;
 
-const Interactive = (props: Partial<ListSwitchItemProps> & { label: string }) => {
-  const [val, setVal] = useState(false);
-
-  return (
-    <ListSwitchItem
-      value={val}
-      onValueChange={(v) => {
-        setVal(v);
-        fn()(v);
-      }}
-      {...props}
-    />
-  );
-};
-
 export const Playground: Story = {
   args: { label: 'Dark Mode', value: false, hideDivider: false, onValueChange: fn() },
+  render: (args) => <ListSwitchItemPlayground key={String(args.value)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Default: Story = {
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <Interactive label="Push Notifications" />
-      <Interactive label="Sound Effects" />
-      <Interactive label="Haptic Feedback" />
-      <Interactive label="Auto-Sync" hideDivider />
-    </Box>
-  ),
+  render: () => <ListSwitchItemDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const WithSubtitleAndIcon: Story = {
   name: 'With Subtitle and Icon',
-  render: () => (
-    <Box bg="surface" radius="lg" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      <Interactive
-        label="Dark Mode"
-        subtitle="Use dark colors for the interface"
-        icon={<EmojiIcon>🌙</EmojiIcon>}
-      />
-      <Interactive
-        label="Notifications"
-        subtitle="Receive push alerts"
-        icon={<EmojiIcon>🔔</EmojiIcon>}
-      />
-      <Interactive
-        label="Biometrics"
-        subtitle="Use Face ID / fingerprint to unlock"
-        icon={<EmojiIcon>🔐</EmojiIcon>}
-      />
-      <Interactive
-        label="Show info tips"
-        subtitle="Icon as a SystemIcon render function"
-        icon={({ color, size }) => <SystemIcon name="info" color={color} size={size} />}
-        hideDivider
-      />
-    </Box>
-  ),
+  render: () => <ListSwitchItemWithSubtitleAndIcon />,
+  parameters: { docs: { source: { code: withSubtitleAndIconSource } } },
+};
+
+export const Disabled: Story = {
+  render: () => <ListSwitchItemDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

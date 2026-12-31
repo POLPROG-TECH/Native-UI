@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { Tooltip } from '../../src/components/Tooltip';
 import { Text } from '../../src/primitives/Text';
@@ -15,6 +16,10 @@ function renderTooltip(props: Partial<ComponentProps<typeof Tooltip>> = {}) {
   );
 
   return screen.getByTestId('tip');
+}
+
+function getAnchor() {
+  return screen.getByRole('tooltip').closest('[style*="position: absolute"]');
 }
 
 describe('Tooltip', () => {
@@ -108,6 +113,34 @@ describe('Tooltip', () => {
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
     });
+
+    describe('WHEN a scroll starts before the long press is over', () => {
+      it('THEN the bubble never appears', () => {
+        const wrapper = renderTooltip();
+
+        fireEvent.touchStart(wrapper);
+        act(() => jest.advanceTimersByTime(LONG_PRESS_MS - 1));
+        fireEvent.touchCancel(wrapper);
+        act(() => jest.advanceTimersByTime(LONG_PRESS_MS));
+
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN focus arrives while the bubble of a long press is about to leave', () => {
+      it('THEN the bubble stays for as long as the focus does', () => {
+        const wrapper = renderTooltip();
+        const { visibleDurationMs } = captureTheme().components.tooltip;
+
+        fireEvent.touchStart(wrapper);
+        act(() => jest.advanceTimersByTime(LONG_PRESS_MS));
+        fireEvent.touchEnd(wrapper);
+        fireEvent.focus(wrapper);
+        act(() => jest.advanceTimersByTime(visibleDurationMs));
+
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+      });
+    });
   });
 
   describe('GIVEN a disabled tooltip', () => {
@@ -128,9 +161,13 @@ describe('Tooltip', () => {
         const { offset } = captureTheme().components.tooltip;
         renderTooltip({ visible: true, placement: 'bottom' });
 
-        const anchor = screen.getByRole('tooltip').parentElement;
+        expect(getAnchor()).toHaveStyle({ top: '100%', marginTop: `${offset}px` });
+      });
 
-        expect(anchor).toHaveStyle({ top: '100%', marginTop: `${offset}px` });
+      it('THEN it spans the trigger from edge to edge, which centers the bubble everywhere', () => {
+        renderTooltip({ visible: true });
+
+        expect(getAnchor()).toHaveStyle({ left: '0px', right: '0px' });
       });
     });
 
@@ -158,6 +195,30 @@ describe('Tooltip', () => {
         unmount();
 
         expect(jest.getTimerCount()).toBe(0);
+      });
+    });
+  });
+
+  describe('GIVEN a tooltip shown in a browser', () => {
+    const originalOs = Platform.OS;
+
+    afterEach(() => {
+      Platform.OS = originalOs;
+    });
+
+    describe('WHEN Escape is pressed while the pointer stays on the trigger', () => {
+      it('THEN the bubble closes, and other keys leave it alone', () => {
+        Platform.OS = 'web';
+        const wrapper = renderTooltip();
+        fireEvent.pointerEnter(wrapper);
+
+        fireEvent.keyDown(document.body, { key: 'Shift' });
+
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
     });
   });

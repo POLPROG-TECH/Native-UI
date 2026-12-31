@@ -3,10 +3,6 @@ import { Radio } from '../../src/components/Radio';
 import { renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('Radio (real React Native renderer)', () => {
-  /*
-   * A passive Radio is not an accessibility element of its own: the row that
-   * hosts it owns the role, state and name, so it must not add a focus stop.
-   */
   describe('GIVEN a passive Radio with only the selected prop inside a selectable row', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
       it('THEN the indicator is drawn and the row is the only radio announced', async () => {

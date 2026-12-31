@@ -1,11 +1,21 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Chip, ChipGroup } from '../../src/components/Chip';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
+import { Chip } from '../../src/components/Chip';
 import type { ChipProps } from '../../src/components/Chip';
+import { ChipPlayground } from '../examples/Chip/Playground';
+import { ChipStates } from '../examples/Chip/States';
+import { ChipWithIcons } from '../examples/Chip/WithIcons';
+import { ChipWithSystemIcons } from '../examples/Chip/WithSystemIcons';
+import { ChipSizes } from '../examples/Chip/Sizes';
+import { ChipMultiSelect } from '../examples/Chip/MultiSelect';
+import { ChipShapes } from '../examples/Chip/Shapes';
+import playgroundSource from '../examples/Chip/Playground.tsx?raw';
+import statesSource from '../examples/Chip/States.tsx?raw';
+import withIconsSource from '../examples/Chip/WithIcons.tsx?raw';
+import withSystemIconsSource from '../examples/Chip/WithSystemIcons.tsx?raw';
+import sizesSource from '../examples/Chip/Sizes.tsx?raw';
+import multiSelectSource from '../examples/Chip/MultiSelect.tsx?raw';
+import shapesSource from '../examples/Chip/Shapes.tsx?raw';
 
 const meta: Meta<ChipProps> = {
   title: 'Components/Chip',
@@ -17,8 +27,8 @@ const meta: Meta<ChipProps> = {
           'Selectable filter tag for multi-select or category picking. Pairs with `ChipGroup` for flex-row layout.',
           '',
           '### Sizes',
-          '- `sm`: Compact (6px/10px padding)',
-          '- `md`: Default (10px/14px padding)',
+          '- `sm`: Compact, 28px high',
+          '- `md`: Default, 44px high',
           '',
           '### States',
           '- Default: muted background',
@@ -64,174 +74,48 @@ export const Playground: Story = {
     size: 'md',
     onPress: fn(),
   },
+  render: (args) => <ChipPlayground key={String(args.selected)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const States: Story = {
-  render: () => (
-    <VStack gap="md">
-      <ChipGroup>
-        <Chip label="Default" onPress={fn()} />
-        <Chip label="Selected" selected onPress={fn()} />
-        <Chip label="Disabled" disabled onPress={fn()} />
-        <Chip label="Selected + Disabled" selected disabled onPress={fn()} />
-      </ChipGroup>
-    </VStack>
-  ),
+  render: () => <ChipStates />,
+  parameters: { docs: { source: { code: statesSource } } },
 };
 
 export const WithIcons: Story = {
   name: 'With Icons',
-  render: () => (
-    <ChipGroup>
-      <Chip label="Food" icon="🍕" onPress={fn()} />
-      <Chip label="Transport" icon="🚗" selected onPress={fn()} />
-      <Chip label="Shopping" icon="🛍️" onPress={fn()} />
-      <Chip label="Health" icon="💊" onPress={fn()} />
-    </ChipGroup>
-  ),
+  render: () => <ChipWithIcons />,
+  parameters: { docs: { source: { code: withIconsSource } } },
 };
 
 export const WithSystemIcons: Story = {
   name: 'With SystemIcon render functions',
-  render: () => (
-    <ChipGroup>
-      <Chip
-        label="Done"
-        selected
-        icon={({ color, size }) => <SystemIcon name="check" color={color} size={size} />}
-        onPress={fn()}
-      />
-      <Chip
-        label="Add filter"
-        icon={({ color, size }) => <SystemIcon name="plus" color={color} size={size} />}
-        onPress={fn()}
-      />
-      <Chip
-        label="Search"
-        variant="soft"
-        selected
-        icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-        onPress={fn()}
-      />
-    </ChipGroup>
-  ),
+  render: () => <ChipWithSystemIcons />,
+  parameters: { docs: { source: { code: withSystemIconsSource } } },
 };
 
 export const Sizes: Story = {
-  render: () => (
-    <VStack gap="md">
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Small
-        </Text>
-        <ChipGroup>
-          <Chip label="Tag A" size="sm" selected onPress={fn()} />
-          <Chip label="Tag B" size="sm" onPress={fn()} />
-        </ChipGroup>
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Medium (default)
-        </Text>
-        <ChipGroup>
-          <Chip label="Tag A" size="md" selected onPress={fn()} />
-          <Chip label="Tag B" size="md" onPress={fn()} />
-        </ChipGroup>
-      </VStack>
-    </VStack>
-  ),
-};
-
-const MultiSelectExample = () => {
-  const categories = [
-    '🍕 Food',
-    '🚗 Transport',
-    '🛍️ Shopping',
-    '🎬 Entertainment',
-    '💊 Health',
-    '📚 Education',
-    '🏠 Housing',
-    '💼 Business',
-  ];
-  const [selected, setSelected] = useState<Set<string>>(new Set(['🍕 Food']));
-  const toggle = (cat: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-
-      if (next.has(cat)) {
-        next.delete(cat);
-      } else {
-        next.add(cat);
-      }
-
-      fn()(Array.from(next));
-
-      return next;
-    });
-  };
-
-  return (
-    <VStack gap="sm" style={{ maxWidth: 400 }}>
-      <Text variant="label">Categories</Text>
-      <ChipGroup>
-        {categories.map((cat) => (
-          <Chip key={cat} label={cat} selected={selected.has(cat)} onPress={() => toggle(cat)} />
-        ))}
-      </ChipGroup>
-      <Text variant="caption" color="textTertiary">
-        Selected: {selected.size} of {categories.length}
-      </Text>
-    </VStack>
-  );
+  render: () => <ChipSizes />,
+  parameters: { docs: { source: { code: sizesSource } } },
 };
 
 export const MultiSelect: Story = {
   name: 'Multi-Select (Interactive)',
-  render: () => <MultiSelectExample />,
+  render: () => <ChipMultiSelect />,
+  parameters: { docs: { source: { code: multiSelectSource } } },
 };
 
 export const Shapes: Story = {
   name: 'Shapes (pill / rounded / square)',
   parameters: {
     docs: {
+      source: { code: shapesSource },
       description: {
         story:
           'The `shape` prop controls border-radius. `pill` is the default (fully rounded). `rounded` matches card radii (`lg`) for flush alignment inside cards. `square` is a subtle radius (`sm`) for tag-grid layouts.',
       },
     },
   },
-  render: () => (
-    <VStack gap="md">
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          shape="pill" (default)
-        </Text>
-        <ChipGroup>
-          <Chip label="Food" shape="pill" onPress={fn()} />
-          <Chip label="Travel" shape="pill" selected onPress={fn()} />
-          <Chip label="Work" shape="pill" onPress={fn()} />
-        </ChipGroup>
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          shape="rounded"
-        </Text>
-        <ChipGroup>
-          <Chip label="Food" shape="rounded" onPress={fn()} />
-          <Chip label="Travel" shape="rounded" selected onPress={fn()} />
-          <Chip label="Work" shape="rounded" onPress={fn()} />
-        </ChipGroup>
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          shape="square"
-        </Text>
-        <ChipGroup>
-          <Chip label="Food" shape="square" onPress={fn()} />
-          <Chip label="Travel" shape="square" selected onPress={fn()} />
-          <Chip label="Work" shape="square" onPress={fn()} />
-        </ChipGroup>
-      </VStack>
-    </VStack>
-  ),
+  render: () => <ChipShapes />,
 };

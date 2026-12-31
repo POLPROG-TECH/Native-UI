@@ -1,14 +1,34 @@
-import { LOCALES, LOCALE_LABELS, type StoryLocale } from '../storyI18n';
+import type { BloomPreset, FontSize, ThemePreset, ThemeVariantName } from '@polprog/native-ui';
+import { DEVICE_PROFILE_ID } from '../../shared/device/profileId.ts';
+import { LOCALE_LABELS, STORY_LOCALE, type StoryLocale } from '../../shared/languages.ts';
+import { SCHEME } from '../../shared/scheme.ts';
 
-/**
- * Single source of truth for the preview globals. The preview reads them,
- * the manager's Appearance menu renders them, and the Vitest theme matrix
- * pins them, so a new option is added in one place. Pure data on purpose:
- * the manager bundle cannot load react-native.
- */
+/** Pure data: the manager bundle cannot load react-native, and the Vitest config runs in Node. */
 
-/** Sections of the Appearance menu, in display order. */
-export type GlobalGroup = 'Theme' | 'Device' | 'Accessibility' | 'Language';
+/** Also the keys in the URL. */
+export const GLOBAL_KEY = {
+  theme: 'theme',
+  variant: 'variant',
+  preset: 'preset',
+  device: 'device',
+  fontSize: 'fontSize',
+  highContrast: 'highContrast',
+  reduceMotion: 'reduceMotion',
+  locale: 'locale',
+} as const;
+
+export type GlobalKey = (typeof GLOBAL_KEY)[keyof typeof GLOBAL_KEY];
+
+const GLOBAL_GROUP = {
+  theme: 'Theme',
+  device: 'Device',
+  accessibility: 'Accessibility',
+  language: 'Language',
+} as const;
+
+export type GlobalGroup = (typeof GLOBAL_GROUP)[keyof typeof GLOBAL_GROUP];
+
+export const GLOBAL_GROUPS: ReadonlyArray<GlobalGroup> = Object.values(GLOBAL_GROUP);
 
 export interface GlobalOption<Value extends string> {
   value: Value;
@@ -20,136 +40,151 @@ export interface GlobalDefinition<Value extends string> {
   description: string;
   group: GlobalGroup;
   defaultValue: Value;
-  options: readonly GlobalOption<Value>[];
+  options: ReadonlyArray<GlobalOption<Value>>;
 }
 
-export type ThemeModeGlobal = 'light' | 'dark' | 'system' | 'side-by-side';
-export type VariantGlobal = 'default' | 'bloom';
-export type PresetGlobal =
-  | 'default'
-  | 'midnight'
-  | 'forest'
-  | 'sunset'
-  | 'rose'
-  | 'amoled'
-  | 'violet'
-  | 'grape'
-  | 'coral'
-  | 'ocean';
-export type FontSizeGlobal = 'default' | 'medium' | 'large';
-export type ToggleGlobal = 'off' | 'on';
-export type DeviceGlobal = 'none' | 'iphone' | 'pixel' | 'ipad';
+export const THEME_MODE = { ...SCHEME, system: 'system', sideBySide: 'side-by-side' } as const;
+
+export type ThemeMode = (typeof THEME_MODE)[keyof typeof THEME_MODE];
+
+export const TOGGLE = { off: 'off', on: 'on' } as const;
+
+export type Toggle = (typeof TOGGLE)[keyof typeof TOGGLE];
+
+export const DEVICE_CHOICE = { none: 'none', ...DEVICE_PROFILE_ID } as const;
+
+export type DeviceChoice = (typeof DEVICE_CHOICE)[keyof typeof DEVICE_CHOICE];
+
+type PresetName = ThemePreset | BloomPreset;
+
+/* Only types may come from the library here, because its code loads react-native. */
+const VARIANT = {
+  default: 'default',
+  bloom: 'bloom',
+} as const satisfies { [Name in ThemeVariantName]: Name };
+
+const PRESET = {
+  default: 'default',
+  midnight: 'midnight',
+  forest: 'forest',
+  sunset: 'sunset',
+  rose: 'rose',
+  amoled: 'amoled',
+  violet: 'violet',
+  grape: 'grape',
+  coral: 'coral',
+  ocean: 'ocean',
+} as const satisfies { [Name in PresetName]: Name };
+
+export const FONT_SIZE = {
+  default: 'default',
+  medium: 'medium',
+  large: 'large',
+} as const satisfies { [Size in FontSize]: Size };
+
+interface GlobalValues {
+  theme: ThemeMode;
+  variant: ThemeVariantName;
+  preset: PresetName;
+  device: DeviceChoice;
+  fontSize: FontSize;
+  highContrast: Toggle;
+  reduceMotion: Toggle;
+  locale: StoryLocale;
+}
 
 export const GLOBALS = {
   theme: {
     title: 'Mode',
     description: 'Light, dark, the OS setting, or both side by side',
-    group: 'Theme',
-    defaultValue: 'system',
+    group: GLOBAL_GROUP.theme,
+    defaultValue: THEME_MODE.system,
     options: [
-      { value: 'light', title: 'Light' },
-      { value: 'dark', title: 'Dark' },
-      { value: 'system', title: 'System' },
-      { value: 'side-by-side', title: 'Side by side' },
+      { value: THEME_MODE.light, title: 'Light' },
+      { value: THEME_MODE.dark, title: 'Dark' },
+      { value: THEME_MODE.system, title: 'System' },
+      { value: THEME_MODE.sideBySide, title: 'Side by side' },
     ],
   },
   variant: {
     title: 'Variant',
     description: 'Complete visual variant (Aurora / Bloom)',
-    group: 'Theme',
-    defaultValue: 'default',
+    group: GLOBAL_GROUP.theme,
+    defaultValue: VARIANT.default,
     options: [
-      { value: 'default', title: 'Aurora' },
-      { value: 'bloom', title: 'Bloom' },
+      { value: VARIANT.default, title: 'Aurora' },
+      { value: VARIANT.bloom, title: 'Bloom' },
     ],
   },
   preset: {
     title: 'Accent preset',
     description: 'A preset from the other variant falls back to that variant default',
-    group: 'Theme',
-    defaultValue: 'default',
+    group: GLOBAL_GROUP.theme,
+    defaultValue: PRESET.default,
     options: [
-      { value: 'default', title: 'Aurora · Default' },
-      { value: 'midnight', title: 'Aurora · Midnight' },
-      { value: 'forest', title: 'Aurora · Forest' },
-      { value: 'sunset', title: 'Aurora · Sunset' },
-      { value: 'rose', title: 'Aurora · Rose' },
-      { value: 'amoled', title: 'Aurora · AMOLED' },
-      { value: 'violet', title: 'Bloom · Violet' },
-      { value: 'grape', title: 'Bloom · Grape' },
-      { value: 'coral', title: 'Bloom · Coral' },
-      { value: 'ocean', title: 'Ocean (both)' },
+      { value: PRESET.default, title: 'Aurora · Default' },
+      { value: PRESET.midnight, title: 'Aurora · Midnight' },
+      { value: PRESET.forest, title: 'Aurora · Forest' },
+      { value: PRESET.sunset, title: 'Aurora · Sunset' },
+      { value: PRESET.rose, title: 'Aurora · Rose' },
+      { value: PRESET.amoled, title: 'Aurora · AMOLED' },
+      { value: PRESET.violet, title: 'Bloom · Violet' },
+      { value: PRESET.grape, title: 'Bloom · Grape' },
+      { value: PRESET.coral, title: 'Bloom · Coral' },
+      { value: PRESET.ocean, title: 'Ocean (both)' },
     ],
   },
   device: {
     title: 'Device frame',
     description: 'Render the story inside a phone or tablet at real proportions',
-    group: 'Device',
-    defaultValue: 'none',
+    group: GLOBAL_GROUP.device,
+    defaultValue: DEVICE_CHOICE.none,
     options: [
-      { value: 'none', title: 'No frame' },
-      { value: 'iphone', title: 'iPhone' },
-      { value: 'pixel', title: 'Pixel' },
-      { value: 'ipad', title: 'iPad' },
+      { value: DEVICE_CHOICE.none, title: 'No frame' },
+      { value: DEVICE_CHOICE.iphone, title: 'iPhone' },
+      { value: DEVICE_CHOICE.pixel, title: 'Pixel' },
+      { value: DEVICE_CHOICE.ipad, title: 'iPad' },
     ],
   },
   fontSize: {
     title: 'Font size',
     description: 'Typography tier',
-    group: 'Accessibility',
-    defaultValue: 'default',
+    group: GLOBAL_GROUP.accessibility,
+    defaultValue: FONT_SIZE.default,
     options: [
-      { value: 'default', title: 'Default (100%)' },
-      { value: 'medium', title: 'Medium (~115%)' },
-      { value: 'large', title: 'Large (~130%)' },
+      { value: FONT_SIZE.default, title: 'Default (100%)' },
+      { value: FONT_SIZE.medium, title: 'Medium (~115%)' },
+      { value: FONT_SIZE.large, title: 'Large (~130%)' },
     ],
   },
   highContrast: {
     title: 'Contrast',
     description: 'High-contrast accessibility mode',
-    group: 'Accessibility',
-    defaultValue: 'off',
+    group: GLOBAL_GROUP.accessibility,
+    defaultValue: TOGGLE.off,
     options: [
-      { value: 'off', title: 'Normal' },
-      { value: 'on', title: 'High contrast' },
+      { value: TOGGLE.off, title: 'Normal' },
+      { value: TOGGLE.on, title: 'High contrast' },
     ],
   },
   reduceMotion: {
     title: 'Motion',
     description: 'Disable animations (iOS / Android accessibility setting)',
-    group: 'Accessibility',
-    defaultValue: 'off',
+    group: GLOBAL_GROUP.accessibility,
+    defaultValue: TOGGLE.off,
     options: [
-      { value: 'off', title: 'Motion on' },
-      { value: 'on', title: 'Reduce motion' },
+      { value: TOGGLE.off, title: 'Motion on' },
+      { value: TOGGLE.on, title: 'Reduce motion' },
     ],
   },
   locale: {
     title: 'Locale',
     description: 'UI language; also sets lang and dir on the canvas',
-    group: 'Language',
-    defaultValue: 'en',
-    options: LOCALES.map((code) => ({
+    group: GLOBAL_GROUP.language,
+    defaultValue: STORY_LOCALE.en,
+    options: Object.values(STORY_LOCALE).map((code) => ({
       value: code,
       title: `${code.toUpperCase()} · ${LOCALE_LABELS[code]}`,
     })),
   },
-} as const satisfies {
-  theme: GlobalDefinition<ThemeModeGlobal>;
-  variant: GlobalDefinition<VariantGlobal>;
-  preset: GlobalDefinition<PresetGlobal>;
-  device: GlobalDefinition<DeviceGlobal>;
-  fontSize: GlobalDefinition<FontSizeGlobal>;
-  highContrast: GlobalDefinition<ToggleGlobal>;
-  reduceMotion: GlobalDefinition<ToggleGlobal>;
-  locale: GlobalDefinition<StoryLocale>;
-};
-
-export type GlobalKey = keyof typeof GLOBALS;
-
-export const GLOBAL_GROUPS: readonly GlobalGroup[] = [
-  'Theme',
-  'Device',
-  'Accessibility',
-  'Language',
-];
+} as const satisfies { [Key in GlobalKey]: GlobalDefinition<GlobalValues[Key]> };

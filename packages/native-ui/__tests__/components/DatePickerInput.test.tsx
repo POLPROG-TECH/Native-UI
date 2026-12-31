@@ -1,18 +1,9 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { DatePickerInput } from '../../src/components/DatePickerInput';
-import { renderWithTheme } from '../test-utils';
+import { withDev } from '../shared/withDev';
+import { captureTheme, renderWithTheme } from '../test-utils';
 
 describe('DatePickerInput', () => {
-  describe('GIVEN the DatePickerInput export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof DatePickerInput;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN a DatePickerInput configured with a "Start date" label', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
       it('THEN the label text is present in the document', () => {
@@ -106,20 +97,26 @@ describe('DatePickerInput', () => {
 
   describe('GIVEN a DatePickerInput with a testID prop', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the testID attribute is present on a DOM element', () => {
-        const { container } = renderWithTheme(
-          <DatePickerInput value="2025-01-15" onChange={() => {}} testID="my-picker" />,
+      it('THEN it marks the whole field, with its label', () => {
+        renderWithTheme(
+          <DatePickerInput
+            label="Start date"
+            value="2025-01-15"
+            onChange={() => {}}
+            testID="my-picker"
+          />,
         );
 
-        expect(container.querySelector('[data-testid="my-picker"]')).toBeTruthy();
+        expect(screen.getByTestId('my-picker')).toHaveTextContent('Start date');
       });
     });
   });
 
   describe('GIVEN a disabled DatePickerInput with a testID for querying', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the outer container has opacity 0.5', () => {
-        const { container } = renderWithTheme(
+      it('THEN the whole field is dimmed', () => {
+        const { opacity } = captureTheme();
+        renderWithTheme(
           <DatePickerInput
             label="Date"
             value="2025-01-15"
@@ -129,10 +126,7 @@ describe('DatePickerInput', () => {
           />,
         );
 
-        const outerView = container.querySelector('[data-testid="disabled-picker"]') as HTMLElement;
-
-        expect(outerView).toBeTruthy();
-        expect(outerView.style.opacity).toBe('0.5');
+        expect(screen.getByTestId('disabled-picker')).toHaveStyle({ opacity: opacity.disabled });
       });
     });
   });
@@ -257,43 +251,83 @@ describe('DatePickerInput', () => {
     });
   });
 
-  describe("GIVEN a DatePickerInput with onOpen and onClose callbacks (native picker is not available in this test environment, so callbacks won't fire - this test verifies the props are accepted gracefully)", () => {
+  describe('GIVEN a DatePickerInput with an empty value and no placeholder', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN it renders without throwing', () => {
-        const onOpen = jest.fn();
-        const onClose = jest.fn();
-        const renderFn = () =>
-          renderWithTheme(
-            <DatePickerInput
-              label="Date"
-              value="2025-01-15"
-              onChange={() => {}}
-              onOpen={onOpen}
-              onClose={onClose}
-            />,
-          );
+      it('THEN it asks for a choice instead of showing today as the answer', () => {
+        renderWithTheme(<DatePickerInput label="Due" value="" onChange={() => {}} testID="due" />);
 
-        expect(renderFn).not.toThrow();
+        const { selectPlaceholder } = captureTheme().labels;
+
+        expect(screen.getByTestId('due-trigger')).toHaveTextContent(selectPlaceholder);
+        expect(screen.queryByText(new RegExp(String(new Date().getFullYear())))).toBeNull();
       });
     });
   });
 
-  describe('GIVEN a DatePickerInput with controlled isOpen state', () => {
-    describe('WHEN the component is rendered with isOpen=true', () => {
-      it('THEN it renders without throwing', () => {
-        const renderFn = () =>
-          renderWithTheme(
-            <DatePickerInput
-              label="Date"
-              value="2025-01-15"
-              onChange={() => {}}
-              isOpen={true}
-              onOpen={() => {}}
-              onClose={() => {}}
-            />,
-          );
+  describe('GIVEN an app without the optional native picker', () => {
+    describe('WHEN the field is pressed', () => {
+      it('THEN it does not claim that a picker opened', () => {
+        const onOpen = jest.fn();
+        renderWithTheme(
+          <DatePickerInput label="Due" value="2025-01-15" onChange={() => {}} onOpen={onOpen} />,
+        );
 
-        expect(renderFn).not.toThrow();
+        fireEvent.click(screen.getByRole('button', { name: 'Due' }));
+
+        expect(onOpen).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN fields are rendered in development', () => {
+      it('THEN one warning names the missing package', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+        withDev(() => {
+          renderWithTheme(
+            <>
+              <DatePickerInput label="From" value="" onChange={() => {}} />
+              <DatePickerInput label="To" value="" onChange={() => {}} />
+            </>,
+          );
+        });
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('npm install @react-native-community/datetimepicker'),
+        );
+
+        warn.mockRestore();
+      });
+    });
+
+    describe('WHEN a date field with a value is rendered', () => {
+      it('THEN the field is announced as unavailable, because pressing it does nothing', () => {
+        renderWithTheme(<DatePickerInput label="Due" value="2025-01-15" onChange={() => {}} />);
+
+        expect(screen.getByRole('button', { name: 'Due' })).toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
+      });
+    });
+  });
+
+  describe('GIVEN a clearable DatePickerInput with a value', () => {
+    describe('WHEN the clear button is located in the tree', () => {
+      it('THEN it sits beside the trigger, where VoiceOver can reach it', () => {
+        renderWithTheme(
+          <DatePickerInput
+            label="Due"
+            value="2025-01-15"
+            onChange={() => {}}
+            clearable
+            testID="due"
+          />,
+        );
+
+        const clear = screen.getByTestId('due-clear');
+
+        expect(clear.closest('[data-testid="due-trigger"]')).toBeNull();
       });
     });
   });

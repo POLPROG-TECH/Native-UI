@@ -18,7 +18,6 @@ interface SearchInputProps {
   onChangeText: (text: string) => void;
   style: StyleProp<TextStyle>;
   placeholder?: string;
-  /** Falls back to `placeholder`, which describes what the field searches. */
   accessibilityLabel?: string;
   testID?: string;
 }
@@ -44,9 +43,7 @@ export function SearchInput({ inputRef, accessibilityLabel, ...props }: SearchIn
 interface SearchClearButtonProps {
   style: ViewStyle[];
   onPress: () => void;
-  /** @default labels.clearSearch */
   accessibilityLabel?: string;
-  /** The icon receives `{testID}-icon`. */
   testID?: string;
 }
 
@@ -58,7 +55,6 @@ export function SearchClearButton({
 }: SearchClearButtonProps) {
   const theme = useTheme();
   const tokens = theme.components.searchBar;
-  const slop = tokens.clearHitSlop;
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
@@ -67,7 +63,6 @@ export function SearchClearButton({
       style={[...style, focusRingStyle]}
       onPress={onPress}
       {...focusProps}
-      hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? theme.labels.clearSearch}
     >

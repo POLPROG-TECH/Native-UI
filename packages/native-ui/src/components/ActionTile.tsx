@@ -6,7 +6,7 @@ import { PressableScale } from '../primitives/PressableScale';
 import { ActionTileBody } from './actionTile/ActionTileBody';
 import { useActionTileStyles } from './actionTile/actionTileStyles';
 import { useLightHapticPress } from './press/useLightHapticPress';
-import type { ActionTileTone } from './actionTile/types';
+import { ACTION_TILE_TONE, type ActionTileTone } from './actionTile/types';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 export type { ActionTileTone } from './actionTile/types';
 
@@ -35,7 +35,6 @@ export interface ActionTileProps {
   testID?: string;
 }
 
-/* Disabled tiles give no press feedback. */
 const NO_PRESS_SCALE = 1;
 
 /**
@@ -64,7 +63,7 @@ export const ActionTile = React.memo(function ActionTile({
   label,
   onPress,
   accessibilityLabel,
-  tone = 'primary',
+  tone = ACTION_TILE_TONE.primary,
   disabled = false,
   style,
   testID,
@@ -81,7 +80,7 @@ export const ActionTile = React.memo(function ActionTile({
       style={[styles.tile, style]}
       accessibilityLabel={accessibilityLabel ?? label}
       {...accessibilityStateProps('button', { disabled })}
-      {...(testID ? { testID } : {})}
+      testID={testID}
     >
       <ActionTileBody icon={icon} tone={tone} label={label} iconChipStyle={styles.iconChip} />
     </PressableScale>

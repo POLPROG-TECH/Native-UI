@@ -1,125 +1,120 @@
-import type React from 'react';
-import { Platform } from 'react-native';
+import { useId, type ReactNode } from 'react';
 import { useTheme } from '../../theme';
+import { COLOR_MODE, type ResolvedColorMode } from '../../theme/colorMode';
 import type { Theme } from '../../theme/types';
-import type { DatePickerInputProps, DatePickerMode } from './types';
+import { isAndroid } from '../../utils/platform';
+import {
+  buildFieldIds,
+  fieldAccessibleName,
+  fieldHintProps,
+  type DescribedControlProps,
+  type FieldIds,
+} from '../field/fieldAccessibility';
+import { DATE_PICKER_MODE, type DatePickerInputProps, type DatePickerMode } from './types';
 import { formatDisplay, parseValue } from './datePickerUtils';
-import { useDatetimeFlow, usePickerVisibility } from './datePickerNative';
+import { useDatetimeFlow, usePickerVisibility } from './pickerState';
 import { useDatePickerHandlers, type DatePickerHandlers } from './useDatePickerHandlers';
 import type { ClearButtonProps } from './DatePickerTrigger';
 
-/** Props after defaults, plus theme-derived values every picker variant needs. */
 export interface DatePickerFieldConfig {
   mode: DatePickerMode;
   locale: string;
   disabled: boolean;
-  label?: string;
-  icon?: React.ReactNode;
+  accessibleName?: string;
+  icon?: ReactNode;
   borderColor: string;
-  themeVariant: 'dark' | 'light';
-  /** Empty in `time` mode, where date bounds do not apply. */
+  themeVariant: ResolvedColorMode;
   constraints: { minimumDate?: Date; maximumDate?: Date };
   triggerTestID?: string;
 }
 
-/** What the trigger shows for the current `value`. */
 export interface DateValueView {
-  /** Parsed value, or now when empty. */
-  date: Date;
-  hasValue: boolean;
-  /** Empty value with a placeholder to show instead. */
-  showPlaceholder: boolean;
-  placeholderText: string;
+  date: Date | null;
   displayText: string;
 }
 
 export interface DatePickerModel extends DatePickerFieldConfig {
+  ids: FieldIds;
+  description: DescribedControlProps;
   view: DateValueView;
   handlers: DatePickerHandlers;
   isPickerVisible: boolean;
-  /** Mode of the Android dialog currently shown (date step, then time step). */
   dialogMode: DatePickerMode;
-  /** Value of the Android dialog; the time step starts from the picked day. */
-  dialogValue: Date;
-  /** Present when the clear button should render. */
+  dialogValue: Date | null;
   clear: ClearButtonProps | null;
 }
 
 function resolveFieldConfig(props: DatePickerInputProps, theme: Theme): DatePickerFieldConfig {
-  const mode = props.mode ?? 'date';
+  const mode = props.mode ?? DATE_PICKER_MODE.date;
   const { minimumDate, maximumDate, testID } = props;
 
   return {
     mode,
     locale: props.locale ?? theme.locale,
     disabled: props.disabled ?? false,
-    label: props.label,
+    accessibleName: fieldAccessibleName(props, theme.labels.required),
     icon: props.icon,
     borderColor: props.error ? theme.colors.error : theme.colors.controlBorder,
-    themeVariant: theme.isDark ? 'dark' : 'light',
-    constraints: mode === 'time' ? {} : { minimumDate, maximumDate },
+    themeVariant: theme.isDark ? COLOR_MODE.dark : COLOR_MODE.light,
+    constraints: mode === DATE_PICKER_MODE.time ? {} : { minimumDate, maximumDate },
     triggerTestID: testID ? `${testID}-trigger` : undefined,
   };
 }
 
-function describeDateValue(props: DatePickerInputProps, config: DatePickerFieldConfig) {
-  const { value, placeholder } = props;
-  const date = value ? parseValue(value, config.mode) : new Date();
-  const hasValue = Boolean(value);
-  const showPlaceholder = !hasValue && Boolean(placeholder);
-  const placeholderText = placeholder ?? '';
-  const displayText = showPlaceholder
-    ? placeholderText
-    : formatDisplay(date, config.locale, config.mode);
+function describeDateValue(
+  props: DatePickerInputProps,
+  config: DatePickerFieldConfig,
+  defaultPlaceholder: string,
+): DateValueView {
+  const { value } = props;
+  const date = value ? parseValue(value, config.mode) : null;
+  const placeholderText = props.placeholder ?? defaultPlaceholder;
+  const displayText = date ? formatDisplay(date, config.locale, config.mode) : placeholderText;
 
-  return { date, hasValue, showPlaceholder, placeholderText, displayText };
+  return { date, displayText };
 }
 
-/** Android has no combined dialog, so `datetime` alternates between date and time. */
-function resolveDialogMode(mode: DatePickerMode, isDateStep: boolean): DatePickerMode {
-  if (Platform.OS !== 'android' || mode !== 'datetime') {
+function resolveDialogMode(mode: DatePickerMode, isDayChosen: boolean): DatePickerMode {
+  if (!isAndroid() || mode !== DATE_PICKER_MODE.datetime) {
     return mode;
   }
 
-  return isDateStep ? 'date' : 'time';
+  return isDayChosen ? DATE_PICKER_MODE.time : DATE_PICKER_MODE.date;
 }
 
-function resolveClearButton(
+function describeClearButton(
   props: DatePickerInputProps,
-  showClear: boolean,
   onPress: () => void,
-  theme: Theme,
-): ClearButtonProps | null {
-  if (!showClear) {
-    return null;
-  }
-
+  defaultLabel: string,
+): ClearButtonProps {
   return {
     onPress,
-    accessibilityLabel: props.clearAccessibilityLabel ?? theme.labels.clear,
+    accessibilityLabel: props.clearAccessibilityLabel ?? defaultLabel,
     testID: props.testID ? `${props.testID}-clear` : undefined,
   };
 }
 
-/** Everything the DatePickerInput variants render from, derived from props and picker state. */
 export function useDatePickerModel(props: DatePickerInputProps): DatePickerModel {
   const theme = useTheme();
+  const ids = buildFieldIds(useId());
   const config = resolveFieldConfig(props, theme);
   const picker = usePickerVisibility(props.isOpen, props.onOpen, props.onClose);
   const flow = useDatetimeFlow();
   const { mode, disabled } = config;
   const { onChange, onClear } = props;
   const handlers = useDatePickerHandlers({ mode, disabled, picker, flow, onChange, onClear });
-  const view = describeDateValue(props, config);
-  const showClear = Boolean(props.clearable) && view.hasValue && !config.disabled;
+  const view = describeDateValue(props, config, theme.labels.selectPlaceholder);
+  const isClearable = Boolean(props.clearable) && view.date !== null && !config.disabled;
 
   return {
     ...config,
+    ids,
+    description: fieldHintProps(props.hint, ids.hint),
     view,
     handlers,
     isPickerVisible: picker.isVisible,
-    dialogMode: resolveDialogMode(config.mode, flow.isDateStep),
-    dialogValue: flow.isTimeStep && flow.pendingDate ? flow.pendingDate : view.date,
-    clear: resolveClearButton(props, showClear, handlers.clear, theme),
+    dialogMode: resolveDialogMode(config.mode, flow.pendingDate !== null),
+    dialogValue: flow.pendingDate ?? view.date,
+    clear: isClearable ? describeClearButton(props, handlers.clear, theme.labels.clear) : null,
   };
 }

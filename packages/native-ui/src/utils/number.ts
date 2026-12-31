@@ -1,5 +1,6 @@
-/** Decimal separators a user-entered number may use. */
-export type DecimalSeparator = '.' | ',';
+const DECIMAL_SEPARATOR = { dot: '.', comma: ',' } as const;
+
+export type DecimalSeparator = (typeof DECIMAL_SEPARATOR)[keyof typeof DECIMAL_SEPARATOR];
 
 export interface ParseDecimalOptions {
   /**
@@ -12,55 +13,39 @@ export interface ParseDecimalOptions {
   decimalSeparator?: DecimalSeparator;
 }
 
-/*
- * JS `\s` covers regular, tab, non-breaking (U+00A0) and thin / narrow
- * (U+2009 / U+202F) spaces, which `Intl.NumberFormat` emits as grouping.
- */
+/* `\s` also covers the non-breaking and narrow spaces that `Intl.NumberFormat` groups with. */
 const WHITESPACE_RE = /\s/g;
 /* Apostrophes group thousands in de-CH / it-CH ("1'234.50"). */
 const APOSTROPHE_RE = /['’]/g;
-const ALL_COMMAS_RE = /,/g;
-const ALL_DOTS_RE = /\./g;
 
-function separatorPattern(separator: DecimalSeparator): RegExp {
-  return separator === ',' ? ALL_COMMAS_RE : ALL_DOTS_RE;
+/* Plain decimal notation only: `Number` would also accept "0x10", "1e5" and "Infinity". */
+const DECIMAL_RE = /^[+-]?(\d+\.?\d*|\.\d+)$/;
+
+const EVERY: Record<DecimalSeparator, RegExp> = { '.': /\./g, ',': /,/g };
+
+function groupingBeside(decimal: DecimalSeparator): DecimalSeparator {
+  return decimal === DECIMAL_SEPARATOR.comma ? DECIMAL_SEPARATOR.dot : DECIMAL_SEPARATOR.comma;
 }
 
-/** Normalises input whose decimal separator is known up front. */
 function normaliseWithSeparator(raw: string, decimal: DecimalSeparator): string {
-  const grouping: DecimalSeparator = decimal === ',' ? '.' : ',';
-  const withoutGrouping = raw.replace(separatorPattern(grouping), '');
-
-  return decimal === ',' ? withoutGrouping.replace(',', '.') : withoutGrouping;
+  return raw.replace(EVERY[groupingBeside(decimal)], '').replace(decimal, DECIMAL_SEPARATOR.dot);
 }
 
-/** Infers the decimal separator from the input itself. */
+/**
+ * With both kinds of separators, the last one is the decimal point. A single
+ * kind is the decimal point when it occurs once ("12,50") and grouping when it
+ * repeats ("1,234,567").
+ */
 function normaliseInferred(raw: string): string {
-  const lastComma = raw.lastIndexOf(',');
-  const lastDot = raw.lastIndexOf('.');
+  const { comma, dot } = DECIMAL_SEPARATOR;
+  const last = raw.lastIndexOf(comma) > raw.lastIndexOf(dot) ? comma : dot;
+  const isRepeated = raw.indexOf(last) !== raw.lastIndexOf(last);
 
-  if (lastComma !== -1 && lastDot !== -1) {
-    /* Both present: the LAST one is the decimal point, the other groups. */
-    return normaliseWithSeparator(raw, lastComma > lastDot ? ',' : '.');
+  if (isRepeated && !raw.includes(groupingBeside(last))) {
+    return raw.replace(EVERY[last], '');
   }
 
-  if (lastComma === -1 && lastDot === -1) {
-    return raw;
-  }
-
-  /*
-   * One separator kind only: a single occurrence is the decimal point
-   * ("12,50", "12.50"); repeated occurrences are thousands grouping
-   * ("1,234,567", "1.234.567").
-   */
-  const separator: DecimalSeparator = lastComma !== -1 ? ',' : '.';
-  const occurrences = raw.split(separator).length - 1;
-
-  if (occurrences > 1) {
-    return raw.replace(separatorPattern(separator), '');
-  }
-
-  return separator === ',' ? raw.replace(',', '.') : raw;
+  return normaliseWithSeparator(raw, last);
 }
 
 /**
@@ -76,7 +61,8 @@ function normaliseInferred(raw: string): string {
  * ambiguity (`"1,234"` is 1.234 inferred, 1234 with `decimalSeparator: '.'`).
  *
  * Returns `NaN` for empty or non-numeric input (including trailing garbage
- * such as `"12abc"`), so callers can validate with `Number.isNaN(...)`.
+ * such as `"12abc"` and programming notations such as `"1e5"` or `"0x10"`),
+ * so callers can validate with `Number.isNaN(...)`.
  *
  * @example
  * ```ts
@@ -98,5 +84,5 @@ export function parseDecimalInput(input: string, options: ParseDecimalOptions = 
     ? normaliseWithSeparator(raw, options.decimalSeparator)
     : normaliseInferred(raw);
 
-  return Number(normalised);
+  return DECIMAL_RE.test(normalised) ? Number(normalised) : NaN;
 }

@@ -1,8 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Avatar } from '../../src/components/Avatar';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
 import type { AvatarProps } from '../../src/components/Avatar';
+import { AvatarPlayground } from '../examples/Avatar/Playground';
+import { AvatarAllSizes } from '../examples/Avatar/AllSizes';
+import { AvatarDifferentColors } from '../examples/Avatar/DifferentColors';
+import { AvatarGroupExample } from '../examples/Avatar/AvatarGroup';
+import { AvatarWithImage } from '../examples/Avatar/WithImage';
+import playgroundSource from '../examples/Avatar/Playground.tsx?raw';
+import allSizesSource from '../examples/Avatar/AllSizes.tsx?raw';
+import differentColorsSource from '../examples/Avatar/DifferentColors.tsx?raw';
+import avatarGroupSource from '../examples/Avatar/AvatarGroup.tsx?raw';
+import withImageSource from '../examples/Avatar/WithImage.tsx?raw';
 
 const meta: Meta<AvatarProps> = {
   title: 'Components/Avatar',
@@ -47,72 +55,30 @@ type Story = StoryObj<AvatarProps>;
 
 export const Playground: Story = {
   args: { initials: 'JD', color: '#4F46E5', size: 'md', accessibilityLabel: 'John Doe' },
+  render: (args) => <AvatarPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const AllSizes: Story = {
   name: 'All Sizes',
-  render: () => (
-    <HStack gap="lg" align="center">
-      {(['sm', 'md', 'lg', 'xl'] as const).map((size) => (
-        <VStack key={size} gap="xs" align="center">
-          <Avatar initials="JD" size={size} accessibilityLabel="John Doe" />
-          <Text variant="caption" color="textTertiary">
-            {size}
-          </Text>
-        </VStack>
-      ))}
-    </HStack>
-  ),
+  render: () => <AvatarAllSizes />,
+  parameters: { docs: { source: { code: allSizesSource } } },
 };
 
 export const DifferentColors: Story = {
   name: 'Background Colors',
-  render: () => (
-    <HStack gap="md">
-      {['#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4'].map(
-        (color) => (
-          <Avatar key={color} initials="AB" color={color} size="lg" accessibilityLabel="User" />
-        ),
-      )}
-    </HStack>
-  ),
+  render: () => <AvatarDifferentColors />,
+  parameters: { docs: { source: { code: differentColorsSource } } },
 };
 
 export const AvatarGroup: Story = {
   name: 'Avatar Group',
-  render: () => (
-    <VStack gap="lg">
-      <Text variant="label">Team Members</Text>
-      <HStack gap="sm" align="center">
-        <Avatar initials="JD" color="#4F46E5" size="md" accessibilityLabel="John Doe" />
-        <Avatar initials="AK" color="#10B981" size="md" accessibilityLabel="Anna K" />
-        <Avatar initials="MR" color="#F59E0B" size="md" accessibilityLabel="Mark R" />
-        <Avatar initials="+3" color="#4B5563" size="md" accessibilityLabel="3 more members" />
-      </HStack>
-    </VStack>
-  ),
+  render: () => <AvatarGroupExample />,
+  parameters: { docs: { source: { code: avatarGroupSource } } },
 };
 
 export const WithImage: Story = {
   name: 'With Image (Placeholder)',
-  render: () => (
-    <VStack gap="md">
-      <Text variant="caption" color="textTertiary">
-        When source is provided, the image is shown. If it fails to load, initials are displayed.
-      </Text>
-      <HStack gap="md" align="center">
-        <Avatar
-          source={{ uri: 'https://i.pravatar.cc/100?img=1' }}
-          size="lg"
-          accessibilityLabel="User 1"
-        />
-        <Avatar
-          source={{ uri: 'https://i.pravatar.cc/100?img=2' }}
-          size="lg"
-          accessibilityLabel="User 2"
-        />
-        <Avatar initials="FB" color="#EF4444" size="lg" accessibilityLabel="Fallback" />
-      </HStack>
-    </VStack>
-  ),
+  render: () => <AvatarWithImage />,
+  parameters: { docs: { source: { code: withImageSource } } },
 };

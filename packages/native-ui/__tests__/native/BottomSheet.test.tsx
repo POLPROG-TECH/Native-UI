@@ -36,4 +36,20 @@ describe('BottomSheet (real React Native renderer)', () => {
       });
     });
   });
+
+  describe('GIVEN a sheet body longer than the sheet may be', () => {
+    describe('WHEN the parts share the height', () => {
+      it('THEN the body gives way, so the footer stays reachable', async () => {
+        await renderWithTheme(
+          <BottomSheet visible onClose={() => {}}>
+            <BottomSheet.Body testID="body">
+              <Text>Terms</Text>
+            </BottomSheet.Body>
+          </BottomSheet>,
+        );
+
+        expect(screen.getByTestId('body')).toHaveStyle({ flexShrink: 1 });
+      });
+    });
+  });
 });

@@ -1,244 +1,94 @@
-import { VStack, HStack } from '../../src/primitives/Stack';
-import { spacing } from '../../src/tokens/spacing';
-import { renderWithTheme } from '../test-utils';
+import { screen } from '@testing-library/react';
+import { HStack, VStack, type StackBaseProps } from '../../src/primitives/Stack';
+import { borderRadius, spacing } from '../../src/tokens/spacing';
+import { captureTheme, css, px, renderWithTheme } from '../test-utils';
 
-describe('VStack', () => {
-  describe('GIVEN the VStack export from the primitives module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof VStack;
+const STACKS = [
+  { name: 'VStack', Stack: VStack, direction: 'column', defaultAlign: '' },
+  { name: 'HStack', Stack: HStack, direction: 'row', defaultAlign: 'center' },
+];
 
-        expect(actualType).toBe('function');
-      });
-    });
-  });
+const LAYOUT_PROPS: ReadonlyArray<{
+  prop: string;
+  props: StackBaseProps;
+  expected: Record<string, string>;
+}> = [
+  { prop: 'gap', props: { gap: 'md' }, expected: { gap: px(spacing.md) } },
+  { prop: 'spacing', props: { spacing: 'lg' }, expected: { gap: px(spacing.lg) } },
+  { prop: 'align', props: { align: 'flex-end' }, expected: { alignItems: 'flex-end' } },
+  {
+    prop: 'justify',
+    props: { justify: 'space-between' },
+    expected: { justifyContent: 'space-between' },
+  },
+  { prop: 'wrap', props: { wrap: true }, expected: { flexWrap: 'wrap' } },
+  { prop: 'flex', props: { flex: 1 }, expected: { flex: '1' } },
+  { prop: 'p', props: { p: 'lg' }, expected: { padding: px(spacing.lg) } },
+  {
+    prop: 'mx',
+    props: { mx: 'sm' },
+    expected: { marginLeft: px(spacing.sm), marginRight: px(spacing.sm) },
+  },
+  { prop: 'radius', props: { radius: 'md' }, expected: { borderRadius: px(borderRadius.md) } },
+];
 
-  describe('GIVEN a VStack with a single child span', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the container has a rendered child element', () => {
-        const { container } = renderWithTheme(
-          <VStack>
-            <span>a</span>
-          </VStack>,
-        );
-
-        expect(container.firstChild).toBeTruthy();
-      });
-
-      it('THEN flexDirection is set to column', () => {
-        const { container } = renderWithTheme(
-          <VStack>
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.flexDirection).toBe('column');
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with gap="md"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN gap matches the md spacing token', () => {
-        const { container } = renderWithTheme(
-          <VStack gap="md">
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.gap).toBe(`${spacing.md}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with align="center" and justify="space-between"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN alignItems and justifyContent match the provided values', () => {
-        const { container } = renderWithTheme(
-          <VStack align="center" justify="space-between">
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.alignItems).toBe('center');
-        expect(el.style.justifyContent).toBe('space-between');
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with flex={1}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element\'s flex style contains "1"', () => {
-        const { container } = renderWithTheme(
-          <VStack flex={1}>
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.flex).toContain('1');
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with wrap enabled', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN flexWrap is set to wrap', () => {
-        const { container } = renderWithTheme(
-          <VStack wrap>
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.flexWrap).toBe('wrap');
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with p="lg" and mx="sm"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN padding and marginLeft match the respective spacing tokens', () => {
-        const { container } = renderWithTheme(
-          <VStack p="lg" mx="sm">
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.padding).toBe(`${spacing.lg}px`);
-        expect(el.style.marginLeft).toBe(`${spacing.sm}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with bg="surface"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element has a backgroundColor style applied', () => {
-        const { container } = renderWithTheme(
-          <VStack bg="surface">
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.backgroundColor).toBeTruthy();
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with radius="md"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element has a borderRadius style applied', () => {
-        const { container } = renderWithTheme(
-          <VStack radius="md">
-            <span>a</span>
-          </VStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.borderRadius).toBeTruthy();
-      });
-    });
-  });
-
-  describe('GIVEN a VStack with two child spans', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN both children are present in the rendered output', () => {
-        const { container } = renderWithTheme(
-          <VStack>
+describe.each(STACKS)('$name', ({ Stack, direction, defaultAlign }) => {
+  describe('GIVEN a stack with two children and no props', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it lays them out in its direction, in reading order', () => {
+        renderWithTheme(
+          <Stack testID="stack">
             <span>one</span>
             <span>two</span>
-          </VStack>,
+          </Stack>,
         );
 
-        const el = container.firstChild as HTMLElement;
-        expect(el.children).toHaveLength(2);
-      });
-    });
-  });
-});
-
-describe('HStack', () => {
-  describe('GIVEN the HStack export from the primitives module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof HStack;
-
-        expect(actualType).toBe('function');
+        const stack = screen.getByTestId('stack');
+        expect(stack).toHaveStyle(css({ flexDirection: direction }));
+        expect(stack.style.alignItems).toBe(defaultAlign);
+        expect(Array.from(stack.children, (child) => child.textContent)).toEqual(['one', 'two']);
       });
     });
   });
 
-  describe('GIVEN an HStack with a single child span', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the container has a rendered child element', () => {
-        const { container } = renderWithTheme(
-          <HStack>
-            <span>a</span>
-          </HStack>,
-        );
+  describe('GIVEN a stack with one layout prop', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(LAYOUT_PROPS)('THEN $prop sets the matching style', ({ props, expected }) => {
+        renderWithTheme(<Stack testID="stack" {...props} />);
 
-        expect(container.firstChild).toBeTruthy();
-      });
-
-      it('THEN flexDirection is set to row', () => {
-        const { container } = renderWithTheme(
-          <HStack>
-            <span>a</span>
-          </HStack>,
-        );
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.flexDirection).toBe('row');
+        expect(screen.getByTestId('stack')).toHaveStyle(expected);
       });
     });
   });
 
-  describe('GIVEN an HStack without an align prop', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN alignItems defaults to center', () => {
-        const { container } = renderWithTheme(
-          <HStack>
-            <span>a</span>
-          </HStack>,
-        );
+  describe('GIVEN a stack with gap and its alias spacing', () => {
+    describe('WHEN they disagree', () => {
+      it('THEN gap wins', () => {
+        renderWithTheme(<Stack testID="stack" gap="xs" spacing="xl" />);
 
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.alignItems).toBe('center');
+        expect(screen.getByTestId('stack')).toHaveStyle({ gap: px(spacing.xs) });
       });
     });
   });
 
-  describe('GIVEN an HStack with gap="sm"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN gap matches the sm spacing token', () => {
-        const { container } = renderWithTheme(
-          <HStack gap="sm">
-            <span>a</span>
-          </HStack>,
-        );
+  describe('GIVEN a stack with a background token', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it takes that color from the theme', () => {
+        const { surfaceSecondary } = captureTheme().colors;
 
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.gap).toBe(`${spacing.sm}px`);
+        renderWithTheme(<Stack testID="stack" bg="surfaceSecondary" />);
+
+        expect(screen.getByTestId('stack')).toHaveStyle({ backgroundColor: surfaceSecondary });
       });
     });
   });
 
-  describe('GIVEN an HStack with align="flex-start"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN alignItems is overridden to flex-start', () => {
-        const { container } = renderWithTheme(
-          <HStack align="flex-start">
-            <span>a</span>
-          </HStack>,
-        );
+  describe('GIVEN a stack with a token prop and its own style', () => {
+    describe('WHEN both set the same property', () => {
+      it('THEN the own style wins', () => {
+        renderWithTheme(<Stack testID="stack" gap="md" style={{ gap: 3 }} />);
 
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.alignItems).toBe('flex-start');
+        expect(screen.getByTestId('stack')).toHaveStyle({ gap: '3px' });
       });
     });
   });

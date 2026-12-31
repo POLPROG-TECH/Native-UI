@@ -8,7 +8,6 @@ interface ProgressFillProps {
   testID?: string;
 }
 
-/** Filled portion of the track, rounded to match it. */
 export function ProgressFill({ fraction, color, height, testID }: ProgressFillProps) {
   return (
     <View

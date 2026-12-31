@@ -1,7 +1,3 @@
-/*
- * Interactive host components of the jsdom react-native mock. Press handlers
- * map to mouse events and `disabled` suppresses them, as in RN.
- */
 const React = require('react');
 const { flattenAndTranslate } = require('./styles');
 const { domProps, stateAria, isHiddenFromAccessibility } = require('./accessibility');

@@ -4,8 +4,14 @@ import { useTheme } from '../theme';
 import { PressableScale } from '../primitives/PressableScale';
 import { useIconButtonStyle } from './iconButton/iconButtonStyle';
 import { useLightHapticPress } from './press/useLightHapticPress';
-import type { IconButtonVariant, IconButtonSize } from './iconButton/types';
+import {
+  ICON_BUTTON_SIZE,
+  ICON_BUTTON_VARIANT,
+  type IconButtonSize,
+  type IconButtonVariant,
+} from './iconButton/types';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
+import { isAndroid } from '../utils/platform';
 export type { IconButtonVariant, IconButtonSize } from './iconButton/types';
 
 export interface IconButtonProps {
@@ -22,7 +28,6 @@ export interface IconButtonProps {
   testID?: string;
 }
 
-/* Disabled buttons give no press feedback. */
 const NO_PRESS_SCALE = 1;
 
 /**
@@ -32,8 +37,8 @@ export const IconButton = React.memo(function IconButton({
   icon,
   onPress,
   accessibilityLabel,
-  variant = 'default',
-  size = 'md',
+  variant = ICON_BUTTON_VARIANT.default,
+  size = ICON_BUTTON_SIZE.md,
   disabled = false,
   style,
   testID,
@@ -51,8 +56,8 @@ export const IconButton = React.memo(function IconButton({
       style={containerStyle}
       accessibilityLabel={accessibilityLabel}
       {...accessibilityStateProps('button', { disabled })}
-      {...(testID ? { testID } : {})}
-      hitSlop={theme.hitSlop.ios}
+      testID={testID}
+      hitSlop={isAndroid() ? theme.hitSlop.android : theme.hitSlop.ios}
     >
       {icon}
     </PressableScale>

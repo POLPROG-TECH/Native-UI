@@ -129,4 +129,27 @@ describe('resolveLabels', () => {
       });
     });
   });
+
+  describe('GIVEN a language whose letters join', () => {
+    describe('WHEN the theme is resolved', () => {
+      it.each(['ar', 'ar-EG', 'fa-IR', 'UR'])(
+        'THEN no text style has letter spacing in %s',
+        (locale) => {
+          const { typography } = captureTheme({ locale });
+          const spacings = Object.values(typography).map((style) => style.letterSpacing ?? 0);
+
+          expect(new Set(spacings)).toEqual(new Set([0]));
+        },
+      );
+    });
+  });
+
+  describe('GIVEN a language with separate letters', () => {
+    describe('WHEN the theme is resolved', () => {
+      it('THEN the letter spacing of the scale is kept', () => {
+        expect(captureTheme({ locale: 'pl-PL' }).typography).toEqual(captureTheme({}).typography);
+        expect(captureTheme({ locale: 'pl-PL' }).typography.label.letterSpacing).toBeLessThan(0);
+      });
+    });
+  });
 });

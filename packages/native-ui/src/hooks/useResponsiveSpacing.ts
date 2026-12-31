@@ -1,17 +1,10 @@
-import { useState, useEffect } from 'react';
-import { Dimensions } from 'react-native';
-import { getResponsiveSpacing, type ResponsiveSpacing } from '../tokens/responsive';
+import { useMemo } from 'react';
+import { useWindowDimensions } from 'react-native';
+import { responsiveSpacingOf, type ResponsiveSpacing } from '../tokens/responsive';
 
+/** Spacing of the current window. It follows a rotation and a resized window. */
 export function useResponsiveSpacing(): ResponsiveSpacing {
-  const [rs, setRs] = useState(getResponsiveSpacing);
+  const { width } = useWindowDimensions();
 
-  useEffect(() => {
-    const sub = Dimensions.addEventListener('change', () => {
-      setRs(getResponsiveSpacing());
-    });
-
-    return () => sub.remove();
-  }, []);
-
-  return rs;
+  return useMemo(() => responsiveSpacingOf(width), [width]);
 }

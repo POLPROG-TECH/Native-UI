@@ -12,7 +12,6 @@ interface ListItemRowProps extends Omit<ListItemProps, 'disabled' | 'hideDivider
   styles: ListItemStyles;
 }
 
-/** Leading icons are muted like secondary text, or red on destructive rows. */
 function useLeadingIcon(slot: IconSlot, destructive: boolean): React.ReactNode {
   const theme = useTheme();
   const color = destructive ? theme.colors.errorText : theme.colors.textSecondary;
@@ -20,7 +19,6 @@ function useLeadingIcon(slot: IconSlot, destructive: boolean): React.ReactNode {
   return renderIconSlot(slot, { color, size: theme.components.listItem.iconSize });
 }
 
-/** Visual row (leading icon, label, trailing region) shared by both press states. */
 export function ListItemRow({ styles, ...props }: ListItemRowProps) {
   const slots = resolveListItemSlots(props);
   const surfaceStyle = useRowSurfaceStyle(props.omitSpacing ?? false);
@@ -35,6 +33,7 @@ export function ListItemRow({ styles, ...props }: ListItemRowProps) {
         title={props.title}
         subtitle={props.subtitle}
         destructive={props.destructive ?? false}
+        hasValue={Boolean(props.value)}
         styles={styles}
       />
       <ListItemTrailing

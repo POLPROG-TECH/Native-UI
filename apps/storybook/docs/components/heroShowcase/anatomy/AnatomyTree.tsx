@@ -10,14 +10,12 @@ import { useShowcaseCopy } from '../showcaseCopy';
 import type { ComponentTreeNode } from '../useComponentTree';
 
 interface TreeProps {
-  nodes: readonly ComponentTreeNode[];
-  /** First element the inspector is showing, to mark the matching row. */
+  nodes: ReadonlyArray<ComponentTreeNode>;
   active: Element | null;
-  onInspect: (elements: readonly Element[]) => void;
+  onInspect: (elements: ReadonlyArray<Element>) => void;
 }
 
-/** Hover and keyboard focus both preview the node on the device. */
-function inspectHandlers(elements: readonly Element[], onInspect: TreeProps['onInspect']) {
+function inspectHandlers(elements: ReadonlyArray<Element>, onInspect: TreeProps['onInspect']) {
   const show = () => onInspect(elements);
   const hide = () => onInspect([]);
 
@@ -75,17 +73,12 @@ function Branch({ nodes, active, onInspect }: TreeProps) {
   );
 }
 
-/** One `key: value` line per provider config entry, as it would be written in code. */
 function providerLines(scene: ShowcaseScene): string[] {
   return Object.entries(sceneConfig(scene)).map(([key, value]) =>
     typeof value === 'string' ? `${key}: '${value}',` : `${key}: ${String(value)},`,
   );
 }
 
-/**
- * The screen's composition as nested lists (screen readers announce depth
- * and size for free), rooted at the provider with its live config.
- */
 export function AnatomyTree({ scene, ...props }: TreeProps & { scene: ShowcaseScene }) {
   const copy = useShowcaseCopy().anatomy;
 

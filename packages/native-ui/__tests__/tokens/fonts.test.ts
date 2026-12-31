@@ -1,4 +1,6 @@
+import { Platform } from 'react-native';
 import {
+  type FontFamilies,
   familiesForLocale,
   familyForWeight,
   spaceGroteskFontFamilies,
@@ -102,6 +104,47 @@ describe('familyForWeight without a display family', () => {
           spaceGroteskFontFamilies.semiBold,
           spaceGroteskFontFamilies.bold,
         ]);
+      });
+    });
+  });
+});
+
+describe('systemFontFamilies', () => {
+  function loadFamilies(platform: typeof Platform.OS): FontFamilies {
+    const originalPlatform = Platform.OS;
+    let families: FontFamilies | undefined;
+
+    jest.isolateModules(() => {
+      const reactNative: typeof import('react-native') = require('react-native');
+      reactNative.Platform.OS = platform;
+      families = require('../../src/tokens/fonts').systemFontFamilies;
+    });
+    Platform.OS = originalPlatform;
+
+    if (!families) {
+      throw new Error('The font families were not loaded');
+    }
+
+    return families;
+  }
+
+  describe('GIVEN Android, which draws a named family only as regular or bold', () => {
+    describe('WHEN the medium and semibold families are read', () => {
+      it('THEN they name a heavier face than the regular text', () => {
+        const families = loadFamilies('android');
+
+        expect(families.medium).toBe('sans-serif-medium');
+        expect(families.semiBold).toBe('sans-serif-medium');
+        expect(families.regular).toBe('Roboto');
+        expect(families.bold).toBe('Roboto');
+      });
+    });
+  });
+
+  describe('GIVEN iOS, where one system family has every weight', () => {
+    describe('WHEN the families are read', () => {
+      it('THEN every weight uses it', () => {
+        expect(new Set(Object.values(loadFamilies('ios')))).toEqual(new Set(['System']));
       });
     });
   });

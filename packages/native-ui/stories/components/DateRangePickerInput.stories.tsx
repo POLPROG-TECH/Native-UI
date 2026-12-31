@@ -1,13 +1,23 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from 'storybook/test';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import { DateRangePickerInput } from '../../src/components/DateRangePickerInput';
-import type {
-  DateRangePickerInputProps,
-  DateRangeValue,
-} from '../../src/components/DateRangePickerInput';
+import type { DateRangePickerInputProps } from '../../src/components/DateRangePickerInput';
+import { DateRangePickerInputPlayground } from '../examples/DateRangePickerInput/Playground';
+import { DateRangePickerInputWithValues } from '../examples/DateRangePickerInput/WithValues';
+import { DateRangePickerInputCustomLabels } from '../examples/DateRangePickerInput/CustomLabels';
+import { DateRangePickerInputEmptyWithPlaceholders } from '../examples/DateRangePickerInput/EmptyWithPlaceholders';
+import { DateRangePickerInputWithErrors } from '../examples/DateRangePickerInput/WithErrors';
+import { DateRangePickerInputDisabled } from '../examples/DateRangePickerInput/Disabled';
+import { DateRangePickerInputDateConstraints } from '../examples/DateRangePickerInput/DateConstraints';
+import { DateRangePickerInputClearable } from '../examples/DateRangePickerInput/Clearable';
+import playgroundSource from '../examples/DateRangePickerInput/Playground.tsx?raw';
+import withValuesSource from '../examples/DateRangePickerInput/WithValues.tsx?raw';
+import customLabelsSource from '../examples/DateRangePickerInput/CustomLabels.tsx?raw';
+import emptyWithPlaceholdersSource from '../examples/DateRangePickerInput/EmptyWithPlaceholders.tsx?raw';
+import withErrorsSource from '../examples/DateRangePickerInput/WithErrors.tsx?raw';
+import disabledSource from '../examples/DateRangePickerInput/Disabled.tsx?raw';
+import dateConstraintsSource from '../examples/DateRangePickerInput/DateConstraints.tsx?raw';
+import clearableSource from '../examples/DateRangePickerInput/Clearable.tsx?raw';
 
 const meta: Meta<DateRangePickerInputProps> = {
   title: 'Components/DateRangePickerInput',
@@ -72,142 +82,54 @@ export const Playground: Story = {
     endError: '',
     onChange: fn(),
   },
+  render: (args) => <DateRangePickerInputPlayground key={JSON.stringify(args.value)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const WithValues: Story = {
   name: 'With Values',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Project timeline"
-        value={{ start: '2024-03-01', end: '2024-09-30' }}
-        onChange={fn()}
-      />
-      <Text variant="caption" color="textTertiary">
-        Default start/end labels are used when not specified
-      </Text>
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputWithValues />,
+  parameters: { docs: { source: { code: withValuesSource } } },
 };
 
 export const CustomLabels: Story = {
   name: 'Custom Labels',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Travel dates"
-        value={{ start: '2024-07-10', end: '2024-07-24' }}
-        onChange={fn()}
-        startLabel="Departure"
-        endLabel="Return"
-        startPlaceholder="Fly out"
-        endPlaceholder="Fly back"
-      />
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputCustomLabels />,
+  parameters: { docs: { source: { code: customLabelsSource } } },
 };
 
 export const EmptyWithPlaceholders: Story = {
   name: 'Empty with Placeholders',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Rental period"
-        value={{ start: '', end: '' }}
-        onChange={fn()}
-        startPlaceholder="Pick-up date"
-        endPlaceholder="Drop-off date"
-      />
-      <Text variant="caption" color="textTertiary">
-        Placeholders are shown when values are empty
-      </Text>
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputEmptyWithPlaceholders />,
+  parameters: { docs: { source: { code: emptyWithPlaceholdersSource } } },
 };
 
 export const WithErrors: Story = {
   name: 'With Errors',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Event period"
-        value={{ start: '', end: '' }}
-        onChange={fn()}
-        startError="Start date is required"
-        endError="End date is required"
-        required
-      />
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputWithErrors />,
+  parameters: { docs: { source: { code: withErrorsSource } } },
 };
 
 export const Disabled: Story = {
   name: 'Disabled',
   parameters: {
+    docs: { source: { code: disabledSource } },
     a11y: {
       /* WCAG 1.4.3 exempts inactive controls; the dimmed look is intentional. */
       options: { rules: { 'color-contrast': { enabled: false } } },
     },
   },
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Locked range"
-        value={{ start: '2024-01-01', end: '2024-12-31' }}
-        onChange={fn()}
-        disabled
-      />
-      <Text variant="caption" color="textTertiary">
-        Disabled ranges have reduced opacity and cannot be edited
-      </Text>
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputDisabled />,
 };
 
 export const DateConstraints: Story = {
   name: 'Min/Max Constraints',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 480 }}>
-      <DateRangePickerInput
-        label="Q2 2024 only"
-        value={{ start: '2024-04-15', end: '2024-05-30' }}
-        onChange={fn()}
-        minimumDate={new Date(2024, 3, 1)}
-        maximumDate={new Date(2024, 5, 30)}
-      />
-      <Text variant="caption" color="textTertiary">
-        Constrained to Apr 1 - Jun 30, 2024
-      </Text>
-    </VStack>
-  ),
+  render: () => <DateRangePickerInputDateConstraints />,
+  parameters: { docs: { source: { code: dateConstraintsSource } } },
 };
 
 export const Clearable: Story = {
   name: 'Clearable',
-  render: () => {
-    const ClearableExample = () => {
-      const [value, setValue] = useState<DateRangeValue>({
-        start: '2024-06-01',
-        end: '2024-06-14',
-      });
-
-      return (
-        <VStack gap="md" style={{ maxWidth: 480 }}>
-          <DateRangePickerInput
-            label="Flexible dates"
-            value={value}
-            onChange={setValue}
-            clearable
-            startPlaceholder="From"
-            endPlaceholder="To"
-          />
-          <Text variant="caption" color="textTertiary">
-            Start: {value.start || '(empty)'} | End: {value.end || '(empty)'}
-          </Text>
-        </VStack>
-      );
-    };
-
-    return <ClearableExample />;
-  },
+  render: () => <DateRangePickerInputClearable />,
+  parameters: { docs: { source: { code: clearableSource } } },
 };

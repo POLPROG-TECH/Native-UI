@@ -1,59 +1,73 @@
 import { Text } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react';
-import { BottomSheet } from '../../src/components/BottomSheet';
-import { renderWithTheme } from '../test-utils';
+import { BottomSheet, type BottomSheetProps } from '../../src/components/BottomSheet';
+import { SHEET_FOOTER_LAYOUT, type SheetFooterLayout } from '../../src/tokens/components/overlays';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+function renderSheet(props: Partial<BottomSheetProps> = {}) {
+  const onClose = jest.fn();
+  renderWithTheme(
+    <BottomSheet visible onClose={onClose} testID="sheet" {...props}>
+      {props.children ?? <Text>Body</Text>}
+    </BottomSheet>,
+  );
+
+  return { onClose };
+}
 
 describe('BottomSheet', () => {
-  describe('GIVEN the BottomSheet export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof BottomSheet;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN a BottomSheet configured with visible={false}', () => {
     describe('WHEN the component is mounted', () => {
       it('THEN the children are not present in the DOM', () => {
-        renderWithTheme(
-          <BottomSheet visible={false} onClose={() => {}}>
-            <Text>Hidden</Text>
-          </BottomSheet>,
-        );
+        renderSheet({ visible: false });
 
-        expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+        expect(screen.queryByText('Body')).not.toBeInTheDocument();
       });
     });
   });
 
-  describe('GIVEN a visible BottomSheet with body content', () => {
+  describe('GIVEN a visible BottomSheet composed with Header / Body / Footer children', () => {
     describe('WHEN the component is mounted', () => {
-      it('THEN the body is rendered', () => {
-        renderWithTheme(
-          <BottomSheet visible onClose={() => {}}>
-            <Text>Visible body</Text>
-          </BottomSheet>,
-        );
+      it('THEN every slot renders its children with the padding of its part', () => {
+        const { bottomSheet: tokens } = captureTheme().components;
+        const sides = {
+          paddingLeft: px(tokens.paddingHorizontal),
+          paddingRight: px(tokens.paddingHorizontal),
+        };
 
-        expect(screen.getByText('Visible body')).toBeInTheDocument();
-      });
-    });
-  });
+        renderSheet({
+          children: (
+            <>
+              <BottomSheet.Header testID="header">
+                <Text>H</Text>
+              </BottomSheet.Header>
+              <BottomSheet.Body testID="body">
+                <Text>B</Text>
+              </BottomSheet.Body>
+              <BottomSheet.Footer testID="footer">
+                <Text>F</Text>
+              </BottomSheet.Footer>
+            </>
+          ),
+        });
 
-  describe('GIVEN a visible BottomSheet composed with a Header child', () => {
-    describe('WHEN the component is mounted', () => {
-      it('THEN the header content is present', () => {
-        renderWithTheme(
-          <BottomSheet visible onClose={() => {}}>
-            <BottomSheet.Header>
-              <Text>Options</Text>
-            </BottomSheet.Header>
-          </BottomSheet>,
-        );
-
-        expect(screen.getByText('Options')).toBeInTheDocument();
+        expect(screen.getByTestId('sheet')).toHaveTextContent('HBF');
+        expect(screen.getByTestId('header')).toHaveStyle({
+          ...sides,
+          paddingTop: px(tokens.headerPaddingTop),
+          paddingBottom: px(tokens.headerPaddingBottom),
+        });
+        expect(screen.getByTestId('body')).toHaveStyle({
+          ...sides,
+          paddingTop: px(tokens.bodyPaddingVertical),
+          paddingBottom: px(tokens.bodyPaddingVertical),
+        });
+        expect(screen.getByTestId('footer')).toHaveStyle({
+          ...sides,
+          gap: px(tokens.footerGap),
+          paddingTop: px(tokens.footerPaddingTop),
+          paddingBottom: px(tokens.footerPaddingBottom),
+        });
       });
     });
   });
@@ -61,15 +75,9 @@ describe('BottomSheet', () => {
   describe('GIVEN a visible BottomSheet with an onClose spy', () => {
     describe('WHEN the backdrop element is clicked', () => {
       it('THEN onClose is called once', () => {
-        const onClose = jest.fn();
-        const { container } = renderWithTheme(
-          <BottomSheet visible onClose={onClose}>
-            <Text>Body</Text>
-          </BottomSheet>,
-        );
+        const { onClose } = renderSheet();
 
-        const backdrop = container.querySelectorAll('[role="button"]')[0] as HTMLElement;
-        fireEvent.click(backdrop);
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
         expect(onClose).toHaveBeenCalledTimes(1);
       });
@@ -78,34 +86,13 @@ describe('BottomSheet', () => {
 
   describe('GIVEN a visible, non-dismissable BottomSheet', () => {
     describe('WHEN the backdrop is clicked', () => {
-      it('THEN onClose is never called', () => {
-        const onClose = jest.fn();
-        const { container } = renderWithTheme(
-          <BottomSheet visible onClose={onClose} dismissable={false}>
-            <Text>Body</Text>
-          </BottomSheet>,
-        );
+      it('THEN onClose is never called and no dead button is announced', () => {
+        const { onClose } = renderSheet({ dismissable: false });
 
-        const backdrop = container.querySelectorAll('[role="button"]')[0] as HTMLElement;
-        fireEvent.click(backdrop);
+        fireEvent.click(screen.getByRole('button', { hidden: true }));
 
         expect(onClose).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('GIVEN a visible BottomSheet composed with a Footer child', () => {
-    describe('WHEN the component is mounted', () => {
-      it('THEN the footer content is present', () => {
-        renderWithTheme(
-          <BottomSheet visible onClose={() => {}}>
-            <BottomSheet.Footer>
-              <Text>Footer</Text>
-            </BottomSheet.Footer>
-          </BottomSheet>,
-        );
-
-        expect(screen.getByText('Footer')).toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
       });
     });
   });
@@ -167,25 +154,50 @@ describe('BottomSheet tokens and layout', () => {
     });
   });
 
-  describe('GIVEN a footer with the given layout', () => {
-    describe('WHEN the footer is inspected', () => {
-      it.each([
-        ['row', 'row'],
-        ['stacked', 'column'],
-        ['fill', 'row'],
-      ] as const)('THEN the direction matches the layout (%s, %s)', (layout, direction) => {
-        renderWithTheme(
-          <BottomSheet visible onClose={() => {}}>
-            <BottomSheet.Footer layout={layout} testID="footer">
-              <Text>One</Text>
-              <Text>Two</Text>
-            </BottomSheet.Footer>
-          </BottomSheet>,
-        );
+  describe('GIVEN a footer with two actions', () => {
+    function renderFooter(layout: SheetFooterLayout) {
+      renderSheet({
+        children: (
+          <BottomSheet.Footer layout={layout} testID="footer">
+            <Text>One</Text>
+            <Text>Two</Text>
+          </BottomSheet.Footer>
+        ),
+      });
+      const footer = screen.getByTestId('footer');
 
-        const footer = screen.getByTestId('footer');
+      return { footer, items: Array.from(footer.children) };
+    }
 
-        expect(footer).toHaveStyle({ flexDirection: direction });
+    describe('WHEN its layout is "row"', () => {
+      it('THEN the actions keep their width at the end of the line', () => {
+        const { footer, items } = renderFooter(SHEET_FOOTER_LAYOUT.row);
+
+        expect(footer).toHaveStyle({ flexDirection: 'row', justifyContent: 'flex-end' });
+        expect(items).toHaveLength(2);
+        items.forEach((item) => {
+          expect(item).not.toHaveStyle({ flex: 1 });
+        });
+      });
+    });
+
+    describe('WHEN its layout is "fill"', () => {
+      it('THEN the actions share the line in equal parts', () => {
+        const { footer, items } = renderFooter(SHEET_FOOTER_LAYOUT.fill);
+
+        expect(footer).toHaveStyle({ flexDirection: 'row' });
+        expect(items).toHaveLength(2);
+        items.forEach((item) => {
+          expect(item).toHaveStyle({ flex: 1 });
+        });
+      });
+    });
+
+    describe('WHEN its layout is "stacked"', () => {
+      it('THEN the actions stand below each other at full width', () => {
+        const { footer } = renderFooter(SHEET_FOOTER_LAYOUT.stacked);
+
+        expect(footer).toHaveStyle({ flexDirection: 'column', alignItems: 'stretch' });
       });
     });
   });

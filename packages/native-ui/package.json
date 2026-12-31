@@ -10,7 +10,10 @@
   "react-native": "src/index.ts",
   "exports": {
     ".": {
-      "react-native": "./src/index.ts",
+      "react-native": {
+        "types": "./dist/index.d.mts",
+        "default": "./src/index.ts"
+      },
       "import": {
         "types": "./dist/index.d.mts",
         "default": "./dist/index.mjs"
@@ -21,7 +24,10 @@
       }
     },
     "./primitives/*": {
-      "react-native": "./src/primitives/*.tsx",
+      "react-native": {
+        "types": "./dist/primitives/*.d.mts",
+        "default": "./src/primitives/*.tsx"
+      },
       "import": {
         "types": "./dist/primitives/*.d.mts",
         "default": "./dist/primitives/*.mjs"
@@ -35,7 +41,10 @@
     "./primitives/paginationDots/*": null,
     "./primitives/systemIcon/*": null,
     "./components/*": {
-      "react-native": "./src/components/*.tsx",
+      "react-native": {
+        "types": "./dist/components/*.d.mts",
+        "default": "./src/components/*.tsx"
+      },
       "import": {
         "types": "./dist/components/*.d.mts",
         "default": "./dist/components/*.mjs"
@@ -55,10 +64,12 @@
     "./components/bottomTabBar/*": null,
     "./components/button/*": null,
     "./components/card/*": null,
+    "./components/checkbox/*": null,
     "./components/chip/*": null,
     "./components/confetti/*": null,
     "./components/countdown/*": null,
     "./components/datePicker/*": null,
+    "./components/dialog/*": null,
     "./components/emptyState/*": null,
     "./components/errorBoundary/*": null,
     "./components/field/*": null,
@@ -69,6 +80,8 @@
     "./components/listItem/*": null,
     "./components/listSection/*": null,
     "./components/modal/*": null,
+    "./components/multiSelect/*": null,
+    "./components/numberInput/*": null,
     "./components/pinInput/*": null,
     "./components/press/*": null,
     "./components/progressBar/*": null,
@@ -79,13 +92,18 @@
     "./components/settingsRow/*": null,
     "./components/skeleton/*": null,
     "./components/slider/*": null,
+    "./components/spinner/*": null,
     "./components/statTile/*": null,
     "./components/stepper/*": null,
+    "./components/switch/*": null,
     "./components/tabs/*": null,
     "./components/toast/*": null,
     "./components/tooltip/*": null,
     "./tokens": {
-      "react-native": "./src/tokens/index.ts",
+      "react-native": {
+        "types": "./dist/tokens/index.d.mts",
+        "default": "./src/tokens/index.ts"
+      },
       "import": {
         "types": "./dist/tokens/index.d.mts",
         "default": "./dist/tokens/index.mjs"
@@ -95,8 +113,25 @@
         "default": "./dist/tokens/index.js"
       }
     },
+    "./forms": {
+      "react-native": {
+        "types": "./dist/forms/index.d.mts",
+        "default": "./src/modules/forms/index.ts"
+      },
+      "import": {
+        "types": "./dist/forms/index.d.mts",
+        "default": "./dist/forms/index.mjs"
+      },
+      "require": {
+        "types": "./dist/forms/index.d.ts",
+        "default": "./dist/forms/index.js"
+      }
+    },
     "./theme": {
-      "react-native": "./src/theme/index.ts",
+      "react-native": {
+        "types": "./dist/theme/index.d.mts",
+        "default": "./src/theme/index.ts"
+      },
       "import": {
         "types": "./dist/theme/index.d.mts",
         "default": "./dist/theme/index.mjs"
@@ -132,15 +167,18 @@
     "test:ci": "jest --ci --coverage --maxWorkers=2 --json --outputFile=coverage/jest-results.json",
     "test:report": "jest --coverage --json --outputFile=coverage/jest-results.json",
     "test:native": "jest --selectProjects native",
+    "test:timezones": "node scripts/test-timezones.mjs",
     "test:scripts": "node --test \"scripts/__tests__/*.test.mjs\"",
+    "docs:check": "node scripts/check-docs.mjs",
     "stories:check": "node scripts/generate-stories.mjs --check",
     "check:cycles": "madge --circular --extensions ts,tsx src",
     "api:report": "node scripts/api-report.mjs",
     "api:check": "node scripts/api-report.mjs --check",
     "exports:sync": "node scripts/sync-exports.mjs",
     "exports:check": "node scripts/sync-exports.mjs --check",
-    "stories:generate": "node scripts/generate-stories.mjs --fix",
+    "stories:generate": "node scripts/generate-stories.mjs",
     "audit": "node scripts/audit-consumer.mjs",
+    "types:consumer": "node scripts/check-consumer-types.mjs",
     "verify-tarball": "node scripts/verify-tarball.mjs",
     "package:lint": "publint --strict && attw --pack . --profile node16",
     "peers:min": "node scripts/install-min-peers.mjs",
@@ -199,39 +237,35 @@
     }
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@eslint/js": "^10.0.1",
-    "@react-native/babel-preset": "0.88.1",
-    "@react-native/jest-preset": "0.88.1",
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@react-native/babel-preset": "0.88.2",
+    "@react-native/jest-preset": "0.88.2",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/react-native": "^14.1.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.73.0",
-    "@typescript-eslint/parser": "^8.73.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "babel-jest": "^30.5.2",
-    "eslint": "^10.15.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.14.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "madge": "8.0.0",
     "publint": "^0.3.25",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-native": "0.88.1",
-    "react-native-reanimated": "^4.8.0",
+    "react-hook-form": "^7.94.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "~4.8.1",
     "react-native-safe-area-context": "^5.11.1",
-    "react-native-worklets": "^0.14.0",
-    "rimraf": "^6.1.4",
+    "react-native-worklets": "^0.14.2",
+    "rimraf": "^6.1.5",
     "size-limit": "^14.3.0",
-    "test-renderer": "^1.0.0",
+    "test-renderer": "^1.3.3",
     "ts-jest": "^29.4.15",
     "tsup": "^9.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "zod": "^4.6.7"
   }
 }

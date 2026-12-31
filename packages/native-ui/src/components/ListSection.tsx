@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { GroupedRows } from './listSection/GroupedRows';
@@ -54,9 +55,9 @@ export function ListSection({
         style={[{ marginBottom: theme.components.listSection.marginBottom }, style]}
         testID={testID}
       >
-        {title && <ListSectionTitle title={title} />}
+        {title ? <ListSectionTitle title={title} /> : null}
         {grouped ? <GroupedRows>{children}</GroupedRows> : <View>{children}</View>}
-        {footer && <ListSectionFooter footer={footer} />}
+        {footer ? <ListSectionFooter footer={footer} /> : null}
       </View>
     </ListSectionContext.Provider>
   );

@@ -1,21 +1,28 @@
 import type { StyleProp, TextStyle } from 'react-native';
+import {
+  nativeTextTransform,
+  TEXT_TRANSFORM,
+  type NativeTextTransform,
+} from '../../primitives/textTransform';
 import type { Theme } from '../../theme/types';
+import type { TypographyVariant } from '../../tokens/typography';
 import type { ListHeaderSize, ListHeaderTransform } from './types';
 
-type NativeTextTransform = 'uppercase' | 'lowercase' | 'capitalize';
-
-/** Typography and color role per size; geometry lives in the component tokens. */
 interface SizeConfig {
-  typographyKey: 'h1' | 'h3' | 'title' | 'overline';
+  typographyKey: TypographyVariant;
   useMutedColor: boolean;
   defaultTransform: ListHeaderTransform;
 }
 
 const SIZE_CONFIG: Record<ListHeaderSize, SizeConfig> = {
-  lg: { typographyKey: 'h1', useMutedColor: false, defaultTransform: 'none' },
-  md: { typographyKey: 'h3', useMutedColor: false, defaultTransform: 'none' },
-  sm: { typographyKey: 'title', useMutedColor: false, defaultTransform: 'none' },
-  xs: { typographyKey: 'overline', useMutedColor: true, defaultTransform: 'uppercase' },
+  lg: { typographyKey: 'h1', useMutedColor: false, defaultTransform: TEXT_TRANSFORM.none },
+  md: { typographyKey: 'h3', useMutedColor: false, defaultTransform: TEXT_TRANSFORM.none },
+  sm: { typographyKey: 'title', useMutedColor: false, defaultTransform: TEXT_TRANSFORM.none },
+  xs: {
+    typographyKey: 'overline',
+    useMutedColor: true,
+    defaultTransform: TEXT_TRANSFORM.uppercase,
+  },
 };
 
 export interface ResolvedHeaderTitle {
@@ -23,26 +30,14 @@ export interface ResolvedHeaderTitle {
   textTransform?: NativeTextTransform;
 }
 
-/**
- * Native transforms are applied as a style, so the rendered string stays the
- * source title; a function transform rewrites the string itself.
- */
-export function applyHeaderTransform(
-  title: string,
-  transform: ListHeaderTransform,
-): ResolvedHeaderTitle {
+function applyHeaderTransform(title: string, transform: ListHeaderTransform): ResolvedHeaderTitle {
   if (typeof transform === 'function') {
     return { displayTitle: transform(title) };
   }
 
-  if (transform === 'uppercase' || transform === 'lowercase' || transform === 'capitalize') {
-    return { displayTitle: title, textTransform: transform };
-  }
-
-  return { displayTitle: title };
+  return { displayTitle: title, textTransform: nativeTextTransform(transform) };
 }
 
-/** Applies the explicit `transform`, falling back to the size's default. */
 export function resolveHeaderTitle(
   title: string,
   size: ListHeaderSize,
@@ -51,7 +46,6 @@ export function resolveHeaderTitle(
   return applyHeaderTransform(title, transform ?? SIZE_CONFIG[size].defaultTransform);
 }
 
-/** Title text style for a size: typography role, color role and token letter spacing. */
 export function buildHeaderTitleStyle(
   theme: Theme,
   size: ListHeaderSize,

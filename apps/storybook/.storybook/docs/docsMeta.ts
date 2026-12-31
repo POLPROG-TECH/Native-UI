@@ -1,11 +1,18 @@
 import libraryPackage from '../../../../packages/native-ui/package.json';
 import usageSnapshot from '../../docs/data/production-usage.json';
+import { DOCS_GROUP } from '../../shared/docsGroup';
 import type { DocsLanguage } from '../../shared/docsGlobals';
+import { STATUS_TAG, type StatusTag } from '../statusTags';
 
-/** Structured Do / Don't guidance a story file can put in `parameters.guidelines`. */
 export interface Guidelines {
-  do: readonly string[];
-  dont: readonly string[];
+  do: ReadonlyArray<string>;
+  dont: ReadonlyArray<string>;
+}
+
+export interface PublicApi {
+  imports: ReadonlyArray<string>;
+  /** File below `src/<group>/` without its extension, when it differs from the title. */
+  sourceFile?: string;
 }
 
 export interface ProductionApp {
@@ -13,38 +20,31 @@ export interface ProductionApp {
   url: string;
 }
 
-/** Branch, tag or commit the source links open when the build does not name one. */
 const DEFAULT_SOURCE_REF = 'main';
 
-/**
- * Git ref for "View source". CI sets `STORYBOOK_SOURCE_REF` to the built
- * commit, so a published Storybook links to the exact code it documents.
- */
 function sourceRef(): string {
   const fromEnv: unknown = import.meta.env.STORYBOOK_SOURCE_REF;
 
   return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : DEFAULT_SOURCE_REF;
 }
 
-/** `git+https://github.com/owner/repo.git` → `https://github.com/owner/repo`. */
 function repositoryWebUrl(url: string): string {
   return url.replace(/^git\+/, '').replace(/\.git$/, '');
 }
 
-/** Library `src/` on GitHub, derived from packages/native-ui/package.json `repository`. */
 export const SOURCE_REPOSITORY = `${repositoryWebUrl(libraryPackage.repository.url)}/blob/${sourceRef()}/${libraryPackage.repository.directory}/src`;
 
-/** Story tags shown as badges in the docs header; labels live in `DOCS_PAGE_COPY`. */
-export const STATUS_TAGS = ['new', 'beta', 'stable', 'deprecated', 'native-only'] as const;
-
-export type StatusTag = (typeof STATUS_TAGS)[number];
-
-/** Fixed labels of the component docs template; story-provided text stays as authored. */
 export interface DocsPageCopy {
   copy: string;
   copied: string;
   copyFailed: string;
+  recoveryTitle: string;
+  recoveryHint: string;
+  recoveryField: string;
+  recoveryClose: string;
   viewSource: string;
+  examplesNote: readonly [before: string, after: string];
+  setupLink: string;
   usedBy: string;
   axeChecked: string;
   guidelinesLabel: string;
@@ -58,7 +58,16 @@ export const DOCS_PAGE_COPY: Record<DocsLanguage, DocsPageCopy> = {
     copy: 'Copy',
     copied: 'Copied',
     copyFailed: 'Copy failed',
+    recoveryTitle: 'The browser blocked the clipboard',
+    recoveryHint: 'The code below is selected. Press Ctrl+C, or Cmd+C on a Mac, to copy it.',
+    recoveryField: 'Code to copy',
+    recoveryClose: 'Close',
     viewSource: 'View source',
+    examplesNote: [
+      'Every example is a complete file. Render it inside NativeUIProvider, as shown in ',
+      '.',
+    ],
+    setupLink: 'Getting Started',
     usedBy: 'Part of the UI kit of',
     axeChecked: 'axe checked',
     guidelinesLabel: 'Usage guidelines',
@@ -76,7 +85,17 @@ export const DOCS_PAGE_COPY: Record<DocsLanguage, DocsPageCopy> = {
     copy: 'Kopiuj',
     copied: 'Skopiowano',
     copyFailed: 'Nie udało się skopiować',
+    recoveryTitle: 'Przeglądarka zablokowała schowek',
+    recoveryHint:
+      'Kod poniżej jest zaznaczony. Naciśnij Ctrl+C, a na Macu Cmd+C, aby go skopiować.',
+    recoveryField: 'Kod do skopiowania',
+    recoveryClose: 'Zamknij',
     viewSource: 'Zobacz kod źródłowy',
+    examplesNote: [
+      'Każdy przykład to kompletny plik. Renderuj go wewnątrz NativeUIProvider, tak jak pokazuje strona ',
+      '.',
+    ],
+    setupLink: 'Getting Started',
     usedBy: 'Część zestawu UI aplikacji',
     axeChecked: 'sprawdzone przez axe',
     guidelinesLabel: 'Wytyczne użycia',
@@ -92,9 +111,12 @@ export const DOCS_PAGE_COPY: Record<DocsLanguage, DocsPageCopy> = {
   },
 };
 
-const SOURCE_FOLDERS = { Components: 'components', Primitives: 'primitives' } as const;
+const SOURCE_FOLDERS: ReadonlyMap<string, string> = new Map([
+  [DOCS_GROUP.components, 'components'],
+  [DOCS_GROUP.primitives, 'primitives'],
+]);
 
-function isStringArray(value: unknown): value is readonly string[] {
+function isStringArray(value: unknown): value is ReadonlyArray<string> {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
@@ -108,11 +130,27 @@ export function readGuidelines(value: unknown): Guidelines | null {
     : null;
 }
 
-export function isStatusTag(tag: string): tag is StatusTag {
-  return STATUS_TAGS.some((status) => status === tag);
+export function readPublicApi(value: unknown, name: string): PublicApi {
+  const fallback = { imports: [name] };
+
+  if (typeof value !== 'object' || value === null || !('imports' in value)) {
+    return fallback;
+  }
+
+  if (!isStringArray(value.imports)) {
+    return fallback;
+  }
+
+  const sourceFile =
+    'sourceFile' in value && typeof value.sourceFile === 'string' ? value.sourceFile : undefined;
+
+  return { imports: value.imports, sourceFile };
 }
 
-/** "Components/Button" → { group: 'Components', name: 'Button' }. */
+export function isStatusTag(tag: string): tag is StatusTag {
+  return Object.values(STATUS_TAG).some((status) => status === tag);
+}
+
 export function splitTitle(title: string): { group: string; name: string } {
   const parts = title.split('/');
 
@@ -120,12 +158,11 @@ export function splitTitle(title: string): { group: string; name: string } {
 }
 
 export function sourceHref(group: string, name: string): string | null {
-  const folder = group === 'Components' || group === 'Primitives' ? SOURCE_FOLDERS[group] : null;
+  const folder = SOURCE_FOLDERS.get(group);
 
-  return folder ? `${SOURCE_REPOSITORY}/${folder}/${name}.tsx` : null;
+  return folder === undefined ? null : `${SOURCE_REPOSITORY}/${folder}/${name}.tsx`;
 }
 
-/** Production apps whose UI kit includes the component, from the committed scan. */
 export function appsUsing(name: string): ProductionApp[] {
   const usedBy: unknown = Object.entries(usageSnapshot.usage).find(([key]) => key === name)?.[1];
 

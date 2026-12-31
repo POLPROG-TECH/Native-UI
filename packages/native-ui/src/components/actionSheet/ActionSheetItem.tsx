@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusRing } from '../../hooks/useFocusRing';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
 export interface ActionSheetAction {
   label: string;
@@ -18,7 +19,6 @@ export interface ActionSheetAction {
 
 export interface ActionSheetItemProps {
   action: ActionSheetAction;
-  /** Called with the action after the sheet has been asked to close. */
   onSelect: (action: ActionSheetAction) => void;
   divided: boolean;
 }
@@ -41,7 +41,7 @@ function itemStyle(theme: Theme, divided: boolean, disabled: boolean) {
 export function ActionSheetItem({ action, onSelect, divided }: ActionSheetItemProps) {
   const theme = useTheme();
   const tokens = theme.components.actionSheet;
-  const { focusProps, focusRingStyle } = useFocusRing();
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
   const disabled = action.disabled === true;
   const color = action.destructive ? theme.colors.errorText : theme.colors.textPrimary;
 
@@ -56,8 +56,7 @@ export function ActionSheetItem({ action, onSelect, divided }: ActionSheetItemPr
       style={[itemStyle(theme, divided, disabled), focusRingStyle]}
     >
       {action.icon ? (
-        /* Decorative: the item's accessible name is the label alone. */
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <View {...hiddenFromAccessibility}>
           {renderIconSlot(action.icon, { color, size: tokens.iconSize })}
         </View>
       ) : null}

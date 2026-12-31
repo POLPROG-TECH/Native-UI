@@ -1,33 +1,34 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled';
 import { useTheme } from '../../theme';
 import type { ToastTokens } from '../../tokens/components';
-import { toastStore, type ActiveToast } from './toastStore';
+import { announceOnIOS } from '../../utils/announce';
+import { toastStore } from './toastStore';
+import type { ActiveToast } from './types';
 
 function useActiveToast(): ActiveToast | null {
   return useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getSnapshot);
 }
 
+interface DismissRules {
+  defaultDuration: number;
+  tokens: ToastTokens;
+  isScreenReaderEnabled: boolean;
+}
+
 /**
- * Effective auto-dismiss delay, or `null` for a sticky toast. `duration <= 0`
- * means sticky; `undefined` falls back to the default. With a screen reader
- * running the delay is stretched (or removed for actionable toasts) so the
- * announcement and the action stay reachable.
+ * With a screen reader running a toast stays longer, or for good when it has an
+ * action, so both can be reached.
  */
-export function resolveDismissDelay(
-  active: ActiveToast,
-  defaultDuration: number,
-  tokens: ToastTokens,
-  screenReaderEnabled: boolean,
-): number | null {
+export function resolveDismissDelay(active: ActiveToast, rules: DismissRules): number | null {
+  const { defaultDuration, tokens, isScreenReaderEnabled } = rules;
   const duration = active.duration ?? defaultDuration;
 
   if (duration <= 0) {
     return null;
   }
 
-  if (!screenReaderEnabled) {
+  if (!isScreenReaderEnabled) {
     return duration;
   }
 
@@ -39,58 +40,36 @@ export function resolveDismissDelay(
 }
 
 function useAutoDismiss(active: ActiveToast | null, delay: number | null): void {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-
     if (active === null || delay === null) {
       return;
     }
 
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      toastStore.hide();
-    }, delay);
+    const timer = setTimeout(toastStore.hide, delay);
 
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
+    return () => clearTimeout(timer);
   }, [active, delay]);
 }
 
-/**
- * Announces each new toast on iOS. Android reads it through the container's
- * `accessibilityLiveRegion`, which iOS ignores, so announcing there as well
- * would make TalkBack speak the message twice.
- */
 function useAnnouncement(active: ActiveToast | null): void {
   useEffect(() => {
-    if (active === null || Platform.OS !== 'ios' || active.announce === false) {
+    if (active === null || active.announce === false) {
       return;
     }
 
-    AccessibilityInfo.announceForAccessibility(active.message);
+    announceOnIOS(active.message);
   }, [active]);
 }
 
-/**
- * Wires a `<Toast />` root to the store: registers the root, auto-dismisses
- * the active toast and announces it. Returns the toast to render, if any.
- */
 export function useToastLifecycle(defaultDuration: number | undefined): ActiveToast | null {
   const active = useActiveToast();
   const tokens = useTheme().components.toast;
-  const screenReaderEnabled = useScreenReaderEnabled();
-  const delay = active
-    ? resolveDismissDelay(active, defaultDuration ?? tokens.durationMs, tokens, screenReaderEnabled)
-    : null;
+  const rules: DismissRules = {
+    defaultDuration: defaultDuration ?? tokens.durationMs,
+    tokens,
+    isScreenReaderEnabled: useScreenReaderEnabled(),
+  };
+  const delay = active && resolveDismissDelay(active, rules);
 
   useAutoDismiss(active, delay);
   useAnnouncement(active);

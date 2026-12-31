@@ -15,7 +15,7 @@ export const bloomFontFamilies: FontFamilies;
 export const bloomThemeVariant: ThemeVariant;
 export const borderRadius: { readonly xs: 6; readonly sm: 10; readonly md: 14; readonly lg: 18; readonly xl: 24; readonly '2xl': 32; readonly full: 9999; };
 export const borderWidth: { readonly none: 0; readonly hairline: number; readonly thin: 1; readonly thick: 2; };
-export const BottomSheet: ((props: BottomSheetProps) => React.JSX.Element) & { Header: typeof BottomSheetHeader; Body: typeof BottomSheetBody; Footer: typeof BottomSheetFooter; };
+export const BottomSheet: ((props: BottomSheetProps) => React.JSX.Element) & { Header: FunctionComponent<BottomSheetHeaderProps>; Body: FunctionComponent<BottomSheetBodyProps>; Footer: FunctionComponent<BottomSheetFooterProps>; };
 export const BottomTabBar: ({ items, activeKey, onSelect, safeBottomInset, style, testID, }: BottomTabBarProps) => import("react").JSX.Element;
 export const Box: ({ children, style, padding, borderRadius, elevation, ...props }: BoxProps) => React.JSX.Element;
 export const BREAKPOINTS: { readonly compact: 0; readonly regular: 600; readonly expanded: 840; };
@@ -31,9 +31,10 @@ export const compactTypography: (families: FontFamilies) => Typography;
 export const ConfettiOverlay: ({ visible, particleCount, duration, colors, onComplete, forceAnimation, testID, }: ConfettiOverlayProps) => import("react").JSX.Element | null;
 export const configureHaptics: (impl: HapticsInterface) => void;
 export const contrastRatio: (a: string, b: string) => number;
-export const Countdown: ({ to, format: fmt, tickMs: tickMsProp, expiredLabel, onExpire, renderLabel, units: unitOverrides, ...textProps }: CountdownProps) => import("react").JSX.Element;
+export const Countdown: ({ to, format, tickMs: tickMsProp, expiredLabel, onExpire, renderLabel, units: unitOverrides, ...textProps }: CountdownProps) => import("react").JSX.Element;
 export const DatePickerInput: (props: DatePickerInputProps) => import("react").JSX.Element;
 export const DateRangePickerInput: (props: DateRangePickerInputProps) => React.JSX.Element;
+export const decimalToMinorUnits: (value: string, fractionDigits: number) => number;
 export const DEFAULT_LOCALE: "en-US";
 export const DEFAULT_TYPOGRAPHY_DENSITY: TypographyDensity;
 export const defaultColorPalette: ColorPalette;
@@ -49,14 +50,17 @@ export const duration: { readonly instant: 100; readonly fast: 200; readonly nor
 export const easing: { readonly standard: readonly [0.4, 0, 0.2, 1]; readonly decelerate: readonly [0, 0, 0.2, 1]; readonly accelerate: readonly [0.4, 0, 1, 1]; };
 export const elevation: ElevationScale;
 export const EmptyState: ({ icon, title, message, action, size, titleVariant, messageVariant, fill, style, testID, }: EmptyStateProps) => React.JSX.Element;
-export const ensureReadable: (color: string, backgrounds: readonly string[], minContrast?: number) => string;
+export const ensureReadable: (color: string, backgrounds: ReadonlyArray<string>, minContrast?: number) => string;
 export const ErrorBoundary: typeof ErrorBoundary;
 export const esLabels: NativeUILabels;
 export const familiesForLocale: (locale: string | undefined, preferred?: FontFamilies) => FontFamilies;
-export const familyForWeight: (families: FontFamilies, weight: "400" | "500" | "600" | "700", role?: "text" | "display") => string;
-export const FieldError: ({ error, style, testID }: FieldErrorProps) => import("react").JSX.Element;
-export const FieldLabel: ({ label, required, style, testID }: FieldLabelProps) => import("react").JSX.Element;
+export const familyForWeight: (families: FontFamilies, weight: "400" | "500" | "600" | "700", role?: "display" | "text") => string;
+export const Field: (props: FieldProps) => import("react").JSX.Element;
+export const FieldError: ({ error, nativeID, style, testID }: FieldErrorProps) => import("react").JSX.Element;
+export const FieldHint: ({ hint, nativeID, style, testID }: FieldHintProps) => import("react").JSX.Element;
+export const FieldLabel: ({ label, required, nativeID, style, testID }: FieldLabelProps) => import("react").JSX.Element;
 export const FONT_SCALE: Record<FontSize, number>;
+export const formatDecimal: (value: string, options: FormatDecimalOptions) => string;
 export const getBreakpoint: () => Breakpoint;
 export const getContrastText: (background: string) => string;
 export const getHaptics: () => HapticsInterface;
@@ -70,6 +74,7 @@ export const IconButton: React.MemoExoticComponent<({ icon, onPress, accessibili
 export const iconSize: { readonly sm: 16; readonly md: 20; readonly lg: 24; readonly xl: 32; };
 export const Input: InputType;
 export const InputPrompt: (props: InputPromptProps) => import("react").JSX.Element | null;
+export const INVALID_NUMBER: false;
 export const isValidHex: (value: string) => boolean;
 export const KeyboardLiftedFooter: ({ children, enabled, style, testID, }: KeyboardLiftedFooterProps) => React.JSX.Element;
 export const ListHeader: ({ title, subtitle, transform, size, style, testID, }: ListHeaderProps) => import("react").JSX.Element;
@@ -77,12 +82,17 @@ export const ListItem: React.MemoExoticComponent<({ hideDivider: _hideDivider, .
 export const ListSection: ({ title, footer, grouped, children, style, testID, }: ListSectionProps) => React.JSX.Element;
 export const ListSwitchItem: ({ label, value, onValueChange, ...rowProps }: ListSwitchItemProps) => import("react").JSX.Element;
 export const MarqueeText: (props: MarqueeTextProps) => import("react").JSX.Element;
-export const Modal: ((props: ModalProps) => React.JSX.Element) & { Header: typeof ModalHeader; Body: typeof ModalBody; Footer: typeof ModalFooter; };
+export const minorUnitsToDecimal: (units: number, fractionDigits: number) => string;
+export const Modal: ((props: ModalProps) => React.JSX.Element) & { Header: FunctionComponent<ModalHeaderProps>; Body: FunctionComponent<ModalBodyProps>; Footer: FunctionComponent<ModalFooterProps>; };
+export const MULTI_SELECT_COMMIT: { readonly confirm: "confirm"; readonly change: "change"; };
+export const MultiSelect: <T extends string = string>(props: MultiSelectProps<T>) => import("react").JSX.Element;
 export const NativeUIProvider: ({ config, children }: NativeUIProviderProps) => React.JSX.Element;
 export const normaliseHex: (value: string) => string | null;
+export const NumberInput: NumberInputType;
 export const opacity: { readonly disabled: 0.5; readonly pressed: 0.8; readonly inactive: 0.7; readonly overlay: 0.5; readonly overlayDark: 0.7; };
 export const PaginationDots: (props: PaginationDotsProps) => import("react").JSX.Element;
 export const parseDecimalInput: (input: string, options?: ParseDecimalOptions) => number;
+export const PIN_INPUT_PURPOSE: { readonly oneTimeCode: "oneTimeCode"; readonly pin: "pin"; };
 export const PinInput: (props: PinInputProps) => import("react").JSX.Element;
 export const plLabels: NativeUILabels;
 export const PressableScale: PressableScaleType;
@@ -100,7 +110,8 @@ export const SearchBar: (props: SearchBarProps) => React.JSX.Element;
 export const Section: ({ title, action, children, style, testID }: SectionProps) => React.JSX.Element;
 export const SectionLabel: (props: SectionLabelProps) => import("react").JSX.Element;
 export const SegmentedControl: <T extends string>(props: SegmentedControlProps<T>) => import("react").JSX.Element;
-export const Select: (<T extends string = string>(props: SelectProps<T>) => React.JSX.Element) & { Trigger: typeof SelectTrigger; Option: typeof SelectOptionItem; };
+export const SELECT_STATUS: { readonly ready: "ready"; readonly loading: "loading"; readonly failed: "failed"; };
+export const Select: (<T extends string = string>(props: SelectProps<T>) => React.JSX.Element) & { Trigger: FunctionComponent<SelectTriggerProps>; Option: FunctionComponent<SelectOptionItemProps>; };
 export const SettingsRow: ({ label, icon, rightElement, destructive, isLast, iconColorMap, renderIcon, ...rowProps }: SettingsRowProps) => React.JSX.Element;
 export const SettingsSwitchRow: ({ icon, isLast, iconColorMap, renderIcon, ...switchProps }: SettingsSwitchRowProps) => React.JSX.Element;
 export const Skeleton: (({ width, height, borderRadius, style, testID, accessibilityLabel, }: SkeletonProps) => import("react").JSX.Element) & { Card: (props: SkeletonCardProps) => import("react").JSX.Element; };
@@ -114,13 +125,13 @@ export const Stepper: (props: StepperProps) => import("react").JSX.Element;
 export const Switch: React.MemoExoticComponent<(props: SwitchProps) => React.JSX.Element>;
 export const systemFontFamilies: FontFamilies;
 export const SystemIcon: (props: SystemIconProps) => import("react").JSX.Element;
-export const Tabs: <T extends string>(props: TabsProps<T>) => React.JSX.Element;
+export const Tabs: <T extends string>(props: TabsProps<T>) => import("react").JSX.Element;
 export const Text: ({ variant, color, align, style, children, ...rest }: TextProps) => React.JSX.Element;
 export const TextArea: TextAreaType;
 export const textColorOf: (colors: ColorScheme, token: TextColorToken) => string;
 export const THEME_PRESETS: readonly ThemePresetConfig[];
 export const THEME_VARIANTS: Record<ThemeVariantName, ThemeVariant>;
-export const Toast: ({ offset, defaultPosition, defaultDuration }?: ToastProps) => import("react").JSX.Element | null;
+export const Toast: ({ offset, defaultPosition, defaultDuration, }?: ToastProps) => import("react").JSX.Element | null;
 export const toast: { show(config: ToastConfig): void; hide(): void; };
 export const TOOLTIP_PLACEMENT: { readonly top: "top"; readonly bottom: "bottom"; };
 export const Tooltip: (props: TooltipProps) => React.JSX.Element;
@@ -234,6 +245,7 @@ export interface BottomSheetHeaderProps {
   testID?: string | undefined;
 }
 export interface BottomSheetProps {
+  accessibilityLabel?: string | undefined;
   avoidKeyboard?: false | true | undefined;
   backgroundColor?: string | undefined;
   children: React.ReactNode;
@@ -451,7 +463,7 @@ export interface ChipProps {
   variant?: "outline" | "soft" | "solid" | undefined;
 }
 export interface ColorPalette {
-  chart: { dark: readonly string[]; light: readonly string[]; };
+  chart: { dark: ReadonlyArray<string>; light: ReadonlyArray<string>; };
   defaultPreset: string;
   fontColors: Record<FontColor, { dark: TextRamp; light: TextRamp; }>;
   highContrastSemantic: { dark: SemanticRamp; light: SemanticRamp; };
@@ -611,6 +623,7 @@ export interface DatePickerInputProps {
   containerStyle?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   disabled?: false | true | undefined;
   error?: string | undefined;
+  hint?: string | undefined;
   icon?: React.ReactNode;
   isOpen?: false | true | undefined;
   label?: string | undefined;
@@ -635,6 +648,7 @@ export interface DateRangePickerInputProps {
   endIcon?: React.ReactNode;
   endLabel?: string | undefined;
   endPlaceholder?: string | undefined;
+  hint?: string | undefined;
   label?: string | undefined;
   locale?: string | undefined;
   maximumDate?: Date | undefined;
@@ -679,15 +693,44 @@ export interface ErrorBoundaryProps {
   resetKeys?: readonly unknown[] | undefined;
   retryLabel?: string | undefined;
 }
+export interface FieldControlProps {
+  accessibilityHint?: string | undefined;
+  accessibilityLabel: string;
+  aria-describedby?: string | undefined;
+  aria-invalid?: false | true | undefined;
+  aria-required?: false | true | undefined;
+}
 export interface FieldErrorProps {
   error: string;
+  nativeID?: string | undefined;
   style?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
   testID?: string | undefined;
 }
+export interface FieldHintProps {
+  hint: string;
+  nativeID?: string | undefined;
+  style?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
+  testID?: string | undefined;
+}
+export interface FieldIds {
+  error: string;
+  hint: string;
+  label: string;
+}
 export interface FieldLabelProps {
   label: string;
+  nativeID?: string | undefined;
   required?: false | true | undefined;
   style?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
+  testID?: string | undefined;
+}
+export interface FieldProps {
+  children: (controlProps: FieldControlProps, ids: FieldIds) => ReactNode;
+  error?: string | undefined;
+  hint?: string | undefined;
+  label: string;
+  required?: false | true | undefined;
+  style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
 }
 export interface FontFamilies {
@@ -696,6 +739,10 @@ export interface FontFamilies {
   medium: string;
   regular: string;
   semiBold: string;
+}
+export interface FormatDecimalOptions {
+  locale: string;
+  minFractionDigits?: number | undefined;
 }
 export interface HapticsInterface {
   error: () => void;
@@ -880,6 +927,7 @@ export interface InputProps {
   focusable?: false | true | undefined;
   forwardedRef?: (instance: import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null> | null | undefined;
   hasTVPreferredFocus?: false | true | undefined;
+  hint?: string | undefined;
   hitSlop?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | number | undefined;
   id?: string | undefined;
   importantForAccessibility?: "auto" | "no" | "no-hide-descendants" | "yes" | undefined;
@@ -1051,6 +1099,7 @@ export interface ListSectionProps {
   title?: string | undefined;
 }
 export interface ListSwitchItemProps {
+  disabled?: false | true | undefined;
   hideDivider?: false | true | undefined;
   icon?: IconSlot;
   label: string;
@@ -1100,6 +1149,31 @@ export interface ModalProps {
   title?: string | undefined;
   visible: false | true;
 }
+export interface MultiSelectProps {
+  cancelLabel?: string | undefined;
+  closeAccessibilityLabel?: string | undefined;
+  commitOn?: "change" | "confirm" | undefined;
+  confirmLabel?: string | undefined;
+  containerStyle?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  disabled?: false | true | undefined;
+  error?: string | undefined;
+  hint?: string | undefined;
+  label?: string | undefined;
+  maxSelected?: number | undefined;
+  onChange: (value: T[]) => void;
+  onEndReached?: () => void | undefined;
+  onRetry?: () => void | undefined;
+  onSearch?: (query: string) => void | undefined;
+  options: readonly SelectOption<T>[];
+  placeholder?: string | undefined;
+  required?: false | true | undefined;
+  searchPlaceholder?: string | undefined;
+  searchable?: false | true | undefined;
+  selectedOptions?: readonly SelectOption<T>[] | undefined;
+  status?: "failed" | "loading" | "ready" | undefined;
+  testID?: string | undefined;
+  value: readonly T[];
+}
 export interface NativeUIConfig {
   borderRadius?: Partial<BorderRadiusScale> | undefined;
   colorMode?: "dark" | "light" | "system" | undefined;
@@ -1137,13 +1211,21 @@ export interface NativeUILabels {
   increase: string;
   loading: string;
   loadingIndicator: string;
+  noResults: string;
+  numberInvalid: string;
+  numberTooLarge: (max: string) => string;
+  numberTooPrecise: (maxFractionDigits: number) => string;
+  numberTooSmall: (min: string) => string;
   pinProgress: (entered: number, total: number) => string;
   rangeEnd: string;
   rangeSeparator: string;
   rangeStart: string;
   required: string;
   requiredMarker: string;
+  search: string;
   selectPlaceholder: string;
+  selectedCount: (count: number) => string;
+  selectionLimit: (max: number) => string;
   statValue: (label: string, value: string) => string;
   stepOf: (current: number, total: number) => string;
 }
@@ -1154,6 +1236,198 @@ export interface NeutralRamp {
   info: string;
   overlay: string;
   shadow: string;
+}
+export interface NumberInputProps {
+  accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined;
+  accessibilityElementsHidden?: false | true | undefined;
+  accessibilityHint?: string | undefined;
+  accessibilityIgnoresInvertColors?: false | true | undefined;
+  accessibilityLabel?: string | undefined;
+  accessibilityLabelledBy?: string | string[] | undefined;
+  accessibilityLanguage?: string | undefined;
+  accessibilityLargeContentTitle?: string | undefined;
+  accessibilityLiveRegion?: "assertive" | "none" | "polite" | undefined;
+  accessibilityRespondsToUserInteraction?: false | true | undefined;
+  accessibilityRole?: string | undefined;
+  accessibilityShowsLargeContentViewer?: false | true | undefined;
+  accessibilityState?: import("react-native").AccessibilityState | undefined;
+  accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined;
+  accessibilityViewIsModal?: false | true | undefined;
+  accessible?: false | true | undefined;
+  allowFontScaling?: false | true | undefined;
+  aria-busy?: false | true | undefined;
+  aria-checked?: "mixed" | false | true | undefined;
+  aria-disabled?: false | true | undefined;
+  aria-expanded?: false | true | undefined;
+  aria-hidden?: false | true | undefined;
+  aria-label?: string | undefined;
+  aria-labelledby?: string | undefined;
+  aria-live?: "assertive" | "off" | "polite" | undefined;
+  aria-modal?: false | true | undefined;
+  aria-selected?: false | true | undefined;
+  aria-valuemax?: number | undefined;
+  aria-valuemin?: number | undefined;
+  aria-valuenow?: number | undefined;
+  aria-valuetext?: string | undefined;
+  autoCapitalize?: "characters" | "none" | "sentences" | "words" | undefined;
+  autoComplete?: "2fa-app-otp" | "additional-name" | "address-line1" | "address-line2" | "birthdate-day" | "birthdate-full" | "birthdate-month" | "birthdate-year" | "cc-csc" | "cc-exp" | "cc-exp-day" | "cc-exp-month" | "cc-exp-year" | "cc-family-name" | "cc-given-name" | "cc-middle-name" | "cc-name" | "cc-number" | "cc-type" | "country" | "current-password" | "email" | "email-otp" | "family-name" | "flight-confirmation-code" | "flight-number" | "gender" | "gift-card-number" | "gift-card-pin" | "given-name" | "honorific-prefix" | "honorific-suffix" | "loyalty-account-number" | "name" | "name-family" | "name-given" | "name-middle" | "name-middle-initial" | "name-prefix" | "name-suffix" | "new-password" | "nickname" | "off" | "one-time-code" | "organization" | "organization-title" | "password" | "password-new" | "postal-address" | "postal-address-country" | "postal-address-dependent-locality" | "postal-address-extended" | "postal-address-extended-postal-code" | "postal-address-locality" | "postal-address-region" | "postal-address-unit" | "postal-code" | "promo-code" | "sms-otp" | "street-address" | "tel" | "tel-country-code" | "tel-device" | "tel-national" | "upi-vpa" | "url" | "username" | "username-new" | "wifi-password" | undefined;
+  autoCorrect?: false | true | undefined;
+  autoFocus?: false | true | undefined;
+  blurOnSubmit?: false | true | undefined;
+  caretHidden?: false | true | undefined;
+  children?: import("react").ReactNode;
+  clearButtonMode?: "always" | "never" | "unless-editing" | "while-editing" | undefined;
+  clearTextOnFocus?: false | true | undefined;
+  collapsable?: false | true | undefined;
+  collapsableChildren?: false | true | undefined;
+  containerStyle?: "" | false | import("react-native").ViewStyle | null | readonly import("react-native").StyleProp<import("react-native").ViewStyle>[] | undefined | void;
+  contextMenuHidden?: false | true | undefined;
+  cursorColor?: import("react-native").NativeColorValue | null | number | string | undefined;
+  dataDetectorTypes?: "address" | "all" | "calendarEvent" | "flightNumber" | "link" | "lookupSuggestion" | "none" | "phoneNumber" | "trackingNumber" | readonly import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow").DataDetectorTypesType[] | undefined;
+  disableFullscreenUI?: false | true | undefined;
+  disableKeyboardShortcuts?: false | true | undefined;
+  editable?: false | true | undefined;
+  enablesReturnKeyAutomatically?: false | true | undefined;
+  enterKeyHint?: "done" | "enter" | "go" | "next" | "previous" | "search" | "send" | undefined;
+  error?: string | undefined;
+  experimental_acceptDragAndDropTypes?: readonly string[] | undefined;
+  focusable?: false | true | undefined;
+  forwardedRef?: (instance: import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null> | null | undefined;
+  hasTVPreferredFocus?: false | true | undefined;
+  hint?: string | undefined;
+  hitSlop?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | number | undefined;
+  id?: string | undefined;
+  importantForAccessibility?: "auto" | "no" | "no-hide-descendants" | "yes" | undefined;
+  importantForAutofill?: "auto" | "no" | "noExcludeDescendants" | "yes" | "yesExcludeDescendants" | undefined;
+  inlineImageLeft?: string | undefined;
+  inlineImagePadding?: number | undefined;
+  inputAccessoryViewButtonLabel?: string | undefined;
+  inputAccessoryViewID?: string | undefined;
+  inputMode?: "decimal" | "email" | "none" | "numeric" | "search" | "tel" | "text" | "url" | undefined;
+  keyboardAppearance?: "dark" | "default" | "light" | undefined;
+  keyboardType?: "ascii-capable" | "ascii-capable-number-pad" | "decimal-pad" | "default" | "email-address" | "name-phone-pad" | "number-pad" | "numbers-and-punctuation" | "numeric" | "phone-pad" | "twitter" | "url" | "visible-password" | "web-search" | undefined;
+  label?: string | undefined;
+  lineBreakModeIOS?: "char" | "clip" | "head" | "middle" | "tail" | "wordWrapping" | undefined;
+  lineBreakStrategyIOS?: "hangul-word" | "none" | "push-out" | "standard" | undefined;
+  locale?: string | undefined;
+  max?: string | undefined;
+  maxFontSizeMultiplier?: number | undefined;
+  maxFractionDigits?: number | undefined;
+  maxLength?: number | undefined;
+  min?: string | undefined;
+  minFractionDigits?: number | undefined;
+  multiline?: false | true | undefined;
+  nativeBackgroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | undefined;
+  nativeForegroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | undefined;
+  nativeID?: string | undefined;
+  needsOffscreenAlphaCompositing?: false | true | undefined;
+  nextFocusDown?: number | undefined;
+  nextFocusForward?: number | undefined;
+  nextFocusLeft?: number | undefined;
+  nextFocusRight?: number | undefined;
+  nextFocusUp?: number | undefined;
+  numberOfLines?: number | undefined;
+  onAccessibilityAction?: (event: import("react-native").AccessibilityActionEvent) => unknown | undefined;
+  onAccessibilityEscape?: () => unknown | undefined;
+  onAccessibilityTap?: () => unknown | undefined;
+  onBlur?: (e: import("react-native").TextInputBlurEvent) => unknown | undefined;
+  onBlurCapture?: (event: import("react-native").BlurEvent) => void | undefined;
+  onChange: (value: NumberInputValue) => void;
+  onClick?: (event: import("react-native").GestureResponderEvent) => unknown | undefined;
+  onClickCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onContentSizeChange?: (e: import("react-native").TextInputContentSizeChangeEvent) => unknown | undefined;
+  onEndEditing?: (e: import("react-native").TextInputEndEditingEvent) => unknown | undefined;
+  onFocus?: (e: import("react-native").TextInputFocusEvent) => unknown | undefined;
+  onFocusCapture?: (event: import("react-native").FocusEvent) => void | undefined;
+  onGotPointerCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onGotPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onKeyDown?: (event: import("react-native").KeyDownEvent) => void | undefined;
+  onKeyDownCapture?: (event: import("react-native").KeyDownEvent) => void | undefined;
+  onKeyPress?: (e: import("react-native").TextInputKeyPressEvent) => unknown | undefined;
+  onKeyUp?: (event: import("react-native").KeyUpEvent) => void | undefined;
+  onKeyUpCapture?: (event: import("react-native").KeyUpEvent) => void | undefined;
+  onLayout?: (event: import("react-native").LayoutChangeEvent) => unknown | undefined;
+  onLostPointerCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onLostPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onMagicTap?: () => unknown | undefined;
+  onMouseEnter?: (event: import("react-native").MouseEvent) => void | undefined;
+  onMouseLeave?: (event: import("react-native").MouseEvent) => void | undefined;
+  onMoveShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onMoveShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onPointerCancel?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerCancelCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerDown?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerDownCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerEnter?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerEnterCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerLeave?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerLeaveCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerMove?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerMoveCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerOut?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOutCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOver?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOverCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerUp?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerUpCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPress?: (event: import("react-native").GestureResponderEvent) => unknown | undefined;
+  onPressIn?: (event: import("react-native").GestureResponderEvent) => unknown | undefined;
+  onPressOut?: (event: import("react-native").GestureResponderEvent) => unknown | undefined;
+  onResponderEnd?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderGrant?: (e: import("react-native").GestureResponderEvent) => void | boolean | undefined;
+  onResponderMove?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderReject?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderRelease?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderStart?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderTerminate?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderTerminationRequest?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onScroll?: (e: import("react-native").ScrollEvent) => unknown | undefined;
+  onSelectionChange?: (e: import("react-native").TextInputSelectionChangeEvent) => unknown | undefined;
+  onStartShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onStartShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onSubmitEditing?: (e: import("react-native").TextInputSubmitEditingEvent) => unknown | undefined;
+  onTouchCancel?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchCancelCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchEnd?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchEndCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchMove?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchMoveCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchStart?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchStartCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  passwordRules?: string | undefined;
+  placeholder?: string | undefined;
+  placeholderTextColor?: import("react-native").NativeColorValue | null | number | string | undefined;
+  pointerEvents?: "auto" | "box-none" | "box-only" | "none" | undefined;
+  readOnly?: false | true | undefined;
+  rejectResponderTermination?: false | true | undefined;
+  removeClippedSubviews?: false | true | undefined;
+  renderToHardwareTextureAndroid?: false | true | undefined;
+  required?: false | true | undefined;
+  returnKeyLabel?: string | undefined;
+  returnKeyType?: "default" | "done" | "emergency-call" | "go" | "google" | "join" | "next" | "none" | "previous" | "route" | "search" | "send" | "yahoo" | undefined;
+  role?: "alert" | "alertdialog" | "application" | "article" | "banner" | "button" | "cell" | "checkbox" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "dialog" | "directory" | "document" | "feed" | "figure" | "form" | "grid" | "group" | "heading" | "img" | "link" | "list" | "listitem" | "log" | "main" | "marquee" | "math" | "menu" | "menubar" | "menuitem" | "meter" | "navigation" | "none" | "note" | "option" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "summary" | "switch" | "tab" | "table" | "tablist" | "tabpanel" | "term" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem" | undefined;
+  rows?: number | undefined;
+  screenReaderFocusable?: false | true | undefined;
+  scrollEnabled?: false | true | undefined;
+  secureTextEntry?: false | true | undefined;
+  selectTextOnFocus?: false | true | undefined;
+  selection?: Readonly<{ start: number; end?: number | undefined; }> | undefined;
+  selectionColor?: import("react-native").NativeColorValue | null | number | string | undefined;
+  selectionHandleColor?: import("react-native").NativeColorValue | null | number | string | undefined;
+  shouldRasterizeIOS?: false | true | undefined;
+  showSoftInputOnFocus?: false | true | undefined;
+  smartInsertDelete?: false | true | undefined;
+  spellCheck?: false | true | undefined;
+  style?: "" | Readonly<Partial<import("react-native").TextStyle>> | false | null | readonly import("react-native").StyleProp<Readonly<Partial<import("react-native").TextStyle>>>[] | undefined | void;
+  submitBehavior?: "blurAndSubmit" | "newline" | "submit" | undefined;
+  tabIndex?: -1 | 0 | undefined;
+  testID?: string | undefined;
+  textAlign?: "center" | "end" | "left" | "right" | "start" | undefined;
+  textAlignVertical?: "auto" | "bottom" | "center" | "top" | undefined;
+  textBreakStrategy?: "balanced" | "highQuality" | "simple" | undefined;
+  textContentType?: "URL" | "addressCity" | "addressCityAndState" | "addressState" | "birthdate" | "birthdateDay" | "birthdateMonth" | "birthdateYear" | "cellularEID" | "cellularIMEI" | "countryName" | "creditCardExpiration" | "creditCardExpirationMonth" | "creditCardExpirationYear" | "creditCardFamilyName" | "creditCardGivenName" | "creditCardMiddleName" | "creditCardName" | "creditCardNumber" | "creditCardSecurityCode" | "creditCardType" | "dateTime" | "emailAddress" | "familyName" | "flightNumber" | "fullStreetAddress" | "givenName" | "jobTitle" | "location" | "middleName" | "name" | "namePrefix" | "nameSuffix" | "newPassword" | "nickname" | "none" | "oneTimeCode" | "organizationName" | "password" | "postalCode" | "shipmentTrackingNumber" | "streetAddressLine1" | "streetAddressLine2" | "sublocality" | "telephoneNumber" | "username" | undefined;
+  underlineColorAndroid?: import("react-native").NativeColorValue | null | number | string | undefined;
+  value: NumberInputValue;
 }
 export interface PaginationDotsProps {
   accessibilityLabel?: string | undefined;
@@ -1173,13 +1447,16 @@ export interface ParseDecimalOptions {
   decimalSeparator?: "," | "." | undefined;
 }
 export interface PinInputProps {
+  accessibilityHint?: string | undefined;
   accessibilityLabel: string;
+  aria-describedby?: string | undefined;
   autoFocus?: false | true | undefined;
   disabled?: false | true | undefined;
   invalid?: false | true | undefined;
   length?: number | undefined;
   onChangeText: (value: string) => void;
   onComplete?: (value: string) => void | undefined;
+  purpose?: "oneTimeCode" | "pin" | undefined;
   secure?: false | true | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
@@ -1398,7 +1675,9 @@ export interface SegmentedControlOption {
   value: T;
 }
 export interface SegmentedControlProps {
+  accessibilityHint?: string | undefined;
   accessibilityLabel?: string | undefined;
+  aria-describedby?: string | undefined;
   disabled?: false | true | undefined;
   haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
   labelStyle?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
@@ -1410,12 +1689,14 @@ export interface SegmentedControlProps {
   value: T;
 }
 export interface SelectOption {
+  disabled?: false | true | undefined;
   icon?: IconSlot;
   label: string;
   value: T;
 }
 export interface SelectOptionItemProps {
   children: React.ReactNode;
+  disabled?: false | true | undefined;
   onPress?: () => void | undefined;
   selected?: false | true | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -1427,13 +1708,29 @@ export interface SelectProps {
   containerStyle?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   disabled?: false | true | undefined;
   error?: string | undefined;
+  hint?: string | undefined;
   label?: string | undefined;
   onChange?: (value: T) => void | undefined;
+  onEndReached?: () => void | undefined;
+  onRetry?: () => void | undefined;
+  onSearch?: (query: string) => void | undefined;
   options: SelectOption<T>[];
   placeholder?: string | undefined;
   required?: false | true | undefined;
+  searchPlaceholder?: string | undefined;
+  searchable?: false | true | undefined;
+  selectedOption?: SelectOption<T> | undefined;
+  status?: "failed" | "loading" | "ready" | undefined;
   testID?: string | undefined;
   value?: T | null | undefined;
+}
+export interface SelectSearchProps {
+  onEndReached?: () => void | undefined;
+  onRetry?: () => void | undefined;
+  onSearch?: (query: string) => void | undefined;
+  searchPlaceholder?: string | undefined;
+  searchable?: false | true | undefined;
+  status?: "failed" | "loading" | "ready" | undefined;
 }
 export interface SelectTriggerProps {
   children: React.ReactNode;
@@ -1513,6 +1810,7 @@ export interface SettingsRowProps {
   value?: string | undefined;
 }
 export interface SettingsSwitchRowProps {
+  disabled?: false | true | undefined;
   icon?: IconSlot;
   iconColorMap?: Record<string, string> | undefined;
   isLast?: false | true | undefined;
@@ -1540,7 +1838,9 @@ export interface SkeletonProps {
   width: DimensionValue;
 }
 export interface SliderProps {
+  accessibilityHint?: string | undefined;
   accessibilityLabel: string;
+  aria-describedby?: string | undefined;
   color?: string | undefined;
   disabled?: false | true | undefined;
   formatValue?: (value: number) => string | undefined;
@@ -1703,7 +2003,9 @@ export interface StatTileProps {
   value: React.ReactNode;
 }
 export interface StepperProps {
+  accessibilityHint?: string | undefined;
   accessibilityLabel: string;
+  aria-describedby?: string | undefined;
   decreaseAccessibilityLabel?: string | undefined;
   disabled?: false | true | undefined;
   formatValue?: (value: number) => string | undefined;
@@ -1718,6 +2020,7 @@ export interface StepperProps {
   value: number;
 }
 export interface SwitchProps {
+  accessibilityLabel?: string | undefined;
   disabled?: false | true | undefined;
   label?: string | undefined;
   onValueChange: (value: boolean) => void;
@@ -1728,7 +2031,7 @@ export interface SwitchProps {
 }
 export interface SystemIconProps {
   color?: string | undefined;
-  name: SystemIconName;
+  name: "alert" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronUp" | "close" | "info" | "minus" | "more" | "plus" | "search";
   size?: number | undefined;
   strokeRatio?: number | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -1811,6 +2114,7 @@ export interface TextAreaProps {
   focusable?: false | true | undefined;
   forwardedRef?: (instance: import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("../../../../node_modules/react-native/types_generated/Libraries/Components/TextInput/TextInput.flow")._TextInputInstance | null> | null | undefined;
   hasTVPreferredFocus?: false | true | undefined;
+  hint?: string | undefined;
   hitSlop?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | number | undefined;
   id?: string | undefined;
   importantForAccessibility?: "auto" | "no" | "no-hide-descendants" | "yes" | undefined;
@@ -2114,7 +2418,7 @@ export type CardSize = "compact" | "regular" | "spacious";
 export type ChipShape = "pill" | "rounded" | "square";
 export type ChipVariant = "outline" | "soft" | "solid";
 export type ColorToken = "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-export type ComponentTokenOverrides = { bottomSheet?: Partial<import("./overlays").BottomSheetTokens> | undefined; modal?: Partial<import("./overlays").ModalTokens> | undefined; select?: Partial<import("./overlays").SelectTokens> | undefined; toast?: Partial<import("./overlays").ToastTokens> | undefined; focusRing?: Partial<import("./actions").FocusRingTokens> | undefined; button?: Partial<import("./actions").ButtonTokens> | undefined; headerBar?: Partial<import("./actions").HeaderBarTokens> | undefined; emptyState?: Partial<import("./actions").EmptyStateTokens> | undefined; segmentedControl?: Partial<import("./actions").SegmentedControlTokens> | undefined; keyboardLiftedFooter?: Partial<import("./actions").KeyboardLiftedFooterTokens> | undefined; badge?: Partial<import("./controls").BadgeTokens> | undefined; checkbox?: Partial<import("./controls").CheckboxTokens> | undefined; radio?: Partial<import("./controls").RadioTokens> | undefined; switch?: Partial<import("./controls").SwitchTokens> | undefined; chip?: Partial<import("./controls").ChipTokens> | undefined; input?: Partial<import("./controls").TextFieldTokens> | undefined; textArea?: Partial<import("./controls").TextAreaTokens> | undefined; fieldLabel?: Partial<import("./controls").FieldLabelTokens> | undefined; fieldError?: Partial<import("./controls").FieldErrorTokens> | undefined; searchBar?: Partial<import("./controls").SearchBarTokens> | undefined; datePicker?: Partial<import("./controls").DatePickerTokens> | undefined; dateRangePicker?: Partial<import("./controls").DateRangePickerTokens> | undefined; iconButton?: Partial<import("./controls").IconButtonTokens> | undefined; avatar?: Partial<import("./controls").AvatarTokens> | undefined; spinner?: Partial<import("./controls").SpinnerTokens> | undefined; progressBar?: Partial<import("./controls").ProgressBarTokens> | undefined; skeleton?: Partial<import("./controls").SkeletonTokens> | undefined; skeletonCard?: Partial<import("./controls").SkeletonCardTokens> | undefined; pressable?: Partial<import("./layout").PressableTokens> | undefined; card?: Partial<import("./layout").CardTokens> | undefined; section?: Partial<import("./layout").SectionTokens> | undefined; statTile?: Partial<import("./layout").StatTileTokens> | undefined; actionTile?: Partial<import("./layout").ActionTileTokens> | undefined; bottomTabBar?: Partial<import("./layout").BottomTabBarTokens> | undefined; screenContainer?: Partial<import("./layout").ScreenContainerTokens> | undefined; countdown?: Partial<import("./layout").CountdownTokens> | undefined; listItem?: Partial<import("./lists").ListItemTokens> | undefined; listHeader?: Partial<import("./lists").ListHeaderTokens> | undefined; listSection?: Partial<import("./lists").ListSectionTokens> | undefined; settingsRow?: Partial<import("./lists").SettingsRowTokens> | undefined; divider?: Partial<import("./display").DividerTokens> | undefined; sectionLabel?: Partial<import("./display").SectionLabelTokens> | undefined; marqueeText?: Partial<import("./display").MarqueeTextTokens> | undefined; paginationDots?: Partial<import("./display").PaginationDotsTokens> | undefined; confetti?: Partial<import("./display").ConfettiTokens> | undefined; errorBoundary?: Partial<import("./display").ErrorBoundaryTokens> | undefined; slider?: Partial<import("./inputs").SliderTokens> | undefined; stepper?: Partial<import("./inputs").StepperTokens> | undefined; pinInput?: Partial<import("./inputs").PinInputTokens> | undefined; tabs?: Partial<import("./disclosure").TabsTokens> | undefined; accordion?: Partial<import("./disclosure").AccordionTokens> | undefined; banner?: Partial<import("./disclosure").BannerTokens> | undefined; tooltip?: Partial<import("./disclosure").TooltipTokens> | undefined; actionSheet?: Partial<import("./disclosure").ActionSheetTokens> | undefined; };
+export type ComponentTokenOverrides = { bottomSheet?: Partial<import("./overlays").BottomSheetTokens> | undefined; modal?: Partial<import("./overlays").ModalTokens> | undefined; select?: Partial<import("./overlays").SelectTokens> | undefined; toast?: Partial<import("./overlays").ToastTokens> | undefined; focusRing?: Partial<import("./actions").FocusRingTokens> | undefined; button?: Partial<import("./actions").ButtonTokens> | undefined; headerBar?: Partial<import("./actions").HeaderBarTokens> | undefined; emptyState?: Partial<import("./actions").EmptyStateTokens> | undefined; segmentedControl?: Partial<import("./actions").SegmentedControlTokens> | undefined; keyboardLiftedFooter?: Partial<import("./actions").KeyboardLiftedFooterTokens> | undefined; badge?: Partial<import("./controls").BadgeTokens> | undefined; checkbox?: Partial<import("./controls").CheckboxTokens> | undefined; radio?: Partial<import("./controls").RadioTokens> | undefined; switch?: Partial<import("./controls").SwitchTokens> | undefined; chip?: Partial<import("./controls").ChipTokens> | undefined; input?: Partial<import("./controls").TextFieldTokens> | undefined; textArea?: Partial<import("./controls").TextAreaTokens> | undefined; fieldLabel?: Partial<import("./controls").FieldLabelTokens> | undefined; fieldError?: Partial<import("./controls").FieldErrorTokens> | undefined; fieldHint?: Partial<import("./controls").FieldHintTokens> | undefined; searchBar?: Partial<import("./controls").SearchBarTokens> | undefined; datePicker?: Partial<import("./controls").DatePickerTokens> | undefined; dateRangePicker?: Partial<import("./controls").DateRangePickerTokens> | undefined; iconButton?: Partial<import("./controls").IconButtonTokens> | undefined; avatar?: Partial<import("./controls").AvatarTokens> | undefined; spinner?: Partial<import("./controls").SpinnerTokens> | undefined; progressBar?: Partial<import("./controls").ProgressBarTokens> | undefined; skeleton?: Partial<import("./controls").SkeletonTokens> | undefined; skeletonCard?: Partial<import("./controls").SkeletonCardTokens> | undefined; pressable?: Partial<import("./layout").PressableTokens> | undefined; card?: Partial<import("./layout").CardTokens> | undefined; section?: Partial<import("./layout").SectionTokens> | undefined; statTile?: Partial<import("./layout").StatTileTokens> | undefined; actionTile?: Partial<import("./layout").ActionTileTokens> | undefined; bottomTabBar?: Partial<import("./layout").BottomTabBarTokens> | undefined; screenContainer?: Partial<import("./layout").ScreenContainerTokens> | undefined; countdown?: Partial<import("./layout").CountdownTokens> | undefined; listItem?: Partial<import("./lists").ListItemTokens> | undefined; listHeader?: Partial<import("./lists").ListHeaderTokens> | undefined; listSection?: Partial<import("./lists").ListSectionTokens> | undefined; settingsRow?: Partial<import("./lists").SettingsRowTokens> | undefined; divider?: Partial<import("./display").DividerTokens> | undefined; sectionLabel?: Partial<import("./display").SectionLabelTokens> | undefined; marqueeText?: Partial<import("./display").MarqueeTextTokens> | undefined; paginationDots?: Partial<import("./display").PaginationDotsTokens> | undefined; confetti?: Partial<import("./display").ConfettiTokens> | undefined; errorBoundary?: Partial<import("./display").ErrorBoundaryTokens> | undefined; slider?: Partial<import("./inputs").SliderTokens> | undefined; stepper?: Partial<import("./inputs").StepperTokens> | undefined; pinInput?: Partial<import("./inputs").PinInputTokens> | undefined; tabs?: Partial<import("./disclosure").TabsTokens> | undefined; accordion?: Partial<import("./disclosure").AccordionTokens> | undefined; banner?: Partial<import("./disclosure").BannerTokens> | undefined; tooltip?: Partial<import("./disclosure").TooltipTokens> | undefined; actionSheet?: Partial<import("./disclosure").ActionSheetTokens> | undefined; };
 export type ComponentTokens = OverlayTokens & ActionTokens & ControlTokens & LayoutTokens & ValueInputTokens & DisclosureTokens;
 export type CountdownFormat = "auto" | "hm" | "hms" | "ms";
 export type CountdownUnits = { hours: string; minutes: string; seconds: string; };
@@ -2133,8 +2437,12 @@ export type IconSize = "lg" | "md" | "sm" | "xl";
 export type IconSlot = (props: IconRenderProps) => React.ReactNode | Iterable<React.ReactNode> | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | React.ReactPortal | bigint | false | null | number | string | true | undefined;
 export type ListHeaderSize = "lg" | "md" | "sm" | "xs";
 export type ListHeaderTransform = "capitalize" | "lowercase" | "none" | "uppercase" | (input: string) => string;
+export type MultiSelectCommit = "change" | "confirm";
+export type NumberInputValue = false | null | string;
+export type PinInputPurpose = "oneTimeCode" | "pin";
 export type PressScaleStyle = import("react-native-reanimated/lib/typescript/hook/commonTypes").AnimatedStyleHandle<ViewStyle>;
 export type ProgressBarColor = "error" | "primary" | "success" | "warning";
+export type SelectStatus = "failed" | "loading" | "ready";
 export type SemanticColor = "error" | "info" | "primary" | "success" | "warning";
 export type SheetFooterLayout = "fill" | "row" | "stacked";
 export type Spacing = "2xl" | "2xs" | "3xl" | "lg" | "md" | "mdPlus" | "sm" | "smPlus" | "xl" | "xs";
@@ -2153,4 +2461,90 @@ export type Typography = { displayLarge: TypographyStyle; displayMedium: Typogra
 export type TypographyDensity = "compact" | "regular";
 export type TypographyVariant = "body" | "bodyLarge" | "bodyMedium" | "bodySmall" | "caption" | "displayLarge" | "displayMedium" | "h1" | "h2" | "h3" | "heading" | "label" | "labelSmall" | "mono" | "monoLarge" | "monoSmall" | "overline" | "title";
 export type VStackProps = StackBaseProps;
+```
+
+## @polprog/native-ui/forms
+
+```ts
+export const checkboxProps: (field: OptionalFieldBinding<boolean>) => { checked: boolean; onChange: (value: boolean) => void; disabled: boolean; };
+export const createFormContext: <V extends object>() => FormContext<V>;
+export const fromController: <T>({ field, fieldState }: ControllerLike<T>) => FieldBinding<T>;
+export const numberInputProps: (field: OptionalFieldBinding<NumberInputValue>) => { value: string | false | null; onChange: (value: NumberInputValue) => void; onBlur: () => void; error: string | undefined; editable: boolean; ref: (target: import("./types").FocusTarget | null) => void; };
+export const schemaValidator: <V extends object>(schema: StandardSchema) => FormValidator<V>;
+export const SUBMIT_RESULT: { readonly submitted: "submitted"; readonly invalid: "invalid"; readonly failed: "failed"; readonly ignored: "ignored"; readonly cancelled: "cancelled"; };
+export const switchProps: (field: OptionalFieldBinding<boolean>) => { value: boolean; onValueChange: (value: boolean) => void; disabled: boolean; };
+export const textInputProps: (field: OptionalFieldBinding<string>) => { value: string; onChangeText: (value: string) => void; onBlur: () => void; error: string | undefined; editable: boolean; ref: (target: import("./types").FocusTarget | null) => void; };
+export const useForm: <V extends object>(options: UseFormOptions<V>) => FormApi<V>;
+export const valueProps: <T>(field: FieldBinding<T>) => { value: T; onChange: (value: T) => void; error: string | undefined; disabled: boolean; };
+export interface AsyncValidatorContext {
+  signal: AbortSignal;
+  values: V;
+}
+export interface ControllerLike {
+  field: { name: string; value: T; onChange: (value: T) => void; onBlur: () => void; ref: (target: FocusTarget | null) => void; disabled?: boolean | undefined; };
+  fieldState: { error?: { message?: string | undefined; } | undefined; isTouched: boolean; isDirty: boolean; isValidating: boolean; };
+}
+export interface FieldBinding {
+  disabled: false | true;
+  error: string | undefined;
+  isDirty: false | true;
+  isTouched: false | true;
+  isValidating: false | true;
+  name: string;
+  onBlur: () => void;
+  onChange: (value: T) => void;
+  ref: (target: FocusTarget | null) => void;
+  value: T;
+}
+export interface FocusTarget {
+  focus: () => void;
+}
+export interface FormApi {
+  disabled: false | true;
+  errors: Partial<Record<Extract<keyof V, string>, string>>;
+  field: <K extends FieldName<V>>(name: K) => FieldBinding<V[K]>;
+  formError: string | undefined;
+  isDirty: false | true;
+  isSubmitting: false | true;
+  isValid: false | true;
+  isValidating: false | true;
+  removeField: (name: RemovableFieldName<V>) => void;
+  reset: (values?: V) => void;
+  setValue: <K extends FieldName<V>>(name: K, value: V[K]) => void;
+  submit: () => Promise<SubmitResult>;
+  values: V;
+}
+export interface FormContext {
+  FormProvider: (props: FormProviderProps<V>) => ReactNode;
+  useFormContext: () => FormApi<V>;
+  useFormField: <K extends FieldName<V>>(name: K) => FieldBinding<V[K]>;
+}
+export interface FormErrors {
+  fieldErrors?: Partial<Record<Extract<keyof V, string>, string>> | undefined;
+  formError?: string | undefined;
+}
+export interface FormProviderProps {
+  children: ReactNode;
+  form: FormApi<V>;
+}
+export interface StandardSchema {
+  ~standard: { readonly version: 1; readonly vendor: string; readonly validate: (value: unknown) => SchemaResult | Promise<SchemaResult>; };
+}
+export interface UseFormOptions {
+  asyncDebounceMs?: number | undefined;
+  asyncValidators?: AsyncValidators<V> | undefined;
+  disabled?: false | true | undefined;
+  identity?: number | string | undefined;
+  initialValues: V;
+  onSubmit: (values: V) => FormErrors<V> | void | Promise<FormErrors<V> | void>;
+  onSubmitError?: (error: unknown) => FormErrors<V> | undefined;
+  validate?: FormValidator<V> | undefined;
+}
+export type AsyncValidator = (value: V[K], context: AsyncValidatorContext<V>) => Promise<string | undefined>;
+export type AsyncValidators = { [K in Extract<keyof V, string>]?: AsyncValidator<V, K> | undefined; };
+export type FieldErrors = { [P in keyof Record<Extract<keyof V, string>, string>]?: Record<Extract<keyof V, string>, string>[P] | undefined; };
+export type FieldName = keyof V extends string ? string & keyof V : never;
+export type FormValidator = (values: V) => FormErrors<V> | undefined;
+export type RemovableFieldName = { [K in Extract<keyof V, string>]-?: Record<never, never> extends Pick<V, K> ? K : never; }[Extract<keyof V, string>];
+export type SubmitResult = "cancelled" | "failed" | "ignored" | "invalid" | "submitted";
 ```

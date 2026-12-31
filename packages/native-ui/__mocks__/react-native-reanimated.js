@@ -2,11 +2,6 @@ const React = require('react');
 
 const createAnimatedComponent = (component) => component;
 
-/*
- * `Animated.View` / `Animated.Text` render through the react-native mock so
- * they share its style flattening, ARIA translation and testID handling.
- * Layout-animation props have no jsdom meaning and are dropped.
- */
 const makePassthrough = (componentName) =>
   React.forwardRef(function AnimatedPassthrough(
     { entering: _entering, exiting: _exiting, layout: _layout, ...rest },
@@ -31,12 +26,21 @@ const makeAnimationBuilder = () => {
   return builder;
 };
 
+const createSharedValue = (initial) => {
+  const shared = {
+    value: initial,
+    get: () => shared.value,
+    set: (next) => {
+      shared.value = typeof next === 'function' ? next(shared.value) : next;
+    },
+  };
+
+  return shared;
+};
+
 module.exports = {
-  /*
-   * Like the real hook, the shared value keeps its identity across renders,
-   * so writes made from gesture or effect callbacks survive a re-render.
-   */
-  useSharedValue: jest.fn((init) => React.useRef({ value: init }).current),
+  /* Like the real hook, the value keeps its identity across renders. */
+  useSharedValue: jest.fn((init) => React.useState(() => createSharedValue(init))[0]),
   useAnimatedStyle: jest.fn(() => ({})),
   withTiming: jest.fn((val) => val),
   withSpring: jest.fn((val) => val),

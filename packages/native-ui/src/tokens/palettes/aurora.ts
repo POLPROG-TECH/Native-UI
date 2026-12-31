@@ -1,13 +1,13 @@
 import { FONT_COLORS } from './fontColors';
 import { HIGH_CONTRAST_COLORS, HIGH_CONTRAST_SEMANTIC } from './highContrast';
 import { THEME_PRESETS } from './presets';
-import type { ColorPalette } from './types';
+import { THEME_PRESET, type ColorPalette } from './types';
 
 /** Palette reproducing the library's original (Aurora) colour values. */
 export const defaultColorPalette: ColorPalette = {
   id: 'default',
   presets: THEME_PRESETS,
-  defaultPreset: 'default',
+  defaultPreset: THEME_PRESET.default,
   fontColors: FONT_COLORS,
   highContrastText: HIGH_CONTRAST_COLORS,
   highContrastSemantic: HIGH_CONTRAST_SEMANTIC,
@@ -25,10 +25,7 @@ export const defaultColorPalette: ColorPalette = {
       successLight: '#D1FAE5',
       warning: '#FBBF24',
       warningLight: '#FEF3C7',
-      /**
-       * #DC2626 rather than #EF4444: white on #EF4444 is 3.8:1, below WCAG
-       * AA for button labels, and #EF4444 as error text on white fails too.
-       */
+      /** White on #EF4444 is 3.8:1, below WCAG AA. */
       error: '#DC2626',
       errorLight: '#FEE2E2',
     },

@@ -7,58 +7,35 @@ import {
 } from 'react-native';
 import { useFocusRing, type FocusRingResult } from '../../hooks/useFocusRing';
 import { useTheme } from '../../theme';
-import type { Theme } from '../../theme/types';
+import type { ChoiceRole } from './choiceRole';
 
-/** Row geometry shared by the Checkbox and Radio token sets. */
-interface SelectionRowTokens {
-  gap: number;
-  minHeight: number;
-}
-
-/**
- * Pressable style of a labelled Checkbox / Radio row: the whole row dims while
- * pressed and stays dimmed while disabled, so both controls give identical
- * feedback.
- */
-export function buildSelectionRowStyle(
-  theme: Theme,
-  tokens: SelectionRowTokens,
-  disabled: boolean,
-  style: StyleProp<ViewStyle>,
-): (state: PressableStateCallbackType) => StyleProp<ViewStyle> {
-  return ({ pressed }) => [
-    styles.row,
-    { gap: tokens.gap, minHeight: tokens.minHeight },
-    pressed && { opacity: theme.opacity.pressed },
-    disabled && { opacity: theme.opacity.disabled },
-    style,
-  ];
-}
-
-/**
- * Pressable wiring shared by Checkbox and Radio: the row style above with the
- * keyboard focus ring appended after the consumer's style, plus the focus
- * handlers that toggle it.
- */
-export function useSelectionRow(
-  kind: 'checkbox' | 'radio',
-  disabled: boolean,
-  style: StyleProp<ViewStyle>,
-): {
+interface SelectionRow {
   focusProps: FocusRingResult['focusProps'];
-  rowStyle: ReturnType<typeof buildSelectionRowStyle>;
-} {
-  const theme = useTheme();
+  rowStyle: (state: PressableStateCallbackType) => StyleProp<ViewStyle>;
+}
+
+export function useSelectionRow(
+  role: ChoiceRole,
+  disabled: boolean,
+  style: StyleProp<ViewStyle>,
+): SelectionRow {
+  const { components, opacity } = useTheme();
   const { focusProps, focusRingStyle } = useFocusRing();
-  const tokens = theme.components[kind];
+  const { gap, minHeight } = components[role];
 
   return {
     focusProps,
-    rowStyle: buildSelectionRowStyle(theme, tokens, disabled, [style, focusRingStyle]),
+    rowStyle: ({ pressed }) => [
+      styles.row,
+      { gap, minHeight },
+      pressed && { opacity: opacity.pressed },
+      disabled && { opacity: opacity.disabled },
+      style,
+      focusRingStyle,
+    ],
   };
 }
 
-/** Label text beside a Checkbox / Radio indicator. */
 export function SelectionLabel({ label }: { label: string }) {
   const theme = useTheme();
 

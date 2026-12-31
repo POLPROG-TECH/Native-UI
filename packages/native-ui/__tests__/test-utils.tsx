@@ -1,26 +1,24 @@
 import React from 'react';
 import { useAnimatedStyle } from 'react-native-reanimated';
-import { render, renderHook, type RenderOptions, type RenderResult } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  type RenderOptions,
+  type RenderResult,
+} from '@testing-library/react';
+import { SystemIcon, type SystemIconProps } from '../src/primitives/SystemIcon';
 import { NativeUIProvider, useTheme } from '../src/theme';
 import type { NativeUIConfig, Theme } from '../src/theme/types';
+import type { TypographyStyle } from '../src/tokens/typography';
 
-/** Config every helper falls back to, so suites see the same light theme. */
 const DEFAULT_TEST_CONFIG: NativeUIConfig = { colorMode: 'light' };
 
 export interface RenderWithThemeOptions extends RenderOptions {
   config?: NativeUIConfig;
 }
 
-/**
- * Render helper that wraps the UI tree in {@link NativeUIProvider} with a
- * sensible default config. Use this instead of bare `render()` in any test
- * that mounts a themed component.
- *
- * @example
- * ```tsx
- * renderWithTheme(<Button title="Save" onPress={() => {}} />);
- * ```
- */
 export function renderWithTheme(
   ui: React.ReactElement,
   { config = DEFAULT_TEST_CONFIG, ...options }: RenderWithThemeOptions = {},
@@ -28,15 +26,6 @@ export function renderWithTheme(
   return render(<NativeUIProvider config={config}>{ui}</NativeUIProvider>, options);
 }
 
-/**
- * Resolves the theme {@link NativeUIProvider} builds for `config`, so suites
- * can derive expected colors and tokens instead of hardcoding them.
- *
- * @example
- * ```tsx
- * const theme = captureTheme({ colorMode: 'dark' });
- * ```
- */
 export function captureTheme(config: NativeUIConfig = DEFAULT_TEST_CONFIG): Theme {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <NativeUIProvider config={config}>{children}</NativeUIProvider>
@@ -45,7 +34,22 @@ export function captureTheme(config: NativeUIConfig = DEFAULT_TEST_CONFIG): Them
   return renderHook(() => useTheme(), { wrapper }).result.current;
 }
 
-/** The mapped reanimated mock exports `useAnimatedStyle` as a `jest.fn`. */
+export function glyphMarkup(props: SystemIconProps): string {
+  const { container, unmount } = renderWithTheme(<SystemIcon {...props} />);
+  const markup = container.innerHTML;
+  unmount();
+
+  return markup;
+}
+
+export function clickTwice(target: HTMLElement, pauseMs: number): void {
+  fireEvent.click(target);
+  act(() => {
+    jest.advanceTimersByTime(pauseMs);
+  });
+  fireEvent.click(target);
+}
+
 export function animatedStyleMock(): jest.Mock<object, [() => object]> {
   const candidate: unknown = useAnimatedStyle;
 
@@ -57,21 +61,35 @@ export function animatedStyleMock(): jest.Mock<object, [() => object]> {
 }
 
 /**
- * The reanimated mock returns an empty animated style; evaluating the updater
- * instead exposes the style a component settles on. Restore the default with
- * `animatedStyleMock().mockImplementation(() => ({}))` in `afterEach`.
+ * The mock returns an empty style until this makes it evaluate the updater.
+ * Restore the default in `afterEach`.
  */
 export function evaluateAnimatedStyles(): void {
   animatedStyleMock().mockImplementation((updater) => updater());
 }
 
-/**
- * Types an expected style as computed CSS strings for jest-dom's
- * `toHaveStyle`, whose typings otherwise expect React Native style values.
- */
 export function css(style: Record<string, string>): Record<string, string> {
   return style;
 }
+
+/** jest-dom drops a length without a unit, and the assertion would then pass for every value. */
+export function px(points: number): string {
+  return `${points}px`;
+}
+
+/**
+ * Without the font family: jsdom drops names with an underscore, so comparing
+ * it would pass for every family.
+ */
+export function typeface(token: TypographyStyle): Record<string, string> {
+  return css({
+    fontSize: px(token.fontSize),
+    fontWeight: token.fontWeight,
+    lineHeight: String(token.lineHeight),
+  });
+}
+
+export const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 export { createHapticsMock } from './shared/haptics';
 export { defined } from './shared/defined';

@@ -1,13 +1,15 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Slider, type SliderProps } from '../../src/components/Slider';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { SliderPlayground } from '../examples/Slider/Playground';
+import { SliderContinuous } from '../examples/Slider/Continuous';
+import { SliderDisabled } from '../examples/Slider/Disabled';
+import playgroundSource from '../examples/Slider/Playground.tsx?raw';
+import continuousSource from '../examples/Slider/Continuous.tsx?raw';
+import disabledSource from '../examples/Slider/Disabled.tsx?raw';
 
 const meta: Meta<SliderProps> = {
   title: 'Components/Slider',
-  tags: ['new'],
   component: Slider,
   parameters: {
     docs: {
@@ -37,31 +39,9 @@ const meta: Meta<SliderProps> = {
 export default meta;
 type Story = StoryObj<SliderProps>;
 
-const percent = (value: number) => `${value}%`;
-
-function Volume(props: Partial<SliderProps>) {
-  const [volume, setVolume] = useState(40);
-
-  return (
-    <VStack gap="sm">
-      <Slider
-        accessibilityLabel="Volume"
-        value={volume}
-        onValueChange={setVolume}
-        maximumValue={100}
-        step={5}
-        formatValue={percent}
-        {...props}
-      />
-      <Text variant="caption" color="textTertiary">
-        Volume: {percent(volume)}
-      </Text>
-    </VStack>
-  );
-}
-
 export const Playground: Story = {
-  render: () => <Volume />,
+  render: () => <SliderPlayground />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slider = canvas.getByRole('slider', { name: 'Volume' });
@@ -80,28 +60,12 @@ export const Playground: Story = {
   },
 };
 
-function Opacity() {
-  const [opacity, setOpacity] = useState(0.5);
-
-  return (
-    <VStack gap="sm">
-      <Slider
-        accessibilityLabel="Opacity"
-        value={opacity}
-        onValueChange={setOpacity}
-        formatValue={(value) => value.toFixed(2)}
-      />
-      <Text variant="caption" color="textTertiary">
-        Opacity: {opacity.toFixed(2)}
-      </Text>
-    </VStack>
-  );
-}
-
 export const Continuous: Story = {
-  render: () => <Opacity />,
+  render: () => <SliderContinuous />,
+  parameters: { docs: { source: { code: continuousSource } } },
 };
 
 export const Disabled: Story = {
-  render: () => <Volume disabled />,
+  render: () => <SliderDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

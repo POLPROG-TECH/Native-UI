@@ -1,45 +1,32 @@
-import { toast } from '../../src/components/Toast';
+import { act, screen } from '@testing-library/react';
+import { Toast, toast } from '../../src/components/Toast';
+import { renderWithTheme } from '../test-utils';
 
 describe('toast singleton facade', () => {
-  describe('GIVEN the module-level toast facade', () => {
-    describe('WHEN its shape is inspected', () => {
-      it('THEN show and hide are both callable functions', () => {
-        const showType = typeof toast.show;
-        const hideType = typeof toast.hide;
+  describe('GIVEN a mounted <Toast /> root', () => {
+    describe('WHEN code outside React shows a toast and hides it again', () => {
+      it('THEN the toast appears and disappears', () => {
+        renderWithTheme(<Toast />);
 
-        expect(showType).toBe('function');
-        expect(hideType).toBe('function');
+        act(() => toast.show({ message: 'Uploading', duration: 0 }));
+
+        expect(screen.getByText('Uploading')).toBeInTheDocument();
+
+        act(() => toast.hide());
+
+        expect(screen.queryByText('Uploading')).not.toBeInTheDocument();
       });
     });
-  });
 
-  describe('GIVEN no <Toast /> root is mounted in this test', () => {
-    describe('WHEN show and hide are invoked with a valid config and no args', () => {
-      it('THEN neither call throws', () => {
-        const callShowAndHide = () => {
-          toast.show({ message: 'hi' });
-          toast.hide();
-        };
+    describe('WHEN a second toast is shown before the first one is gone', () => {
+      it('THEN only the newer one is on screen', () => {
+        renderWithTheme(<Toast />);
 
-        expect(callShowAndHide).not.toThrow();
-      });
-    });
-  });
+        act(() => toast.show({ message: 'Uploading', duration: 0 }));
+        act(() => toast.show({ message: 'Uploaded', duration: 0 }));
 
-  describe('GIVEN a config with an action label and callback', () => {
-    describe('WHEN show is called with the full config shape', () => {
-      it('THEN the call completes without throwing', () => {
-        const onAction = jest.fn();
-        const config = {
-          message: 'Saved',
-          actionLabel: 'Undo',
-          onAction,
-          duration: 3000,
-        };
-
-        const callShow = () => toast.show(config);
-
-        expect(callShow).not.toThrow();
+        expect(screen.queryByText('Uploading')).not.toBeInTheDocument();
+        expect(screen.getByText('Uploaded')).toBeInTheDocument();
       });
     });
   });

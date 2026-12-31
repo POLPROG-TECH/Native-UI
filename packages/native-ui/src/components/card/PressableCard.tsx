@@ -8,7 +8,6 @@ type PressableCardProps = Pick<
   'children' | 'onPress' | 'onLongPress' | 'accessibilityHint' | 'testID'
 > & { style: StyleProp<ViewStyle> };
 
-/** Card surface with spring-scale press feedback, announced as a button. */
 export function PressableCard({
   children,
   style,

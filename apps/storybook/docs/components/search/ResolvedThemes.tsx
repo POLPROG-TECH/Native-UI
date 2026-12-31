@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { NativeUIProvider, useTheme, type Theme } from '@polprog/native-ui';
 import { THEME_CONFIG } from './searchConfig';
 
-/** The library theme resolved in both color modes. */
 export interface ThemePair {
   light: Theme;
   dark: Theme;
@@ -13,10 +12,8 @@ function ThemeReader({ children }: { children: (theme: Theme) => ReactNode }) {
 }
 
 /**
- * Resolves token values the way an app does: through `NativeUIProvider`, once
- * per color mode. Rendering the providers (rather than calling the resolvers)
- * keeps the values identical to what components receive, including variant
- * radii and the default type density. The providers render no DOM.
+ * Renders the providers instead of calling the resolvers, so the values are the
+ * ones that components receive.
  */
 export function ResolvedThemes({ children }: { children: (themes: ThemePair) => ReactNode }) {
   return (

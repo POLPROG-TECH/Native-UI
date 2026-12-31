@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   StyleSheet,
   Text,
@@ -9,10 +9,11 @@ import {
 } from 'react-native';
 import { SystemIcon } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
-import type { HeaderTitleAlign } from '../../tokens/components';
+import { HEADER_TITLE_ALIGN, type HeaderTitleAlign } from '../../tokens/components/actions';
 import { IconButton } from '../IconButton';
+import { HEADING_LEVEL, headingProps } from '../../utils/headingProps';
+import { HEADER_BAR_VARIANT, type HeaderBarVariant } from './types';
 
-/** Empty box the size of the back button, keeping a centered title centered. */
 export function HeaderSlotPlaceholder() {
   const { backButtonSize } = useTheme().components.headerBar;
 
@@ -25,11 +26,9 @@ export interface HeaderBackSlotProps {
   testID?: string;
   renderIcon?: (props: { size: number; color: string }) => React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** Render a placeholder when there is no back button. */
   reserveSpace: boolean;
 }
 
-/** Left slot: the back button, a balancing placeholder, or nothing. */
 export function HeaderBackSlot(props: HeaderBackSlotProps) {
   const { onBack, renderIcon, testID } = props;
   const theme = useTheme();
@@ -53,7 +52,7 @@ export function HeaderBackSlot(props: HeaderBackSlotProps) {
       accessibilityLabel={props.accessibilityLabel ?? theme.labels.goBack}
       size="md"
       style={props.style}
-      {...(testID ? { testID } : {})}
+      testID={testID}
     />
   );
 }
@@ -61,7 +60,7 @@ export function HeaderBackSlot(props: HeaderBackSlotProps) {
 export interface HeaderTitleProps {
   title?: string;
   renderTitle?: () => React.ReactNode;
-  variant: 'regular' | 'large';
+  variant: HeaderBarVariant;
   align: HeaderTitleAlign;
   titleStyle?: StyleProp<TextStyle>;
 }
@@ -76,8 +75,8 @@ interface CustomHeaderTitleProps {
 function CustomHeaderTitle({ render, accessibilityLabel, layout, align }: CustomHeaderTitleProps) {
   return (
     <View
-      style={[styles.title, layout, align === 'left' && styles.leftAligned]}
-      accessibilityRole="header"
+      style={[styles.title, layout, align === HEADER_TITLE_ALIGN.left && styles.leftAligned]}
+      {...headingProps(HEADING_LEVEL.screen)}
       accessibilityLabel={accessibilityLabel}
     >
       {render()}
@@ -87,7 +86,7 @@ function CustomHeaderTitle({ render, accessibilityLabel, layout, align }: Custom
 
 interface TextHeaderTitleProps {
   title: string;
-  variant: 'regular' | 'large';
+  variant: HeaderBarVariant;
   layout: TextStyle;
   titleStyle?: StyleProp<TextStyle>;
 }
@@ -96,7 +95,7 @@ function TextHeaderTitle({ title, variant, layout, titleStyle }: TextHeaderTitle
   const theme = useTheme();
   const tokens = theme.components.headerBar;
   const typographyVariant =
-    variant === 'large' ? tokens.largeTitleVariant : tokens.regularTitleVariant;
+    variant === HEADER_BAR_VARIANT.large ? tokens.largeTitleVariant : tokens.regularTitleVariant;
 
   return (
     <Text
@@ -108,7 +107,7 @@ function TextHeaderTitle({ title, variant, layout, titleStyle }: TextHeaderTitle
         { color: theme.colors.textPrimary },
         titleStyle,
       ]}
-      accessibilityRole="header"
+      {...headingProps(HEADING_LEVEL.screen)}
     >
       {title}
     </Text>
@@ -116,8 +115,8 @@ function TextHeaderTitle({ title, variant, layout, titleStyle }: TextHeaderTitle
 }
 
 /**
- * Title slot. A custom `renderTitle` node keeps `title` as its accessible
- * name; with neither, a flexible spacer keeps the side slots in place.
+ * The frame of a custom title is not one accessible element: that would hide a
+ * button inside it from VoiceOver.
  */
 export function HeaderTitle({ title, renderTitle, variant, align, titleStyle }: HeaderTitleProps) {
   const { titleGap } = useTheme().components.headerBar;

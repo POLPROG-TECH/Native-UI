@@ -2,7 +2,12 @@ import { View, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { ListHeaderSubtitle } from './listHeader/ListHeaderSubtitle';
 import { buildHeaderTitleStyle, resolveHeaderTitle } from './listHeader/listHeaderTitle';
-import type { ListHeaderTransform, ListHeaderSize } from './listHeader/types';
+import {
+  LIST_HEADER_SIZE,
+  type ListHeaderSize,
+  type ListHeaderTransform,
+} from './listHeader/types';
+import { HEADING_LEVEL, headingProps } from '../utils/headingProps';
 export type { ListHeaderTransform, ListHeaderSize } from './listHeader/types';
 
 export interface ListHeaderProps {
@@ -50,7 +55,7 @@ export function ListHeader({
   title,
   subtitle,
   transform,
-  size = 'lg',
+  size = LIST_HEADER_SIZE.lg,
   style,
   testID,
 }: ListHeaderProps) {
@@ -63,10 +68,13 @@ export function ListHeader({
       style={[{ marginTop: sizeTokens.marginTop, marginBottom: sizeTokens.marginBottom }, style]}
       testID={testID}
     >
-      <Text style={buildHeaderTitleStyle(theme, size, textTransform)} accessibilityRole="header">
+      <Text
+        style={buildHeaderTitleStyle(theme, size, textTransform)}
+        {...headingProps(HEADING_LEVEL.section)}
+      >
         {displayTitle}
       </Text>
-      {subtitle && <ListHeaderSubtitle subtitle={subtitle} />}
+      {subtitle ? <ListHeaderSubtitle subtitle={subtitle} /> : null}
     </View>
   );
 }

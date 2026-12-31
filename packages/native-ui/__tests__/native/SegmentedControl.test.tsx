@@ -1,4 +1,5 @@
 import { SegmentedControl } from '../../src/components/SegmentedControl';
+import { opacity } from '../../src/tokens/spacing';
 import { renderWithTheme, screen, userEvent } from './test-utils';
 
 type Mode = 'light' | 'dark' | 'system';
@@ -14,8 +15,8 @@ describe('SegmentedControl (real React Native renderer)', () => {
     describe('WHEN the accessibility tree is queried', () => {
       it('THEN a named radiogroup holds the segments and only the selected one is checked', async () => {
         /*
-         * The group cannot be `accessible` without swallowing its segments on
-         * iOS, so RNTL does not expose it by role; TalkBack reads these props.
+         * Not found by role: the group cannot be `accessible` without hiding
+         * its segments on iOS.
          */
         await renderWithTheme(
           <SegmentedControl<Mode>
@@ -47,6 +48,44 @@ describe('SegmentedControl (real React Native renderer)', () => {
 
         expect(onChange).not.toHaveBeenCalled();
         expect(system).toBeDisabled();
+      });
+    });
+  });
+
+  describe('GIVEN a disabled option in an enabled control', () => {
+    describe('WHEN it is compared with the enabled segments', () => {
+      it('THEN only the disabled segment is dimmed', async () => {
+        await renderWithTheme(
+          <SegmentedControl<Mode> options={OPTIONS} value="dark" onChange={() => {}} />,
+        );
+
+        expect(screen.getByRole('radio', { name: 'System' })).toHaveStyle({
+          opacity: opacity.disabled,
+        });
+        expect(screen.getByRole('radio', { name: 'Light' })).not.toHaveStyle({
+          opacity: opacity.disabled,
+        });
+      });
+    });
+  });
+
+  describe('GIVEN a disabled control with a raised thumb', () => {
+    describe('WHEN the control is faded', () => {
+      it('THEN it fades as one layer and no segment is dimmed a second time', async () => {
+        await renderWithTheme(
+          <SegmentedControl<Mode>
+            accessibilityLabel="Theme"
+            options={OPTIONS}
+            value="dark"
+            onChange={() => {}}
+            disabled
+          />,
+        );
+
+        expect(screen.getByLabelText('Theme')).toHaveProp('needsOffscreenAlphaCompositing', true);
+        expect(screen.getByRole('radio', { name: 'System' })).not.toHaveStyle({
+          opacity: opacity.disabled,
+        });
       });
     });
   });

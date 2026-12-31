@@ -1,13 +1,19 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Button } from '../../src/components/Button';
 import { Tooltip, type TooltipProps } from '../../src/components/Tooltip';
 import { Box } from '../../src/primitives/Box';
-import { HStack, VStack } from '../../src/primitives/Stack';
+import { VStack } from '../../src/primitives/Stack';
+import { TooltipPlayground } from '../examples/Tooltip/Playground';
+import { TooltipPlacements } from '../examples/Tooltip/Placements';
+import { TooltipNearEdges } from '../examples/Tooltip/NearEdges';
+import { TooltipDisabled } from '../examples/Tooltip/Disabled';
+import playgroundSource from '../examples/Tooltip/Playground.tsx?raw';
+import placementsSource from '../examples/Tooltip/Placements.tsx?raw';
+import nearEdgesSource from '../examples/Tooltip/NearEdges.tsx?raw';
+import disabledSource from '../examples/Tooltip/Disabled.tsx?raw';
 
 const meta: Meta<TooltipProps> = {
   title: 'Components/Tooltip',
-  tags: ['new'],
   component: Tooltip,
   args: {
     content: 'Copies the invite link',
@@ -55,11 +61,8 @@ const withRoom: Decorator = (Story) => (
 
 export const Playground: Story = {
   decorators: [withRoom],
-  render: (args) => (
-    <Tooltip {...args} testID="copy-tip">
-      <Button title="Copy link" variant="secondary" onPress={() => {}} />
-    </Tooltip>
-  ),
+  render: (args) => <TooltipPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -75,25 +78,14 @@ export const Playground: Story = {
 
 export const Placements: Story = {
   decorators: [withRoom],
-  render: () => (
-    <HStack gap="3xl">
-      <Tooltip content="Shown above" placement="top" visible>
-        <Button title="Top" variant="secondary" onPress={() => {}} />
-      </Tooltip>
-      <Tooltip content="Shown below" placement="bottom" visible>
-        <Button title="Bottom" variant="secondary" onPress={() => {}} />
-      </Tooltip>
-    </HStack>
-  ),
+  render: () => <TooltipPlacements />,
+  parameters: { docs: { source: { code: placementsSource } } },
 };
 
 /** No room above or to the left of the trigger: the bubble flips below it and slides right. */
 export const NearEdges: Story = {
-  render: () => (
-    <Tooltip content="Stays inside the window" placement="top" visible testID="corner-tip">
-      <Button title="Corner" variant="secondary" onPress={() => {}} />
-    </Tooltip>
-  ),
+  render: () => <TooltipNearEdges />,
+  parameters: { docs: { source: { code: nearEdgesSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const bubble = await canvas.findByTestId('corner-tip-bubble');
@@ -111,9 +103,6 @@ export const NearEdges: Story = {
 export const Disabled: Story = {
   decorators: [withRoom],
   args: { disabled: true },
-  render: (args) => (
-    <Tooltip {...args}>
-      <Button title="No tooltip" variant="secondary" onPress={() => {}} />
-    </Tooltip>
-  ),
+  render: (args) => <TooltipDisabled {...args} />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

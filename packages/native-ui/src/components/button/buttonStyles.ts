@@ -1,6 +1,10 @@
 import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
-import type { ButtonSize, ButtonVariant } from './types';
+import { FONT_WEIGHT } from '../../tokens/fonts';
+import { isAndroid } from '../../utils/platform';
+import { BUTTON_SIZE, BUTTON_VARIANT, type ButtonSize, type ButtonVariant } from './types';
+
+const NO_FILL = 'transparent';
 
 interface VariantColors {
   background: string;
@@ -8,14 +12,12 @@ interface VariantColors {
   border?: string;
 }
 
-/** Resolved inputs that decide how a Button looks. */
 export interface ButtonStyleOptions {
   variant: ButtonVariant;
   size: ButtonSize;
   disabled: boolean;
   fullWidth: boolean;
   glow: boolean | string;
-  /** A `renderBackground` fill replaces the variant background color. */
   hasCustomBackground: boolean;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
@@ -24,7 +26,6 @@ export interface ButtonStyleOptions {
 export interface ButtonStyles {
   container: StyleProp<ViewStyle>[];
   label: StyleProp<TextStyle>[];
-  /** Variant label color, also used to tint the loading spinner. */
   labelColor: string;
 }
 
@@ -32,15 +33,15 @@ function variantColors(variant: ButtonVariant, theme: Theme): VariantColors {
   const { colors } = theme;
 
   switch (variant) {
-    case 'secondary':
+    case BUTTON_VARIANT.secondary:
       return { background: colors.primaryLight, label: colors.primaryText };
-    case 'outline':
-      return { background: 'transparent', label: colors.textPrimary, border: colors.border };
-    case 'ghost':
-      return { background: 'transparent', label: colors.primaryText };
-    case 'danger':
+    case BUTTON_VARIANT.outline:
+      return { background: NO_FILL, label: colors.textPrimary, border: colors.border };
+    case BUTTON_VARIANT.ghost:
+      return { background: NO_FILL, label: colors.primaryText };
+    case BUTTON_VARIANT.danger:
       return { background: colors.error, label: colors.onError };
-    case 'primary':
+    case BUTTON_VARIANT.primary:
     default:
       return { background: colors.primary, label: colors.onPrimary };
   }
@@ -48,17 +49,16 @@ function variantColors(variant: ButtonVariant, theme: Theme): VariantColors {
 
 function labelTypography(size: ButtonSize, theme: Theme): TextStyle {
   switch (size) {
-    case 'sm':
+    case BUTTON_SIZE.sm:
       return theme.typography.labelSmall;
-    case 'lg':
-      return { ...theme.typography.bodyLarge, fontWeight: '600' };
-    case 'md':
+    case BUTTON_SIZE.lg:
+      return { ...theme.typography.bodyLarge, fontWeight: FONT_WEIGHT.semiBold };
+    case BUTTON_SIZE.md:
     default:
       return theme.typography.label;
   }
 }
 
-/** Glow accent: an explicit color wins, otherwise the variant's accent. */
 export function resolveGlowColor(
   glow: true | string,
   variant: ButtonVariant,
@@ -68,7 +68,7 @@ export function resolveGlowColor(
     return glow;
   }
 
-  if (variant === 'danger') {
+  if (variant === BUTTON_VARIANT.danger) {
     return theme.colors.error;
   }
 
@@ -87,11 +87,24 @@ function sizedContainerStyle(
     paddingVertical: sizeTokens.paddingVertical,
     paddingHorizontal: sizeTokens.paddingHorizontal,
     minHeight: sizeTokens.minHeight,
-    backgroundColor: options.hasCustomBackground ? 'transparent' : palette.background,
+    backgroundColor: options.hasCustomBackground ? NO_FILL : palette.background,
   };
 }
 
-/** State-dependent container styles, in the order they must override each other. */
+/**
+ * Android draws the shadow of a view below all of it, so behind a button
+ * without a fill the glow would show through as a gray box.
+ */
+function glowShowsThrough(options: ButtonStyleOptions, palette: VariantColors): boolean {
+  if (options.hasCustomBackground || !isAndroid()) {
+    return false;
+  }
+
+  const fill = StyleSheet.flatten(options.style)?.backgroundColor ?? palette.background;
+
+  return fill === NO_FILL;
+}
+
 function containerModifiers(
   theme: Theme,
   options: ButtonStyleOptions,
@@ -118,17 +131,13 @@ function containerModifiers(
     modifiers.push(styles.fullWidth);
   }
 
-  if (options.glow && !options.disabled) {
+  if (options.glow && !options.disabled && !glowShowsThrough(options, palette)) {
     modifiers.push(theme.glowShadow(resolveGlowColor(options.glow, options.variant, theme)));
   }
 
   return modifiers;
 }
 
-/**
- * Builds the container and label style arrays for a Button. Caller styles
- * (`style`, `labelStyle`) come last so they override every themed value.
- */
 export function buildButtonStyles(theme: Theme, options: ButtonStyleOptions): ButtonStyles {
   const palette = variantColors(options.variant, theme);
 

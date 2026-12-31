@@ -1,13 +1,6 @@
 import { arLabels, deLabels, esLabels, plLabels, type NativeUILabels } from '@polprog/native-ui';
-import type { StoryLocale } from '../storyI18n';
+import type { StoryLocale } from '../../shared/languages';
 
-/**
- * What the Locale global hands to NativeUIProvider: the BCP 47 tag for date
- * and number formatting, and the strings the library renders itself
- * (Cancel, Close, "Select...", required markers, Countdown units, a11y
- * labels). English uses the library defaults, so it has no overrides; the
- * other languages use the label packs the library ships.
- */
 export interface LibraryLocale {
   bcp47: string;
   labels?: Partial<NativeUILabels>;

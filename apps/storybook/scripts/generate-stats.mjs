@@ -1,20 +1,12 @@
 #!/usr/bin/env node
 /**
- * Writes generated/stats.json for the Introduction and Dashboard pages, so
- * their numbers come from the repository instead of being typed by hand.
- *
- * Inventory (components, primitives, presets, stories) is read from source.
- * Test and coverage numbers come from the last Jest report
- * (`npm run test:report` or `test:ci` in packages/native-ui); without one
- * they are `null` and the pages print "n/a" rather than a guess.
- *
- * The file is also published at `/stats.json`; its shape is the contract in
- * `shared/statsContract.mjs`, which rejects a malformed result before it is
- * written.
+ * Test and coverage numbers come from the last Jest report. Without one they
+ * are `null` and the pages print "n/a".
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { importTypeScript } from './shared/importTypeScript.mjs';
 import { buildStats } from './shared/statsContract.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,7 +15,6 @@ const outputFile = path.join(appRoot, 'generated', 'stats.json');
 
 const read = (relative) => readFileSync(path.join(libraryRoot, relative), 'utf8');
 
-/** PascalCase value exports of a barrel file (types and helpers excluded). */
 function componentExports(relative) {
   const names = [...read(relative).matchAll(/^export \{([^}]+)\} from/gm)].flatMap((match) =>
     match[1].split(',').map((name) => name.trim()),
@@ -42,7 +33,6 @@ function storyFiles(directory) {
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-/** Story exports across the library and host story folders (one Vitest test each). */
 function storyCount() {
   const files = [
     ...storyFiles(path.join(libraryRoot, 'stories')),
@@ -103,7 +93,15 @@ function coverageStats() {
   };
 }
 
-function inventory() {
+async function presetCount() {
+  const { THEME_PRESET, BLOOM_PRESET } = await importTypeScript(
+    path.join(libraryRoot, 'src/tokens/palettes/types.ts'),
+  );
+
+  return Object.keys(THEME_PRESET).length + Object.keys(BLOOM_PRESET).length;
+}
+
+async function inventory() {
   const components = componentExports('src/components/index.ts');
   const primitives = componentExports('src/primitives/index.ts');
 
@@ -111,9 +109,7 @@ function inventory() {
     components: components.length,
     primitives: primitives.length,
     documented: documentedComponents([...components, ...primitives]),
-    presets:
-      countMatches('src/tokens/palettes/presets.ts', /id: '/g) +
-      countMatches('src/tokens/bloomPalette.ts', /bloomPreset\('/g),
+    presets: await presetCount(),
     typeVariants: countMatches('src/tokens/typeScales/types.ts', /^\s+\w+: TypographyStyle;/gm),
     stories: storyCount(),
     patterns: storyFiles(path.join(libraryRoot, 'stories', 'patterns')).length,
@@ -123,7 +119,7 @@ function inventory() {
 const stats = buildStats({
   version: JSON.parse(read('package.json')).version,
   generatedAt: new Date().toISOString(),
-  inventory: inventory(),
+  inventory: await inventory(),
   tests: testStats(),
   coverage: coverageStats(),
 });

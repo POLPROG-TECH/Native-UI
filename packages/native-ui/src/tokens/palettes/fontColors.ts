@@ -1,6 +1,5 @@
 import type { FontColor, TextRamp } from './types';
 
-/** Text ramps per `fontColor` variant of the default (Aurora) palette. */
 export const FONT_COLORS: Record<FontColor, { dark: TextRamp; light: TextRamp }> = {
   default: {
     dark: {

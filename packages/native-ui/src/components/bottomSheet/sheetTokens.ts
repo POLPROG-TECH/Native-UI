@@ -3,7 +3,6 @@ import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import type { BottomSheetTokens } from '../../tokens/components';
 
-/** Tokens of the enclosing sheet, so compound parts match their container. */
 export const SheetTokensContext = createContext<BottomSheetTokens | null>(null);
 
 export function useSheetTokens(): BottomSheetTokens {
@@ -17,7 +16,6 @@ export interface SheetDurations {
   exitMs: number;
 }
 
-/** Enter/exit durations, collapsed to zero when the user reduces motion. */
 export function resolveSheetDurations(theme: Theme): SheetDurations {
   const tokens = theme.components.bottomSheet;
 

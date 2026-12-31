@@ -26,15 +26,33 @@ app has to run the same React and React Native as the library's tests.
 
 Expo requires `expo`, `react` and `react-native` under `dependencies`, so the
 dependency audit in CI (`audit-ci`, runtime dependencies) covers this app's
-toolchain too. The root `package.json` overrides `minimatch` for
-`@expo/fingerprint` with a patched release (GHSA-g3hv-75wg-m249); drop the
-override once Expo depends on a fixed version itself.
+toolchain too. The root `package.json` overrides two of its transitive packages
+with patched releases: `minimatch` for `@expo/fingerprint` (GHSA-g3hv-75wg-m249)
+and `plist` for `simple-plist` (GHSA-rwwr-mcmf-whxp). Drop an override once Expo
+depends on a fixed version itself.
+
+React Native stays on the version of the Expo SDK, here and in the library. The
+Android project that SDK 58 generates does not compile with React Native 0.89.
 
 On macOS, CocoaPods needs a UTF-8 locale (`export LANG=en_US.UTF-8`).
+
+## Product examples
+
+`src/products/` holds four small screens built only from the public API. They
+open from the end of the gallery, and Storybook shows the same code under
+**Product Examples**. Servers, people and codes are simulated on the device.
+
+| Folder         | What to try                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `expenses`     | Save while the simulated server is down, leave with unsaved changes (also with Back on Android), delete |
+| `profile`      | A taken handle, skills searched on a server with answers that come late                                 |
+| `settings`     | Change theme and language on the open screen, close a dialog over a sheet with Back                     |
+| `verification` | A wrong code, a correction, a new code after 30 seconds, the same after the app was in the background   |
 
 ## Checks
 
 ```bash
+npm run build --workspace=@polprog/native-ui       # the example reads the built typings
 npm run typecheck --workspace=@polprog/example
 npm run lint --workspace=@polprog/example
 ```

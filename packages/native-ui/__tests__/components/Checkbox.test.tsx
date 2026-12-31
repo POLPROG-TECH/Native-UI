@@ -1,23 +1,22 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { Checkbox } from '../../src/components/Checkbox';
-import { renderWithTheme } from '../test-utils';
+import { CHECKBOX_SIZE, type CheckboxSize } from '../../src/components/checkbox/types';
+import { configureHaptics } from '../../src/utils/haptics';
+import {
+  captureTheme,
+  createHapticsMock,
+  glyphMarkup,
+  px,
+  renderWithTheme,
+  TRANSPARENT,
+} from '../test-utils';
 
-/*
- * Press logic and drawing. Accessibility (role, name, checked and disabled
- * state) is proven by the real renderer in `__tests__/native/Checkbox.test.tsx`.
- */
 describe('Checkbox', () => {
-  describe('GIVEN the Checkbox export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a React.memo exotic component', () => {
-        expect(Checkbox).toHaveProperty('$$typeof', Symbol.for('react.memo'));
-      });
-    });
-  });
-
   describe('GIVEN an unchecked Checkbox with a mocked onChange', () => {
     describe('WHEN the row is clicked', () => {
-      it('THEN onChange is invoked with true', () => {
+      it('THEN onChange is invoked with true after a light haptic tick', () => {
+        const haptics = createHapticsMock();
+        configureHaptics(haptics);
         const onChange = jest.fn();
         renderWithTheme(<Checkbox checked={false} onChange={onChange} label="Toggle" />);
 
@@ -25,6 +24,7 @@ describe('Checkbox', () => {
 
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenCalledWith(true);
+        expect(haptics.light).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -43,17 +43,32 @@ describe('Checkbox', () => {
   });
 
   describe('GIVEN a checked and an unchecked Checkbox', () => {
-    describe('WHEN the drawn check marks are queried', () => {
-      it('THEN only the checked box shows one', () => {
+    describe('WHEN their boxes are drawn', () => {
+      it('THEN the checked one is filled and has a mark, the other one is an empty outline', () => {
+        const { colors, components } = captureTheme();
+        const checkMark = glyphMarkup({
+          name: 'check',
+          color: colors.onPrimary,
+          size: components.checkbox.md.iconSize,
+          testID: 'done-check',
+        });
         renderWithTheme(
           <>
             <Checkbox checked onChange={() => {}} label="Done" testID="done" />
             <Checkbox checked={false} onChange={() => {}} label="Open" testID="open" />
           </>,
         );
+        const [done, open] = [screen.getByTestId('done-box'), screen.getByTestId('open-box')];
 
-        expect(screen.getByTestId('done-check')).toBeInTheDocument();
-        expect(screen.queryByTestId('open-check')).not.toBeInTheDocument();
+        expect(done).toHaveStyle({ backgroundColor: colors.primary });
+        expect(done).toContainHTML(checkMark);
+
+        expect(open).toBeEmptyDOMElement();
+        expect(open).toHaveStyle({
+          backgroundColor: TRANSPARENT,
+          borderColor: colors.controlBorder,
+        });
+        expect(open.style.borderWidth).toBe(px(components.checkbox.borderWidth));
       });
     });
   });
@@ -71,22 +86,34 @@ describe('Checkbox', () => {
     });
   });
 
-  describe('GIVEN both supported sizes', () => {
-    describe('WHEN each size is rendered with a matching label', () => {
-      it('THEN every size renders its label without crashing', () => {
-        const sizes = ['sm', 'md'] as const;
+  describe('GIVEN each Checkbox size', () => {
+    const renderBox = (size?: CheckboxSize) => {
+      renderWithTheme(<Checkbox checked onChange={() => {}} size={size} testID="terms" />);
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(
-              <Checkbox checked onChange={() => {}} label={`size-${size}`} size={size} />,
-            );
-            expect(screen.getByText(`size-${size}`)).toBeInTheDocument();
-            unmount();
+      return screen.getByTestId('terms-box');
+    };
+
+    describe('WHEN a checked box is drawn', () => {
+      it.each(Object.values(CHECKBOX_SIZE))(
+        'THEN the box and its mark have the sizes of the tokens (%s)',
+        (size) => {
+          const tokens = captureTheme().components.checkbox[size];
+
+          expect(renderBox(size)).toHaveStyle({
+            width: px(tokens.size),
+            height: px(tokens.size),
+            borderRadius: px(tokens.radius),
           });
-        };
+          expect(screen.getByTestId('terms-check')).toHaveStyle({ width: px(tokens.iconSize) });
+        },
+      );
+    });
 
-        expect(renderAll).not.toThrow();
+    describe('WHEN the size is left out', () => {
+      it('THEN the box has the medium size', () => {
+        const { md } = captureTheme().components.checkbox;
+
+        expect(renderBox()).toHaveStyle({ width: px(md.size) });
       });
     });
   });

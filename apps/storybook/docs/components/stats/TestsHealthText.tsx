@@ -1,5 +1,5 @@
 import { useLocalized, type DocsLanguage } from '../../../shared/docsGlobals';
-import { testsHealth, type TestsHealth } from './stats';
+import { HEALTH_KIND, testsHealth, type TestsHealth } from './stats';
 
 interface HealthCopy {
   notMeasured: string;
@@ -21,14 +21,13 @@ const HEALTH_COPY: Record<DocsLanguage, HealthCopy> = {
 };
 
 function describe(health: TestsHealth, copy: HealthCopy): string {
-  if (health.kind === 'failing') {
+  if (health.kind === HEALTH_KIND.failing) {
     return copy.failing(health.count);
   }
 
-  return health.kind === 'green' ? copy.green : copy.notMeasured;
+  return health.kind === HEALTH_KIND.green ? copy.green : copy.notMeasured;
 }
 
-/** Test-suite health in the docs language, for the Dashboard stat card. */
 export function TestsHealthText() {
   const copy = useLocalized(HEALTH_COPY);
 

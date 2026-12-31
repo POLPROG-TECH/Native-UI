@@ -1,65 +1,62 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useLatestRef } from '../../hooks/useLatestRef';
 import { useShallowStable } from '../../theme/useShallowStable';
+import { devWarn } from '../../utils/devWarn';
+import { CountdownClock } from './CountdownClock';
 import type { CountdownUnits } from './types';
 
-/**
- * Starts re-rendering every `tickMs` until `target` passes, then stops on its
- * own: a 1 s interval left running after expiry is a battery/CPU leak on
- * long-lived screens. Returns the cleanup, or nothing when already expired.
- */
-function startTicking(target: number, tickMs: number, onTick: () => void) {
-  if (target - Date.now() <= 0) {
-    return undefined;
-  }
+function useTickingNow(target: number, tickMs: number): number {
+  const [clock] = useState(() => new CountdownClock());
+  const subscribe = useCallback(
+    (onTick: () => void) => clock.start({ target, tickMs, onTick }),
+    [clock, target, tickMs],
+  );
+  const getNow = () => clock.nowFor(target);
 
-  const id = setInterval(() => {
-    onTick();
-
-    if (target - Date.now() <= 0) {
-      clearInterval(id);
-    }
-  }, tickMs);
-
-  return () => clearInterval(id);
+  return useSyncExternalStore(subscribe, getNow, getNow);
 }
 
 /**
- * Milliseconds left until `target`, re-evaluated every `tickMs`. Calls the
- * latest `onExpire` once per target when the deadline is reached.
+ * `onExpire` fires again only after the countdown has run in between: a target
+ * worked out in render, such as `Date.now() - 5`, is a new one each time and
+ * would never stop calling it.
  */
 export function useCountdown(target: number, tickMs: number, onExpire?: () => void): number {
-  const [, setTick] = useState(0);
-  const firedExpiry = useRef(false);
-  const onExpireRef = useRef(onExpire);
-  onExpireRef.current = onExpire;
-
-  useEffect(() => {
-    firedExpiry.current = false;
-
-    return startTicking(target, tickMs, () => setTick((t) => t + 1));
-  }, [target, tickMs]);
-
-  const remaining = target - Date.now();
+  const now = useTickingNow(target, tickMs);
+  const isValid = Number.isFinite(target);
+  const remaining = isValid ? target - now : 0;
   const expired = remaining <= 0;
+  const wasExpiryReported = useRef(false);
+  const onExpireRef = useLatestRef(onExpire);
 
   useEffect(() => {
-    if (!expired || firedExpiry.current) {
+    if (!isValid) {
+      devWarn('Countdown: `to` is not a valid date. It is shown as expired.');
+    }
+  }, [isValid]);
+
+  useEffect(() => {
+    if (!expired) {
+      wasExpiryReported.current = false;
+
       return;
     }
 
-    firedExpiry.current = true;
+    if (!isValid || wasExpiryReported.current) {
+      return;
+    }
+
+    wasExpiryReported.current = true;
     onExpireRef.current?.();
-  }, [expired]);
+  }, [expired, isValid, onExpireRef]);
 
   return remaining;
 }
 
-/** Theme unit suffixes with per-instance overrides merged on top. */
 export function useCountdownUnits(
   defaults: CountdownUnits,
   overrides: Partial<CountdownUnits> | undefined,
 ): CountdownUnits {
-  /* Callers usually pass `units` inline; compare by value so each render does not re-merge. */
   const stableOverrides = useShallowStable(overrides);
 
   return useMemo<CountdownUnits>(

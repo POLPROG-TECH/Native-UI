@@ -3,11 +3,14 @@ import { Text, type TextProps } from '../primitives/Text';
 import { useTheme } from '../theme';
 import { formatCountdown, toEpochMs } from './countdown/formatCountdown';
 import { useCountdown, useCountdownUnits } from './countdown/useCountdown';
-import type { CountdownUnits, CountdownFormat } from './countdown/types';
+import { COUNTDOWN_FORMAT, type CountdownFormat, type CountdownUnits } from './countdown/types';
 export type { CountdownUnits, CountdownFormat } from './countdown/types';
 
 export interface CountdownProps extends Omit<TextProps, 'children'> {
-  /** Target date / timestamp. Accepts Date, ms epoch, or ISO string. */
+  /**
+   * Target date / timestamp. Accepts Date, ms epoch, or ISO string. A value
+   * that is not a date shows the expired state and never calls `onExpire`.
+   */
   to: Date | number | string;
   /**
    * Output format.
@@ -39,8 +42,8 @@ export interface CountdownProps extends Omit<TextProps, 'children'> {
 }
 
 /**
- * Self-ticking countdown text to a fixed deadline. Safely clears its
- * interval on unmount and when the target changes.
+ * Self-ticking countdown text to a fixed deadline. The timer stops at the
+ * deadline, on unmount and when the target changes.
  *
  * @example
  * ```tsx
@@ -50,7 +53,7 @@ export interface CountdownProps extends Omit<TextProps, 'children'> {
  */
 export function Countdown({
   to,
-  format: fmt = 'auto',
+  format = COUNTDOWN_FORMAT.auto,
   tickMs: tickMsProp,
   expiredLabel,
   onExpire,
@@ -62,10 +65,8 @@ export function Countdown({
   const units = useCountdownUnits(labels.countdownUnits, unitOverrides);
   const target = useMemo(() => toEpochMs(to), [to]);
   const remaining = useCountdown(target, tickMsProp ?? components.countdown.tickMs, onExpire);
-  const display =
-    remaining <= 0
-      ? (expiredLabel ?? formatCountdown(0, 'ms', units))
-      : formatCountdown(remaining, fmt, units);
+  const zero = expiredLabel ?? formatCountdown(0, COUNTDOWN_FORMAT.ms, units);
+  const display = remaining > 0 ? formatCountdown(remaining, format, units) : zero;
 
   return <Text {...textProps}>{renderLabel ? renderLabel(display) : display}</Text>;
 }

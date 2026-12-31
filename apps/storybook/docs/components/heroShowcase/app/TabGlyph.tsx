@@ -8,7 +8,6 @@ interface GlyphProps {
   size: number;
 }
 
-/** Stroke weight of every tab glyph, as a share of the icon box. */
 const STROKE_RATIO = 0.12;
 
 function OverviewGlyph({ color, size }: GlyphProps) {
@@ -80,10 +79,6 @@ const GLYPHS: Record<ShowcaseTab, (props: GlyphProps) => ReactNode> = {
   settings: SettingsGlyph,
 };
 
-/**
- * Tab icons drawn with Views, like the library's SystemIcon, so the demo
- * needs no icon font and the glyphs take the tab bar's own colours.
- */
 export function TabGlyph({ tab, ...props }: GlyphProps & { tab: ShowcaseTab }) {
   const Glyph = GLYPHS[tab];
 

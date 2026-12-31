@@ -1,11 +1,11 @@
-import { Platform } from 'react-native';
 import { useTheme } from '../theme';
 import { useIOSAlertPrompt } from './inputPrompt/useIOSAlertPrompt';
 import {
   AndroidPromptDialog,
   type AndroidPromptDialogProps,
 } from './inputPrompt/AndroidPromptDialog';
-import type { InputPromptProps } from './inputPrompt/types';
+import { PROMPT_KEYBOARD, type InputPromptProps } from './inputPrompt/types';
+import { isIOS } from '../utils/platform';
 export type { InputPromptProps } from './inputPrompt/types';
 
 /**
@@ -31,12 +31,12 @@ export function InputPrompt(props: InputPromptProps) {
     ...props,
     submitLabel: props.submitLabel ?? theme.labels.confirm,
     cancelLabel: props.cancelLabel ?? theme.labels.cancel,
-    keyboardType: props.keyboardType ?? 'default',
+    keyboardType: props.keyboardType ?? PROMPT_KEYBOARD.default,
   } satisfies AndroidPromptDialogProps;
 
   useIOSAlertPrompt(options);
 
-  if (Platform.OS === 'ios') {
+  if (isIOS()) {
     return null;
   }
 

@@ -31,13 +31,25 @@ describe('sliderMath', () => {
 
     describe('WHEN the value is nudged up at the maximum', () => {
       it('THEN it stays at the maximum', () => {
-        expect(nudgeValue(100, SLIDER_DIRECTION.up, PERCENT, CONTINUOUS_STEP_RATIO)).toBe(100);
+        expect(
+          nudgeValue(SLIDER_DIRECTION.up, {
+            value: 100,
+            range: PERCENT,
+            continuousStepRatio: CONTINUOUS_STEP_RATIO,
+          }),
+        ).toBe(100);
       });
     });
 
     describe('WHEN the value is nudged down', () => {
       it('THEN it moves by one step', () => {
-        expect(nudgeValue(50, SLIDER_DIRECTION.down, PERCENT, CONTINUOUS_STEP_RATIO)).toBe(45);
+        expect(
+          nudgeValue(SLIDER_DIRECTION.down, {
+            value: 50,
+            range: PERCENT,
+            continuousStepRatio: CONTINUOUS_STEP_RATIO,
+          }),
+        ).toBe(45);
       });
     });
   });
@@ -60,7 +72,13 @@ describe('sliderMath', () => {
 
     describe('WHEN the value is nudged up', () => {
       it('THEN it moves by the configured share of the range', () => {
-        expect(nudgeValue(0.5, SLIDER_DIRECTION.up, UNIT, CONTINUOUS_STEP_RATIO)).toBeCloseTo(0.6);
+        expect(
+          nudgeValue(SLIDER_DIRECTION.up, {
+            value: 0.5,
+            range: UNIT,
+            continuousStepRatio: CONTINUOUS_STEP_RATIO,
+          }),
+        ).toBeCloseTo(0.6);
       });
     });
 
@@ -94,6 +112,37 @@ describe('sliderMath', () => {
     describe('WHEN the fraction is computed', () => {
       it('THEN it is 0 instead of a division by zero', () => {
         expect(fractionOf(5, { min: 5, max: 5, step: 0 })).toBe(0);
+      });
+    });
+  });
+
+  describe('GIVEN a minimum with more decimals than the step', () => {
+    describe('WHEN values are snapped', () => {
+      it('THEN every step keeps the offset of the minimum', () => {
+        const range: SliderRange = { min: 0.5, max: 4.5, step: 1 };
+
+        expect(snapToStep(0.5, range)).toBe(0.5);
+        expect(snapToStep(1.4, range)).toBe(1.5);
+        expect(snapToStep(4.5, range)).toBe(4.5);
+      });
+    });
+  });
+
+  describe('GIVEN a step small enough to print in exponent notation', () => {
+    describe('WHEN a value is snapped', () => {
+      it('THEN it is not rounded to zero', () => {
+        expect(snapToStep(0.0000003, { min: 0, max: 0.000001, step: 0.0000001 })).toBe(0.0000003);
+      });
+    });
+  });
+
+  describe('GIVEN negative bounds', () => {
+    describe('WHEN values are snapped', () => {
+      it('THEN steps count from the minimum', () => {
+        const range: SliderRange = { min: -10, max: -1, step: 3 };
+
+        expect(snapToStep(-6, range)).toBe(-7);
+        expect(snapToStep(-1, range)).toBe(-1);
       });
     });
   });

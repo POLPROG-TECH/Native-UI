@@ -1,11 +1,7 @@
 #!/usr/bin/env node
 /**
- * Runs every Vitest theme project one after another. Running them all in a
- * single `vitest run` starts one Chromium per project at once, which on a
- * laptop times out iframes before any story renders; CI already gives each
- * project its own job. Project names are parsed from the shared matrix file
- * rather than repeated here. `--project` (either form) picks runs, as CI
- * does; any other argument is passed through to each run.
+ * One after another: a single `vitest run` starts one Chromium per theme at
+ * once, which times out on a laptop.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -15,13 +11,9 @@ import { fileURLToPath } from 'node:url';
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const matrix = readFileSync(path.join(appRoot, '.storybook/globals/themeMatrix.ts'), 'utf8');
 const allProjects = [...matrix.matchAll(/project: '([\w-]+)'/g)].map((match) => match[1]);
-/* npx is a .cmd shim on Windows; spawnSync without a shell needs the full name. */
+/* npx is a .cmd shim on Windows, and without a shell it needs the full name. */
 const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
-/**
- * Splits CLI arguments into the projects to run (`--project=x` or
- * `--project x`, repeatable) and everything else, which is passed through.
- */
 function parseArgs(args) {
   const projects = [];
   const passThrough = [];
@@ -41,6 +33,11 @@ function parseArgs(args) {
   }
 
   return { projects, passThrough };
+}
+
+if (allProjects.length === 0) {
+  console.error('No theme project found in .storybook/globals/themeMatrix.ts.');
+  process.exit(1);
 }
 
 const parsed = parseArgs(process.argv.slice(2));

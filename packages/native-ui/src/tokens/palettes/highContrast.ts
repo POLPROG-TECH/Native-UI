@@ -1,6 +1,5 @@
 import type { SemanticRamp, TextRamp } from './types';
 
-/** Text and feedback ramps applied when `highContrast` is enabled. */
 export const HIGH_CONTRAST_COLORS: { dark: TextRamp; light: TextRamp } = {
   dark: {
     textPrimary: '#FFFFFF',

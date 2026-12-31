@@ -25,33 +25,43 @@ export {
 export type { ColorScheme } from './colorScheme';
 import type { ColorScheme } from './colorScheme';
 import { defaultColorPalette } from './palettes/aurora';
-import type { ColorPalette, FontColor, ThemePresetConfig } from './palettes/types';
+import {
+  FONT_COLOR,
+  THEME_PRESET,
+  type ColorPalette,
+  type FontColor,
+  type NeutralRamp,
+  type SemanticRamp,
+  type TextRamp,
+  type ThemePresetConfig,
+} from './palettes/types';
 
-/*
- * Palette data and contracts live in `./palettes`; this module keeps the
- * resolver and re-exports them so the public import path stays `tokens/colors`.
- */
 export { defaultColorPalette } from './palettes/aurora';
 export { THEME_PRESETS } from './palettes/presets';
 export type {
+  BloomPreset,
   ColorPalette,
   FontColor,
   NeutralRamp,
   SemanticRamp,
   TextRamp,
+  ThemePreset,
   ThemePresetConfig,
 } from './palettes/types';
 
-export type SemanticColor = 'primary' | 'success' | 'warning' | 'error' | 'info';
+/** Colors with a meaning. Each has a fill and an `on*` color for the text on it. */
+export const SEMANTIC_COLOR = {
+  primary: 'primary',
+  success: 'success',
+  warning: 'warning',
+  error: 'error',
+  info: 'info',
+} as const;
+
+export type SemanticColor = (typeof SEMANTIC_COLOR)[keyof typeof SEMANTIC_COLOR];
 
 /** Union of all ColorScheme keys - useful for type-safe color lookups */
 export type ThemeColors = keyof ColorScheme;
-
-export type ThemePreset =
-  'default' | 'midnight' | 'ocean' | 'forest' | 'sunset' | 'rose' | 'amoled';
-
-/** Accent presets shipped with the Bloom theme variant. */
-export type BloomPreset = 'violet' | 'grape' | 'coral' | 'ocean';
 
 export interface ResolveColorOptions {
   isDark: boolean;
@@ -66,7 +76,18 @@ export interface ResolveColorOptions {
   minContrast?: number;
 }
 
-/** Mode-specific values the resolver derives before building the scheme. */
+interface ResolvedAccent {
+  color: string;
+  isCustom: boolean;
+}
+
+interface PaletteRamps {
+  text: TextRamp;
+  semantic: SemanticRamp;
+  neutrals: NeutralRamp;
+  chart: ReadonlyArray<string>;
+}
+
 interface ModeTiers {
   background: string;
   surface: string;
@@ -74,135 +95,126 @@ interface ModeTiers {
   surfaceSecondary: string;
   accentLight: string;
   accentDark: string;
-  /** Ink the palette designed for accent fills, before the contrast check. */
   preferredInk: string;
 }
 
-function resolveModeTiers(
-  isDark: boolean,
-  preset: ThemePresetConfig,
-  palette: ColorPalette,
-  accent: string,
-  hasCustom: boolean,
-): ModeTiers {
-  if (isDark) {
-    const p = preset.dark;
+interface SchemeSource {
+  isDark: boolean;
+  palette: ColorPalette;
+  preset: ThemePresetConfig;
+  accent: ResolvedAccent;
+}
 
-    return {
-      background: p.bg,
-      surface: p.secondary,
-      surfaceElevated: p.elevated,
-      surfaceSecondary: p.tertiary,
-      accentLight: hasCustom ? darkenHex(accent, 0.7) : p.accentLight,
-      accentDark: hasCustom ? lightenHex(accent, 0.3) : p.accentDark,
-      preferredInk: palette.textInverse?.dark ?? p.bg,
-    };
+const CUSTOM_ACCENT_MIX = {
+  dark: { tint: 0.7, strong: 0.3 },
+  light: { tint: 0.85, strong: 0.3 },
+} as const;
+
+function findPreset(palette: ColorPalette, id: string): ThemePresetConfig {
+  const found = palette.presets.find((preset) => preset.id === id);
+
+  if (found) {
+    return found;
   }
 
-  const p = preset.light;
+  devWarn(
+    `Unknown preset "${id}" for palette "${palette.id}" - falling back to "${palette.defaultPreset}".`,
+  );
+
+  const fallback =
+    palette.presets.find((preset) => preset.id === palette.defaultPreset) ?? palette.presets[0];
+
+  if (!fallback) {
+    throw new Error(`[native-ui] Palette "${palette.id}" defines no presets.`);
+  }
+
+  return fallback;
+}
+
+function resolveAccent(
+  customAccent: string | null | undefined,
+  presetAccent: string,
+): ResolvedAccent {
+  if (customAccent == null) {
+    return { color: presetAccent, isCustom: false };
+  }
+
+  const color = normaliseHex(customAccent);
+
+  if (color) {
+    return { color, isCustom: true };
+  }
+
+  devWarn(
+    `Invalid customAccent "${customAccent}" - expected #RGB or #RRGGBB. Falling back to preset accent.`,
+  );
+
+  return { color: presetAccent, isCustom: false };
+}
+
+function findFontColor(
+  palette: ColorPalette,
+  name: FontColor,
+): ColorPalette['fontColors'][FontColor] {
+  const fontColors: Partial<Record<string, ColorPalette['fontColors'][FontColor]>> =
+    palette.fontColors;
+
+  return fontColors[name] ?? palette.fontColors.default;
+}
+
+function pickRamps(palette: ColorPalette, options: ResolveColorOptions): PaletteRamps {
+  const { isDark, highContrast, fontColor } = options;
+  const mode = isDark ? 'dark' : 'light';
+  const text = highContrast ? palette.highContrastText : findFontColor(palette, fontColor);
+  const semantic = highContrast ? palette.highContrastSemantic : palette.semantic;
 
   return {
-    background: p.bg,
+    text: text[mode],
+    semantic: semantic[mode],
+    neutrals: palette.neutrals[mode],
+    chart: palette.chart[mode],
+  };
+}
+
+function resolveDarkTiers({ palette, preset, accent }: SchemeSource): ModeTiers {
+  const { bg, secondary, elevated, tertiary, accentLight, accentDark } = preset.dark;
+  const { tint, strong } = CUSTOM_ACCENT_MIX.dark;
+
+  return {
+    background: bg,
+    surface: secondary,
+    surfaceElevated: elevated,
+    surfaceSecondary: tertiary,
+    accentLight: accent.isCustom ? darkenHex(accent.color, tint) : accentLight,
+    accentDark: accent.isCustom ? lightenHex(accent.color, strong) : accentDark,
+    preferredInk: palette.textInverse?.dark ?? bg,
+  };
+}
+
+function resolveLightTiers({ palette, preset, accent }: SchemeSource): ModeTiers {
+  const { bg, secondary, accentLight, accentDark } = preset.light;
+  const { tint, strong } = CUSTOM_ACCENT_MIX.light;
+
+  return {
+    background: bg,
     surface: palette.lightSurface,
     surfaceElevated: palette.lightSurfaceElevated,
-    surfaceSecondary: p.secondary,
-    accentLight: hasCustom ? lightenHex(accent, 0.85) : p.accentLight,
-    accentDark: hasCustom ? darkenHex(accent, 0.3) : p.accentDark,
+    surfaceSecondary: secondary,
+    accentLight: accent.isCustom ? lightenHex(accent.color, tint) : accentLight,
+    accentDark: accent.isCustom ? darkenHex(accent.color, strong) : accentDark,
     preferredInk: palette.textInverse?.light ?? palette.lightTextInverse,
   };
 }
 
-export function resolveColorScheme(
-  options: ResolveColorOptions,
-  palette: ColorPalette = defaultColorPalette,
-): ColorScheme {
-  const {
-    isDark,
-    preset,
-    fontColor,
-    highContrast,
-    customAccent,
-    minContrast = WCAG_AA_TEXT_CONTRAST,
-  } = options;
-  const found = palette.presets.find((p) => p.id === preset);
-
-  if (!found) {
-    devWarn(
-      `Unknown preset "${preset}" for palette "${palette.id}" - falling back to "${palette.defaultPreset}".`,
-    );
-  }
-
-  const presetConfig =
-    found ?? palette.presets.find((p) => p.id === palette.defaultPreset) ?? palette.presets[0];
-
-  if (!presetConfig) {
-    throw new Error(`[native-ui] Palette "${palette.id}" defines no presets.`);
-  }
-
-  const mode = isDark ? 'dark' : 'light';
-  /* Like `preset`, `fontColor` may come from persisted settings, so a lookup can miss. */
-  const fontColors: Partial<Record<string, ColorPalette['fontColors'][FontColor]>> =
-    palette.fontColors;
-  const fc = fontColors[fontColor] ?? palette.fontColors.default;
-  const text = highContrast ? palette.highContrastText[mode] : fc[mode];
-  const semantic = highContrast ? palette.highContrastSemantic[mode] : palette.semantic[mode];
-  const neutrals = palette.neutrals[mode];
-
-  const presetAccent = isDark ? presetConfig.dark.accent : presetConfig.light.accent;
-  const accentColor = resolveCustomAccent(customAccent, presetAccent);
-  const hasCustom = customAccent != null && normaliseHex(customAccent) != null;
-  const tiers = resolveModeTiers(isDark, presetConfig, palette, accentColor, hasCustom);
-
-  /*
-   * A custom accent has no designed ink, so pick the best-contrast one.
-   * Feedback fills keep the palette's ink when it is legible on them.
-   */
-  const onPrimary = hasCustom
-    ? getContrastText(accentColor)
-    : resolveOnColor(accentColor, tiers.preferredInk, minContrast);
-  const onFill = (fill: string) => resolveOnColor(fill, tiers.preferredInk, minContrast);
-  const controls = resolveControlColors({
-    isDark,
-    border: neutrals.border,
-    accent: accentColor,
-    background: tiers.background,
-    surface: tiers.surface,
-    surfaceElevated: tiers.surfaceElevated,
-    surfaceSecondary: tiers.surfaceSecondary,
-    lightModeText: fc.light.textPrimary,
-    darkModeText: fc.dark.textPrimary,
-    lightModeSurface: presetConfig.light.secondary,
-  });
-  const readable = resolveReadableText(
-    text,
-    {
-      primary: accentColor,
-      success: semantic.success,
-      warning: semantic.warning,
-      error: semantic.error,
-      info: neutrals.info,
-    },
-    tiers,
-    minContrast,
-  );
+function resolveFillColors(
+  accent: ResolvedAccent,
+  { semantic, neutrals }: PaletteRamps,
+  onFill: (fill: string) => string,
+) {
+  const onPrimary = accent.isCustom ? getContrastText(accent.color) : onFill(accent.color);
 
   return {
-    background: tiers.background,
-    surface: tiers.surface,
-    surfaceElevated: tiers.surfaceElevated,
-    surfaceSecondary: tiers.surfaceSecondary,
-    textPrimary: readable.textPrimary,
-    textSecondary: readable.textSecondary,
-    textTertiary: readable.textTertiary,
-    textInverse: onPrimary,
-    primary: accentColor,
-    primaryText: readable.primaryText,
-    successText: readable.successText,
-    warningText: readable.warningText,
-    errorText: readable.errorText,
-    infoText: readable.infoText,
-    primaryLight: tiers.accentLight,
-    primaryDark: tiers.accentDark,
+    primary: accent.color,
     onPrimary,
     success: semantic.success,
     successLight: semantic.successLight,
@@ -215,47 +227,80 @@ export function resolveColorScheme(
     onError: onFill(semantic.error),
     info: neutrals.info,
     onInfo: onFill(neutrals.info),
-    border: neutrals.border,
-    borderLight: neutrals.borderLight,
-    divider: neutrals.divider,
-    shadow: neutrals.shadow,
-    overlay: neutrals.overlay,
-    ...controls,
-    chart: palette.chart[mode],
   };
 }
 
-function resolveCustomAccent(value: string | null | undefined, fallback: string): string {
-  if (value == null) {
-    return fallback;
-  }
+/** By name: a palette made from a whole color scheme holds more than the neutrals. */
+function resolveEdgeColors({ neutrals }: PaletteRamps) {
+  const { border, borderLight, divider, shadow, overlay } = neutrals;
 
-  const n = normaliseHex(value);
+  return { border, borderLight, divider, shadow, overlay };
+}
 
-  if (n) {
-    return n;
-  }
-
-  devWarn(
-    `Invalid customAccent "${value}" - expected #RGB or #RRGGBB. Falling back to preset accent.`,
+export function resolveColorScheme(
+  options: ResolveColorOptions,
+  palette: ColorPalette = defaultColorPalette,
+): ColorScheme {
+  const { isDark, fontColor, minContrast = WCAG_AA_TEXT_CONTRAST } = options;
+  const preset = findPreset(palette, options.preset);
+  const accent = resolveAccent(
+    options.customAccent,
+    isDark ? preset.dark.accent : preset.light.accent,
   );
+  const ramps = pickRamps(palette, options);
+  const source: SchemeSource = { isDark, palette, preset, accent };
+  const { preferredInk, accentLight, accentDark, ...surfaces } = isDark
+    ? resolveDarkTiers(source)
+    : resolveLightTiers(source);
+  const onFill = (fill: string) => resolveOnColor(fill, preferredInk, minContrast);
+  const { primary, onPrimary, ...feedback } = resolveFillColors(accent, ramps, onFill);
+  const { textPrimary, textSecondary, textTertiary, ...accentText } = resolveReadableText({
+    text: ramps.text,
+    accents: { primary, ...feedback },
+    surfaces: { ...surfaces, accentLight },
+    minContrast,
+  });
+  const ink = findFontColor(palette, fontColor);
 
-  return fallback;
+  return {
+    ...surfaces,
+    textPrimary,
+    textSecondary,
+    textTertiary,
+    textInverse: onPrimary,
+    primary,
+    ...accentText,
+    primaryLight: accentLight,
+    primaryDark: accentDark,
+    onPrimary,
+    ...feedback,
+    ...resolveEdgeColors(ramps),
+    ...resolveControlColors({
+      ...surfaces,
+      isDark,
+      border: ramps.neutrals.border,
+      accent: accent.color,
+      lightModeText: ink.light.textPrimary,
+      darkModeText: ink.dark.textPrimary,
+      lightModeSurface: preset.light.secondary,
+    }),
+    chart: ramps.chart,
+  };
 }
 
 /** Pre-resolved default colors for use outside ThemeProvider (e.g. ErrorBoundary) */
 export const colors = {
   light: resolveColorScheme({
     isDark: false,
-    preset: 'default',
-    fontColor: 'default',
+    preset: THEME_PRESET.default,
+    fontColor: FONT_COLOR.default,
     highContrast: false,
     customAccent: null,
   }),
   dark: resolveColorScheme({
     isDark: true,
-    preset: 'default',
-    fontColor: 'default',
+    preset: THEME_PRESET.default,
+    fontColor: FONT_COLOR.default,
     highContrast: false,
     customAccent: null,
   }),

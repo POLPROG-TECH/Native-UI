@@ -2,10 +2,8 @@ import { Box, HStack, Text, useColors } from '@polprog/native-ui';
 import { StyleSheet } from 'react-native';
 import { useShowcaseCopy } from '../showcaseCopy';
 
-/** Heights of the cellular signal bars, smallest first. */
 const SIGNAL_BARS = [4, 6, 8, 10] as const;
 
-/** iOS-style status bar drawn with theme colours, so it flips with the scene. */
 export function StatusBar() {
   const colors = useColors();
   const { clock } = useShowcaseCopy();
@@ -33,7 +31,6 @@ export function StatusBar() {
 }
 
 const styles = StyleSheet.create({
-  /* Matches an iPhone status bar (54pt), centred on the Dynamic Island. */
   bar: {
     height: 54,
     paddingHorizontal: 32,

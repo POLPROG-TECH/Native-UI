@@ -1,6 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { GLYPH_RENDERERS, type SystemIconName } from './systemIcon/glyphs';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 
 export type { SystemIconName } from './systemIcon/glyphs';
 
@@ -36,8 +37,7 @@ export function SystemIcon(props: SystemIconProps) {
     <View
       testID={props.testID}
       style={[styles.box, { width: box, height: box }, props.style]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility}
     >
       {GLYPH_RENDERERS[name]({ box, stroke, color })}
     </View>

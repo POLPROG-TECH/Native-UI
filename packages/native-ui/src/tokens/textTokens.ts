@@ -2,10 +2,8 @@ import { ensureReadable, worstContrast } from './colorUtils';
 import type { ColorScheme } from './colorScheme';
 import type { TextRamp } from './palettes/types';
 
-/** Minimum contrast ratio between adjacent text levels (secondary over tertiary). */
 const HIERARCHY_STEP = 1.4;
 
-/** Surfaces text is drawn on, plus the accent tint used behind accent text. */
 export interface TextSurfaces {
   background: string;
   surface: string;
@@ -14,7 +12,6 @@ export interface TextSurfaces {
   accentLight: string;
 }
 
-/** Fill colors that also appear as text, in the order of their `*Text` tokens. */
 export interface TextAccents {
   primary: string;
   success: string;
@@ -24,7 +21,6 @@ export interface TextAccents {
 }
 
 export interface ReadableTextTokens extends TextRamp {
-  /** Accent as a text / icon color (links, ghost buttons, active tabs). */
   primaryText: string;
   successText: string;
   warningText: string;
@@ -32,18 +28,19 @@ export interface ReadableTextTokens extends TextRamp {
   infoText: string;
 }
 
-/**
- * Makes every text color meet `minContrast` on every surface it can sit on.
- * Palette values that already pass are returned untouched; failing ones
- * (a bright accent or a pale tertiary gray on white) are shaded just far
- * enough to pass, so the palette keeps its character.
- */
-export function resolveReadableText(
-  text: TextRamp,
-  accents: TextAccents,
-  surfaces: TextSurfaces,
-  minContrast: number,
-): ReadableTextTokens {
+export interface ReadableTextOptions {
+  text: TextRamp;
+  accents: TextAccents;
+  surfaces: TextSurfaces;
+  minContrast: number;
+}
+
+export function resolveReadableText({
+  text,
+  accents,
+  surfaces,
+  minContrast,
+}: ReadableTextOptions): ReadableTextTokens {
   const base = [
     surfaces.background,
     surfaces.surface,
@@ -53,8 +50,8 @@ export function resolveReadableText(
   const readable = (color: string) => ensureReadable(color, base, minContrast);
   const textTertiary = readable(text.textTertiary);
   /*
-   * Lifting tertiary to AA can land it next to secondary; keep secondary a
-   * visible step above it so the three levels still read as a hierarchy.
+   * Lifting tertiary to AA can land it next to secondary, so secondary stays a
+   * visible step above it.
    */
   const secondaryMinimum = Math.max(
     minContrast,
@@ -76,7 +73,6 @@ export function resolveReadableText(
 /** Text-safe color keys (`chart` is a list, not a color). */
 export type TextColorToken = Exclude<keyof ColorScheme, 'chart'>;
 
-/** Fill colors whose readable `*Text` variant is used when they color text. */
 const READABLE_VARIANT: Partial<Record<TextColorToken, TextColorToken>> = {
   primary: 'primaryText',
   success: 'successText',

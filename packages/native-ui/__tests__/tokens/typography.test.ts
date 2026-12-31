@@ -1,4 +1,8 @@
-import { systemFontFamilies } from '../../src/tokens/fonts';
+import {
+  familyForWeight,
+  spaceGroteskFontFamilies,
+  systemFontFamilies,
+} from '../../src/tokens/fonts';
 import {
   typography,
   FONT_SCALE,
@@ -6,209 +10,152 @@ import {
   compactTypography,
   resolveTypography,
 } from '../../src/tokens/typography';
-import type { TypographyVariant } from '../../src/tokens/typography';
-import { defined } from '../shared/defined';
+import type { Typography, TypographyVariant } from '../../src/tokens/typography';
+import { typedKeys } from '../../src/utils/typedKeys';
 
-const allVariants: TypographyVariant[] = [
-  'displayLarge',
-  'displayMedium',
-  'h1',
-  'h2',
-  'h3',
-  'heading',
-  'title',
-  'bodyLarge',
-  'body',
-  'bodyMedium',
-  'bodySmall',
-  'label',
-  'labelSmall',
-  'caption',
-  'overline',
-  'mono',
-  'monoLarge',
-  'monoSmall',
-];
+type Metrics = readonly [fontSize: number, lineHeight: number, fontWeight: string];
 
-describe('typography tokens', () => {
-  describe('GIVEN the full list of expected typography variant names', () => {
-    describe('WHEN each variant is looked up on the typography object', () => {
-      it('THEN every lookup returns a defined style entry', () => {
-        const lookups = allVariants.map((variant) => typography[variant]);
+const REGULAR_METRICS: Record<TypographyVariant, Metrics> = {
+  displayLarge: [34, 41, '700'],
+  displayMedium: [28, 34, '700'],
+  h1: [28, 34, '600'],
+  h2: [22, 28, '600'],
+  h3: [20, 25, '600'],
+  heading: [22, 28, '700'],
+  title: [17, 22, '600'],
+  bodyLarge: [17, 22, '500'],
+  body: [17, 22, '400'],
+  bodyMedium: [16, 21, '400'],
+  bodySmall: [15, 20, '400'],
+  label: [17, 22, '600'],
+  labelSmall: [15, 20, '600'],
+  caption: [13, 18, '400'],
+  overline: [11, 13, '600'],
+  mono: [20, 25, '700'],
+  monoLarge: [28, 34, '700'],
+  monoSmall: [15, 20, '600'],
+};
 
-        lookups.forEach((style) => {
-          expect(style).toBeDefined();
+const COMPACT_METRICS: Record<TypographyVariant, Metrics> = {
+  displayLarge: [48, 56, '700'],
+  displayMedium: [32, 38, '700'],
+  h1: [32, 38, '600'],
+  h2: [26, 32, '600'],
+  h3: [21, 28, '600'],
+  heading: [24, 30, '700'],
+  title: [18, 24, '600'],
+  bodyLarge: [17, 22, '500'],
+  body: [15, 22, '400'],
+  bodyMedium: [14, 20, '400'],
+  bodySmall: [12, 16, '400'],
+  label: [13, 18, '600'],
+  labelSmall: [12, 16, '600'],
+  caption: [11, 14, '400'],
+  overline: [10, 12, '600'],
+  mono: [18, 24, '700'],
+  monoLarge: [32, 38, '700'],
+  monoSmall: [13, 18, '600'],
+};
+
+const DENSITIES = [
+  { density: 'regular', build: buildTypography, metrics: REGULAR_METRICS },
+  { density: 'compact', build: compactTypography, metrics: COMPACT_METRICS },
+] as const;
+
+const HIERARCHY = [
+  { level: 'displayLarge', below: 'displayMedium' },
+  { level: 'h1', below: 'h2' },
+  { level: 'h2', below: 'h3' },
+  { level: 'h3', below: 'body' },
+  { level: 'body', below: 'bodySmall' },
+  { level: 'bodySmall', below: 'caption' },
+  { level: 'caption', below: 'overline' },
+] as const;
+
+function metricsOf(scale: Typography) {
+  return Object.fromEntries(
+    typedKeys(scale).map((variant) => {
+      const { fontSize, lineHeight, fontWeight } = scale[variant];
+
+      return [variant, [fontSize, lineHeight, fontWeight]];
+    }),
+  );
+}
+
+describe.each(DENSITIES)('typography tokens ($density)', ({ build, metrics }) => {
+  describe('GIVEN the scale for the system fonts', () => {
+    const scale = build(systemFontFamilies);
+
+    describe('WHEN its styles are compared to the documentation', () => {
+      it('THEN each has the documented size, line height and weight', () => {
+        expect(metricsOf(scale)).toEqual(metrics);
+      });
+    });
+
+    describe('WHEN two levels of the hierarchy meet on a screen', () => {
+      it.each(HIERARCHY)('THEN the higher one is larger ($level over $below)', (step) => {
+        expect(scale[step.level].fontSize).toBeGreaterThan(scale[step.below].fontSize);
+      });
+    });
+
+    describe('WHEN a text has several lines', () => {
+      it('THEN they do not overlap in any style', () => {
+        const overlapping = typedKeys(scale).filter(
+          (variant) => scale[variant].lineHeight < scale[variant].fontSize,
+        );
+
+        expect(overlapping).toEqual([]);
+      });
+    });
+
+    describe('WHEN a number changes', () => {
+      it.each(['mono', 'monoLarge', 'monoSmall'] as const)(
+        'THEN its digits keep their width (%s)',
+        (variant) => {
+          expect(scale[variant].fontVariant).toContain('tabular-nums');
+        },
+      );
+    });
+
+    describe('WHEN a section title is set in capitals', () => {
+      it('THEN its letters are spaced out', () => {
+        expect(scale.overline.letterSpacing).toBeGreaterThan(0);
+      });
+    });
+  });
+
+  describe('GIVEN a font with a file for every weight', () => {
+    const scale = build(spaceGroteskFontFamilies);
+
+    describe('WHEN a style is drawn', () => {
+      it('THEN it names the file of its weight, whichever style it is', () => {
+        const misnamed = typedKeys(scale).filter((variant) => {
+          const { fontFamily, fontWeight } = scale[variant];
+
+          return fontFamily !== familyForWeight(spaceGroteskFontFamilies, fontWeight);
         });
+
+        expect(misnamed).toEqual([]);
       });
     });
   });
+});
 
-  describe('GIVEN the full list of typography variants', () => {
-    describe("WHEN each variant's style is inspected", () => {
-      it('THEN every style has fontFamily, fontSize, lineHeight and fontWeight', () => {
-        const styles = allVariants.map((variant) => typography[variant]);
-
-        styles.forEach((style) => {
-          expect(style).toHaveProperty('fontFamily');
-          expect(style).toHaveProperty('fontSize');
-          expect(style).toHaveProperty('lineHeight');
-          expect(style).toHaveProperty('fontWeight');
-        });
-      });
-    });
-  });
-
-  describe('GIVEN the three heading variants h1, h2 and h3', () => {
-    describe('WHEN their font weights are read', () => {
-      it('THEN every heading weight is "600"', () => {
-        const weights = [
-          typography.h1.fontWeight,
-          typography.h2.fontWeight,
-          typography.h3.fontWeight,
-        ];
-
-        weights.forEach((weight) => {
-          expect(weight).toBe('600');
-        });
-      });
-    });
-  });
-
-  describe('GIVEN the body, bodyLarge and bodySmall variants', () => {
-    describe('WHEN their font weights are read', () => {
-      it('THEN body weights are 400 or 500 as documented', () => {
-        const bodyWeight = typography.body.fontWeight;
-        const bodyLargeWeight = typography.bodyLarge.fontWeight;
-        const bodySmallWeight = typography.bodySmall.fontWeight;
-
-        expect(bodyWeight).toBe('400');
-        expect(['400', '500']).toContain(bodyLargeWeight);
-        expect(bodySmallWeight).toBe('400');
-      });
-    });
-  });
-
-  describe('GIVEN the display and h1 variants', () => {
-    describe('WHEN the display font sizes are compared to h1', () => {
-      it('THEN displayLarge is strictly larger and displayMedium is at least as large as h1', () => {
-        const { fontSize: displayLarge } = typography.displayLarge;
-        const { fontSize: displayMedium } = typography.displayMedium;
-        const { fontSize: h1 } = typography.h1;
-
-        expect(displayLarge).toBeGreaterThan(h1);
-        expect(displayMedium).toBeGreaterThanOrEqual(h1);
-      });
-    });
-  });
-
-  describe('GIVEN the typography hierarchy from displayLarge to caption', () => {
-    describe('WHEN consecutive font sizes are compared', () => {
-      it('THEN font sizes strictly decrease through the hierarchy', () => {
-        const dl = typography.displayLarge.fontSize;
-        const dm = typography.displayMedium.fontSize;
-        const h1 = typography.h1.fontSize;
-        const h2 = typography.h2.fontSize;
-        const h3 = typography.h3.fontSize;
-        const body = typography.body.fontSize;
-        const bodySmall = typography.bodySmall.fontSize;
-        const caption = typography.caption.fontSize;
-
-        expect(dl).toBeGreaterThan(dm);
-        expect(dm).toBeGreaterThanOrEqual(h1);
-        expect(h1).toBeGreaterThan(h2);
-        expect(h2).toBeGreaterThan(h3);
-        expect(body).toBeGreaterThan(bodySmall);
-        expect(bodySmall).toBeGreaterThan(caption);
-      });
-    });
-  });
-
-  describe('GIVEN the full list of typography variants', () => {
-    describe("WHEN each variant's style is inspected", () => {
-      it("THEN every variant's lineHeight is at least its fontSize", () => {
-        const styles = allVariants.map((variant) => typography[variant]);
-
-        styles.forEach((style) => {
-          expect(style.lineHeight).toBeGreaterThanOrEqual(style.fontSize);
-        });
-      });
-    });
-  });
-
-  describe('GIVEN the documented Apple HIG font size and line height values', () => {
-    describe('WHEN the corresponding variant styles are read', () => {
-      it('THEN every variant matches the Apple HIG values', () => {
-        const body = typography.body;
-        const h1 = typography.h1;
-        const displayLarge = typography.displayLarge;
-        const caption = typography.caption;
-        const overline = typography.overline;
-        const title = typography.title;
-        const bodyMedium = typography.bodyMedium;
-        const bodySmall = typography.bodySmall;
-
-        expect(body.fontSize).toBe(17);
-        expect(body.lineHeight).toBe(22);
-        expect(h1.fontSize).toBe(28);
-        expect(displayLarge.fontSize).toBe(34);
-        expect(caption.fontSize).toBe(13);
-        expect(caption.lineHeight).toBe(18);
-        expect(overline.fontSize).toBe(11);
-        expect(overline.letterSpacing).toBeGreaterThan(0);
-        expect(title.fontSize).toBe(17);
-        expect(bodyMedium.fontSize).toBe(16);
-        expect(bodySmall.fontSize).toBe(15);
-      });
-    });
-  });
-
-  describe('GIVEN the three mono variants', () => {
-    describe('WHEN their fontVariant arrays are read', () => {
-      it('THEN each one contains "tabular-nums"', () => {
-        const monoVariants = [
-          typography.mono.fontVariant,
-          typography.monoLarge.fontVariant,
-          typography.monoSmall.fontVariant,
-        ];
-
-        monoVariants.forEach((fv) => {
-          expect(fv).toContain('tabular-nums');
-        });
+describe('typography (static fallback)', () => {
+  describe('GIVEN the static typography export', () => {
+    describe('WHEN it is used without a provider', () => {
+      it('THEN it has the text styles of the platform in its own font', () => {
+        expect(typography).toEqual(buildTypography(systemFontFamilies));
       });
     });
   });
 });
 
 describe('FONT_SCALE', () => {
-  describe('GIVEN the exported FONT_SCALE object', () => {
-    describe('WHEN its tier keys are inspected', () => {
-      it('THEN it has default, medium and large properties', () => {
-        const scale = FONT_SCALE;
-
-        expect(scale).toHaveProperty('default');
-        expect(scale).toHaveProperty('medium');
-        expect(scale).toHaveProperty('large');
-      });
-    });
-
-    describe('WHEN the default tier value is read', () => {
-      it('THEN it is zero', () => {
-        const defaultTier = FONT_SCALE['default'];
-
-        expect(defaultTier).toBe(0);
-      });
-    });
-  });
-
-  describe('GIVEN the default, medium and large tier values', () => {
-    describe('WHEN the tiers are compared pairwise', () => {
-      it('THEN medium exceeds default and large exceeds medium', () => {
-        const defaultTier = defined(FONT_SCALE['default'], 'default tier');
-        const mediumTier = defined(FONT_SCALE['medium'], 'medium tier');
-        const largeTier = defined(FONT_SCALE['large'], 'large tier');
-
-        expect(mediumTier).toBeGreaterThan(defaultTier);
-        expect(largeTier).toBeGreaterThan(mediumTier);
+  describe('GIVEN the font sizes of the accessibility settings', () => {
+    describe('WHEN their steps are read', () => {
+      it('THEN the default adds nothing and the others two and four points', () => {
+        expect(FONT_SCALE).toEqual({ default: 0, medium: 2, large: 4 });
       });
     });
   });

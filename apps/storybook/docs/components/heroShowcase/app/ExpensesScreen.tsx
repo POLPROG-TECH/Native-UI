@@ -24,7 +24,6 @@ function ExpenseRow({ expense, app }: { expense: Expense; app: ShowcaseApp }) {
   );
 }
 
-/** Searchable, filterable list; tapping a row toggles paid and moves the budget. */
 export function ExpensesScreen({ app }: { app: ShowcaseApp }) {
   const copy = useShowcaseCopy().expenses;
 

@@ -1,21 +1,18 @@
-import { StyleSheet, type Insets, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 
-export function uniformHitSlop(slop: number): Insets {
-  return { top: slop, bottom: slop, left: slop, right: slop };
-}
-
-/** Field-styled row of the pressable trigger (placeholder and fallback variants). */
-export function buildTriggerRowStyle(theme: Theme, borderColor: string): StyleProp<ViewStyle> {
+export function buildTriggerFrameStyle(
+  theme: Theme,
+  borderColor: string,
+  hasClearButton: boolean,
+): StyleProp<ViewStyle> {
   const tokens = theme.components.datePicker;
 
   return [
     datePickerStyles.row,
     {
       borderWidth: tokens.borderWidth,
-      paddingHorizontal: tokens.triggerPaddingHorizontal,
-      paddingVertical: tokens.triggerPaddingVertical,
-      gap: tokens.triggerGap,
+      paddingEnd: hasClearButton ? tokens.triggerPaddingHorizontal : 0,
       minHeight: tokens.triggerMinHeight,
       backgroundColor: theme.colors.surfaceSecondary,
       borderColor,
@@ -24,7 +21,25 @@ export function buildTriggerRowStyle(theme: Theme, borderColor: string): StylePr
   ];
 }
 
-/** Field-styled row hosting the inline iOS compact picker. */
+export function buildTriggerPressStyle(
+  theme: Theme,
+  hasClearButton: boolean,
+): StyleProp<ViewStyle> {
+  const tokens = theme.components.datePicker;
+
+  return [
+    datePickerStyles.row,
+    datePickerStyles.press,
+    {
+      paddingStart: tokens.triggerPaddingHorizontal,
+      paddingEnd: hasClearButton ? tokens.triggerGap : tokens.triggerPaddingHorizontal,
+      paddingVertical: tokens.triggerPaddingVertical,
+      gap: tokens.triggerGap,
+      borderRadius: tokens.radius,
+    },
+  ];
+}
+
 export function buildCompactRowStyle(theme: Theme, borderColor: string): StyleProp<ViewStyle> {
   const tokens = theme.components.datePicker;
 
@@ -32,8 +47,8 @@ export function buildCompactRowStyle(theme: Theme, borderColor: string): StylePr
     datePickerStyles.row,
     {
       borderWidth: tokens.borderWidth,
-      paddingLeft: tokens.compactPaddingLeft,
-      paddingRight: tokens.compactPaddingRight,
+      paddingStart: tokens.compactPaddingLeft,
+      paddingEnd: tokens.compactPaddingRight,
       paddingVertical: tokens.compactPaddingVertical,
       gap: tokens.compactGap,
       backgroundColor: theme.colors.surfaceSecondary,
@@ -50,6 +65,10 @@ export const datePickerStyles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+  },
+  press: {
+    flex: 1,
+    alignSelf: 'stretch',
   },
   center: {
     justifyContent: 'center',

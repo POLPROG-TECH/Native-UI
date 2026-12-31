@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { exportLeaves, findExportProblems, wildcardMatches } from '../shared/exportsMap.mjs';
 
 const dualEntry = (source, dist) => ({
-  'react-native': source,
+  'react-native': { types: `${dist}.d.mts`, default: source },
   import: { types: `${dist}.d.mts`, default: `${dist}.mjs` },
   require: { types: `${dist}.d.ts`, default: `${dist}.js` },
 });
@@ -16,12 +16,15 @@ describe('exportLeaves', () => {
       it('THEN every target keeps its condition path', () => {
         const leaves = exportLeaves(dualEntry('./src/index.ts', './dist/index'));
 
-        assert.deepEqual(leaves[0], { conditions: ['react-native'], target: './src/index.ts' });
         assert.deepEqual(leaves[1], {
+          conditions: ['react-native', 'default'],
+          target: './src/index.ts',
+        });
+        assert.deepEqual(leaves[2], {
           conditions: ['import', 'types'],
           target: './dist/index.d.mts',
         });
-        assert.equal(leaves.length, 5);
+        assert.equal(leaves.length, 6);
       });
     });
   });
@@ -89,6 +92,7 @@ describe('findExportProblems', () => {
         const files = ['src/index.ts', 'dist/index.mjs', 'dist/index.js', 'dist/index.d.ts'];
 
         assert.deepEqual(findExportProblems(exportsField, files), [
+          '. [react-native > types]: ./dist/index.d.mts is not in the tarball',
           '. [import > types]: ./dist/index.d.mts is not in the tarball',
         ]);
       });

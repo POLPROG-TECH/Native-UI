@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { action as sbAction } from 'storybook/actions';
-import { Button } from '../../src/components/Button';
 import type { EmptyStateProps } from '../../src/components/EmptyState';
 import { EmptyState } from '../../src/components/EmptyState';
-import { VStack } from '../../src/primitives/Stack';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
+import { EmptyStatePlayground } from '../examples/EmptyState/Playground';
+import { EmptyStateNoData } from '../examples/EmptyState/NoData';
+import { EmptyStateNoSearchResults } from '../examples/EmptyState/NoSearchResults';
+import { EmptyStateErrorState } from '../examples/EmptyState/ErrorState';
+import { EmptyStateNoProject } from '../examples/EmptyState/NoProject';
+import { EmptyStateAllVariations } from '../examples/EmptyState/AllVariations';
+import playgroundSource from '../examples/EmptyState/Playground.tsx?raw';
+import noDataSource from '../examples/EmptyState/NoData.tsx?raw';
+import noSearchResultsSource from '../examples/EmptyState/NoSearchResults.tsx?raw';
+import errorStateSource from '../examples/EmptyState/ErrorState.tsx?raw';
+import noProjectSource from '../examples/EmptyState/NoProject.tsx?raw';
+import allVariationsSource from '../examples/EmptyState/AllVariations.tsx?raw';
 
 const meta: Meta<EmptyStateProps> = {
   title: 'Components/EmptyState',
@@ -50,72 +58,36 @@ type Story = StoryObj<EmptyStateProps>;
 
 export const Playground: Story = {
   args: { icon: '📋', title: 'No entries yet', message: 'Add your first entry to get started.' },
+  render: (args) => <EmptyStatePlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const NoData: Story = {
   name: 'No Data',
-  render: () => (
-    <EmptyState
-      icon="📋"
-      title="No entries yet"
-      message="Start tracking your expenses by adding your first entry."
-      action={<Button title="Add Entry" onPress={sbAction('add')} />}
-    />
-  ),
+  render: () => <EmptyStateNoData />,
+  parameters: { docs: { source: { code: noDataSource } } },
 };
 
 export const NoSearchResults: Story = {
   name: 'No Search Results',
-  render: () => (
-    <EmptyState
-      icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-      title="No results found"
-      message="Try adjusting your search or filters."
-    />
-  ),
+  render: () => <EmptyStateNoSearchResults />,
+  parameters: { docs: { source: { code: noSearchResultsSource } } },
 };
 
 export const ErrorState: Story = {
   name: 'Error State',
-  render: () => (
-    <EmptyState
-      icon={({ color, size }) => <SystemIcon name="alert" color={color} size={size} />}
-      title="Something went wrong"
-      message="We couldn't load your data. Please check your connection and try again."
-      action={<Button title="Try Again" variant="outline" onPress={sbAction('retry')} />}
-    />
-  ),
+  render: () => <EmptyStateErrorState />,
+  parameters: { docs: { source: { code: errorStateSource } } },
 };
 
 export const NoProject: Story = {
   name: 'No Active Project',
-  render: () => (
-    <EmptyState
-      icon="📁"
-      title="No active project"
-      message="Select or create a project to start tracking expenses."
-      action={<Button title="Create Project" onPress={sbAction('create')} />}
-    />
-  ),
+  render: () => <EmptyStateNoProject />,
+  parameters: { docs: { source: { code: noProjectSource } } },
 };
 
 export const AllVariations: Story = {
   name: 'Common Patterns',
-  render: () => (
-    <VStack gap="3xl">
-      <EmptyState
-        icon="📋"
-        title="No entries"
-        message="Your expense list is empty."
-        action={<Button title="Add Entry" size="sm" onPress={sbAction('add')} />}
-      />
-      <EmptyState
-        icon={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-        title="No results"
-        message="No items match your search."
-      />
-      <EmptyState icon="✅" title="All done!" message="You've completed all tasks." />
-      <EmptyState title="Nothing here" message="Minimal empty state without icon." />
-    </VStack>
-  ),
+  render: () => <EmptyStateAllVariations />,
+  parameters: { docs: { source: { code: allVariationsSource } } },
 };

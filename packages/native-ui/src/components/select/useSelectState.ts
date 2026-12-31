@@ -1,40 +1,26 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { SelectOption, SelectProps } from './types';
+import { useSelectedOptions } from './useSelectedOptions';
 
 type SelectStateInput<T extends string> = Pick<
   SelectProps<T>,
-  'value' | 'options' | 'onChange' | 'disabled'
+  'value' | 'options' | 'selectedOption' | 'onChange' | 'disabled' | 'onSearch' | 'onEndReached'
 >;
 
-export interface SelectState<T extends string> {
+export interface SheetState {
   isOpen: boolean;
-  /** `value`, or `null` when nothing is selected. */
-  resolvedValue: T | null;
-  selectedOption: SelectOption<T> | undefined;
-  /** Notifies `onChange`, then closes the sheet. */
-  select: (value: T) => void;
-  /** No-op while disabled. */
   open: () => void;
   close: () => void;
 }
 
-/**
- * Open state and selection of the monolithic Select; picking an option
- * notifies `onChange` and closes the sheet.
- */
-export function useSelectState<T extends string>(props: SelectStateInput<T>): SelectState<T> {
-  const { value, options, onChange, disabled } = props;
-  const [isOpen, setIsOpen] = useState(false);
-  const resolvedValue = value ?? null;
-  const selectedOption = options.find((o) => o.value === resolvedValue);
+export interface SelectState<T extends string> extends SheetState {
+  selectedValues: ReadonlyArray<T>;
+  selectedOption: SelectOption<T> | undefined;
+  select: (option: SelectOption<T>) => void;
+}
 
-  const select = useCallback(
-    (optionValue: T) => {
-      onChange?.(optionValue);
-      setIsOpen(false);
-    },
-    [onChange],
-  );
+export function useSheetState(disabled: boolean | undefined): SheetState {
+  const [isOpen, setIsOpen] = useState(false);
 
   const open = useCallback(() => {
     if (!disabled) {
@@ -44,5 +30,32 @@ export function useSelectState<T extends string>(props: SelectStateInput<T>): Se
 
   const close = useCallback(() => setIsOpen(false), []);
 
-  return { isOpen, resolvedValue, selectedOption, select, open, close };
+  return { isOpen, open, close };
+}
+
+export function useSelectState<T extends string>(props: SelectStateInput<T>): SelectState<T> {
+  const { value, options, onChange } = props;
+  const sheet = useSheetState(props.disabled);
+  const { close } = sheet;
+  const selectedValues = useMemo(() => (value == null ? [] : [value]), [value]);
+  const described = useMemo(
+    () => (props.selectedOption ? [props.selectedOption] : undefined),
+    [props.selectedOption],
+  );
+  const [selectedOption] = useSelectedOptions({
+    values: selectedValues,
+    options,
+    described,
+    source: props,
+  });
+
+  const select = useCallback(
+    (option: SelectOption<T>) => {
+      onChange?.(option.value);
+      close();
+    },
+    [onChange, close],
+  );
+
+  return { ...sheet, selectedValues, selectedOption, select };
 }

@@ -1,45 +1,80 @@
 import { screen } from '@testing-library/react';
-import { Badge } from '../../src/components/Badge';
-import { renderWithTheme } from '../test-utils';
+import { Badge, type BadgeProps } from '../../src/components/Badge';
+import { BADGE_VARIANT } from '../../src/components/badge/types';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+function renderBadge(props: BadgeProps = {}) {
+  renderWithTheme(<Badge testID="badge" {...props} />);
+
+  return screen.getByTestId('badge');
+}
 
 describe('Badge', () => {
-  describe('GIVEN a Badge configured with a "New" label', () => {
+  describe('GIVEN a Badge with something to say', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label text appears in the document', () => {
-        renderWithTheme(<Badge label="New" />);
-
-        expect(screen.getByText('New')).toBeInTheDocument();
+      it.each([
+        { props: { label: 'New' }, shown: 'New' },
+        { props: { count: 7, max: 99 }, shown: '7' },
+        { props: { count: 250, max: 99 }, shown: '99+' },
+        { props: { count: 0, hideZero: false }, shown: '0' },
+      ])('THEN it shows "$shown" for $props', ({ props, shown }) => {
+        expect(renderBadge(props).textContent).toBe(shown);
       });
     });
   });
 
-  describe('GIVEN a Badge configured with a count greater than its max', () => {
+  describe('GIVEN a Badge with a count of 0', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the displayed text shows the capped value followed by +', () => {
-        renderWithTheme(<Badge count={250} max={99} />);
+      it('THEN nothing is drawn', () => {
+        renderWithTheme(<Badge count={0} testID="badge" />);
 
-        expect(screen.getByText('99+')).toBeInTheDocument();
+        expect(screen.queryByTestId('badge')).not.toBeInTheDocument();
       });
     });
   });
 
-  describe('GIVEN a Badge configured with a count well below its max', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the displayed text equals the raw count', () => {
-        renderWithTheme(<Badge count={7} max={99} />);
+  describe('GIVEN each Badge variant', () => {
+    describe('WHEN it has a text', () => {
+      it.each([
+        { variant: BADGE_VARIANT.primary, ink: 'onPrimary' },
+        { variant: BADGE_VARIANT.error, ink: 'onError' },
+        { variant: BADGE_VARIANT.warning, ink: 'onWarning' },
+        { variant: BADGE_VARIANT.success, ink: 'onSuccess' },
+        { variant: BADGE_VARIANT.info, ink: 'onInfo' },
+      ] as const)('THEN a $variant pill has its own fill under $ink text', ({ variant, ink }) => {
+        const { colors } = captureTheme();
 
-        expect(screen.getByText('7')).toBeInTheDocument();
+        const pill = renderBadge({ count: 3, variant });
+
+        expect(pill).toHaveStyle({ backgroundColor: colors[variant] });
+        expect(screen.getByText('3')).toHaveStyle({ color: colors[ink] });
       });
     });
-  });
 
-  describe('GIVEN a Badge configured with the info variant and an "info" label', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the component mounts and shows the label', () => {
-        const { container } = renderWithTheme(<Badge label="info" variant="info" />);
+    describe('WHEN it has neither a text nor a count', () => {
+      it.each(Object.values(BADGE_VARIANT))(
+        'THEN it is a small dot in its color (%s)',
+        (variant) => {
+          const { colors, components } = captureTheme();
+          const { dotSize } = components.badge;
 
-        expect(container).toBeTruthy();
-        expect(screen.getByText('info')).toBeInTheDocument();
+          const dot = renderBadge({ variant });
+
+          expect(dot).toBeEmptyDOMElement();
+          expect(dot).toHaveStyle({
+            width: px(dotSize),
+            borderRadius: px(dotSize / 2),
+            backgroundColor: colors[variant],
+          });
+        },
+      );
+    });
+
+    describe('WHEN the variant is left out', () => {
+      it('THEN it has the color of errors', () => {
+        const { error } = captureTheme().colors;
+
+        expect(renderBadge({ count: 3 })).toHaveStyle({ backgroundColor: error });
       });
     });
   });

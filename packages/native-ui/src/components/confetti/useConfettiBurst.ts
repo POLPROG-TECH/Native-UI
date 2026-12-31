@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAdjustOnChange } from '../../hooks/useAdjustOnChange';
+import { useIsHydrated } from '../../hooks/useIsHydrated';
+import { useLatestRef } from '../../hooks/useLatestRef';
 import { useTheme } from '../../theme';
-
-/** Ref that always holds the latest value, so timers never call a stale callback. */
-function useLatestRef<T>(value: T) {
-  const ref = useRef(value);
-
-  useEffect(() => {
-    ref.current = value;
-  }, [value]);
-
-  return ref;
-}
 
 interface ConfettiBurstOptions {
   visible: boolean;
@@ -19,43 +11,60 @@ interface ConfettiBurstOptions {
   onComplete?: () => void;
 }
 
-/**
- * Shows a burst for `duration` ms each time `visible` turns on. Under
- * `theme.reduceAnimations` (unless forced) it skips the burst but still
- * reports completion, so callers resetting `visible` keep working.
- * `burstKey` changes per burst to remount fresh pieces.
- */
-export function useConfettiBurst({
-  visible,
-  forceAnimation,
-  duration,
-  onComplete,
-}: ConfettiBurstOptions) {
-  const { reduceAnimations } = useTheme();
-  const [show, setShow] = useState(false);
-  const [burstKey, setBurstKey] = useState(0);
-  const onCompleteRef = useLatestRef(onComplete);
+const BURST_PHASE = { idle: 'idle', playing: 'playing', skipped: 'skipped' } as const;
+
+type BurstPhase = (typeof BURST_PHASE)[keyof typeof BURST_PHASE];
+
+interface Burst {
+  key: number;
+  phase: BurstPhase;
+}
+
+function useBurst({ visible, forceAnimation, duration }: ConfettiBurstOptions) {
+  const isMotionReduced = useTheme().reduceAnimations && !forceAnimation;
+  const phaseAtStart =
+    isMotionReduced || duration === 0 ? BURST_PHASE.skipped : BURST_PHASE.playing;
+  const [burst, setBurst] = useState<Burst>({
+    key: 0,
+    phase: visible ? phaseAtStart : BURST_PHASE.idle,
+  });
+
+  const start = () => {
+    if (visible) {
+      setBurst(({ key }) => ({ key: key + 1, phase: phaseAtStart }));
+    }
+  };
+
+  useAdjustOnChange(visible, start);
+  useAdjustOnChange(isMotionReduced, start);
+
+  return [burst, setBurst] as const;
+}
+
+export function useConfettiBurst(options: ConfettiBurstOptions) {
+  const [burst, setBurst] = useBurst(options);
+  const isHydrated = useIsHydrated();
+  const latest = useLatestRef(options);
+  const reportedSkip = useRef<Burst>(null);
 
   useEffect(() => {
-    if (!visible) {
+    /* React runs an effect again when a hidden `<Activity>` returns; the skip was already reported. */
+    if (burst.phase === BURST_PHASE.skipped && reportedSkip.current !== burst) {
+      reportedSkip.current = burst;
+      latest.current.onComplete?.();
+    }
+
+    if (burst.phase !== BURST_PHASE.playing) {
       return;
     }
 
-    if (reduceAnimations && !forceAnimation) {
-      onCompleteRef.current?.();
-
-      return;
-    }
-
-    setBurstKey((k) => k + 1);
-    setShow(true);
     const timer = setTimeout(() => {
-      setShow(false);
-      onCompleteRef.current?.();
-    }, duration);
+      setBurst({ ...burst, phase: BURST_PHASE.idle });
+      latest.current.onComplete?.();
+    }, latest.current.duration);
 
     return () => clearTimeout(timer);
-  }, [visible, reduceAnimations, forceAnimation, duration, onCompleteRef]);
+  }, [burst, setBurst, latest]);
 
-  return { show, burstKey };
+  return { show: isHydrated && burst.phase === BURST_PHASE.playing, burstKey: burst.key };
 }

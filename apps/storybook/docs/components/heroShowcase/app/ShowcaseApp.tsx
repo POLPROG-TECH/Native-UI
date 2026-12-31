@@ -13,7 +13,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { Inspectable } from '../ComponentInspector';
 import { sceneConfig } from '../showcaseConfig';
 import { useShowcaseCopy, type ShowcaseCopy } from '../showcaseCopy';
-import { SHOWCASE_TABS, type ShowcaseTab } from '../showcaseData';
+import { SHOWCASE_TAB, SHOWCASE_TABS, type ShowcaseTab } from '../showcaseData';
 import type { ShowcaseApp as ShowcaseAppState } from '../useShowcaseApp';
 import { ExpensesScreen } from './ExpensesScreen';
 import { OverviewScreen } from './OverviewScreen';
@@ -21,7 +21,6 @@ import { SettingsScreen, type ShowcaseThemeControls } from './SettingsScreen';
 import { StatusBar } from './StatusBar';
 import { TabGlyph } from './TabGlyph';
 
-/** Room left under the tab bar for the home indicator. */
 const HOME_INDICATOR_SPACE = 18;
 
 function tabItems(labels: ShowcaseCopy['tabs']): BottomTabBarItem[] {
@@ -37,11 +36,11 @@ function isTab(key: string): key is ShowcaseTab {
 }
 
 function ActiveScreen({ app, theme }: { app: ShowcaseAppState; theme: ShowcaseThemeControls }) {
-  if (app.tab === 'expenses') {
+  if (app.tab === SHOWCASE_TAB.expenses) {
     return <ExpensesScreen app={app} />;
   }
 
-  if (app.tab === 'settings') {
+  if (app.tab === SHOWCASE_TAB.settings) {
     return <SettingsScreen app={app} theme={theme} />;
   }
 
@@ -67,11 +66,6 @@ interface ShowcaseAppProps {
   theme: ShowcaseThemeControls;
 }
 
-/**
- * A three-tab app built only from @polprog/native-ui. The provider config
- * comes from the scene, so changing `preset`, `colorMode` or `highContrast`
- * (from autoplay or the in-app Settings) is the whole re-theme.
- */
 export function ShowcaseApp({ app, theme }: ShowcaseAppProps) {
   const { tabs, initials } = useShowcaseCopy();
   const items = useMemo(() => tabItems(tabs), [tabs]);
@@ -85,8 +79,7 @@ export function ShowcaseApp({ app, theme }: ShowcaseAppProps) {
     <NativeUIProvider config={sceneConfig(theme.scene)}>
       <Surface>
         <StatusBar />
-        {/* Overview opens with its own greeting, like CostBoard's dashboard. */}
-        {app.tab === 'overview' ? null : (
+        {app.tab === SHOWCASE_TAB.overview ? null : (
           <Inspectable slot="header">
             <HeaderBar
               title={tabs[app.tab]}
@@ -131,7 +124,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: spacing.md,
   },
-  /* iPhone home indicator proportions (134 x 5pt). */
   homeIndicator: {
     position: 'absolute',
     bottom: 8,

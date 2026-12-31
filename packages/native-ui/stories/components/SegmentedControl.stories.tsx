@@ -1,21 +1,13 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { SegmentedControl } from '../../src/components/SegmentedControl';
 import type { SegmentedControlProps } from '../../src/components/SegmentedControl';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { SegmentedControlPlayground } from '../examples/SegmentedControl/Playground';
+import { SegmentedControlDisabled } from '../examples/SegmentedControl/Disabled';
+import playgroundSource from '../examples/SegmentedControl/Playground.tsx?raw';
+import disabledSource from '../examples/SegmentedControl/Disabled.tsx?raw';
 
-type ThemeMode = 'light' | 'dark' | 'system';
-
-const MODES: SegmentedControlProps<ThemeMode>['options'] = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'system', label: 'System' },
-];
-
-const meta: Meta<SegmentedControlProps<ThemeMode>> = {
+const meta: Meta<SegmentedControlProps<string>> = {
   title: 'Components/SegmentedControl',
-  tags: ['new'],
   component: SegmentedControl,
   parameters: {
     docs: {
@@ -41,31 +33,14 @@ const meta: Meta<SegmentedControlProps<ThemeMode>> = {
 };
 
 export default meta;
-type Story = StoryObj<SegmentedControlProps<ThemeMode>>;
-
-function Controlled({ disabled }: { disabled?: boolean }) {
-  const [mode, setMode] = useState<ThemeMode>('system');
-
-  return (
-    <VStack gap="sm">
-      <SegmentedControl
-        accessibilityLabel="Theme"
-        options={MODES}
-        value={mode}
-        onChange={setMode}
-        disabled={disabled}
-      />
-      <Text variant="caption" color="textTertiary">
-        Selected: {mode}
-      </Text>
-    </VStack>
-  );
-}
+type Story = StoryObj<SegmentedControlProps<string>>;
 
 export const Playground: Story = {
-  render: () => <Controlled />,
+  render: () => <SegmentedControlPlayground />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Disabled: Story = {
-  render: () => <Controlled disabled />,
+  render: () => <SegmentedControlDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

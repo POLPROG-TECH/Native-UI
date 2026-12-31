@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import type React from 'react';
+import { useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,14 +12,20 @@ import { useFocusRing } from '../hooks/useFocusRing';
 import { renderIconSlot, type IconSlot } from '../primitives/iconSlot';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
-import { type BorderRadius } from '../tokens/spacing';
+import { FONT_WEIGHT } from '../tokens/fonts';
+import type { BorderRadius } from '../tokens/spacing';
 import { getHaptics } from '../utils/haptics';
 import { resolveChipColors, type ChipColors } from './chip/chipColors';
-import type { ChipVariant } from './chip/types';
+import {
+  CHIP_SHAPE,
+  CHIP_SIZE,
+  CHIP_VARIANT,
+  type ChipShape,
+  type ChipSize,
+  type ChipVariant,
+} from './chip/types';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
-export type { ChipVariant } from './chip/types';
-
-export type ChipShape = 'pill' | 'rounded' | 'square';
+export type { ChipShape, ChipVariant } from './chip/types';
 
 export interface ChipProps {
   label: string;
@@ -35,7 +42,7 @@ export interface ChipProps {
   /** Render prop for a vector icon (e.g. Lucide). Takes precedence over `icon`. */
   renderIcon?: () => React.ReactNode;
   disabled?: boolean;
-  size?: 'sm' | 'md';
+  size?: ChipSize;
   /**
    * Controls the chip's corner radius.
    * - `pill` (default): fully rounded capsule, matches most filter UIs.
@@ -47,9 +54,9 @@ export interface ChipProps {
   /**
    * Selection visual style.
    * - `solid`   (default): selected = filled with `primary`, bold contrast.
-   * - `soft`:   selected = tinted `primaryLight` bg + `primary` text.
+   * - `soft`:   selected = tinted `primaryLight` bg + `primaryText` text.
    *             Softer on AMOLED and matches DailyForma-style filters.
-   * - `outline`: selected = transparent bg + `primary` border + `primary` text.
+   * - `outline`: selected = transparent bg + `primaryText` border and text.
    * @default 'solid'
    */
   variant?: ChipVariant;
@@ -65,7 +72,7 @@ const SHAPE_RADIUS: Record<ChipShape, BorderRadius> = {
 
 interface ChipBoxOptions {
   variant: ChipVariant;
-  size: 'sm' | 'md';
+  size: ChipSize;
   shape: ChipShape;
   disabled: boolean;
   colors: ChipColors;
@@ -84,13 +91,9 @@ function buildChipStyle(
     {
       backgroundColor: colors.background,
       borderRadius: theme.borderRadius[SHAPE_RADIUS[shape]],
-      borderWidth: variant === 'outline' ? tokens.outlineBorderWidth : 0,
+      borderWidth: variant === CHIP_VARIANT.outline ? tokens.outlineBorderWidth : 0,
       borderColor: colors.border,
       gap: tokens.gap,
-      /*
-       * md keeps the 44pt touch target; see `ChipTokens.sm` for why the
-       * small size is allowed to go below it.
-       */
       paddingVertical: sizeTokens.paddingVertical,
       paddingHorizontal: sizeTokens.paddingHorizontal,
       minHeight: sizeTokens.minHeight,
@@ -104,7 +107,6 @@ interface ChipLeadingIconProps extends Pick<ChipProps, 'icon' | 'renderIcon'> {
   color: string;
 }
 
-/** `renderIcon` wins over `icon`; renders nothing when neither is set. */
 function ChipLeadingIcon({ icon, renderIcon, color }: ChipLeadingIconProps) {
   const theme = useTheme();
 
@@ -121,30 +123,30 @@ function ChipLeadingIcon({ icon, renderIcon, color }: ChipLeadingIconProps) {
 
 interface ChipLabelProps {
   label: string;
-  size: 'sm' | 'md';
+  size: ChipSize;
   selected: boolean;
   color: string;
 }
 
 function ChipLabel({ label, size, selected, color }: ChipLabelProps) {
   const theme = useTheme();
-  const typography = size === 'sm' ? theme.typography.labelSmall : theme.typography.label;
+  const typography = size === CHIP_SIZE.sm ? theme.typography.labelSmall : theme.typography.label;
+  const fontWeight = selected ? FONT_WEIGHT.semiBold : FONT_WEIGHT.medium;
 
   return (
-    <Text style={[typography, { color, fontWeight: selected ? '600' : '500' }]} numberOfLines={1}>
+    <Text style={[styles.label, typography, { color, fontWeight }]} numberOfLines={1}>
       {label}
     </Text>
   );
 }
 
-/** Applies the prop defaults and derives the press handler and resolved styles. */
 function useChipState({
   selected = false,
   onPress,
   disabled = false,
-  size = 'md',
-  shape = 'pill',
-  variant = 'solid',
+  size = CHIP_SIZE.md,
+  shape = CHIP_SHAPE.pill,
+  variant = CHIP_VARIANT.solid,
   style,
 }: ChipProps) {
   const theme = useTheme();
@@ -212,6 +214,9 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  label: {
+    flexShrink: 1,
   },
   group: {
     flexDirection: 'row',

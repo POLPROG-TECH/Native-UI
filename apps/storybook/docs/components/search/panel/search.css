@@ -1,8 +1,6 @@
 /*
- * Token and component search page. Every color is a custom property on the
- * root, redefined for dark mode, so no rule below names a raw color. Rules on
- * headings and paragraphs carry `.nui-search.sb-unstyled` to outrank the
- * docs-wide `.sbdocs-content` typography from preview-head.html.
+ * `.nui-search.sb-unstyled` outranks the docs-wide `.sbdocs-content` typography
+ * of preview-head.html.
  */
 .nui-search {
   --search-ink: #0f172a;
@@ -30,7 +28,7 @@
     0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 40px -28px rgba(79, 70, 229, 0.45);
   --search-font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-  --search-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --search-mono: var(--docs-mono);
   --search-radius-lg: 18px;
   --search-radius-md: 12px;
   --search-radius-sm: 8px;

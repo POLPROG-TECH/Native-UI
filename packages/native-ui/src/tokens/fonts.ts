@@ -24,12 +24,45 @@ export interface FontFamilies {
   };
 }
 
+/** Weights of the type scales, named like the families they use. */
+export const FONT_WEIGHT = {
+  regular: '400',
+  medium: '500',
+  semiBold: '600',
+  bold: '700',
+} as const;
+
+export type FontWeight = (typeof FONT_WEIGHT)[keyof typeof FONT_WEIGHT];
+
+export const FONT_ROLE = { text: 'text', display: 'display' } as const;
+
+export type FontRole = (typeof FONT_ROLE)[keyof typeof FONT_ROLE];
+
+/** A family and the weight it is made for. The two always change together. */
+export interface FontFace {
+  fontFamily: string;
+  fontWeight: FontWeight;
+}
+
+const SYSTEM_FAMILY = 'System';
+const ANDROID_FAMILY = 'Roboto';
+
+/**
+ * With a named family React Native draws only two weights on Android, so 500
+ * and 600 have to name the medium face.
+ */
+const ANDROID_MEDIUM_FAMILY = 'sans-serif-medium';
+
+function systemFamily(android: string): string {
+  return Platform.select<string>({ android, default: SYSTEM_FAMILY });
+}
+
 /** Platform system font fallback (safe default - no asset loading required). */
 export const systemFontFamilies: FontFamilies = {
-  regular: Platform.select<string>({ ios: 'System', android: 'Roboto', default: 'System' }),
-  medium: Platform.select<string>({ ios: 'System', android: 'Roboto', default: 'System' }),
-  semiBold: Platform.select<string>({ ios: 'System', android: 'Roboto', default: 'System' }),
-  bold: Platform.select<string>({ ios: 'System', android: 'Roboto', default: 'System' }),
+  regular: systemFamily(ANDROID_FAMILY),
+  medium: systemFamily(ANDROID_MEDIUM_FAMILY),
+  semiBold: systemFamily(ANDROID_MEDIUM_FAMILY),
+  bold: systemFamily(ANDROID_FAMILY),
 };
 
 /** Space Grotesk preset - requires the Space Grotesk family to be loaded by the consumer. */
@@ -65,32 +98,40 @@ export const bloomFontFamilies: FontFamilies = {
  */
 export function familyForWeight(
   families: FontFamilies,
-  weight: '400' | '500' | '600' | '700',
-  role: 'text' | 'display' = 'text',
+  weight: FontWeight,
+  role: FontRole = FONT_ROLE.text,
 ): string {
-  const group = role === 'display' && families.display ? families.display : families;
+  const group = role === FONT_ROLE.display && families.display ? families.display : families;
 
   switch (weight) {
-    case '700':
+    case FONT_WEIGHT.bold:
       return group.bold;
-    case '600':
+    case FONT_WEIGHT.semiBold:
       return group.semiBold;
-    case '500':
+    case FONT_WEIGHT.medium:
       return group.medium;
-    case '400':
+    case FONT_WEIGHT.regular:
       return group.regular;
   }
 }
 
-/**
- * Locales whose scripts are not covered by Space Grotesk - these must fall
- * back to the platform system font to render glyphs correctly.
- */
-const NON_LATIN_LOCALES = new Set([
+export function fontFaces(families: FontFamilies): Record<keyof typeof FONT_WEIGHT, FontFace> {
+  const face = (fontWeight: FontWeight): FontFace => ({
+    fontFamily: familyForWeight(families, fontWeight),
+    fontWeight,
+  });
+
+  return {
+    regular: face(FONT_WEIGHT.regular),
+    medium: face(FONT_WEIGHT.medium),
+    semiBold: face(FONT_WEIGHT.semiBold),
+    bold: face(FONT_WEIGHT.bold),
+  };
+}
+
+/** Space Grotesk has no glyphs for these. */
+const NON_LATIN_LANGUAGES = new Set([
   'zh',
-  'zh-CN',
-  'zh-TW',
-  'zh-HK',
   'ja',
   'ko',
   'ar',
@@ -116,7 +157,9 @@ const NON_LATIN_LOCALES = new Set([
  *
  * @example
  * ```tsx
- * <ThemeProvider fontFamilies={familiesForLocale(i18n.language)}>...</ThemeProvider>
+ * <NativeUIProvider config={{ fontFamilies: familiesForLocale(i18n.language) }}>
+ *   <App />
+ * </NativeUIProvider>
  * ```
  */
 export function familiesForLocale(
@@ -127,12 +170,7 @@ export function familiesForLocale(
     return preferred;
   }
 
-  const lower = locale.toLowerCase();
-  const primary = lower.split('-')[0] ?? lower;
+  const [language = ''] = locale.toLowerCase().split('-');
 
-  if (NON_LATIN_LOCALES.has(primary) || NON_LATIN_LOCALES.has(lower)) {
-    return systemFontFamilies;
-  }
-
-  return preferred;
+  return NON_LATIN_LANGUAGES.has(language) ? systemFontFamilies : preferred;
 }

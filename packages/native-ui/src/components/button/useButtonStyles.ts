@@ -2,9 +2,8 @@ import { useMemo, type ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 import { buildButtonStyles, type ButtonStyles } from './buttonStyles';
-import type { ButtonSize, ButtonVariant } from './types';
+import { BUTTON_SIZE, BUTTON_VARIANT, type ButtonSize, type ButtonVariant } from './types';
 
-/** The Button props that affect styling, before defaults are applied. */
 export interface ButtonStyleProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -16,14 +15,9 @@ export interface ButtonStyleProps {
   labelStyle?: StyleProp<TextStyle>;
 }
 
-/**
- * Memoized {@link buildButtonStyles} with the Button defaults applied.
- * Depends on each prop rather than the props object so a parent re-render
- * with equal props reuses the same style arrays.
- */
 export function useButtonStyles(theme: Theme, props: ButtonStyleProps): ButtonStyles {
-  const { variant = 'primary', size = 'md', disabled = false, fullWidth = false } = props;
-  const { glow = false, style, labelStyle } = props;
+  const { variant = BUTTON_VARIANT.primary, size = BUTTON_SIZE.md, style, labelStyle } = props;
+  const { disabled = false, fullWidth = false, glow = false } = props;
   const hasCustomBackground = Boolean(props.renderBackground);
 
   return useMemo(

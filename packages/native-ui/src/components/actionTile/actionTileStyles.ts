@@ -2,38 +2,31 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
+import type { ColorScheme } from '../../tokens/colors';
+import { readableGlyph } from '../../tokens/controlColors';
 import type { ActionTileTone } from './types';
 
-const TONE_BG: Record<
-  ActionTileTone,
-  'primaryLight' | 'successLight' | 'warningLight' | 'errorLight' | 'surfaceSecondary'
-> = {
+const TONE_BG = {
   primary: 'primaryLight',
   success: 'successLight',
   warning: 'warningLight',
   error: 'errorLight',
   neutral: 'surfaceSecondary',
-};
+} as const satisfies Record<ActionTileTone, keyof ColorScheme>;
 
-/* Foreground on each tone's chip; the `*Text` colors stay readable on `*Light`. */
-const TONE_FG: Record<
-  ActionTileTone,
-  'primaryText' | 'successText' | 'warningText' | 'errorText' | 'textSecondary'
-> = {
+const TONE_FG = {
   primary: 'primaryText',
   success: 'successText',
   warning: 'warningText',
   error: 'errorText',
   neutral: 'textSecondary',
-};
+} as const satisfies Record<ActionTileTone, keyof ColorScheme>;
 
-/** Color handed to the tile's icon for a tone. */
 export function resolveActionTileIconColor(theme: Theme, tone: ActionTileTone): string {
-  return theme.colors[TONE_FG[tone]];
+  return readableGlyph(theme.colors[TONE_FG[tone]], theme.colors[TONE_BG[tone]]);
 }
 
-/** Tile surface and circular icon chip tinted by tone; disabled tiles are dimmed. */
-export function buildActionTileStyles(theme: Theme, tone: ActionTileTone, disabled: boolean) {
+function buildActionTileStyles(theme: Theme, tone: ActionTileTone, disabled: boolean) {
   const tokens = theme.components.actionTile;
 
   return StyleSheet.create({
@@ -60,7 +53,6 @@ export function buildActionTileStyles(theme: Theme, tone: ActionTileTone, disabl
   });
 }
 
-/** Memoized tile styles for the current theme. */
 export function useActionTileStyles(tone: ActionTileTone, disabled: boolean) {
   const theme = useTheme();
 

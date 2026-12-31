@@ -2,21 +2,18 @@ import { useCallback, useMemo } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import type { BottomTabBarTokens } from '../../tokens/components';
+import { TAB_INDICATOR } from '../../tokens/components/layout';
+import { FONT_WEIGHT } from '../../tokens/fonts';
 
-/**
- * Vertical room the pill needs beyond the icon box. Reserved as margin so a
- * pill taller than the icon never overlaps the label or the bar edge.
- */
 function indicatorOverhang(tokens: BottomTabBarTokens): number {
-  if (tokens.indicator !== 'pill') {
+  if (tokens.indicator !== TAB_INDICATOR.pill) {
     return 0;
   }
 
   return Math.max(0, (tokens.indicatorHeight - tokens.iconWrapSize) / 2);
 }
 
-/** Token-driven tab geometry. */
-export function buildTabStyles(tokens: BottomTabBarTokens) {
+function buildTabStyles(tokens: BottomTabBarTokens) {
   return StyleSheet.create({
     item: {
       paddingVertical: tokens.itemPaddingVertical,
@@ -29,7 +26,7 @@ export function buildTabStyles(tokens: BottomTabBarTokens) {
     },
     badge: {
       top: tokens.badgeOffsetTop,
-      right: tokens.badgeOffsetEnd,
+      end: tokens.badgeOffsetEnd,
       minWidth: tokens.badgeSize,
       height: tokens.badgeSize,
       borderRadius: tokens.badgeSize / 2,
@@ -49,14 +46,12 @@ export function buildTabStyles(tokens: BottomTabBarTokens) {
 
 export type TabStyles = ReturnType<typeof buildTabStyles>;
 
-/** Memoized per token object, so re-renders reuse the same style references. */
 export function useTabStyles(): TabStyles {
   const tokens = useTheme().components.bottomTabBar;
 
   return useMemo(() => buildTabStyles(tokens), [tokens]);
 }
 
-/** Pressable style callback that dims the tab while it is held down and draws the focus ring. */
 export function usePressableTabStyle(tabStyles: TabStyles, focusRingStyle: ViewStyle | undefined) {
   const pressedOpacity = useTheme().opacity.inactive;
 
@@ -71,7 +66,6 @@ export function usePressableTabStyle(tabStyles: TabStyles, focusRingStyle: ViewS
   );
 }
 
-/** Label tinted `primaryText` when active, `textTertiary` otherwise, in the medium font family. */
 export function useTabLabelStyle(tabStyles: TabStyles, focused: boolean) {
   const theme = useTheme();
   const mediumFont = theme.fontFamilies.medium;
@@ -100,9 +94,9 @@ export const tabLayout = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    fontWeight: '700',
+    fontWeight: FONT_WEIGHT.bold,
   },
   label: {
-    fontWeight: '500',
+    fontWeight: FONT_WEIGHT.medium,
   },
 });

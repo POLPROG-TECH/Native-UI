@@ -6,15 +6,16 @@ import {
 } from 'react';
 import { TextInput, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import { useTextField } from '../hooks/useTextField';
+import { useTextField } from './field/useTextField';
 import { FieldFrame } from './field/FieldFrame';
 
-/** Since React Native 0.87 `TextInput` as a type is the component, not its instance. */
 type TextInputRef = ComponentRef<typeof TextInput>;
 
 export interface InputProps extends TextInputProps {
   /** Label displayed above the input in uppercase. */
   label?: string;
+  /** Help text below the input; screen readers read it as the hint. */
+  hint?: string;
   /** Error message displayed below the input in the theme's error color. */
   error?: string;
   /**
@@ -26,7 +27,6 @@ export interface InputProps extends TextInputProps {
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-/** Explicit type keeps the emitted declaration portable across React Native versions. */
 type InputType = ForwardRefExoticComponent<InputProps & RefAttributes<TextInputRef>>;
 
 /**
@@ -43,18 +43,21 @@ type InputType = ForwardRefExoticComponent<InputProps & RefAttributes<TextInputR
  * ```
  */
 export const Input: InputType = forwardRef<TextInputRef, InputProps>(function Input(
-  { label, error, required, containerStyle, style, onFocus, onBlur, testID, ...props },
+  { label, hint, error, required, containerStyle, style, onFocus, onBlur, testID, ...props },
   ref,
 ) {
   const tokens = useTheme().components.input;
-  const field = useTextField({ label, error, editable: props.editable, tokens, onFocus, onBlur });
+  const { editable } = props;
+  const field = useTextField({ label, hint, required, error, editable, tokens, onFocus, onBlur });
   const textAlignVertical = props.multiline ? 'top' : 'center';
 
   return (
     <FieldFrame
       label={label}
       required={required}
+      hint={hint}
       error={error}
+      ids={field.ids}
       style={[{ marginBottom: tokens.containerMarginBottom }, containerStyle]}
       testID={testID ? `${testID}-container` : undefined}
     >

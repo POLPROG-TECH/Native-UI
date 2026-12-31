@@ -15,7 +15,6 @@ function Flaky() {
 describe('ErrorBoundary (real React Native renderer)', () => {
   beforeEach(() => {
     shouldThrow = true;
-    /* React logs the caught error; the test asserts on the fallback instead. */
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 

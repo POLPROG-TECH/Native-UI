@@ -1,9 +1,3 @@
-/*
- * Hero device showcase. Sizes and timings live in custom properties on
- * `.nui-showcase` so the whole piece can be retuned from one block. Motion
- * only touches transform, opacity and clip-path (compositor friendly).
- */
-
 /* Registered so the glow can transition between preset accents. */
 @property --nui-showcase-accent {
   syntax: '<color>';
@@ -42,7 +36,6 @@
   transition: --nui-showcase-accent 900ms ease;
 }
 
-/* Accent aurora: a soft halo plus a slowly turning conic ring behind the device. */
 .nui-showcase-stage::before,
 .nui-showcase-stage::after {
   content: '';
@@ -79,7 +72,6 @@
   animation: nui-showcase-spin 14s linear infinite;
 }
 
-/* ── Floating token chips (above and below the device, never over the app) ── */
 .nui-showcase-chip {
   position: absolute;
   pointer-events: none;
@@ -105,7 +97,7 @@
 .nui-showcase-chip code,
 .nui-showcase-chip strong {
   color: var(--showcase-ink) !important;
-  font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  font-family: var(--docs-mono);
   background: none !important;
   border: 0 !important;
   padding: 0 !important;
@@ -162,7 +154,6 @@
   animation-delay: 180ms;
 }
 
-/* ── Component inspector ── */
 .nui-showcase-inspectable {
   display: flex;
   flex-direction: column;
@@ -193,7 +184,7 @@
   background: #0f0c29;
   border: 1px solid var(--showcase-glass-border);
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
-  font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  font-family: var(--docs-mono);
   font-size: 11px;
   line-height: 1.3;
   white-space: nowrap;
@@ -214,7 +205,6 @@
   color: #e2e8f0 !important;
 }
 
-/* ── Controls ── */
 .nui-showcase-controls {
   display: flex;
   align-items: center;
@@ -244,7 +234,6 @@
     box-shadow 160ms ease;
 }
 
-/* Dark scenes show the accent as a ring around a dark core. */
 .nui-showcase-dot[data-mode='dark'] {
   background: radial-gradient(circle, #0b0b10 38%, currentColor 42%);
 }
@@ -330,7 +319,6 @@
   }
 }
 
-/* Narrow hero (phones): smaller device, wrapping code chip. Queries the `.nui-hero` container. */
 @container (max-width: 420px) {
   .nui-showcase {
     --showcase-device-width: 248px;
@@ -345,7 +333,6 @@
     text-align: center;
   }
 
-  /* One chip fits above a narrow device; the contrast ratio is the one worth keeping. */
   .nui-showcase-chip--accent {
     display: none;
   }

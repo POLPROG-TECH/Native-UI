@@ -1,37 +1,39 @@
 import { useCallback } from 'react';
 import { useDocsLanguage, type DocsLanguage } from '../../../shared/docsGlobals';
 
-export type ShowcaseTab = 'overview' | 'expenses' | 'settings';
+export const SHOWCASE_TAB = {
+  overview: 'overview',
+  expenses: 'expenses',
+  settings: 'settings',
+} as const;
 
-export type ExpenseCategory = 'materials' | 'labour';
+export type ShowcaseTab = (typeof SHOWCASE_TAB)[keyof typeof SHOWCASE_TAB];
 
-export type ExpenseFilter = 'all' | ExpenseCategory;
+export const EXPENSE_CATEGORY = { materials: 'materials', labour: 'labour' } as const;
 
-export type ExpenseId = 'tiles' | 'plumber' | 'cabinets' | 'electric' | 'worktop' | 'painting';
+export type ExpenseCategory = (typeof EXPENSE_CATEGORY)[keyof typeof EXPENSE_CATEGORY];
 
-/** Language-neutral part of an expense; titles are translated in `showcaseCopy.ts`. */
+export const EXPENSE_FILTER = { all: 'all', ...EXPENSE_CATEGORY } as const;
+
+export type ExpenseFilter = (typeof EXPENSE_FILTER)[keyof typeof EXPENSE_FILTER];
+
 export interface ExpenseRecord {
-  id: ExpenseId;
-  /** Company or person name, shown as written in every language. */
+  id: string;
   vendor: string;
   amount: number;
   category: ExpenseCategory;
-  /** Paid on first render; the demo lets visitors toggle it. */
   initiallyPaid: boolean;
 }
 
-/** An expense as the screens show it, with the title in the docs language. */
 export interface Expense extends ExpenseRecord {
   title: string;
 }
 
 interface MoneyFormat {
   currency: string;
-  /** BCP 47 locale per docs language, so separators and symbol placement follow the reader. */
   locales: Record<DocsLanguage, string>;
 }
 
-/** Currency of every amount on the demo screen and the locale each language formats it in. */
 export const SHOWCASE_MONEY = {
   currency: 'EUR',
   locales: { en: 'en-IE', pl: 'pl-PL' },
@@ -39,64 +41,63 @@ export const SHOWCASE_MONEY = {
 
 export const SHOWCASE_BUDGET_TOTAL = 18000;
 
-/** How long the CTA shows its loading state before confirming. */
 export const SHOWCASE_SEND_DELAY_MS = 1200;
 
-/** Rows the Overview screen previews from the expense list. */
 export const SHOWCASE_RECENT_COUNT = 2;
 
-export const SHOWCASE_TABS: readonly ShowcaseTab[] = ['overview', 'expenses', 'settings'];
+export const SHOWCASE_TABS: ReadonlyArray<ShowcaseTab> = Object.values(SHOWCASE_TAB);
 
-export const SHOWCASE_CATEGORIES: readonly ExpenseCategory[] = ['materials', 'labour'];
+export const SHOWCASE_CATEGORIES: ReadonlyArray<ExpenseCategory> = Object.values(EXPENSE_CATEGORY);
 
-export const SHOWCASE_FILTERS: readonly ExpenseFilter[] = ['all', ...SHOWCASE_CATEGORIES];
+export const SHOWCASE_FILTERS: ReadonlyArray<ExpenseFilter> = Object.values(EXPENSE_FILTER);
 
-export const SHOWCASE_EXPENSES: readonly ExpenseRecord[] = [
+export const SHOWCASE_EXPENSES = [
   {
     id: 'tiles',
     vendor: 'Tile Depot',
     amount: 2340,
-    category: 'materials',
+    category: EXPENSE_CATEGORY.materials,
     initiallyPaid: true,
   },
   {
     id: 'plumber',
     vendor: 'J. Nowak',
     amount: 1850,
-    category: 'labour',
+    category: EXPENSE_CATEGORY.labour,
     initiallyPaid: true,
   },
   {
     id: 'cabinets',
     vendor: 'Oak & Co',
     amount: 4120,
-    category: 'materials',
+    category: EXPENSE_CATEGORY.materials,
     initiallyPaid: true,
   },
   {
     id: 'electric',
     vendor: 'Volt Pro',
     amount: 1430,
-    category: 'labour',
+    category: EXPENSE_CATEGORY.labour,
     initiallyPaid: false,
   },
   {
     id: 'worktop',
     vendor: 'Stone Lab',
     amount: 2760,
-    category: 'materials',
+    category: EXPENSE_CATEGORY.materials,
     initiallyPaid: true,
   },
   {
     id: 'painting',
     vendor: 'ColourWorks',
     amount: 980,
-    category: 'labour',
+    category: EXPENSE_CATEGORY.labour,
     initiallyPaid: false,
   },
-];
+] as const satisfies ReadonlyArray<ExpenseRecord>;
 
-/* Building an Intl formatter is costly, so each language builds one on first use. */
+export type ExpenseId = (typeof SHOWCASE_EXPENSES)[number]['id'];
+
 const moneyFormats = new Map<DocsLanguage, Intl.NumberFormat>();
 
 function moneyFormat(language: DocsLanguage): Intl.NumberFormat {
@@ -121,14 +122,12 @@ export function formatMoney(amount: number, language: DocsLanguage): string {
   return moneyFormat(language).format(amount);
 }
 
-/** Money formatter for the current docs language; stable until the language changes. */
 export function useFormatMoney(): (amount: number) => string {
   const language = useDocsLanguage();
 
   return useCallback((amount: number) => formatMoney(amount, language), [language]);
 }
 
-/** Expense rows with their titles in one language. */
 export function localizeExpenses(titles: Record<ExpenseId, string>): Expense[] {
   return SHOWCASE_EXPENSES.map((expense) => ({ ...expense, title: titles[expense.id] }));
 }
@@ -139,7 +138,7 @@ export function initialPaidIds(): ReadonlySet<string> {
 
 export function matchesExpense(expense: Expense, filter: ExpenseFilter, query: string): boolean {
   const needle = query.trim().toLowerCase();
-  const inCategory = filter === 'all' || expense.category === filter;
+  const inCategory = filter === EXPENSE_FILTER.all || expense.category === filter;
   const inText = `${expense.title} ${expense.vendor}`.toLowerCase().includes(needle);
 
   return inCategory && inText;

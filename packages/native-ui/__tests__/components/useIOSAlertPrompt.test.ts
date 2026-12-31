@@ -11,10 +11,7 @@ function setPlatform(os: PlatformOS): void {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true, writable: true });
 }
 
-/*
- * The dom mock's `Alert.prompt` is already a `jest.fn`, which `spyOn` returns
- * as-is and `restoreAllMocks` does not clear, so each test starts it fresh.
- */
+/* `restoreAllMocks` does not clear a mock that was a `jest.fn` already. */
 function spyOnPrompt() {
   return jest
     .spyOn(Alert, 'prompt')
@@ -24,7 +21,6 @@ function spyOnPrompt() {
 
 type PromptSpy = ReturnType<typeof spyOnPrompt>;
 
-/** Presses the native prompt button labelled `label`, as the user would. */
 function pressPromptButton(prompt: PromptSpy, label: string, text?: string): void {
   const buttons = prompt.mock.lastCall?.[2];
 

@@ -1,55 +1,9 @@
-import { useMemo } from 'react';
 import { Box } from '../../primitives/Box';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { withAlpha } from '../../tokens/colorUtils';
-
-/**
- * Emoji to tint mapping for one row: the app-wide
- * `theme.components.settingsRow.iconColors` with the per-instance
- * `iconColorMap` prop merged on top.
- */
-function useIconColorMap(
-  iconColors: Readonly<Record<string, string>>,
-  iconColorMap: Record<string, string> | undefined,
-): Readonly<Record<string, string>> {
-  return useMemo(
-    () => (iconColorMap ? { ...iconColors, ...iconColorMap } : iconColors),
-    [iconColors, iconColorMap],
-  );
-}
-
-interface SquareColors {
-  background: string;
-  glyph: string;
-}
-
-/**
- * Emoji keep their historical faint tint from the color map. Vector icons sit
- * on a solid `primary` square in `onPrimary`, a pair the theme keeps readable.
- * Destructive rows use the error pair for both.
- */
-function resolveSquareColors(
-  theme: Theme,
-  icon: IconSlot,
-  colorMap: Readonly<Record<string, string>>,
-  destructive: boolean,
-): SquareColors {
-  const tokens = theme.components.settingsRow;
-
-  if (destructive) {
-    return { background: theme.colors.errorLight, glyph: theme.colors.errorText };
-  }
-
-  if (typeof icon === 'string') {
-    const tint = colorMap[icon] ?? tokens.fallbackIconColor;
-
-    return { background: withAlpha(tint, tokens.iconTintAlpha), glyph: tint };
-  }
-
-  return { background: theme.colors.primary, glyph: theme.colors.onPrimary };
-}
+import { readableGlyph } from '../../tokens/controlColors';
 
 interface SettingsIconProps {
   icon: IconSlot;
@@ -57,12 +11,37 @@ interface SettingsIconProps {
   iconColorMap?: Record<string, string>;
 }
 
-/** Renders the row icon inside a tinted rounded square. */
-export function SettingsIcon({ icon, destructive = false, iconColorMap }: SettingsIconProps) {
+interface SquareColors {
+  background: string;
+  glyph: string;
+}
+
+function resolveSquareColors(
+  theme: Theme,
+  { icon, destructive, iconColorMap }: SettingsIconProps,
+): SquareColors {
+  const tokens = theme.components.settingsRow;
+
+  if (destructive) {
+    const { errorLight, errorText } = theme.colors;
+
+    return { background: errorLight, glyph: readableGlyph(errorText, errorLight) };
+  }
+
+  if (typeof icon === 'string') {
+    const tint = iconColorMap?.[icon] ?? tokens.iconColors[icon] ?? tokens.fallbackIconColor;
+
+    return { background: withAlpha(tint, tokens.iconTintAlpha), glyph: tint };
+  }
+
+  return { background: theme.colors.primary, glyph: theme.colors.onPrimary };
+}
+
+export function SettingsIcon(props: SettingsIconProps) {
+  const { icon } = props;
   const theme = useTheme();
   const tokens = theme.components.settingsRow;
-  const colorMap = useIconColorMap(tokens.iconColors, iconColorMap);
-  const colors = resolveSquareColors(theme, icon, colorMap, destructive);
+  const colors = resolveSquareColors(theme, props);
   const size = typeof icon === 'string' ? tokens.emojiFontSize : tokens.iconSize;
 
   return (

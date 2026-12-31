@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Documentation portal for <code>@polprog/native-ui</code> - powered by Storybook 8.</b>
+  <b>Documentation portal for <code>@polprog/native-ui</code> - powered by Storybook 10.</b>
 </p>
 
 ---
@@ -41,7 +41,7 @@ Native-UI/
 
 ```bash
 # From the repository root:
-npm install --legacy-peer-deps
+npm install
 npm run storybook
 # → http://localhost:6006
 
@@ -71,8 +71,11 @@ Tag a story file with `tags: ['new']` or `tags: ['native-only']` on its `meta` t
 - **Appearance menu.** One toolbar menu holds every preview global (mode, variant, preset, device frame, font size, contrast, motion, locale). Globals are defined once in `.storybook/globals/definitions.ts`; the preview, the menu and the tests read that file.
 - **Device frame.** Pick iPhone, Pixel or iPad to render any story inside a drawn device at the device's logical width (`shared/device/`, also used by the Introduction hero).
 - **Light and dark everywhere.** Mode in the Appearance menu switches the manager, the Docs pages and the custom MDX pages as well as the stories; the default, System, follows the OS (`.storybook/schemeSync.ts`, `brand.ts`, `theme.ts`).
-- **Language.** Locale passes translated library strings and a BCP 47 locale to `NativeUIProvider` (`.storybook/globals/libraryLocales.ts`), so Cancel, Close, placeholders, required markers, Countdown units and dates change in every story. Guide text in the MDX pages stays in English.
+- **Language.** Locale passes translated library strings and a BCP 47 locale to `NativeUIProvider` (`.storybook/globals/libraryLocales.ts`), so Cancel, Close, placeholders, required markers, Countdown units and dates change in every story. The guides are written in English and Polish and follow the same setting.
 - **Theme matrix.** `npm run test` runs the light project; `npm run test:themes` runs every project in `.storybook/globals/themeMatrix.ts` (light, dark, RTL, large text + high contrast). CI runs one job per project, and Chromatic snapshots the same runs as modes.
+- **Preview pictures.** `npm run build && npm run previews -- --out <directory>` screenshots one story per component and primitive from the built Storybook, cropped to what the story paints, at three device pixels per CSS pixel. The marketing site (native-ui.com) turns them into its component previews and share cards. Which story represents a component is decided in `scripts/shared/previewTargets.mjs`.
+- **Copied examples.** A story renders a module from `stories/examples`, and its Copy control gives the text of the same file. `npm run examples:check` checks the pairs and their imports, `npm run typecheck:examples` compiles the files against the built library, and `npm run test:copy` presses Copy in the built Storybook and runs the result in a project outside this repository.
+- **Guides.** `npm run docs:links` checks that links and page names in the MDX pages resolve.
 - **Docs numbers.** `npm run stats` (run automatically before `dev`, `build` and the test scripts) writes `generated/stats.json` from the sources and the last Jest report (`npm run test:report -w @polprog/native-ui`). Without a report the pages print "n/a".
 - **Published stats.** The same file is served at `/stats.json` next to the Storybook, and the marketing site reads it there. Its shape is a public contract defined in `scripts/shared/statsContract.mjs`: `schemaVersion`, `version`, `generatedAt`, the inventory counts, and `tests` / `coverage`, which are `null` when no Jest report was available. Consumers must handle `null` and check `schemaVersion`; bump it for any removed or renamed field.
 - **Production usage.** `npm run scan-usage` scans the CostBoard and PhotoToPuzzle sources next to this repo and refreshes the committed `docs/data/production-usage.json`, shown as "Part of the UI kit of" on component pages.
@@ -112,17 +115,20 @@ With the docgen server on, the dev server answers 404 for
 
 ## What's Inside
 
-| Section             | Description                                          |
-| ------------------- | ---------------------------------------------------- |
-| **Introduction**    | Overview, design principles, quick start             |
-| **Getting Started** | Installation, provider setup, imports                |
-| **Theming**         | Light/dark modes, 7 color presets, custom themes     |
-| **Tokens**          | Colors, typography, spacing, elevation visualization |
-| **Primitives**      | Box, Stack, Text, Heading, Divider, PressableScale   |
-| **Components**      | Every component with interactive controls            |
-| **Patterns**        | Forms, settings, dialogs, loading states             |
-| **Migration**       | CostBoard → native-ui mapping guide                  |
-| **Accessibility**   | Guidelines, roles, contrast, touch targets           |
+| Section              | Description                                            |
+| -------------------- | ------------------------------------------------------ |
+| **Introduction**     | Overview, design principles, quick start               |
+| **Getting Started**  | Installation, provider setup, imports                  |
+| **Guides**           | Theming, accessibility, moving from your own UI layer  |
+| **Project**          | Dashboard, changelog, upgrading to 2.0                 |
+| **Tokens**           | Token search, colors, typography, spacing, elevation   |
+| **Primitives**       | Box, Stack, Text, Heading, Divider, PressableScale     |
+| **Components**       | Every component with interactive controls              |
+| **Modules**          | Optional features with their own import: forms         |
+| **Patterns**         | Forms, settings, dialogs, loading states               |
+| **Product Examples** | Whole flows: expenses, profile, settings, verification |
+
+A guide keeps its address when it moves in the sidebar: set `id` next to `title` in its `<Meta>`.
 
 ## Sharing the Static Build
 

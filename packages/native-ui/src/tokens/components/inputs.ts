@@ -2,9 +2,6 @@ import type { ComponentTokenContext } from './merge';
 import type { TypographyVariant } from '../typography';
 import type { Elevation } from '../spacing';
 
-/** Value inputs: Slider, Stepper and PinInput. */
-
-/** Minimum touch target shared by these controls (iOS HIG 44pt). */
 const MIN_TOUCH_TARGET = 44;
 
 export interface SliderTokens {

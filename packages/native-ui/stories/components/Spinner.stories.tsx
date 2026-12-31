@@ -1,15 +1,19 @@
-import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
-import { HStack, VStack } from '../../src/primitives/Stack';
 import { Spinner } from '../../src/components/Spinner';
-import { Text } from '../../src/primitives/Text';
 import type { SpinnerProps } from '../../src/components/Spinner';
+import { SpinnerPlayground } from '../examples/Spinner/Playground';
+import { SpinnerDefault } from '../examples/Spinner/Default';
+import { SpinnerWithLabel } from '../examples/Spinner/WithLabel';
+import { SpinnerSizes } from '../examples/Spinner/Sizes';
+import playgroundSource from '../examples/Spinner/Playground.tsx?raw';
+import defaultSource from '../examples/Spinner/Default.tsx?raw';
+import withLabelSource from '../examples/Spinner/WithLabel.tsx?raw';
+import sizesSource from '../examples/Spinner/Sizes.tsx?raw';
 
 const meta: Meta<SpinnerProps> = {
   title: 'Components/Spinner',
   component: Spinner,
   parameters: {
-    a11y: { disable: true },
     docs: {
       description: {
         component: [
@@ -46,43 +50,21 @@ export const Playground: Story = {
   args: {
     size: 'large',
   },
+  render: (args) => <SpinnerPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Default: Story = {
-  render: () => (
-    <View style={{ height: 200 }}>
-      <Spinner />
-    </View>
-  ),
+  render: () => <SpinnerDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const WithLabel: Story = {
-  render: () => (
-    <View style={{ height: 200 }}>
-      <Spinner label="Loading entries..." />
-    </View>
-  ),
+  render: () => <SpinnerWithLabel />,
+  parameters: { docs: { source: { code: withLabelSource } } },
 };
 
 export const Sizes: Story = {
-  render: () => (
-    <HStack gap="3xl" justify="center">
-      <VStack align="center" gap="sm">
-        <View style={{ height: 80, justifyContent: 'center' }}>
-          <Spinner size="small" />
-        </View>
-        <Text variant="caption" color="textTertiary">
-          small
-        </Text>
-      </VStack>
-      <VStack align="center" gap="sm">
-        <View style={{ height: 80, justifyContent: 'center' }}>
-          <Spinner size="large" />
-        </View>
-        <Text variant="caption" color="textTertiary">
-          large
-        </Text>
-      </VStack>
-    </HStack>
-  ),
+  render: () => <SpinnerSizes />,
+  parameters: { docs: { source: { code: sizesSource } } },
 };

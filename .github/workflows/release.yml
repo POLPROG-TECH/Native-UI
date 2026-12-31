@@ -1,8 +1,6 @@
 name: Release
 
-# Runs only after the CI workflow passed for a push to the default branch, so a
-# commit that fails any CI job (types, lint, tests, Storybook, package checks)
-# can never be versioned or published.
+# Only after CI passed for a push to the default branch.
 on:
   workflow_run:
     workflows: [CI]

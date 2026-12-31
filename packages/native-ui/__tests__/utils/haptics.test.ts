@@ -1,37 +1,92 @@
 import { configureHaptics, getHaptics } from '../../src/utils/haptics';
+import { typedKeys } from '../../src/utils/typedKeys';
 import { createHapticsMock } from '../test-utils';
 
-describe('haptics utility', () => {
-  describe('GIVEN no prior configureHaptics call in this test', () => {
-    describe('WHEN getHaptics is invoked and all its methods are called', () => {
-      it('THEN the returned implementation is defined and calling its methods does not throw', () => {
-        const haptics = getHaptics();
-        const invokeAll = () => {
-          haptics.light();
-          haptics.medium();
-          haptics.success();
-          haptics.warning();
-          haptics.error();
-        };
+const FEEDBACK = typedKeys(createHapticsMock());
 
-        expect(haptics).toBeDefined();
-        expect(invokeAll).not.toThrow();
+const THROTTLE_MS = 50;
+
+function setUpHaptics() {
+  const haptics = createHapticsMock();
+  configureHaptics(haptics);
+
+  return haptics;
+}
+
+describe('haptics utility', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  describe('GIVEN an app that did not set up haptics', () => {
+    describe('WHEN a component asks for feedback', () => {
+      it.each(FEEDBACK)('THEN nothing happens and nothing fails (%s)', async (feedback) => {
+        jest.resetModules();
+        const untouched = await import('../../src/utils/haptics');
+
+        expect(untouched.getHaptics()[feedback]()).toBeUndefined();
       });
     });
   });
 
-  describe('GIVEN a mock HapticsInterface with jest.fn() methods', () => {
-    describe('WHEN configureHaptics registers the mock and getHaptics methods are invoked', () => {
-      it('THEN the mock receives the calls made against the configured implementation', () => {
-        const mockHaptics = createHapticsMock();
+  describe('GIVEN an app with its own haptics', () => {
+    describe('WHEN a component asks for feedback', () => {
+      it.each(FEEDBACK)('THEN exactly that feedback is played (%s)', (feedback) => {
+        const haptics = setUpHaptics();
 
-        configureHaptics(mockHaptics);
-        const haptics = getHaptics();
-        haptics.medium();
-        haptics.success();
+        getHaptics()[feedback]();
 
-        expect(mockHaptics.medium).toHaveBeenCalledTimes(1);
-        expect(mockHaptics.success).toHaveBeenCalledTimes(1);
+        const played = FEEDBACK.filter((name) => haptics[name].mock.calls.length > 0);
+        expect(played).toEqual([feedback]);
+      });
+    });
+
+    describe('WHEN the same feedback is asked for in quick succession', () => {
+      it('THEN it is played once', () => {
+        const haptics = setUpHaptics();
+
+        getHaptics().light();
+        jest.advanceTimersByTime(THROTTLE_MS - 1);
+        getHaptics().light();
+
+        expect(haptics.light).toHaveBeenCalledTimes(1);
+      });
+
+      it('THEN another kind of feedback is not held back', () => {
+        const haptics = setUpHaptics();
+
+        getHaptics().light();
+        getHaptics().success();
+
+        expect(haptics.success).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN the same feedback is asked for again after a while', () => {
+      it('THEN it is played again', () => {
+        const haptics = setUpHaptics();
+
+        getHaptics().light();
+        jest.advanceTimersByTime(THROTTLE_MS);
+        getHaptics().light();
+
+        expect(haptics.light).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    describe('WHEN the app replaces them', () => {
+      it('THEN only the new ones play', () => {
+        const previous = setUpHaptics();
+        const current = setUpHaptics();
+
+        getHaptics().medium();
+
+        expect(previous.medium).not.toHaveBeenCalled();
+        expect(current.medium).toHaveBeenCalledTimes(1);
       });
     });
   });

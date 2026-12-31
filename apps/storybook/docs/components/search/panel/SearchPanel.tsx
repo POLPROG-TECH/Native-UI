@@ -27,14 +27,12 @@ import './search.css';
 import '../results/searchResults.css';
 
 export interface SearchPanelProps {
-  tokens: readonly TokenEntry[];
+  tokens: ReadonlyArray<TokenEntry>;
   index: AsyncState<StorybookDocsIndex>;
   usage: AsyncState<UsageIndex>;
-  /** Called on the first focus or suggestion pick, to start loading the token usage. */
   onEngage: () => void;
 }
 
-/** Query state; results follow a deferred copy so typing stays responsive. */
 function useSearchResults({ tokens, index, usage }: Omit<SearchPanelProps, 'onEngage'>) {
   const [query, setQuery] = useState('');
   const settledQuery = useDeferredValue(query);
@@ -46,9 +44,13 @@ function useSearchResults({ tokens, index, usage }: Omit<SearchPanelProps, 'onEn
   return { query, setQuery, settledQuery: settledQuery.trim(), groups };
 }
 
+interface SettledSearch {
+  settledQuery: string;
+  groups: ReadonlyArray<ResultGroup>;
+}
+
 function summaryText(
-  settledQuery: string,
-  groups: readonly ResultGroup[],
+  { settledQuery, groups }: SettledSearch,
   props: SearchPanelProps,
   copy: SearchCopy,
 ) {
@@ -119,7 +121,6 @@ function SearchHeader({ titleId, hintId }: { titleId: string; hintId: string }) 
   );
 }
 
-/** Wiring of the panel: ids, query, live announcements, focus refs and keyboard handlers. */
 function useSearchPanel(props: SearchPanelProps) {
   const ids = { title: useId(), hint: useId(), results: useId() };
   const results = useSearchResults(props);
@@ -147,7 +148,6 @@ interface SearchMetaProps {
   usage: AsyncState<UsageIndex>;
 }
 
-/** Visible result summary plus a hidden live region for copy confirmations. */
 function SearchMeta({ summary, announcement, index, usage }: SearchMetaProps) {
   return (
     <div className="nui-search-meta">
@@ -162,13 +162,11 @@ function SearchMeta({ summary, announcement, index, usage }: SearchMetaProps) {
   );
 }
 
-/** Search UI over already-resolved data; `TokenSearch` wires it to the library and Storybook. */
 export function SearchPanel(props: SearchPanelProps) {
   const { ids, fieldRef, resultsRef, keyboard, ...panel } = useSearchPanel(props);
   const copy = useSearchCopy();
 
   return (
-    /* `sb-unstyled` keeps Storybook Docs typography from restyling the page. */
     <section className="nui-search sb-unstyled" aria-labelledby={ids.title}>
       <SearchHeader titleId={ids.title} hintId={ids.hint} />
       <SearchField
@@ -181,7 +179,7 @@ export function SearchPanel(props: SearchPanelProps) {
         onFocus={props.onEngage}
       />
       <SearchMeta
-        summary={summaryText(panel.settledQuery, panel.groups, props, copy)}
+        summary={summaryText(panel, props, copy)}
         announcement={panel.announcement}
         index={props.index}
         usage={props.usage}
@@ -205,7 +203,7 @@ export function SearchPanel(props: SearchPanelProps) {
 
 interface SearchBodyProps {
   query: string;
-  groups: readonly ResultGroup[];
+  groups: ReadonlyArray<ResultGroup>;
   onPick: (query: string) => void;
   onAnnounce: (message: string) => void;
 }

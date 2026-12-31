@@ -1,13 +1,17 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { Banner, type BannerProps } from '../../src/components/Banner';
-import { Button } from '../../src/components/Button';
-import { VStack } from '../../src/primitives/Stack';
+import { BannerPlayground } from '../examples/Banner/Playground';
+import { BannerVariants } from '../examples/Banner/Variants';
+import { BannerWithAction } from '../examples/Banner/WithAction';
+import { BannerDismissible } from '../examples/Banner/Dismissible';
+import playgroundSource from '../examples/Banner/Playground.tsx?raw';
+import variantsSource from '../examples/Banner/Variants.tsx?raw';
+import withActionSource from '../examples/Banner/WithAction.tsx?raw';
+import dismissibleSource from '../examples/Banner/Dismissible.tsx?raw';
 
 const meta: Meta<BannerProps> = {
   title: 'Components/Banner',
-  tags: ['new'],
   component: Banner,
   args: {
     variant: 'info',
@@ -54,17 +58,14 @@ const meta: Meta<BannerProps> = {
 export default meta;
 type Story = StoryObj<BannerProps>;
 
-export const Playground: Story = {};
+export const Playground: Story = {
+  render: (args) => <BannerPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
+};
 
 export const Variants: Story = {
-  render: () => (
-    <VStack gap="sm">
-      <Banner variant="info" message="A new version is available." />
-      <Banner variant="success" title="Backup complete" message="All files are stored safely." />
-      <Banner variant="warning" title="Offline" message="Changes will sync when you reconnect." />
-      <Banner variant="error" title="Payment failed" message="The card was declined." />
-    </VStack>
-  ),
+  render: () => <BannerVariants />,
+  parameters: { docs: { source: { code: variantsSource } } },
 };
 
 export const WithAction: Story = {
@@ -72,36 +73,21 @@ export const WithAction: Story = {
     variant: 'warning',
     title: 'Offline',
     message: 'Changes will sync when you reconnect.',
-    action: { label: 'Retry now', onPress: fn() },
   },
-  play: async ({ args, canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Retry now' }));
+  render: (args) => <BannerWithAction {...args} />,
+  parameters: { docs: { source: { code: withActionSource } } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
 
-    await expect(args.action?.onPress).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByRole('button', { name: 'Retry now' }));
+
+    await expect(canvas.getByText('Retries: 1')).toBeVisible();
   },
 };
 
-function DismissibleBanner() {
-  const [visible, setVisible] = useState(true);
-
-  if (!visible) {
-    return (
-      <Button title="Show the banner again" variant="secondary" onPress={() => setVisible(true)} />
-    );
-  }
-
-  return (
-    <Banner
-      variant="success"
-      message="Your profile was updated."
-      onDismiss={() => setVisible(false)}
-      testID="profile-banner"
-    />
-  );
-}
-
 export const Dismissible: Story = {
-  render: () => <DismissibleBanner />,
+  render: () => <BannerDismissible />,
+  parameters: { docs: { source: { code: dismissibleSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 

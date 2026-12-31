@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useTheme } from '../theme';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 import { useSkeletonPulse } from './skeleton/useSkeletonPulse';
 
 export interface SkeletonProps {
@@ -17,10 +18,18 @@ export interface SkeletonProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /**
-   * Accessible name announced while content loads.
-   * @default labels.loading from `NativeUIConfig.labels`
+   * Accessible name announced while content loads. Without it the block is
+   * decorative: a screen is usually built from many blocks, and each of them
+   * saying "Loading" would only be noise. Name one block, or use
+   * `Skeleton.Card`, which is announced as a whole.
    */
   accessibilityLabel?: string;
+}
+
+function blockAccessibility(accessibilityLabel: string | undefined) {
+  return accessibilityLabel === undefined
+    ? hiddenFromAccessibility
+    : { accessible: true, accessibilityRole: 'progressbar' as const, accessibilityLabel };
 }
 
 /**
@@ -28,7 +37,7 @@ export interface SkeletonProps {
  * Defaults to `theme.components.skeleton.radius` (`borderRadius.md`) so it
  * blends with typical cards.
  *
- * Also exposes `Skeleton.Card` - a bordered card-shaped preset useful while
+ * Also exposes `Skeleton.Card` - a card-shaped preset useful while
  * list items or dashboard widgets are loading.
  */
 function SkeletonBase({
@@ -49,14 +58,14 @@ function SkeletonBase({
         {
           width,
           height,
-          backgroundColor: theme.colors.surfaceSecondary,
+          /* The surface colors would vanish on a card at pulse opacity. */
+          backgroundColor: theme.colors.border,
           borderRadius: borderRadius ?? theme.components.skeleton.radius,
         },
         pulseStyle,
         style,
       ]}
-      accessibilityLabel={accessibilityLabel ?? theme.labels.loading}
-      accessibilityElementsHidden
+      {...blockAccessibility(accessibilityLabel)}
     />
   );
 }
@@ -70,7 +79,7 @@ export interface SkeletonCardProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /**
-   * When `true`, renders a square avatar placeholder on the leading side
+   * When `true`, renders a round avatar placeholder on the leading side
    * (useful for list-item skeletons). Defaults to `false`.
    */
   withAvatar?: boolean;
@@ -81,7 +90,6 @@ export interface SkeletonCardProps {
   accessibilityLabel?: string;
 }
 
-/** Leading avatar circle with title and subtitle bars, for list-item cards. */
 function SkeletonAvatarHeader() {
   const theme = useTheme();
   const tokens = theme.components.skeletonCard;
@@ -101,7 +109,6 @@ function SkeletonAvatarHeader() {
   );
 }
 
-/** Full-width body lines; the last one is shorter, like a paragraph end. */
 function SkeletonBodyLines({ count }: { count: number }) {
   const tokens = useTheme().components.skeletonCard;
 
@@ -115,7 +122,7 @@ function SkeletonBodyLines({ count }: { count: number }) {
 }
 
 /**
- * Preset card-shaped skeleton - a bordered container with a title bar and a
+ * Preset card-shaped skeleton - a surface like `Card` with a title bar and a
  * configurable number of body lines. Plays well inside a `ListSection` while
  * data is loading.
  *
@@ -137,7 +144,7 @@ export function SkeletonCard(props: SkeletonCardProps) {
         {
           padding: tokens.padding,
           borderRadius: tokens.radius,
-          backgroundColor: theme.colors.surfaceSecondary,
+          backgroundColor: theme.colors.surface,
           gap: tokens.gap,
         },
         props.style,

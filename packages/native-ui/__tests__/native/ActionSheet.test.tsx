@@ -45,4 +45,21 @@ describe('ActionSheet (real React Native renderer)', () => {
       });
     });
   });
+
+  describe('GIVEN two actions with the same label', () => {
+    describe('WHEN the sheet is open', () => {
+      it('THEN both are shown and React reports no duplicate key', async () => {
+        const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const action = { label: 'Move', onPress: () => {} };
+
+        await renderWithTheme(
+          <ActionSheet visible onClose={() => {}} actions={[action, action]} />,
+        );
+
+        expect(screen.getAllByRole('menuitem', { name: 'Move' })).toHaveLength(2);
+        expect(errorSpy).not.toHaveBeenCalled();
+        errorSpy.mockRestore();
+      });
+    });
+  });
 });

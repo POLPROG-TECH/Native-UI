@@ -1,24 +1,25 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Button } from '../../src/components/Button';
 import { InputPrompt } from '../../src/components/InputPrompt';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { InputPromptProps } from '../../src/components/InputPrompt';
+import { InputPromptPlayground } from '../examples/InputPrompt/Playground';
+import { InputPromptDefault } from '../examples/InputPrompt/Default';
+import { InputPromptWithMessage } from '../examples/InputPrompt/WithMessage';
+import { InputPromptNumericInput } from '../examples/InputPrompt/NumericInput';
+import { InputPromptCustomLabels } from '../examples/InputPrompt/CustomLabels';
+import { InputPromptHidden } from '../examples/InputPrompt/Hidden';
+import playgroundSource from '../examples/InputPrompt/Playground.tsx?raw';
+import defaultSource from '../examples/InputPrompt/Default.tsx?raw';
+import withMessageSource from '../examples/InputPrompt/WithMessage.tsx?raw';
+import numericInputSource from '../examples/InputPrompt/NumericInput.tsx?raw';
+import customLabelsSource from '../examples/InputPrompt/CustomLabels.tsx?raw';
+import hiddenSource from '../examples/InputPrompt/Hidden.tsx?raw';
 
 const meta: Meta<InputPromptProps> = {
   title: 'Components/InputPrompt',
   tags: ['native-only'],
   component: InputPrompt,
   parameters: {
-    a11y: {
-      /*
-       * react-native-web's Modal renders aria-modal without role="dialog";
-       * the native Modal has no such markup.
-       */
-      options: { rules: { 'aria-allowed-attr': { enabled: false } } },
-    },
     docs: {
       description: {
         component: [
@@ -72,79 +73,41 @@ export const Playground: Story = {
     onSubmit: fn(),
     onCancel: fn(),
   },
-};
-
-const PromptDemo = (props: Omit<InputPromptProps, 'visible' | 'onSubmit' | 'onCancel'>) => {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <>
-      <Button title="Open Prompt" onPress={() => setVisible(true)} />
-      <InputPrompt
-        {...props}
-        visible={visible}
-        onSubmit={(value) => {
-          setVisible(false);
-          fn()(value);
-        }}
-        onCancel={() => {
-          setVisible(false);
-          fn()();
-        }}
-      />
-    </>
-  );
+  render: (args) => <InputPromptPlayground key={String(args.visible)} {...args} />,
+  parameters: {
+    docs: {
+      source: { code: playgroundSource },
+      /* The open prompt covers its whole window, so on the docs page it gets a frame of its own. */
+      story: { inline: false, height: '420px' },
+    },
+  },
 };
 
 export const Default: Story = {
-  render: () => <PromptDemo title="Rename Item" placeholder="Enter new name" />,
+  render: () => <InputPromptDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const WithMessage: Story = {
   name: 'With Message',
-  render: () => (
-    <PromptDemo
-      title="Add Note"
-      message="Enter a short description for this entry."
-      placeholder="e.g. Coffee with friends"
-    />
-  ),
+  render: () => <InputPromptWithMessage />,
+  parameters: { docs: { source: { code: withMessageSource } } },
 };
 
 export const NumericInput: Story = {
   name: 'Numeric Input',
-  render: () => (
-    <PromptDemo
-      title="Set Budget"
-      message="Enter your monthly budget amount."
-      placeholder="0.00"
-      keyboardType="decimal-pad"
-    />
-  ),
+  render: () => <InputPromptNumericInput />,
+  parameters: { docs: { source: { code: numericInputSource } } },
 };
 
 export const CustomLabels: Story = {
   name: 'Custom Labels',
-  render: () => (
-    <PromptDemo
-      title="Set Goal"
-      message="How much would you like to save this month?"
-      placeholder="Amount"
-      keyboardType="numeric"
-      submitLabel="Save Goal"
-      cancelLabel="Not Now"
-    />
-  ),
+  render: () => <InputPromptCustomLabels />,
+  parameters: { docs: { source: { code: customLabelsSource } } },
 };
 
 export const Hidden: Story = {
   name: 'Hidden (visible=false)',
-  render: () => (
-    <VStack gap="md">
-      <Text variant="body" color="textSecondary">
-        The InputPrompt below has visible=false. Nothing is rendered.
-      </Text>
-      <InputPrompt visible={false} title="Hidden Prompt" onSubmit={fn()} onCancel={fn()} />
-    </VStack>
-  ),
+  render: () => <InputPromptHidden />,
+  parameters: { docs: { source: { code: hiddenSource } } },
 };

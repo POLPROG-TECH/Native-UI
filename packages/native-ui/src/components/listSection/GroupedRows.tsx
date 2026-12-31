@@ -17,7 +17,6 @@ function RowDivider() {
   );
 }
 
-/** The single shared card of a grouped ListSection, with hairlines between rows. */
 export function GroupedRows({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const tokens = theme.components.listSection;

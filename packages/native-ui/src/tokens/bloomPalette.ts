@@ -1,17 +1,10 @@
+import { defaultColorPalette } from './palettes/aurora';
 import {
-  defaultColorPalette,
+  BLOOM_PRESET,
+  type BloomPreset,
   type ColorPalette,
   type ThemePresetConfig,
-  type BloomPreset,
-} from './colors';
-
-/**
- * Bloom colour foundation - a soft, rounded look: violet/pink accents on
- * purple-tinted neutrals, light or dark. The four presets share one set of
- * neutrals and differ only in their accent pair (a small accent-picker).
- * Reuses the default palette's feedback ramps, high-contrast
- * ramps, and chart series, which read well on the purple surfaces.
- */
+} from './palettes/types';
 
 const DARK_BG = '#16111b';
 const DARK_SURFACE = '#221c29';
@@ -22,7 +15,6 @@ const LIGHT_BG = '#fdf9fe';
 const LIGHT_SURFACE_SECONDARY = '#f8f1f9';
 const LIGHT_TIER = '#ece5ed';
 
-/** Per-mode accent tints for one Bloom preset (mirrors `ThemePresetConfig`). */
 interface BloomAccentRamp {
   dark: { accentLight: string; accentDark: string };
   light: { accentLight: string; accentDark: string };
@@ -52,21 +44,21 @@ function bloomPreset(id: BloomPreset, accent: string, ramp: BloomAccentRamp): Th
   };
 }
 
-export const BLOOM_PRESETS: readonly ThemePresetConfig[] = [
+export const BLOOM_PRESETS: ReadonlyArray<ThemePresetConfig> = [
   /* #7658f3 rather than #7c5cff: the nearest shade where white labels reach WCAG AA. */
-  bloomPreset('violet', '#7658f3', {
+  bloomPreset(BLOOM_PRESET.violet, '#7658f3', {
     dark: { accentLight: '#2a2150', accentDark: '#a594ff' },
     light: { accentLight: '#ece8ff', accentDark: '#5b3fd6' },
   }),
-  bloomPreset('grape', '#8b54e8', {
+  bloomPreset(BLOOM_PRESET.grape, '#8b54e8', {
     dark: { accentLight: '#2e1f52', accentDark: '#b18cf2' },
     light: { accentLight: '#f0e7fd', accentDark: '#6a35c4' },
   }),
-  bloomPreset('coral', '#ff5d7d', {
+  bloomPreset(BLOOM_PRESET.coral, '#ff5d7d', {
     dark: { accentLight: '#4d1f2e', accentDark: '#ff9bb0' },
     light: { accentLight: '#ffe4ea', accentDark: '#e23a5e' },
   }),
-  bloomPreset('ocean', '#2f9bff', {
+  bloomPreset(BLOOM_PRESET.ocean, '#2f9bff', {
     dark: { accentLight: '#102f4d', accentDark: '#82c4ff' },
     light: { accentLight: '#e2f1ff', accentDark: '#1574d6' },
   }),
@@ -76,7 +68,7 @@ export const bloomColorPalette: ColorPalette = {
   ...defaultColorPalette,
   id: 'bloom',
   presets: BLOOM_PRESETS,
-  defaultPreset: 'violet',
+  defaultPreset: BLOOM_PRESET.violet,
   fontColors: {
     default: {
       dark: { textPrimary: '#f6eff7', textSecondary: '#c0b7c3', textTertiary: '#8c828f' },

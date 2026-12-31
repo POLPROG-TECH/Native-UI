@@ -15,10 +15,6 @@ function renderAccordion(props: Partial<ComponentProps<typeof Accordion>> = {}) 
   );
 }
 
-/*
- * Open state, callbacks and haptics. The expanded / collapsed announcement is
- * proven by the real renderer in `__tests__/native/Accordion.test.tsx`.
- */
 describe('Accordion', () => {
   describe('GIVEN an uncontrolled, collapsed item', () => {
     describe('WHEN it is rendered', () => {

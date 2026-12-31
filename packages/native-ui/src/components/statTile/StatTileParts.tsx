@@ -11,7 +11,6 @@ interface StatTileValueProps {
   mono: boolean;
 }
 
-/** Single-line value that shrinks to fit narrow tiles instead of wrapping. */
 export function StatTileValue({ value, tone, size, mono }: StatTileValueProps) {
   const theme = useTheme();
   const tokens = theme.components.statTile;
@@ -36,7 +35,7 @@ export function StatTileCaption({ caption }: { caption: string }) {
     <Text
       variant="caption"
       color="textSecondary"
-      style={{ marginTop: theme.components.statTile.captionMarginTop }}
+      style={{ maxWidth: '100%', marginTop: theme.components.statTile.captionMarginTop }}
     >
       {caption}
     </Text>

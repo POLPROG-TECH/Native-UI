@@ -1,11 +1,12 @@
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { isIOS } from '../utils/platform';
 import { TabItem } from './bottomTabBar/TabItem';
 import type { BottomTabBarItem } from './bottomTabBar/types';
 export type { BottomTabBarItem } from './bottomTabBar/types';
 
 export interface BottomTabBarProps {
-  readonly items: readonly BottomTabBarItem[];
+  readonly items: ReadonlyArray<BottomTabBarItem>;
   readonly activeKey: string;
   readonly onSelect: (key: string) => void;
   /** Bottom safe-area inset (e.g. from `useSafeAreaInsets().bottom`). */
@@ -19,9 +20,9 @@ export interface BottomTabBarProps {
 }
 
 /**
- * Opinionated bottom navigation bar modelled 1:1 on DailyForma's tab rail.
+ * Opinionated bottom navigation bar for the main sections of an app.
  *
- * Layout rules (match reference app exactly):
+ * Layout rules:
  *   • Surface = `colors.surface` (not `background`) - sits visually above canvas.
  *   • Top border hairline with `colors.border` (subtle).
  *   • Active label = `colors.primaryText`, inactive label = `colors.textTertiary`.
@@ -58,11 +59,10 @@ export function BottomTabBar({
   );
 }
 
-/** Surface, hairline and token paddings; the platform bottom padding sits on top of the inset. */
 function useBarStyle(safeBottomInset: number, style: StyleProp<ViewStyle>): StyleProp<ViewStyle> {
   const theme = useTheme();
   const tokens = theme.components.bottomTabBar;
-  const basePad = Platform.OS === 'ios' ? tokens.paddingBottomIos : tokens.paddingBottomAndroid;
+  const basePad = isIOS() ? tokens.paddingBottomIos : tokens.paddingBottomAndroid;
 
   return [
     styles.bar,

@@ -1,5 +1,5 @@
 import type { Theme } from '../../theme/types';
-import type { ChipVariant } from './types';
+import { CHIP_VARIANT, type ChipVariant } from './types';
 
 export interface ChipColors {
   background: string;
@@ -7,10 +7,6 @@ export interface ChipColors {
   label: string;
 }
 
-/**
- * Resolves the chip palette for a variant and selection state. Unselected
- * chips look the same in every variant; only the selected state differs.
- */
 export function resolveChipColors(
   theme: Theme,
   variant: ChipVariant,
@@ -26,11 +22,11 @@ export function resolveChipColors(
     };
   }
 
-  if (variant === 'soft') {
+  if (variant === CHIP_VARIANT.soft) {
     return { background: colors.primaryLight, border: 'transparent', label: colors.primaryText };
   }
 
-  if (variant === 'outline') {
+  if (variant === CHIP_VARIANT.outline) {
     return { background: 'transparent', border: colors.primaryText, label: colors.primaryText };
   }
 

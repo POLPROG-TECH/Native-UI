@@ -1,44 +1,51 @@
-/**
- * Lightweight web mock for react-native-reanimated.
- * Provides the subset of APIs used by native-ui components
- * with CSS-transition-based fallbacks for web rendering.
- */
-
 import { useReducer, useRef, useState } from 'react';
 import { View, Text, ScrollView, Image, FlatList } from 'react-native';
 import type {
   AnimationCallback,
+  SharedValue as ReanimatedSharedValue,
   WithSpringConfig,
   WithTimingConfig,
 } from 'react-native-reanimated';
 
-interface SharedValue<T> {
-  value: T;
+type SharedValue<T> = Pick<ReanimatedSharedValue<T>, 'value' | 'get' | 'set'>;
+
+function isUpdater<T>(next: T | ((value: T) => T)): next is (value: T) => T {
+  return typeof next === 'function';
 }
 
-function createSharedValue<T>(initialValue: T, onChange: () => void): SharedValue<T> {
+function createSharedValue<T>(
+  initialValue: T,
+  onChange: () => void = () => undefined,
+): SharedValue<T> {
   let current = initialValue;
 
+  const get = () => current;
+  const set: SharedValue<T>['set'] = (next) => {
+    const value = isUpdater(next) ? next(current) : next;
+
+    if (Object.is(value, current)) {
+      return;
+    }
+
+    current = value;
+    onChange();
+  };
+
   return {
+    get,
+    set,
     get value() {
-      return current;
+      return get();
     },
     set value(next: T) {
-      if (Object.is(next, current)) {
-        return;
-      }
-
-      current = next;
-      onChange();
+      set(next);
     },
   };
 }
 
 /**
- * Assigning `.value` re-renders the owner, so `useAnimatedStyle` (computed on
- * every render) reflects the new value. Animations jump to their end value:
- * the preview shows end states (active tab pill, dragged sheet) correctly
- * without simulating timing.
+ * Animations jump to their end value, so the preview shows end states without
+ * simulating timing.
  */
 export function useSharedValue<T>(initialValue: T): SharedValue<T> {
   const [, rerender] = useReducer((count: number) => count + 1, 0);
@@ -87,7 +94,6 @@ export function withRepeat<T>(animation: T, _count?: number, _reverse?: boolean)
   return animation;
 }
 
-/** First and last entries of a range, or null when it cannot span two points. */
 function rangeEnds(range: number[]): [number, number] | null {
   const first = range[0];
   const last = range[range.length - 1];
@@ -138,84 +144,27 @@ const Animated = {
 
 export default Animated;
 
-export class FadeIn {
-  static duration() {
-    return new FadeIn();
-  }
-  static delay() {
-    return new FadeIn();
-  }
-  static springify() {
-    return new FadeIn();
-  }
+interface AnimationBuilder {
+  duration: () => AnimationBuilder;
+  delay: () => AnimationBuilder;
+  springify: () => AnimationBuilder;
 }
-export class FadeInDown {
-  static duration() {
-    return new FadeInDown();
-  }
-  static delay() {
-    return new FadeInDown();
-  }
-  static springify() {
-    return new FadeInDown();
-  }
-}
-export class FadeInUp {
-  static duration() {
-    return new FadeInUp();
-  }
-  static delay() {
-    return new FadeInUp();
-  }
-  static springify() {
-    return new FadeInUp();
-  }
-}
-export class FadeOut {
-  static duration() {
-    return new FadeOut();
-  }
-  static delay() {
-    return new FadeOut();
-  }
-}
-export class FadeOutDown {
-  static duration() {
-    return new FadeOutDown();
-  }
-  static delay() {
-    return new FadeOutDown();
-  }
-}
-export class FadeOutUp {
-  static duration() {
-    return new FadeOutUp();
-  }
-  static delay() {
-    return new FadeOutUp();
-  }
-}
-export class SlideInDown {
-  static duration() {
-    return new SlideInDown();
-  }
-  static springify() {
-    return new SlideInDown();
-  }
-}
-export class SlideOutDown {
-  static duration() {
-    return new SlideOutDown();
-  }
-}
-export class Layout {
-  static duration() {
-    return new Layout();
-  }
-  static springify() {
-    return new Layout();
-  }
-}
+
+const instantAnimation: AnimationBuilder = {
+  duration: () => instantAnimation,
+  delay: () => instantAnimation,
+  springify: () => instantAnimation,
+};
+
+export const FadeIn = instantAnimation;
+export const FadeInDown = instantAnimation;
+export const FadeInUp = instantAnimation;
+export const FadeOut = instantAnimation;
+export const FadeOutDown = instantAnimation;
+export const FadeOutUp = instantAnimation;
+export const SlideInDown = instantAnimation;
+export const SlideOutDown = instantAnimation;
+export const Layout = instantAnimation;
 
 export function runOnJS<F extends (...args: never[]) => unknown>(fn: F): F {
   return fn;
@@ -225,16 +174,16 @@ export function runOnUI<F extends (...args: never[]) => unknown>(fn: F): F {
   return fn;
 }
 
-export function cancelAnimation<T>(_sharedValue: SharedValue<T>): void {}
+export const cancelAnimation = () => undefined;
 
 export function makeMutable<T>(value: T): SharedValue<T> {
-  return { value };
+  return createSharedValue(value);
 }
 
 export const useAnimatedRef = () => useRef(null);
 export const useAnimatedScrollHandler = () => ({});
 export const useAnimatedGestureHandler = () => ({});
-/* Recomputed every render, like `useAnimatedStyle` above. */
+
 export function useDerivedValue<T>(fn: () => T): SharedValue<T> {
-  return { value: fn() };
+  return createSharedValue(fn());
 }

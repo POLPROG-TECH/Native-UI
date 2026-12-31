@@ -1,50 +1,15 @@
-import { parseDecimalInput } from '../../src/utils/number';
+import { parseDecimalInput, type ParseDecimalOptions } from '../../src/utils/number';
 
 describe('parseDecimalInput', () => {
-  describe('GIVEN a dot-separated decimal string', () => {
+  describe('GIVEN a number as people type it', () => {
     describe('WHEN it is parsed', () => {
-      it('THEN the numeric value is returned', () => {
-        const input = '12.50';
-
-        const result = parseDecimalInput(input);
-
-        expect(result).toBe(12.5);
-      });
-    });
-  });
-
-  describe('GIVEN a comma-separated decimal string (European keyboards)', () => {
-    describe('WHEN it is parsed', () => {
-      it('THEN the comma is treated as the decimal point', () => {
-        const input = '12,50';
-
-        const result = parseDecimalInput(input);
-
-        expect(result).toBe(12.5);
-      });
-    });
-  });
-
-  describe('GIVEN an integer string', () => {
-    describe('WHEN it is parsed', () => {
-      it('THEN the integer value is returned', () => {
-        const input = '100';
-
-        const result = parseDecimalInput(input);
-
-        expect(result).toBe(100);
-      });
-    });
-  });
-
-  describe('GIVEN a negative comma-separated value', () => {
-    describe('WHEN it is parsed', () => {
-      it('THEN the sign and magnitude are preserved', () => {
-        const input = '-3,5';
-
-        const result = parseDecimalInput(input);
-
-        expect(result).toBe(-3.5);
+      it.each([
+        { notation: 'a decimal dot', input: '12.50', value: 12.5 },
+        { notation: 'a decimal comma, as on European keyboards,', input: '12,50', value: 12.5 },
+        { notation: 'a whole number', input: '100', value: 100 },
+        { notation: 'a minus sign', input: '-3,5', value: -3.5 },
+      ])('THEN $notation is understood ($input)', ({ input, value }) => {
+        expect(parseDecimalInput(input)).toBe(value);
       });
     });
   });
@@ -113,6 +78,45 @@ describe('parseDecimalInput grouping', () => {
         const result = parseDecimalInput('1,2,3', { decimalSeparator: ',' });
 
         expect(Number.isNaN(result)).toBe(true);
+      });
+    });
+  });
+
+  describe('GIVEN text that JavaScript reads as a number and people do not', () => {
+    describe.each(['0x10', '1e5', '0b11', 'Infinity', '-Infinity', '-', '.'])(
+      'WHEN %s is parsed',
+      (input) => {
+        it('THEN it is rejected', () => {
+          expect(parseDecimalInput(input)).toBeNaN();
+        });
+      },
+    );
+  });
+
+  describe('GIVEN the separator of a device whose language uses neither a dot nor a comma', () => {
+    const arabic: ParseDecimalOptions = {};
+    Reflect.set(arabic, 'decimalSeparator', '٫');
+
+    describe.each([
+      ['12٫5', 12.5],
+      ['1,234', 1234],
+      ['1,234.56', 1234.56],
+    ])('WHEN %s is parsed', (input, expected) => {
+      it('THEN the comma groups thousands', () => {
+        expect(parseDecimalInput(input, arabic)).toBe(expected);
+      });
+    });
+  });
+
+  describe('GIVEN a number that is still being typed', () => {
+    describe.each([
+      ['12.', 12],
+      ['.5', 0.5],
+      ['+3', 3],
+      ['-0,25', -0.25],
+    ])('WHEN %s is parsed', (input, expected) => {
+      it('THEN the value so far is returned', () => {
+        expect(parseDecimalInput(input)).toBe(expected);
       });
     });
   });

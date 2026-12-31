@@ -1,13 +1,15 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Stepper, type StepperProps } from '../../src/components/Stepper';
-import { HStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { StepperPlayground } from '../examples/Stepper/Playground';
+import { StepperDecimalStep } from '../examples/Stepper/DecimalStep';
+import { StepperDisabled } from '../examples/Stepper/Disabled';
+import playgroundSource from '../examples/Stepper/Playground.tsx?raw';
+import decimalStepSource from '../examples/Stepper/DecimalStep.tsx?raw';
+import disabledSource from '../examples/Stepper/Disabled.tsx?raw';
 
 const meta: Meta<StepperProps> = {
   title: 'Components/Stepper',
-  tags: ['new'],
   component: Stepper,
   parameters: {
     docs: {
@@ -35,27 +37,9 @@ const meta: Meta<StepperProps> = {
 export default meta;
 type Story = StoryObj<StepperProps>;
 
-function Guests(props: Partial<StepperProps>) {
-  const [guests, setGuests] = useState(2);
-
-  return (
-    <HStack gap="md" align="center">
-      <Text>Guests</Text>
-      <Stepper
-        accessibilityLabel="Guests"
-        value={guests}
-        onChange={setGuests}
-        min={1}
-        max={4}
-        testID="guests"
-        {...props}
-      />
-    </HStack>
-  );
-}
-
 export const Playground: Story = {
-  render: () => <Guests />,
+  render: () => <StepperPlayground />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const increase = canvas.getByTestId('guests-increase');
@@ -68,25 +52,12 @@ export const Playground: Story = {
   },
 };
 
-function Weight() {
-  const [weight, setWeight] = useState(2.5);
-
-  return (
-    <Stepper
-      accessibilityLabel="Weight"
-      value={weight}
-      onChange={setWeight}
-      step={0.5}
-      max={10}
-      formatValue={(value) => `${value.toFixed(1)} kg`}
-    />
-  );
-}
-
 export const DecimalStep: Story = {
-  render: () => <Weight />,
+  render: () => <StepperDecimalStep />,
+  parameters: { docs: { source: { code: decimalStepSource } } },
 };
 
 export const Disabled: Story = {
-  render: () => <Guests disabled />,
+  render: () => <StepperDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };

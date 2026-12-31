@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -8,8 +8,8 @@ import {
   type TextStyle,
 } from 'react-native';
 import { useTheme } from '../../theme';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
-/** The Button props that describe what is drawn inside the pressable. */
 export interface ButtonContentSource {
   title: string;
   icon?: React.ReactNode;
@@ -26,7 +26,6 @@ export interface ButtonContentProps {
   spinnerColor: string;
 }
 
-/** Custom fill layer, clipped by the container and transparent to touches. */
 function ButtonBackground({ render }: { render: () => React.ReactNode }) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -37,13 +36,12 @@ function ButtonBackground({ render }: { render: () => React.ReactNode }) {
 
 function ButtonSpinner({ color }: { color: string }) {
   return (
-    <View style={styles.spinner} pointerEvents="none">
+    <View {...hiddenFromAccessibility} style={styles.spinner} pointerEvents="none">
       <ActivityIndicator color={color} size="small" />
     </View>
   );
 }
 
-/** Everything inside the Button pressable: background, label row and spinner. */
 export function ButtonContent({ content, loading, labelStyle, spinnerColor }: ButtonContentProps) {
   const tokens = useTheme().components.button;
   const { renderLeft, renderBackground } = content;
@@ -51,11 +49,13 @@ export function ButtonContent({ content, loading, labelStyle, spinnerColor }: Bu
   return (
     <>
       {renderBackground ? <ButtonBackground render={renderBackground} /> : null}
-      {/* The label stays mounted (hidden) while loading so the button keeps
-          its width instead of collapsing around the spinner. */}
+      {/* Hidden instead of unmounted, so the button keeps its width while loading. */}
       <View style={[styles.content, { gap: tokens.gap }, loading && styles.hidden]}>
         {renderLeft ? renderLeft() : content.icon}
-        <Text style={labelStyle} numberOfLines={content.numberOfLines ?? tokens.maxLabelLines}>
+        <Text
+          style={[styles.label, labelStyle]}
+          numberOfLines={content.numberOfLines ?? tokens.maxLabelLines}
+        >
           {content.title}
         </Text>
         {content.renderRight?.()}
@@ -70,6 +70,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    maxWidth: '100%',
+  },
+  label: {
+    flexShrink: 1,
   },
   hidden: {
     opacity: 0,

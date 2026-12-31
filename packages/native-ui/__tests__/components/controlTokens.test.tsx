@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
 import type { ComponentTokenOverrides } from '../../src/tokens/components';
 import { Avatar } from '../../src/components/Avatar';
 import { Badge } from '../../src/components/Badge';
@@ -19,12 +19,6 @@ import { Skeleton, SkeletonCard } from '../../src/components/Skeleton';
 import { Spinner } from '../../src/components/Spinner';
 import { Switch } from '../../src/components/Switch';
 import { TextArea } from '../../src/components/TextArea';
-
-/*
- * Control components read every dimension from `theme.components`. These
- * table-driven cases prove, per component, that `testID` reaches the root and
- * that an app-level token override reaches the rendered style.
- */
 
 const noop = () => {};
 
@@ -309,22 +303,40 @@ describe('control components: behavioural tokens', () => {
     });
   });
 
-  describe('GIVEN one area relying on a 3-line token default and one with lines={1}', () => {
-    describe('WHEN their minimum heights are read', () => {
-      it('THEN the token default spans exactly three lines', () => {
-        renderWithTokens(
-          <>
-            <TextArea testID="tokens" />
-            <TextArea testID="single" lines={1} />
-          </>,
-          { textArea: { defaultLines: 3 } },
-        );
+  describe('GIVEN a theme whose text areas have three lines and a wide padding', () => {
+    describe('WHEN a TextArea does not set its own number', () => {
+      it('THEN three lines of body text fit inside that padding', () => {
+        const { typography, components } = captureTheme();
+        const paddingVertical = 20;
+        const edges = 2 * (paddingVertical + components.textArea.borderWidth);
 
-        const lineHeight = parseFloat(screen.getByTestId('single').style.minHeight);
-        const tokenHeight = parseFloat(screen.getByTestId('tokens').style.minHeight);
+        renderWithTokens(<TextArea testID="area" />, {
+          textArea: { defaultLines: 3, paddingVertical },
+        });
 
-        expect(lineHeight).toBeGreaterThan(0);
-        expect(tokenHeight).toBe(lineHeight * 3);
+        expect(screen.getByTestId('area')).toHaveStyle({
+          minHeight: px(3 * typography.body.lineHeight + edges),
+        });
+      });
+    });
+  });
+
+  describe('GIVEN an app without TypeScript whose body text has no line height', () => {
+    describe('WHEN a TextArea renders', () => {
+      it('THEN its lines have the fallback height of the theme', () => {
+        const { typography, components } = captureTheme();
+        const { lineHeight: _lineHeight, ...body } = typography.body;
+        const edges = 2 * (components.textArea.paddingVertical + components.textArea.borderWidth);
+
+        renderWithTheme(<TextArea testID="area" lines={2} />, {
+          config: {
+            colorMode: 'light',
+            typography: JSON.parse(JSON.stringify({ ...typography, body })),
+            components: { textArea: { fallbackLineHeight: 30 } },
+          },
+        });
+
+        expect(screen.getByTestId('area')).toHaveStyle({ minHeight: px(2 * 30 + edges) });
       });
     });
   });

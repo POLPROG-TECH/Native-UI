@@ -11,7 +11,7 @@ export interface BottomTabBarItem {
    * system taking a hard dependency on a specific icon lib.
    */
   readonly icon: (props: { color: string; size: number; focused: boolean }) => React.ReactNode;
-  /** Optional accessibility label; defaults to `label`. */
+  /** What screen readers say; defaults to `label`, followed by the badge. */
   readonly accessibilityLabel?: string;
   /** Optional badge count / text - renders a small dot-pill on the icon. */
   readonly badge?: number | string;

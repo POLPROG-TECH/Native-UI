@@ -1,27 +1,25 @@
 import { Switch } from 'react-native';
 import { useTheme } from '../../theme';
+import { switchControlSemantics } from '../switch/switchSemantics';
 
 interface ListRowSwitchProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
-  /** The row's text: the native control has no label of its own. */
+  disabled?: boolean;
   accessibilityLabel: string;
 }
 
-/**
- * Platform Switch tinted with theme colors and named by the row it sits in,
- * so a screen reader announces "Notifications, switch, off" instead of a bare
- * switch. iOS paints the off state from `ios_backgroundColor` rather than
- * `trackColor.false`, so both are set.
- */
-export function ListRowSwitch({ value, onValueChange, accessibilityLabel }: ListRowSwitchProps) {
+/** iOS paints the off state from `ios_backgroundColor`, not from `trackColor.false`. */
+export function ListRowSwitch(props: ListRowSwitchProps) {
   const theme = useTheme();
+  const { value, disabled = false, accessibilityLabel: name } = props;
 
   return (
     <Switch
       value={value}
-      onValueChange={onValueChange}
-      accessibilityLabel={accessibilityLabel}
+      onValueChange={props.onValueChange}
+      disabled={disabled}
+      {...switchControlSemantics({ name, value, disabled })}
       trackColor={{
         false: theme.colors.controlTrack,
         true: theme.colors.primary,

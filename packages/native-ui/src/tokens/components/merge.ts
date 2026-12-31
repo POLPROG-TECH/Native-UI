@@ -12,10 +12,6 @@ export interface ComponentTokenContext {
 /** Each component's tokens may be overridden partially and independently. */
 export type TokenGroupOverrides<T> = { [K in keyof T]?: Partial<T[K]> };
 
-/**
- * Shallow-merges per-component overrides one level deep: `{ toast: { offset } }`
- * replaces only `toast.offset`, keeping every other toast and component token.
- */
 export function mergeTokenGroup<T extends { [K in keyof T]: object }>(
   base: T,
   overrides?: TokenGroupOverrides<T>,

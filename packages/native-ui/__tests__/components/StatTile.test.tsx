@@ -1,98 +1,95 @@
 import { screen } from '@testing-library/react';
-import { StatTile } from '../../src/components/StatTile';
-import { renderWithTheme } from '../test-utils';
+import { StatTile, type StatTileProps } from '../../src/components/StatTile';
+import {
+  STAT_TILE_ALIGN,
+  STAT_TILE_SIZE,
+  STAT_TILE_TONE,
+} from '../../src/components/statTile/types';
+import { captureTheme, px, renderWithTheme, typeface } from '../test-utils';
+
+function renderTile(props: Partial<StatTileProps> = {}) {
+  renderWithTheme(<StatTile label="TIME" value="01:24" testID="tile" {...props} />);
+
+  return { tile: screen.getByTestId('tile'), value: screen.getByText('01:24') };
+}
 
 describe('StatTile', () => {
-  describe('GIVEN the StatTile export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof StatTile;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a StatTile with a "TIME" label and a "01:24" value', () => {
+  describe('GIVEN a StatTile with a label, a value and a caption', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN both the label and the value are present', () => {
-        renderWithTheme(<StatTile label="TIME" value="01:24" />);
+      it('THEN a quiet label stands above the value and the caption below it', () => {
+        const { colors, components, typography } = captureTheme();
 
-        expect(screen.getByText('TIME')).toBeInTheDocument();
-        expect(screen.getByText('01:24')).toBeInTheDocument();
+        const { tile } = renderTile({ caption: 'new record' });
+
+        expect(tile).toHaveTextContent('TIME01:24new record');
+        expect(screen.getByText('TIME')).toHaveStyle({
+          ...typeface(typography.overline),
+          color: colors.textTertiary,
+        });
+        expect(screen.getByText('new record')).toHaveStyle({
+          ...typeface(typography.caption),
+          color: colors.textSecondary,
+          marginTop: px(components.statTile.captionMarginTop),
+        });
       });
     });
   });
 
-  describe('GIVEN a StatTile with a caption', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the caption text is present', () => {
-        renderWithTheme(<StatTile label="BEST" value="358" caption="new record" />);
+  describe('GIVEN each StatTile tone', () => {
+    describe('WHEN it is rendered', () => {
+      it.each([
+        { tone: STAT_TILE_TONE.neutral, color: 'textPrimary' },
+        { tone: STAT_TILE_TONE.primary, color: 'primaryText' },
+        { tone: STAT_TILE_TONE.success, color: 'successText' },
+        { tone: STAT_TILE_TONE.warning, color: 'warningText' },
+        { tone: STAT_TILE_TONE.error, color: 'errorText' },
+      ] as const)('THEN a $tone value has the color $color', ({ tone, color }) => {
+        const { colors } = captureTheme();
 
-        expect(screen.getByText('new record')).toBeInTheDocument();
+        expect(renderTile({ tone }).value).toHaveStyle({ color: colors[color] });
       });
     });
   });
 
-  describe('GIVEN the full list of StatTile tones', () => {
-    describe('WHEN each tone is rendered with a matching label', () => {
-      it('THEN every tone renders without crashing', () => {
-        const tones = ['neutral', 'primary', 'success', 'warning', 'error'] as const;
+  describe('GIVEN each StatTile size', () => {
+    describe('WHEN it is rendered', () => {
+      it.each([
+        { size: STAT_TILE_SIZE.sm, mono: true, variant: 'monoSmall' },
+        { size: STAT_TILE_SIZE.md, mono: true, variant: 'mono' },
+        { size: STAT_TILE_SIZE.lg, mono: true, variant: 'monoLarge' },
+        { size: STAT_TILE_SIZE.sm, mono: false, variant: 'title' },
+        { size: STAT_TILE_SIZE.md, mono: false, variant: 'h3' },
+        { size: STAT_TILE_SIZE.lg, mono: false, variant: 'h2' },
+      ] as const)(
+        'THEN a $size value with mono=$mono has the $variant type style',
+        ({ size, mono, variant }) => {
+          const { typography } = captureTheme();
 
-        const renderAll = () => {
-          tones.forEach((tone) => {
-            const { unmount } = renderWithTheme(
-              <StatTile label={`tone-${tone}`} value="1" tone={tone} />,
-            );
-            expect(screen.getByText(`tone-${tone}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
-      });
+          expect(renderTile({ size, mono }).value).toHaveStyle(typeface(typography[variant]));
+        },
+      );
     });
   });
 
-  describe('GIVEN the full list of sizes combined with the mono flag', () => {
-    describe('WHEN each size is rendered for both mono=true and mono=false', () => {
-      it('THEN every combination renders without crashing', () => {
-        const sizes = ['sm', 'md', 'lg'] as const;
+  describe('GIVEN a StatTile without a tone, a size and an alignment', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is neutral, medium and centered', () => {
+        const { colors, typography } = captureTheme();
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            [true, false].forEach((mono) => {
-              const label = `${size}-${String(mono)}`;
-              const { unmount } = renderWithTheme(
-                <StatTile label={label} value="1" size={size} mono={mono} />,
-              );
-              expect(screen.getByText(label)).toBeInTheDocument();
-              unmount();
-            });
-          });
-        };
+        const { tile, value } = renderTile();
 
-        expect(renderAll).not.toThrow();
+        expect(tile).toHaveStyle({ alignItems: 'center' });
+        expect(value).toHaveStyle({ ...typeface(typography.mono), color: colors.textPrimary });
       });
     });
   });
 
   describe('GIVEN a StatTile configured with align="left"', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label is present', () => {
-        renderWithTheme(<StatTile label="L" value="1" align="left" />);
+      it('THEN its texts start at the leading edge', () => {
+        const { tile } = renderTile({ align: STAT_TILE_ALIGN.left });
 
-        expect(screen.getByText('L')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a StatTile with a long value that would otherwise overflow', () => {
-    describe('WHEN the value is queried', () => {
-      it('THEN it renders intact (single-line + shrink-to-fit)', () => {
-        renderWithTheme(<StatTile label="YEAR" value="1 234 567,89 zl" />);
-
-        expect(screen.getByText('1 234 567,89 zl')).toBeInTheDocument();
+        expect(tile).toHaveStyle({ alignItems: 'flex-start' });
       });
     });
   });

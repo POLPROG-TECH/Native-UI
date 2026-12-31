@@ -1,70 +1,79 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo, type ReactElement } from 'react';
 import { FlatList, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../theme';
 import type { SelectOption } from './types';
+import { CHOICE_ROLE, type ChoiceRole } from '../selection/choiceRole';
 import { SelectRow, useSelectRowAppearance } from './SelectRow';
 import { selectStyles } from './selectStyles';
+import { useOpenAtChoice, useTopOfNewQuery } from './useListPosition';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import { isWeb } from '../../utils/platform';
 
-interface SelectOptionListProps<T extends string> {
-  options: SelectOption<T>[];
-  selectedValue: T | null;
-  onSelect: (value: T) => void;
+export interface SelectOptionListProps<T extends string> {
+  options: ReadonlyArray<SelectOption<T>>;
+  selectedValues: ReadonlyArray<T>;
+  optionRole: ChoiceRole;
+  isFull?: boolean;
+  onSelect: (option: SelectOption<T>) => void;
+  query: string;
+  onEndReached?: () => void;
+  footer: ReactElement;
+  testID?: string;
 }
 
-/**
- * The memoized `SelectRow` is not generic and reports a plain `string`; this
- * maps it back to the option it came from, so no cast to `T` is needed.
- */
 function useOptionLookup<T extends string>(
-  options: SelectOption<T>[],
-  onSelect: (value: T) => void,
+  options: ReadonlyArray<SelectOption<T>>,
+  onSelect: (option: SelectOption<T>) => void,
 ): (value: string) => void {
   return useCallback(
     (rowValue: string) => {
       const option = options.find((o) => o.value === rowValue);
 
       if (option) {
-        onSelect(option.value);
+        onSelect(option);
       }
     },
     [options, onSelect],
   );
 }
 
-function useOptionRenderer<T extends string>({
-  options,
-  selectedValue,
-  onSelect,
-}: SelectOptionListProps<T>) {
+function useOptionRenderer<T extends string>(
+  props: SelectOptionListProps<T>,
+  onRowLayout: ((value: string, height: number) => void) | undefined,
+) {
+  const { options, selectedValues, optionRole, isFull = false, onSelect } = props;
   const appearance = useSelectRowAppearance();
   const handleRowSelect = useOptionLookup(options, onSelect);
+  const selected = useMemo(() => new Set<string>(selectedValues), [selectedValues]);
 
   return useCallback(
-    ({ item }: { item: SelectOption<T> }) => (
-      <SelectRow
-        label={item.label}
-        icon={item.icon}
-        value={item.value}
-        isSelected={item.value === selectedValue}
-        onSelect={handleRowSelect}
-        appearance={appearance}
-      />
-    ),
-    [appearance, selectedValue, handleRowSelect],
+    ({ item }: { item: SelectOption<T> }) => {
+      const isSelected = selected.has(item.value);
+
+      return (
+        <SelectRow
+          label={item.label}
+          icon={item.icon}
+          value={item.value}
+          role={optionRole}
+          isSelected={isSelected}
+          isDisabled={item.disabled === true || (isFull && !isSelected)}
+          onSelect={handleRowSelect}
+          onMeasure={onRowLayout}
+          appearance={appearance}
+        />
+      );
+    },
+    [appearance, selected, optionRole, isFull, handleRowSelect, onRowLayout],
   );
 }
 
-/**
- * Hairline between options, inset to the row padding so it lines up with the
- * labels. Decorative, so screen readers skip it.
- */
 function OptionSeparator() {
   const theme = useTheme();
 
   return (
     <View
-      importantForAccessibility="no"
-      accessibilityElementsHidden
+      {...hiddenFromAccessibility}
       style={[
         selectStyles.separator,
         {
@@ -76,20 +85,36 @@ function OptionSeparator() {
   );
 }
 
-/** Scrollable radiogroup of options, capped to a share of the window height. */
+function groupRole(optionRole: ChoiceRole) {
+  if (optionRole === CHOICE_ROLE.radio) {
+    return { accessibilityRole: 'radiogroup' as const };
+  }
+
+  return isWeb() ? { role: 'group' as const } : {};
+}
+
 export function SelectOptionList<T extends string>(props: SelectOptionListProps<T>) {
+  const { options, optionRole } = props;
   const tokens = useTheme().components.select;
-  const { height: windowHeight } = useWindowDimensions();
-  const renderOption = useOptionRenderer(props);
+  const maxHeight = useWindowDimensions().height * tokens.listMaxHeightRatio;
+  const { placement, onRowLayout } = useOpenAtChoice({ ...props, maxHeight });
+  const renderOption = useOptionRenderer(props, onRowLayout);
+  const listRef = useTopOfNewQuery(props.query);
 
   return (
     <FlatList
-      data={props.options}
+      ref={listRef}
+      testID={props.testID}
+      data={options}
       keyExtractor={(item) => item.value}
-      style={{ maxHeight: windowHeight * tokens.listMaxHeightRatio }}
-      accessibilityRole="radiogroup"
+      style={{ maxHeight }}
+      {...groupRole(optionRole)}
       renderItem={renderOption}
       ItemSeparatorComponent={OptionSeparator}
+      ListFooterComponent={props.footer}
+      {...placement}
+      onEndReached={props.onEndReached}
+      keyboardShouldPersistTaps="handled"
     />
   );
 }

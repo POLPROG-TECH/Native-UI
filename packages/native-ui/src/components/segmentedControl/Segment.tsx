@@ -8,15 +8,16 @@ import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 export interface SegmentProps<T extends string> {
   option: SegmentedControlOption<T>;
   selected: boolean;
-  disabled: boolean;
+  controlDisabled: boolean;
   onSelect: (value: T) => void;
   segmentStyle?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }
 
-/** One radio segment of a SegmentedControl. */
 export function Segment<T extends string>(props: SegmentProps<T>) {
-  const { option, selected, disabled } = props;
+  const { option, selected, controlDisabled } = props;
+  const disabled = controlDisabled || option.disabled === true;
+  const dimmed = disabled && !controlDisabled;
   const theme = useTheme();
   const { focusProps, focusRingStyle } = useFocusRing();
 
@@ -28,7 +29,8 @@ export function Segment<T extends string>(props: SegmentProps<T>) {
       disabled={disabled}
       accessibilityLabel={option.accessibilityLabel ?? option.label}
       {...accessibilityStateProps('radio', { checked: selected, selected, disabled })}
-      style={[buildSegmentStyle(theme, selected, props.segmentStyle), focusRingStyle]}
+      needsOffscreenAlphaCompositing={dimmed}
+      style={[buildSegmentStyle(theme, { selected, dimmed }, props.segmentStyle), focusRingStyle]}
     >
       {option.leading}
       <Text numberOfLines={1} style={buildSegmentLabelStyle(theme, selected, props.labelStyle)}>

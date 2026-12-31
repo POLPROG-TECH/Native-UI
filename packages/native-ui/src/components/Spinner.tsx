@@ -7,12 +7,14 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useTheme } from '../theme';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
+import { SPINNER_SIZE, type SpinnerSize } from './spinner/types';
 
 export interface SpinnerProps {
   /** Optional loading label shown below the spinner */
   label?: string;
   /** Spinner size (default: 'large') */
-  size?: 'small' | 'large';
+  size?: SpinnerSize;
   /** Accessible name; defaults to `label`, then to "Loading". */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -42,7 +44,7 @@ function SpinnerLabel({ label }: { label: string }) {
  */
 export function Spinner({
   label,
-  size = 'large',
+  size = SPINNER_SIZE.large,
   accessibilityLabel,
   style,
   testID,
@@ -53,12 +55,13 @@ export function Spinner({
     <View
       testID={testID}
       style={[styles.container, { backgroundColor: theme.colors.background }, style]}
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel ?? label ?? theme.labels.loadingIndicator}
       accessibilityLiveRegion="polite"
     >
-      <ActivityIndicator size={size} color={theme.colors.primary} />
-      {label && <SpinnerLabel label={label} />}
+      <ActivityIndicator {...hiddenFromAccessibility} size={size} color={theme.colors.primary} />
+      {label ? <SpinnerLabel label={label} /> : null}
     </View>
   );
 }

@@ -7,17 +7,16 @@ export interface HapticsInterface {
   error(): void;
 }
 
-const noopHaptics: HapticsInterface = {
-  light() {},
-  medium() {},
-  success() {},
-  warning() {},
-  error() {},
+const noop = () => undefined;
+
+let haptics: HapticsInterface = {
+  light: noop,
+  medium: noop,
+  success: noop,
+  warning: noop,
+  error: noop,
 };
 
-let _haptics: HapticsInterface = noopHaptics;
-
-/** Per-method throttle window. ~50ms swallows rapid taps without feeling sluggish. */
 const THROTTLE_MS = 50;
 
 /**
@@ -49,20 +48,18 @@ export function configureHaptics(impl: HapticsInterface): void {
     error: 0,
   };
 
-  const throttle =
-    <K extends keyof HapticsInterface>(key: K) =>
-    (): void => {
-      const now = Date.now();
+  const throttle = (key: keyof HapticsInterface) => () => {
+    const now = Date.now();
 
-      if (now - lastInvoked[key] < THROTTLE_MS) {
-        return;
-      }
+    if (now - lastInvoked[key] < THROTTLE_MS) {
+      return;
+    }
 
-      lastInvoked[key] = now;
-      impl[key]();
-    };
+    lastInvoked[key] = now;
+    impl[key]();
+  };
 
-  _haptics = {
+  haptics = {
     light: throttle('light'),
     medium: throttle('medium'),
     success: throttle('success'),
@@ -73,10 +70,5 @@ export function configureHaptics(impl: HapticsInterface): void {
 
 /** @internal Used by library components to trigger haptic feedback. */
 export function getHaptics(): HapticsInterface {
-  return _haptics;
-}
-
-/** @internal Reset to noop - exposed for tests only. */
-export function _resetHapticsForTest(): void {
-  _haptics = noopHaptics;
+  return haptics;
 }

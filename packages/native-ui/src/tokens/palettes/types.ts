@@ -1,8 +1,3 @@
-/*
- * Palette contracts live in this leaf module so the data modules, the
- * resolver and `textTokens` can share them without importing each other.
- */
-
 export interface ThemePresetConfig {
   id: string;
   accent: string;
@@ -25,7 +20,33 @@ export interface ThemePresetConfig {
   };
 }
 
-export type FontColor = 'default' | 'warm' | 'cool';
+/** Values of `NativeUIConfig.fontColor`. */
+export const FONT_COLOR = { default: 'default', warm: 'warm', cool: 'cool' } as const;
+
+export type FontColor = (typeof FONT_COLOR)[keyof typeof FONT_COLOR];
+
+/** Accent presets of the Aurora variant. */
+export const THEME_PRESET = {
+  default: 'default',
+  midnight: 'midnight',
+  ocean: 'ocean',
+  forest: 'forest',
+  sunset: 'sunset',
+  rose: 'rose',
+  amoled: 'amoled',
+} as const;
+
+export type ThemePreset = (typeof THEME_PRESET)[keyof typeof THEME_PRESET];
+
+/** Accent presets shipped with the Bloom theme variant. */
+export const BLOOM_PRESET = {
+  violet: 'violet',
+  grape: 'grape',
+  coral: 'coral',
+  ocean: 'ocean',
+} as const;
+
+export type BloomPreset = (typeof BLOOM_PRESET)[keyof typeof BLOOM_PRESET];
 
 /** Text colour ramp (primary/secondary/tertiary) for one mode. */
 export interface TextRamp {
@@ -64,7 +85,7 @@ export interface NeutralRamp {
 export interface ColorPalette {
   id: string;
   /** Accent presets selectable via `preset`. */
-  presets: readonly ThemePresetConfig[];
+  presets: ReadonlyArray<ThemePresetConfig>;
   /** Preset applied when the consumer doesn't pass one. */
   defaultPreset: string;
   /** Text ramps per `fontColor` variant. */
@@ -86,7 +107,7 @@ export interface ColorPalette {
    */
   lightTextInverse: string;
   /** Chart series palette per mode. */
-  chart: { dark: readonly string[]; light: readonly string[] };
+  chart: { dark: ReadonlyArray<string>; light: ReadonlyArray<string> };
   /**
    * Optional override for the preferred on-fill text colour. When omitted,
    * dark mode prefers the preset background and light mode prefers

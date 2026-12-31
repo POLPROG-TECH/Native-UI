@@ -1,3 +1,4 @@
+import type { Platform } from 'react-native';
 import {
   spacing,
   borderRadius,
@@ -13,13 +14,33 @@ import {
 } from '../../src/tokens/spacing';
 import { defined } from '../shared/defined';
 
+type SpacingTokens = typeof import('../../src/tokens/spacing');
+
+const ELEVATION_STEPS = [
+  { level: 'xs', below: 'none' },
+  { level: 'sm', below: 'xs' },
+  { level: 'md', below: 'sm' },
+  { level: 'lg', below: 'md' },
+  { level: 'xl', below: 'lg' },
+] as const;
+
+function loadTokens(platform: typeof Platform.OS): SpacingTokens {
+  let tokens: SpacingTokens | undefined;
+
+  jest.isolateModules(() => {
+    const reactNative: typeof import('react-native') = require('react-native');
+    reactNative.Platform.OS = platform;
+    tokens = require('../../src/tokens/spacing');
+  });
+
+  return defined(tokens, 'spacing tokens');
+}
+
 describe('spacing tokens', () => {
   describe('GIVEN the exported spacing object', () => {
     describe('WHEN it is compared to the expected scale', () => {
       it('THEN the object matches the documented scale exactly', () => {
-        const actual = spacing;
-
-        expect(actual).toEqual({
+        expect(spacing).toEqual({
           '2xs': 2,
           xs: 4,
           sm: 8,
@@ -34,64 +55,20 @@ describe('spacing tokens', () => {
       });
     });
   });
-
-  describe('GIVEN the base spacing entries xs, sm, md and lg', () => {
-    describe('WHEN their values are read', () => {
-      it('THEN sm is double xs and the core values match the design scale', () => {
-        const { xs, sm, md, lg } = spacing;
-
-        expect(xs).toBe(4);
-        expect(sm).toBe(xs * 2);
-        expect(md).toBe(16);
-        expect(lg).toBe(24);
-      });
-    });
-  });
-
-  describe('GIVEN the spacing values in declaration order', () => {
-    describe('WHEN each consecutive pair is compared', () => {
-      it('THEN every next value is strictly greater than the previous one', () => {
-        const values = Object.values(spacing);
-
-        const pairs = values
-          .slice(1)
-          .map((v, i) => [defined(values[i], 'previous spacing'), v] as const);
-
-        pairs.forEach(([prev, next]) => {
-          expect(next).toBeGreaterThan(prev);
-        });
-      });
-    });
-  });
 });
 
 describe('borderRadius tokens', () => {
   describe('GIVEN the exported borderRadius object', () => {
-    describe('WHEN each entry is read', () => {
-      it('THEN every radius matches its documented value', () => {
-        const { xs, sm, md, lg, xl, full } = borderRadius;
-        const xxl = borderRadius['2xl'];
-
-        expect(xs).toBe(6);
-        expect(sm).toBe(10);
-        expect(md).toBe(14);
-        expect(lg).toBe(18);
-        expect(xl).toBe(24);
-        expect(xxl).toBe(32);
-        expect(full).toBe(9999);
-      });
-    });
-  });
-
-  describe('GIVEN all borderRadius entries except full', () => {
-    describe('WHEN each entry is compared against full', () => {
-      it('THEN full is strictly greater than every other entry', () => {
-        const entries = Object.entries(borderRadius).filter(([k]) => k !== 'full');
-
-        const values = entries.map(([, v]) => v);
-
-        values.forEach((v) => {
-          expect(borderRadius.full).toBeGreaterThan(v);
+    describe('WHEN it is compared to the expected scale', () => {
+      it('THEN the object matches the documented scale exactly', () => {
+        expect(borderRadius).toEqual({
+          xs: 6,
+          sm: 10,
+          md: 14,
+          lg: 18,
+          xl: 24,
+          '2xl': 32,
+          full: 9999,
         });
       });
     });
@@ -100,16 +77,9 @@ describe('borderRadius tokens', () => {
 
 describe('iconSize tokens', () => {
   describe('GIVEN the exported iconSize object', () => {
-    describe('WHEN its keys and values are inspected', () => {
-      it('THEN there are four entries with the documented values', () => {
-        const keys = Object.keys(iconSize);
-        const { sm, md, lg, xl } = iconSize;
-
-        expect(keys).toHaveLength(4);
-        expect(sm).toBe(16);
-        expect(md).toBe(20);
-        expect(lg).toBe(24);
-        expect(xl).toBe(32);
+    describe('WHEN it is compared to the expected scale', () => {
+      it('THEN the object matches the documented scale exactly', () => {
+        expect(iconSize).toEqual({ sm: 16, md: 20, lg: 24, xl: 32 });
       });
     });
   });
@@ -130,25 +100,43 @@ describe('hitSlop tokens', () => {
 });
 
 describe('elevation tokens', () => {
-  describe('GIVEN the exported elevation object', () => {
-    describe('WHEN its levels are read', () => {
-      it('THEN each level is defined', () => {
-        const { none, sm, md, lg, xl } = elevation;
+  describe('GIVEN iOS, which draws shadows', () => {
+    describe('WHEN a level is compared to the one below it', () => {
+      it.each(ELEVATION_STEPS)(
+        'THEN its shadow is stronger and wider ($level over $below)',
+        ({ level, below }) => {
+          const { shadowOpacity, shadowRadius } = elevation[below];
 
-        expect(none).toBeDefined();
-        expect(sm).toBeDefined();
-        expect(md).toBeDefined();
-        expect(lg).toBeDefined();
-        expect(xl).toBeDefined();
+          expect(elevation[level].shadowOpacity).toBeGreaterThan(Number(shadowOpacity));
+          expect(elevation[level].shadowRadius).toBeGreaterThan(Number(shadowRadius));
+        },
+      );
+    });
+
+    describe('WHEN a surface is flat', () => {
+      it('THEN it has no shadow', () => {
+        expect(elevation.none.shadowOpacity).toBe(0);
+      });
+    });
+  });
+
+  describe('GIVEN Android, which draws the shadow of a height', () => {
+    describe('WHEN a level is compared to the one below it', () => {
+      it.each(ELEVATION_STEPS)('THEN it does not lie lower ($level over $below)', (step) => {
+        const levels = loadTokens('android').elevation;
+
+        expect(levels[step.level].elevation).toBeGreaterThanOrEqual(
+          Number(levels[step.below].elevation),
+        );
       });
     });
 
-    describe('WHEN the none level is inspected', () => {
-      it('THEN its shadowOpacity and elevation are zero', () => {
-        const { shadowOpacity, elevation: elev } = elevation.none;
+    describe('WHEN a surface is raised by any level', () => {
+      it.each(ELEVATION_STEPS)('THEN it lies above a flat one ($level)', ({ level }) => {
+        const levels = loadTokens('android').elevation;
 
-        expect(shadowOpacity).toBe(0);
-        expect(elev).toBe(0);
+        expect(levels.none.elevation).toBe(0);
+        expect(levels[level].elevation).toBeGreaterThan(0);
       });
     });
   });
@@ -189,13 +177,9 @@ describe('opacity tokens', () => {
   describe('GIVEN the exported opacity object', () => {
     describe('WHEN each value is checked against the allowed range', () => {
       it('THEN every value is greater than 0 and at most 1', () => {
-        const values = Object.values(opacity);
-
-        const ranges = values;
-
-        ranges.forEach((v) => {
-          expect(v).toBeGreaterThan(0);
-          expect(v).toBeLessThanOrEqual(1);
+        Object.values(opacity).forEach((value) => {
+          expect(value).toBeGreaterThan(0);
+          expect(value).toBeLessThanOrEqual(1);
         });
       });
     });
@@ -234,13 +218,13 @@ describe('borderWidth tokens', () => {
 
 describe('easing tokens', () => {
   describe('GIVEN the exported easing object', () => {
-    describe('WHEN each easing array is inspected', () => {
-      it('THEN each array has four control points', () => {
-        const { standard, decelerate, accelerate } = easing;
-
-        expect(standard).toHaveLength(4);
-        expect(decelerate).toHaveLength(4);
-        expect(accelerate).toHaveLength(4);
+    describe('WHEN it is compared to the standard curves of Material Design', () => {
+      it('THEN each curve has their control points', () => {
+        expect(easing).toEqual({
+          standard: [0.4, 0, 0.2, 1],
+          decelerate: [0, 0, 0.2, 1],
+          accelerate: [0.4, 0, 1, 1],
+        });
       });
     });
   });
@@ -249,12 +233,17 @@ describe('easing tokens', () => {
 describe('glowShadow', () => {
   describe('GIVEN a red hex color', () => {
     describe('WHEN glowShadow is called with that color', () => {
-      it('THEN the resulting style uses the color and 0.3 opacity', () => {
-        const result = glowShadow('#FF0000');
+      it('THEN the glow has that color and spreads evenly to all sides', () => {
+        expect(glowShadow('#FF0000')).toEqual({
+          shadowColor: '#FF0000',
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.3,
+          shadowRadius: 12,
+        });
+      });
 
-        expect(result).toBeDefined();
-        expect(result).toHaveProperty('shadowColor', '#FF0000');
-        expect(result).toHaveProperty('shadowOpacity', 0.3);
+      it('THEN Android raises the surface instead', () => {
+        expect(loadTokens('android').glowShadow('#FF0000')).toEqual({ elevation: 4 });
       });
     });
   });

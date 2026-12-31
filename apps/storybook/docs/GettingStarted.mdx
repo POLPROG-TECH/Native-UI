@@ -1,4 +1,5 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import firstScreen from '../../../packages/native-ui/stories/examples/GettingStarted/App.tsx?raw';
 import { Translated } from './components/i18n/Translated';
 
 <Meta title="Getting Started" />
@@ -7,33 +8,40 @@ import { Translated } from './components/i18n/Translated';
 
 # Getting Started
 
-A one-page, production-grade checklist to get `@polprog/native-ui`
-running in your React Native app - from fresh install to first themed
-screen in under five minutes.
+From a React Native project to a first themed screen. The library has no
+native code of its own, but Reanimated, Worklets and Safe Area Context do, so
+a new build of the app is part of the setup.
 
-> **Who this is for.** Teams that already have a React Native project
-> (bare RN or Expo SDK 50+) and want a drop-in design system that is
-> token-driven, accessible by default, and production-ready.
+## 1. Requirements
 
----
-
-## 1. Prerequisites
-
-| Requirement | Minimum | Notes |
+| Package | Minimum | Notes |
 |---|---|---|
-| React Native | **0.72** | 0.76+ recommended for New Architecture |
-| React | **18.0** | Required for automatic JSX + concurrent features |
-| TypeScript | **5.0** | Types ship inside the package; `skipLibCheck` optional |
-| `react-native-reanimated` | **3.0** | Powers `PressableScale`, `BottomSheet`, `Skeleton` |
-| `react-native-safe-area-context` | **4.0** | Required by `ScreenContainer` + `BottomTabBar` |
+| React Native | 0.84 | New Architecture, which Reanimated 4 requires |
+| React | 19.2.3 | What React Native 0.84 asks for |
+| `react-native-reanimated` | 4.2.3 | See the pairs below |
+| `react-native-worklets` | set by Reanimated | See the pairs below |
+| `react-native-safe-area-context` | 5.0 | |
+| `@react-native-community/datetimepicker` | 9.0 | Optional, only for the date fields |
 
-Native-UI is framework-agnostic: it works under the React Native CLI,
-Expo (managed or bare), and - for documentation purposes - under
-`react-native-web` inside Storybook / Vite.
+Reanimated decides which React Native versions it supports. These are the
+newest pairs that npm accepts:
 
----
+| React Native | Reanimated | Worklets |
+|---|---|---|
+| 0.87 to 0.89 | 4.9.x | 0.15.x |
+| 0.86 | 4.7.x | 0.13.x |
+| 0.84, 0.85 | 4.6.x | 0.12.x |
+
+Source: the [compatibility table of Reanimated](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/).
 
 ## 2. Install
+
+Pick the path that matches your project.
+
+### React Native CLI
+
+Install the packages in the app itself, because autolinking only sees the
+`package.json` of the app:
 
 </Translated>
 
@@ -41,190 +49,284 @@ Expo (managed or bare), and - for documentation purposes - under
 
 # Pierwsze kroki
 
-Jednostronicowa lista kontrolna gotowa do produkcji, dzięki której
-uruchomisz `@polprog/native-ui` w swojej aplikacji React Native - od
-świeżej instalacji do pierwszego ekranu z motywem w mniej niż pięć minut.
+Od projektu React Native do pierwszego ekranu z motywem. Biblioteka nie ma
+własnego kodu natywnego, ale mają go Reanimated, Worklets i Safe Area Context,
+dlatego częścią konfiguracji jest ponowne zbudowanie aplikacji.
 
-> **Dla kogo.** Dla zespołów, które mają już projekt React Native
-> (czysty RN albo Expo SDK 50+) i chcą gotowego do wpięcia design systemu,
-> opartego na tokenach, domyślnie dostępnego i gotowego do produkcji.
+## 1. Wymagania
 
----
-
-## 1. Wymagania wstępne
-
-| Wymaganie | Minimum | Uwagi |
+| Pakiet | Minimum | Uwagi |
 |---|---|---|
-| React Native | **0.72** | 0.76+ zalecane dla New Architecture |
-| React | **18.0** | Wymagane dla automatycznego JSX i funkcji współbieżnych |
-| TypeScript | **5.0** | Typy są dostarczane w pakiecie; `skipLibCheck` opcjonalne |
-| `react-native-reanimated` | **3.0** | Napędza `PressableScale`, `BottomSheet`, `Skeleton` |
-| `react-native-safe-area-context` | **4.0** | Wymagane przez `ScreenContainer` + `BottomTabBar` |
+| React Native | 0.84 | New Architecture, której wymaga Reanimated 4 |
+| React | 19.2.3 | Tyle wymaga React Native 0.84 |
+| `react-native-reanimated` | 4.2.3 | Zobacz pary poniżej |
+| `react-native-worklets` | zależy od Reanimated | Zobacz pary poniżej |
+| `react-native-safe-area-context` | 5.0 | |
+| `@react-native-community/datetimepicker` | 9.0 | Opcjonalnie, tylko dla pól daty |
 
-Native-UI nie jest związany z konkretnym frameworkiem: działa z React
-Native CLI, Expo (managed lub bare) oraz - na potrzeby dokumentacji - z
-`react-native-web` w Storybooku / Vite.
+O obsługiwanych wersjach React Native decyduje Reanimated. To najnowsze pary,
+które przyjmuje npm:
 
----
+| React Native | Reanimated | Worklets |
+|---|---|---|
+| 0.87 do 0.89 | 4.9.x | 0.15.x |
+| 0.86 | 4.7.x | 0.13.x |
+| 0.84, 0.85 | 4.6.x | 0.12.x |
+
+Źródło: [tabela zgodności Reanimated](https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility/).
 
 ## 2. Instalacja
+
+Wybierz ścieżkę, która pasuje do Twojego projektu.
+
+### React Native CLI
+
+Zainstaluj pakiety w samej aplikacji, ponieważ autolinking czyta tylko jej
+`package.json`:
 
 </Translated>
 
 ```bash
-# Package + peer deps
-npm install @polprog/native-ui react-native-reanimated react-native-safe-area-context
+npm install @polprog/native-ui react-native-reanimated react-native-worklets react-native-safe-area-context
+```
 
-# Pod install for iOS (bare RN only)
+<Translated lang="en">
+
+These are the newest versions, for React Native 0.87 and later. For older ones
+add the versions from the table, for example `react-native-reanimated@4.6`.
+
+Add the Worklets plugin to `babel.config.js`. It has to stay last in the list:
+
+</Translated>
+
+<Translated lang="pl">
+
+To najnowsze wersje, dla React Native 0.87 i nowszych. Dla starszych dopisz
+wersje z tabeli, na przykład `react-native-reanimated@4.6`.
+
+Dodaj wtyczkę Worklets do `babel.config.js`. Musi być ostatnia na liście:
+
+</Translated>
+
+```js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
+
+<Translated lang="en">
+
+Install the pods and rebuild with a clean Metro cache:
+
+</Translated>
+
+<Translated lang="pl">
+
+Zainstaluj pody i zbuduj aplikację z czystą pamięcią podręczną Metro:
+
+</Translated>
+
+```bash
 cd ios && pod install && cd ..
+npm start -- --reset-cache
+
+# In a second terminal, or: npm run android
+npm run ios
 ```
 
 <Translated lang="en">
 
-> **Reanimated setup.** If this is a brand-new project, follow the
-> Reanimated
-> [installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation)
-> to add the Babel plugin - otherwise `PressableScale` will throw on
-> first render.
+### Expo
 
----
-
-## 3. Wrap your app
-
-A single provider is the whole setup. Everything downstream reads theme,
-typography, spacing and motion tokens from it.
+Expo SDK 56 or newer, the first one with React Native 0.84 or later:
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Konfiguracja Reanimated.** Jeśli to zupełnie nowy projekt, dodaj
-> plugin Babel zgodnie z
-> [instrukcją instalacji](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation)
-> Reanimated - w przeciwnym razie `PressableScale` rzuci błąd przy
-> pierwszym renderowaniu.
+### Expo
 
----
-
-## 3. Opakuj aplikację
-
-Cała konfiguracja to jeden provider. Wszystko poniżej niego odczytuje z
-niego tokeny motywu, typografii, odstępów i animacji.
+Expo SDK 56 lub nowsze, pierwsze z React Native w wersji co najmniej 0.84:
 
 </Translated>
 
-```tsx
-import { NativeUIProvider } from '@polprog/native-ui';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-
-export default function App() {
-  return (
-    <SafeAreaProvider>
-      <NativeUIProvider
-        config={{
-          colorMode: 'system',      // 'light' | 'dark' | 'system'
-          preset: 'default',         // 7 built-in presets + customAccent
-          fontSize: 'default',       // a11y scale: default | medium | large
-          reduceAnimations: false,   // respect OS "Reduce Motion"
-        }}
-      >
-        <RootNavigator />
-      </NativeUIProvider>
-    </SafeAreaProvider>
-  );
-}
+```bash
+npx expo install @polprog/native-ui react-native-reanimated react-native-worklets react-native-safe-area-context
+npx expo start --clear
 ```
 
 <Translated lang="en">
 
-> **Order matters.** `SafeAreaProvider` **must** wrap `NativeUIProvider`
-> so `ScreenContainer` and `BottomTabBar` can read insets synchronously
-> on first render - otherwise you will see a one-frame layout jump on
-> iPhone Pro / Dynamic Island devices.
+`expo install` picks the versions for your SDK, and `babel-preset-expo` adds
+the Worklets plugin by itself: do not add it a second time. Expo Go already
+contains these native modules. A development build has to be rebuilt with
+`npx expo run:ios` or `npx expo run:android`.
 
----
+## 3. First screen
 
-## 4. First screen
+Replace `App.tsx` with this file. The button changes the number on the screen,
+so you can see at once that state, theme and press handling work.
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Kolejność ma znaczenie.** `SafeAreaProvider` **musi** opakowywać
-> `NativeUIProvider`, aby `ScreenContainer` i `BottomTabBar` mogły
-> synchronicznie odczytać wcięcia przy pierwszym renderowaniu - inaczej
-> na urządzeniach iPhone Pro / z Dynamic Island zobaczysz przeskok układu
-> trwający jedną klatkę.
+`expo install` dobiera wersje do Twojego SDK, a `babel-preset-expo` sam dodaje
+wtyczkę Worklets: nie dodawaj jej drugi raz. Expo Go zawiera już te moduły
+natywne. Wersję deweloperską trzeba zbudować ponownie poleceniem
+`npx expo run:ios` lub `npx expo run:android`.
 
----
+## 3. Pierwszy ekran
 
-## 4. Pierwszy ekran
+Zastąp `App.tsx` tym plikiem. Przycisk zmienia liczbę na ekranie, więc od razu
+widać, że stan, motyw i obsługa naciśnięć działają.
+
+</Translated>
+
+<Source code={firstScreen} language="tsx" />
+
+<Translated lang="en">
+
+`SafeAreaProvider` goes outside `NativeUIProvider`: `ScreenContainer`,
+`BottomTabBar` and `Toast` read the insets.
+
+## 4. Fonts
+
+The example uses `systemFontFamilies`, which needs no files. Without that
+option each theme expects its own fonts. The library only refers to them by
+name and does not ship them.
+
+- **Aurora** (the default theme) expects Space Grotesk.
+- **Bloom** expects Outfit for headings and numbers, and Plus Jakarta Sans for
+  the rest.
+
+With Expo, install `@expo-google-fonts/space-grotesk` and `expo-font`, and wait
+for the files before the first render:
+
+</Translated>
+
+<Translated lang="pl">
+
+`SafeAreaProvider` musi być na zewnątrz `NativeUIProvider`: wcięcia odczytują
+`ScreenContainer`, `BottomTabBar` i `Toast`.
+
+## 4. Fonty
+
+Przykład używa `systemFontFamilies`, które nie wymaga żadnych plików. Bez tej
+opcji każdy motyw oczekuje własnych fontów. Biblioteka odwołuje się do nich
+tylko po nazwie i nie dostarcza plików.
+
+- **Aurora** (motyw domyślny) oczekuje Space Grotesk.
+- **Bloom** oczekuje Outfit dla nagłówków i liczb oraz Plus Jakarta Sans dla
+  reszty.
+
+W Expo zainstaluj `@expo-google-fonts/space-grotesk` i `expo-font`, a z
+pierwszym renderowaniem poczekaj na pliki:
 
 </Translated>
 
 ```tsx
+import type { ReactNode } from 'react';
 import {
-  Button,
-  Card,
-  Heading,
-  ScreenContainer,
-  Text,
-  VStack,
-} from '@polprog/native-ui';
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/space-grotesk';
+import { NativeUIProvider } from '@polprog/native-ui';
 
-export function HomeScreen() {
-  return (
-    <ScreenContainer>
-      <VStack gap="lg" style={{ padding: 16 }}>
-        <Heading level={1}>Welcome back</Heading>
-        <Card>
-          <VStack gap="md">
-            <Text variant="body">
-              This card inherits surface, text and spacing tokens from the
-              provider. No explicit colors or font sizes anywhere.
-            </Text>
-            <Button title="Continue" onPress={() => {}} />
-          </VStack>
-        </Card>
-      </VStack>
-    </ScreenContainer>
-  );
+export function AppTheme({ children }: { children: ReactNode }) {
+  const [areFontsLoaded] = useFonts({
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  });
+
+  if (!areFontsLoaded) {
+    return null;
+  }
+
+  return <NativeUIProvider>{children}</NativeUIProvider>;
 }
 ```
 
 <Translated lang="en">
 
-That is a full screen: themed surface, safe-area handling, semantic
-typography, token-driven spacing, accessible pressable - zero setup
-beyond step 3.
-
----
-
-## 5. Haptic feedback (optional)
-
-Interactive primitives (`Button`, `PressableScale`, `Toast`) call into a
-pluggable haptics interface. Wire it once at app boot, then every
-component benefits.
+Without Expo, link the `.ttf` files (the iOS target and
+`android/app/src/main/assets/fonts`) and map the names. Name each file after
+its PostScript name, so one map works on both platforms. Add `_bold` to the name
+of the weight 700 file (`SpaceGrotesk-Bold_bold.ttf`): Android looks for bold
+text in a file with that suffix and otherwise draws it in the system font:
 
 </Translated>
 
 <Translated lang="pl">
 
-To kompletny ekran: powierzchnia z motywem, obsługa safe area, semantyczna
-typografia, odstępy oparte na tokenach, dostępny element dotykowy - bez
-żadnej konfiguracji poza krokiem 3.
-
----
-
-## 5. Wibracje haptyczne (opcjonalnie)
-
-Interaktywne komponenty bazowe (`Button`, `PressableScale`, `Toast`)
-korzystają z wymiennego interfejsu haptyki. Podłącz go raz przy starcie
-aplikacji, a skorzysta na tym każdy komponent.
+Bez Expo dołącz pliki `.ttf` (do targetu iOS i do
+`android/app/src/main/assets/fonts`), a potem przypisz nazwy. Nazwij każdy plik
+tak jak jego nazwa PostScript, wtedy jedna mapa działa na obu platformach. Do
+nazwy pliku z grubością 700 dodaj `_bold` (`SpaceGrotesk-Bold_bold.ttf`):
+Android szuka pogrubionego tekstu w pliku z takim zakończeniem, a bez niego
+rysuje go czcionką systemową:
 
 </Translated>
 
 ```tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, type FontFamilies } from '@polprog/native-ui';
+
+const linkedFonts: FontFamilies = {
+  regular: 'SpaceGrotesk-Regular',
+  medium: 'SpaceGrotesk-Medium',
+  semiBold: 'SpaceGrotesk-SemiBold',
+  bold: 'SpaceGrotesk-Bold',
+};
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ fontFamilies: linkedFonts }}>{children}</NativeUIProvider>;
+}
+```
+
+<Translated lang="en">
+
+A family that is not loaded falls back to the system font. Load all four
+weights: a single missing one falls back on its own and mixes two fonts.
+
+## 5. Optional native modules
+
+**Date fields.** `DatePickerInput` and `DateRangePickerInput` open the system
+pickers of `@react-native-community/datetimepicker`. Without it the app still
+bundles, the fields show their value, and screen readers announce them as
+unavailable. A development build prints one warning that explains it.
+
+**Haptics.** Buttons, chips and toasts call a haptics interface that does
+nothing until you connect one, for example at the top of the entry file:
+
+</Translated>
+
+<Translated lang="pl">
+
+Font, który nie został wczytany, zastępuje font systemowy. Wczytaj wszystkie
+cztery grubości: brakująca pojedyncza grubość zostanie zastąpiona osobno i
+wymiesza dwa fonty.
+
+## 5. Opcjonalne moduły natywne
+
+**Pola daty.** `DatePickerInput` i `DateRangePickerInput` otwierają systemowe
+selektory z `@react-native-community/datetimepicker`. Bez tego pakietu
+aplikacja nadal się buduje, pola pokazują swoją wartość, a czytniki ekranu
+ogłaszają je jako niedostępne. Wersja deweloperska wypisuje jedno ostrzeżenie
+z wyjaśnieniem.
+
+**Haptyka.** Przyciski, chipy i toasty wywołują interfejs haptyki, który nic
+nie robi, dopóki go nie podłączysz, na przykład na początku pliku wejściowego:
+
+</Translated>
+
+```ts
 import { configureHaptics } from '@polprog/native-ui';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
@@ -239,49 +341,39 @@ configureHaptics({
 
 <Translated lang="en">
 
-> **Graceful degradation.** If you never call `configureHaptics`, every
-> component silently skips haptics - no crashes, no warnings, no bundle
-> bloat. Perfect for Expo Go dev.
+## 6. Tokens in your own components
 
----
-
-## 6. Consume tokens in custom components
-
-The provider exposes the full resolved theme through three tiny hooks:
+`useTheme()` returns the whole theme, `useColors()` only the colors and
+`useSemantic()` the aliases such as `surfaceCard`:
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Łagodna degradacja.** Jeśli nigdy nie wywołasz `configureHaptics`,
-> każdy komponent po cichu pominie haptykę - bez awarii, bez ostrzeżeń,
-> bez puchnięcia paczki. Idealne do pracy w Expo Go.
+## 6. Tokeny we własnych komponentach
 
----
-
-## 6. Korzystanie z tokenów we własnych komponentach
-
-Provider udostępnia cały rozwiązany motyw przez trzy niewielkie hooki:
+`useTheme()` zwraca cały motyw, `useColors()` tylko kolory, a `useSemantic()`
+aliasy takie jak `surfaceCard`:
 
 </Translated>
 
 ```tsx
-import { useTheme, useColors, useSemantic } from '@polprog/native-ui';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { Text, useTheme } from '@polprog/native-ui';
 
-function CustomCard() {
-  const theme = useTheme();        // colors + typography + spacing + radii + ...
-  const colors = useColors();       // just the color scheme (cheaper)
-  const semantic = useSemantic();   // designer-facing aliases
+export function CustomCard({ children }: { children: ReactNode }) {
+  const { borderRadius, colors, spacing } = useTheme();
 
   return (
     <View
       style={{
         backgroundColor: colors.surface,
-        padding: theme.spacing.lg,
-        borderRadius: theme.borderRadius.md,
+        borderRadius: borderRadius.md,
+        padding: spacing.lg,
       }}
     >
-      <Text style={theme.typography.h2}>Themed</Text>
+      <Text variant="h2">{children}</Text>
     </View>
   );
 }
@@ -289,139 +381,66 @@ function CustomCard() {
 
 <Translated lang="en">
 
-Pick the smallest hook that covers your need - each one only re-renders
-its consumers when the values it reads actually change.
+## 7. Provider options
 
----
-
-## 7. Provider configuration reference
-
-| Prop | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `colorMode` | `'light'` / `'dark'` / `'system'` | `'system'` | Follows `useColorScheme()` when `'system'` |
-| `preset` | `ThemePreset` | `'default'` | One of 7 built-in color presets |
-| `customAccent` | `string` or `null` | `null` | Hex color that overrides `primary`/`primaryLight`/`primaryDark` |
-| `fontColor` | `'default'` / `'warm'` / `'cool'` | `'default'` | Tints text tokens (accessibility-friendly) |
-| `fontSize` | `'default'` / `'medium'` / `'large'` | `'default'` | Global a11y scale (+0 / +2 / +4 px) |
-| `highContrast` | `boolean` | `false` | Strengthens text-on-surface contrast |
-| `reduceAnimations` | `boolean` | `false` | Disables springs / shimmer / scale animations |
-| `typography` | `'regular'` / `'compact'` / `Typography` | `'regular'` | Density preset (compact saves ~12 % vertical) |
-| `fontFamilies` | `FontFamilies` | system | Override to ship your brand font |
-| `semantic` | `SemanticTokens` | defaults | Override semantic color / spacing / type tokens |
+| `theme` | `'default'`, `'bloom'` or a `ThemeVariant` | `'default'` (Aurora) | Colors, radii, elevation, density and fonts together |
+| `colorMode` | `'light'`, `'dark'`, `'system'` | `'system'` | `system` follows the setting of the device |
+| `preset` | `ThemePreset` or `BloomPreset` | per theme | Accent colors; Aurora has 7 presets, Bloom 4 |
+| `customAccent` | `string` or `null` | `null` | Hex color that replaces the primary color |
+| `fontColor` | `'default'`, `'warm'`, `'cool'` | `'default'` | Tint of the text colors |
+| `fontSize` | `'default'`, `'medium'`, `'large'` | `'default'` | Text size on top of the setting of the device |
+| `typography` | `'compact'`, `'regular'` or a scale | `'compact'` | Body text of 15 or 17 points |
+| `fontFamilies` | `Partial<FontFamilies>` | per theme | Font names per weight |
+| `highContrast` | `boolean` | `false` | Stronger text and borders |
+| `minTextContrast` | `number` | `4.5` | Lowest contrast of text on colored fills |
+| `reduceAnimations` | `boolean` | `false` | Turns animations off |
+| `labels`, `locale` | `Partial<NativeUILabels>`, `string` | English, `'en-US'` | Strings of the library and the date format |
+| `semanticTokens`, `components` | partial overrides |  | Aliases and tokens of single components |
 
-See **Theming** for a deep dive on each of these.
-
----
-
-## 8. Monorepo setup
-
-For teams shipping multiple apps from one repo:
-
-### Metro config (`metro.config.js`)
-
-</Translated>
-
-<Translated lang="pl">
-
-Wybierz najmniejszy hook, który pokrywa Twoje potrzeby - każdy z nich
-ponownie renderuje swoich konsumentów tylko wtedy, gdy odczytywane
-wartości faktycznie się zmienią.
-
----
-
-## 7. Dokumentacja konfiguracji providera
-
-| Prop | Typ | Domyślnie | Opis |
-|---|---|---|---|
-| `colorMode` | `'light'` / `'dark'` / `'system'` | `'system'` | Przy `'system'` podąża za `useColorScheme()` |
-| `preset` | `ThemePreset` | `'default'` | Jeden z 7 wbudowanych presetów kolorów |
-| `customAccent` | `string` lub `null` | `null` | Kolor hex, który nadpisuje `primary`/`primaryLight`/`primaryDark` |
-| `fontColor` | `'default'` / `'warm'` / `'cool'` | `'default'` | Zabarwia tokeny tekstu (przyjazne dla dostępności) |
-| `fontSize` | `'default'` / `'medium'` / `'large'` | `'default'` | Globalna skala a11y (+0 / +2 / +4 px) |
-| `highContrast` | `boolean` | `false` | Wzmacnia kontrast tekstu na powierzchniach |
-| `reduceAnimations` | `boolean` | `false` | Wyłącza animacje sprężynowe / shimmer / skalowania |
-| `typography` | `'regular'` / `'compact'` / `Typography` | `'regular'` | Preset gęstości (compact oszczędza ~12 % w pionie) |
-| `fontFamilies` | `FontFamilies` | systemowe | Nadpisz, aby użyć fontu swojej marki |
-| `semantic` | `SemanticTokens` | domyślne | Nadpisuje semantyczne tokeny kolorów / odstępów / typografii |
-
-Szczegółowe omówienie każdego z nich znajdziesz w **Theming**.
-
----
-
-## 8. Konfiguracja monorepo
-
-Dla zespołów, które wydają wiele aplikacji z jednego repozytorium:
-
-### Konfiguracja Metro (`metro.config.js`)
-
-</Translated>
-
-```js
-const path = require('path');
-const { getDefaultConfig } = require('@react-native/metro-config');
-
-const config = getDefaultConfig(__dirname);
-config.watchFolders = [
-  path.resolve(__dirname, '../../packages/native-ui'),
-];
-module.exports = config;
-```
-
-<Translated lang="en">
-
-### TypeScript path mapping (`tsconfig.json`)
-
-</Translated>
-
-<Translated lang="pl">
-
-### Mapowanie ścieżek TypeScript (`tsconfig.json`)
-
-</Translated>
-
-```json
-{
-  "compilerOptions": {
-    "paths": {
-      "@polprog/native-ui": ["../../packages/native-ui/src/index"]
-    }
-  }
-}
-```
-
-<Translated lang="en">
-
-> **Symlink vs file dep.** For CI reliability, prefer `"file:../../packages/native-ui"` in
-> `package.json` over `npm link` - it survives `npm ci` and locks the
-> exact source tree used by the build.
-
----
+[Theming](./?path=/docs/theming--docs) describes each of them.
 
 ## What to read next
 
-- **Theming** - presets, custom accents, brand overrides, dark mode.
-- **Migration** - moving off an app-specific UI layer with zero breakage.
-- **Accessibility** - WCAG 2.2 AA checklist and live-region patterns.
-- **Patterns / AppShell** - composing `HeaderBar` + `BottomTabBar` +
-  `ScreenContainer` into the canonical app layout.
+- [Theming](./?path=/docs/theming--docs): presets, your own accent, dark mode.
+- [Accessibility](./?path=/docs/accessibility--docs): what the library does for screen readers, and what is left
+  for the app.
+- [Modules / Forms](./?path=/docs/modules-forms--docs): values, validation and submit of a form.
+- [Patterns](./?path=/docs/patterns-appshell--docs): whole screens built from these components.
+- [Migration](./?path=/docs/migration--docs): moving from a UI layer that lives inside one app.
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Symlink a zależność plikowa.** Dla niezawodności CI w `package.json`
-> wybierz `"file:../../packages/native-ui"` zamiast `npm link` - przetrwa
-> `npm ci` i zablokuje dokładnie to drzewo źródeł, którego używa build.
+## 7. Opcje providera
 
----
+| Opcja | Typ | Domyślnie | Działanie |
+|---|---|---|---|
+| `theme` | `'default'`, `'bloom'` lub `ThemeVariant` | `'default'` (Aurora) | Kolory, promienie, elewacja, gęstość i fonty razem |
+| `colorMode` | `'light'`, `'dark'`, `'system'` | `'system'` | `system` podąża za ustawieniem urządzenia |
+| `preset` | `ThemePreset` lub `BloomPreset` | zależnie od motywu | Kolory akcentu; Aurora ma 7 presetów, Bloom 4 |
+| `customAccent` | `string` lub `null` | `null` | Kolor hex, który zastępuje kolor główny |
+| `fontColor` | `'default'`, `'warm'`, `'cool'` | `'default'` | Odcień kolorów tekstu |
+| `fontSize` | `'default'`, `'medium'`, `'large'` | `'default'` | Rozmiar tekstu ponad ustawienie urządzenia |
+| `typography` | `'compact'`, `'regular'` lub skala | `'compact'` | Tekst podstawowy 15 lub 17 punktów |
+| `fontFamilies` | `Partial<FontFamilies>` | zależnie od motywu | Nazwy fontów dla grubości |
+| `highContrast` | `boolean` | `false` | Mocniejszy tekst i obramowania |
+| `minTextContrast` | `number` | `4.5` | Najniższy kontrast tekstu na kolorowych tłach |
+| `reduceAnimations` | `boolean` | `false` | Wyłącza animacje |
+| `labels`, `locale` | `Partial<NativeUILabels>`, `string` | angielski, `'en-US'` | Napisy biblioteki i format dat |
+| `semanticTokens`, `components` | częściowe nadpisania |  | Aliasy i tokeny pojedynczych komponentów |
+
+Każdą z nich opisuje strona [Theming](./?path=/docs/theming--docs).
 
 ## Co czytać dalej
 
-- **Theming** - presety, własne akcenty, nadpisania marki, tryb ciemny.
-- **Migration** - przejście z warstwy UI specyficznej dla aplikacji bez
-  żadnych awarii.
-- **Accessibility** - lista kontrolna WCAG 2.2 AA i wzorce live region.
-- **Patterns / AppShell** - łączenie `HeaderBar` + `BottomTabBar` +
-  `ScreenContainer` w kanoniczny układ aplikacji.
+- [Theming](./?path=/docs/theming--docs): presety, własny akcent, tryb ciemny.
+- [Accessibility](./?path=/docs/accessibility--docs): co biblioteka robi dla czytników ekranu, a co zostaje po
+  stronie aplikacji.
+- [Modules / Forms](./?path=/docs/modules-forms--docs): wartości, walidacja i wysyłanie formularza.
+- [Patterns](./?path=/docs/patterns-appshell--docs): całe ekrany zbudowane z tych komponentów.
+- [Migration](./?path=/docs/migration--docs): przejście z warstwy UI, która żyje wewnątrz jednej aplikacji.
 
 </Translated>

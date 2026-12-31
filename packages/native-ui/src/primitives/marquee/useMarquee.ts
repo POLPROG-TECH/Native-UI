@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import { I18nManager, type LayoutChangeEvent } from 'react-native';
 import {
   Easing,
   useAnimatedStyle,
@@ -12,7 +12,6 @@ import {
 import { useTheme } from '../../theme';
 import { planMarqueeScroll, shouldMarqueeScroll, type MarqueeScrollPlan } from '../marqueeMotion';
 
-/** Caller overrides for the `theme.components.marqueeText` tokens. */
 export interface MarqueeOptions {
   speed?: number;
   pauseDuration?: number;
@@ -43,40 +42,35 @@ function useMarqueeMeasurements() {
   return { containerWidth, textWidth, onContainerLayout, onMeasureLayout };
 }
 
-/** Endless loop: pause, scroll left, pause, scroll back. */
 function buildMarqueeLoop(plan: MarqueeScrollPlan, pauseDuration: number) {
   const scrollTo = (offset: number) =>
     withTiming(offset, { duration: plan.durationMs, easing: Easing.linear });
+  const end = I18nManager.isRTL ? plan.distance : -plan.distance;
 
-  return withDelay(
-    pauseDuration,
-    withRepeat(withSequence(scrollTo(-plan.distance), withDelay(pauseDuration, scrollTo(0))), -1),
+  return withRepeat(
+    withSequence(withDelay(pauseDuration, scrollTo(end)), withDelay(pauseDuration, scrollTo(0))),
+    -1,
   );
 }
 
-/** Drives the horizontal offset; resets to the start whenever the inputs change. */
 function useMarqueeScroll({ enabled, overflow, gap, speed, pauseDuration }: MarqueeScrollOptions) {
   const translateX = useSharedValue(0);
 
   useEffect(() => {
-    translateX.value = 0;
+    translateX.set(0);
 
     if (!enabled) {
       return;
     }
 
-    translateX.value = buildMarqueeLoop(planMarqueeScroll(overflow, gap, speed), pauseDuration);
+    translateX.set(buildMarqueeLoop(planMarqueeScroll(overflow, gap, speed), pauseDuration));
   }, [enabled, overflow, speed, pauseDuration, gap, translateX]);
 
   return useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }));
 }
 
-/**
- * Measures the text against its container and scrolls it only when it
- * overflows and the theme does not reduce animations.
- */
 export function useMarquee(options: MarqueeOptions) {
   const { reduceAnimations, components } = useTheme();
   const tokens = components.marqueeText;

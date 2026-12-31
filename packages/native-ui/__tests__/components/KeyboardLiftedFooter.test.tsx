@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 import { KeyboardLiftedFooter } from '../../src/components/KeyboardLiftedFooter';
-import type { MeasurableView } from '../../src/hooks/useKeyboardLift';
+import type { MeasurableView } from '../../src/utils/measureView';
 import { captureKeyboardListeners, keyboardAt } from '../shared/keyboard';
 import { act, captureTheme, css, renderWithTheme, screen } from '../test-utils';
 
@@ -8,10 +8,6 @@ type MeasureCallback = Parameters<MeasurableView['measure']>[0];
 
 const FOOTER_ID = 'footer';
 
-/**
- * jsdom elements have no `measure`; give the rendered footer one that
- * reports its bottom edge at y = 600 + 56 = 656 in screen coordinates.
- */
 function placeFooterEndingAt656(): void {
   const footer = screen.getByTestId(FOOTER_ID);
   Object.assign(footer, {

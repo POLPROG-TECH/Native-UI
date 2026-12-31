@@ -1,9 +1,9 @@
-import type { ThemePresetConfig } from './types';
+import { THEME_PRESET, type ThemePresetConfig } from './types';
 
 /** Accent presets of the default (Aurora) palette, selectable via `preset`. */
-export const THEME_PRESETS: readonly ThemePresetConfig[] = [
+export const THEME_PRESETS: ReadonlyArray<ThemePresetConfig> = [
   {
-    id: 'default',
+    id: THEME_PRESET.default,
     accent: '#00E67A',
     dark: {
       bg: '#0C0C0F',
@@ -24,7 +24,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'midnight',
+    id: THEME_PRESET.midnight,
     accent: '#818CF8',
     dark: {
       bg: '#0B0B1A',
@@ -45,7 +45,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'ocean',
+    id: THEME_PRESET.ocean,
     accent: '#38BDF8',
     dark: {
       bg: '#0A1019',
@@ -66,7 +66,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'forest',
+    id: THEME_PRESET.forest,
     accent: '#34D399',
     dark: {
       bg: '#0A110D',
@@ -87,7 +87,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'sunset',
+    id: THEME_PRESET.sunset,
     accent: '#FB923C',
     dark: {
       bg: '#120C08',
@@ -108,7 +108,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'rose',
+    id: THEME_PRESET.rose,
     accent: '#EC4899',
     dark: {
       bg: '#110A0F',
@@ -129,7 +129,7 @@ export const THEME_PRESETS: readonly ThemePresetConfig[] = [
     },
   },
   {
-    id: 'amoled',
+    id: THEME_PRESET.amoled,
     accent: '#94A3B8',
     dark: {
       bg: '#000000',

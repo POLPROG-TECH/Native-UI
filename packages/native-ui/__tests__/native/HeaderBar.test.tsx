@@ -1,3 +1,4 @@
+import { Button } from '../../src/components/Button';
 import { HeaderBar } from '../../src/components/HeaderBar';
 import { captureTheme, renderWithTheme, screen, userEvent } from './test-utils';
 
@@ -23,6 +24,29 @@ describe('HeaderBar (real React Native renderer)', () => {
         await user.press(screen.getByRole('button', { name: goBack }));
 
         expect(onBack).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
+  describe('GIVEN a header with a name and a button in place of the title', () => {
+    describe('WHEN a screen reader looks for the button', () => {
+      it('THEN no element around it hides it', async () => {
+        await renderWithTheme(
+          <HeaderBar
+            title="Inbox"
+            renderTitle={() => <Button title="Switch account" onPress={() => {}} />}
+            testID="header"
+          />,
+        );
+
+        const button = screen.getByRole('button', { name: 'Switch account' });
+        const groups: boolean[] = [];
+
+        for (let element = button.parent; element; element = element.parent) {
+          groups.push(element.props.accessible === true);
+        }
+
+        expect(groups).not.toContain(true);
       });
     });
   });

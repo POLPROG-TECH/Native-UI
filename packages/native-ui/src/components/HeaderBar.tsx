@@ -1,8 +1,9 @@
-import React from 'react';
+import type React from 'react';
 import { View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import type { HeaderTitleAlign } from '../tokens/components';
+import { HEADER_TITLE_ALIGN, type HeaderTitleAlign } from '../tokens/components/actions';
 import { HeaderBackSlot, HeaderSlotPlaceholder, HeaderTitle } from './headerBar/HeaderBarParts';
+import { HEADER_BAR_VARIANT, type HeaderBarVariant } from './headerBar/types';
 
 export type { HeaderTitleAlign };
 
@@ -12,7 +13,8 @@ export interface HeaderBarProps {
   /**
    * Render prop for a custom title node (e.g. a brand wordmark/logo).
    * When provided, takes precedence over `title`. The `title` string remains
-   * available for fallback accessibility purposes.
+   * the name of the slot for TalkBack and browsers. VoiceOver reads the node
+   * itself, so give a logo its own label and `accessibilityRole="header"`.
    *
    * @example
    * ```tsx
@@ -52,7 +54,7 @@ export interface HeaderBarProps {
    *                         hero/landing screens.
    * @default 'regular'
    */
-  variant?: 'regular' | 'large';
+  variant?: HeaderBarVariant;
   /**
    * Title alignment. `left` gives the compact "back button + left title"
    * layout common in content apps.
@@ -74,10 +76,10 @@ export interface HeaderBarProps {
  * of the plain-text title.
  */
 export function HeaderBar(props: HeaderBarProps) {
-  const { right, variant = 'regular' } = props;
+  const { right, variant = HEADER_BAR_VARIANT.regular } = props;
   const tokens = useTheme().components.headerBar;
   const align = props.titleAlign ?? tokens.titleAlign;
-  const reserveSides = props.symmetric ?? align === 'center';
+  const reserveSides = props.symmetric ?? align === HEADER_TITLE_ALIGN.center;
   const placeholder = reserveSides ? <HeaderSlotPlaceholder /> : null;
 
   return (

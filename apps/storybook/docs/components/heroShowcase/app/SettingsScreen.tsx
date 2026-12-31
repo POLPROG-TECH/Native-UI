@@ -1,11 +1,11 @@
 import { Box, Chip, HStack, ListSection, ListSwitchItem, VStack } from '@polprog/native-ui';
 import { StyleSheet } from 'react-native';
+import { SCHEME } from '../../../../shared/scheme';
 import { Inspectable } from '../ComponentInspector';
 import { SHOWCASE_ACCENTS, presetAccent, type ShowcaseScene } from '../showcaseConfig';
 import { useShowcaseCopy } from '../showcaseCopy';
 import type { ShowcaseApp } from '../useShowcaseApp';
 
-/** Theme controls of the demo app; they re-theme the device they live in. */
 export interface ShowcaseThemeControls {
   scene: ShowcaseScene;
   customize: (patch: Partial<ShowcaseScene>) => void;
@@ -33,10 +33,6 @@ function AccentPicker({ theme }: { theme: ShowcaseThemeControls }) {
   );
 }
 
-/**
- * Real settings: each switch maps onto a NativeUIProvider prop, so flipping
- * it re-themes the whole device with the same reveal the autoplay uses.
- */
 export function SettingsScreen({ app, theme }: { app: ShowcaseApp; theme: ShowcaseThemeControls }) {
   const copy = useShowcaseCopy().settings;
 
@@ -48,8 +44,10 @@ export function SettingsScreen({ app, theme }: { app: ShowcaseApp; theme: Showca
             <ListSwitchItem
               label={copy.darkMode}
               subtitle={copy.darkModeSubtitle}
-              value={theme.scene.colorMode === 'dark'}
-              onValueChange={(dark) => theme.customize({ colorMode: dark ? 'dark' : 'light' })}
+              value={theme.scene.colorMode === SCHEME.dark}
+              onValueChange={(dark) =>
+                theme.customize({ colorMode: dark ? SCHEME.dark : SCHEME.light })
+              }
               omitSpacing
             />
           </Inspectable>

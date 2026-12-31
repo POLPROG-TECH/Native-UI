@@ -1,13 +1,12 @@
-import { ScrollView, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { KeyboardLiftedFooter } from '../../src/components/KeyboardLiftedFooter';
 import type { KeyboardLiftedFooterProps } from '../../src/components/KeyboardLiftedFooter';
-import { Button } from '../../src/components/Button';
-import { Input } from '../../src/components/Input';
+import { KeyboardLiftedFooterFormScreen } from '../examples/KeyboardLiftedFooter/FormScreen';
+import formScreenSource from '../examples/KeyboardLiftedFooter/FormScreen.tsx?raw';
 
 const meta: Meta<KeyboardLiftedFooterProps> = {
   title: 'Components/KeyboardLiftedFooter',
-  tags: ['new', 'native-only'],
+  tags: ['native-only'],
   component: KeyboardLiftedFooter,
   parameters: {
     docs: {
@@ -31,15 +30,6 @@ export default meta;
 type Story = StoryObj<KeyboardLiftedFooterProps>;
 
 export const FormScreen: Story = {
-  render: () => (
-    <View style={{ height: 360 }}>
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Input label="Title" value="" onChangeText={() => {}} />
-        <Input label="Amount" value="" onChangeText={() => {}} keyboardType="decimal-pad" />
-      </ScrollView>
-      <KeyboardLiftedFooter style={{ padding: 16 }}>
-        <Button title="Save" fullWidth onPress={() => {}} />
-      </KeyboardLiftedFooter>
-    </View>
-  ),
+  render: () => <KeyboardLiftedFooterFormScreen />,
+  parameters: { docs: { source: { code: formScreenSource } } },
 };

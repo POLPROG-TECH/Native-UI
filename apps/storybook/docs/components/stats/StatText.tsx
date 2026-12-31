@@ -7,7 +7,6 @@ import {
   type LibraryStats,
 } from './stats';
 
-/** What a tile shows when the number was not measured (no stats file or Jest report). */
 const NOT_MEASURED: Record<DocsLanguage, string> = { en: 'n/a', pl: 'b.d.' };
 
 function Measured({ value }: { value: string | null }) {
@@ -20,7 +19,6 @@ type CountKey = {
   [Key in keyof LibraryStats]: LibraryStats[Key] extends number ? Key : never;
 }[keyof LibraryStats];
 
-/** One count from stats.json, e.g. `<StatCount of="components" />`. */
 export function StatCount({ of }: { of: CountKey }) {
   return <Measured value={statValue((stats) => stats[of])} />;
 }

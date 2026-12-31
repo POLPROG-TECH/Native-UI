@@ -8,10 +8,6 @@ import {
 } from 'react-native-reanimated';
 import { useTheme } from '../../theme';
 
-/**
- * Opacity pulse shared by every skeleton block. With `reduceAnimations` it
- * holds the static `reducedOpacity` instead of animating.
- */
 export function useSkeletonPulse() {
   const theme = useTheme();
   const { opacityFrom, opacityTo, reducedOpacity, pulseDurationMs } = theme.components.skeleton;
@@ -19,20 +15,19 @@ export function useSkeletonPulse() {
 
   useEffect(() => {
     if (theme.reduceAnimations) {
-      shimmerOpacity.value = reducedOpacity;
+      shimmerOpacity.set(reducedOpacity);
 
       return;
     }
 
-    /*
-     * The reverse leg returns to the value the animation started from, so start
-     * at `opacityFrom` (also after `reduceAnimations` turns off) to keep the range.
-     */
-    shimmerOpacity.value = opacityFrom;
-    shimmerOpacity.value = withRepeat(
-      withTiming(opacityTo, { duration: pulseDurationMs, easing: Easing.inOut(Easing.ease) }),
-      -1,
-      true,
+    /* The reverse leg returns to the value the animation started from. */
+    shimmerOpacity.set(opacityFrom);
+    shimmerOpacity.set(
+      withRepeat(
+        withTiming(opacityTo, { duration: pulseDurationMs, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        true,
+      ),
     );
   }, [
     shimmerOpacity,
@@ -44,6 +39,6 @@ export function useSkeletonPulse() {
   ]);
 
   return useAnimatedStyle(() => ({
-    opacity: shimmerOpacity.value,
+    opacity: shimmerOpacity.get(),
   }));
 }

@@ -1,16 +1,5 @@
 import { toastStore } from '../../src/components/toast/toastStore';
-
-/** Runs `run` with `__DEV__` forced on (jest.setup.js defaults it to false). */
-function withDev(run: () => void): void {
-  const previous: unknown = Reflect.get(globalThis, '__DEV__');
-  Reflect.set(globalThis, '__DEV__', true);
-
-  try {
-    run();
-  } finally {
-    Reflect.set(globalThis, '__DEV__', previous);
-  }
-}
+import { withDev } from '../shared/withDev';
 
 describe('toastStore', () => {
   let warn: jest.SpyInstance;
@@ -109,7 +98,7 @@ describe('toastStore', () => {
     });
 
     describe('WHEN both roots unmount', () => {
-      it('THEN the toast is cleared and the subscriber is dropped', () => {
+      it('THEN the toast is cleared and the subscriber is dropped', async () => {
         const unregisterFirst = toastStore.registerRoot();
         const unregisterSecond = toastStore.registerRoot();
         toastStore.show({ message: 'Saved' });
@@ -118,8 +107,11 @@ describe('toastStore', () => {
 
         unregisterFirst();
         unregisterSecond();
+        await Promise.resolve();
+        const activeAfterUnmount = toastStore.getSnapshot();
         toastStore.show({ message: 'After unmount' });
 
+        expect(activeAfterUnmount).toBeNull();
         expect(listener).toHaveBeenCalledTimes(1);
         expect(toastStore.getSnapshot()).toEqual({ message: 'After unmount', id: 2 });
       });

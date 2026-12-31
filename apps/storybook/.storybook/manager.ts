@@ -3,20 +3,16 @@ import { defaultConfig, type TagBadgeParameters } from 'storybook-addon-tag-badg
 import { AppearanceTool } from './manager/AppearanceTool';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import type { Globals } from 'storybook/internal/types';
+import { VIEW_MODE } from '../shared/viewMode';
 import { globalsOf, schemeForGlobals, watchOsScheme } from './schemeSync';
-import { darkTheme, lightTheme } from './theme';
+import { STATUS_TAG } from './statusTags';
+import { CHROME_THEMES } from './theme';
 
 const APPEARANCE_ADDON = 'native-ui/appearance';
 
-/**
- * `native-only` marks components whose real behavior depends on native
- * modules (date picker, Alert.prompt, keyboard metrics); the web preview
- * shows a fallback. `beta` / `stable` describe API maturity. Default badges
- * (new, deprecated, ...) follow.
- */
 const tagBadges: TagBadgeParameters = [
   {
-    tags: 'native-only',
+    tags: STATUS_TAG.nativeOnly,
     badge: {
       text: 'Native only',
       style: 'orange',
@@ -24,19 +20,19 @@ const tagBadges: TagBadgeParameters = [
     },
   },
   {
-    tags: 'stable',
+    tags: STATUS_TAG.stable,
     badge: { text: 'Stable', style: 'green', tooltip: 'Public API covered by semver.' },
-    display: { sidebar: false, toolbar: ['docs', 'story'] },
+    display: { sidebar: false, toolbar: [VIEW_MODE.docs, VIEW_MODE.story] },
   },
   ...defaultConfig,
 ];
 
 addons.setConfig({
-  theme: schemeForGlobals(undefined) === 'dark' ? darkTheme : lightTheme,
+  theme: CHROME_THEMES[schemeForGlobals(undefined)],
   tagBadges,
   sidebar: {
     showRoots: true,
-    collapsedRoots: ['patterns', 'migration'],
+    collapsedRoots: ['patterns'],
   },
   toolbar: {
     title: { hidden: false },
@@ -48,13 +44,9 @@ addons.setConfig({
 });
 
 addons.register(APPEARANCE_ADDON, (api) => {
-  /*
-   * The sidebar and toolbar follow the Mode global from the Appearance menu
-   * (and the OS while Mode is "system"), like the docs pages do.
-   */
   let globals: Globals | undefined;
   const apply = () => {
-    api.setOptions({ theme: schemeForGlobals(globals) === 'dark' ? darkTheme : lightTheme });
+    api.setOptions({ theme: CHROME_THEMES[schemeForGlobals(globals)] });
   };
 
   const onGlobals = (payload: unknown) => {
@@ -71,7 +63,7 @@ addons.register(APPEARANCE_ADDON, (api) => {
   addons.add(`${APPEARANCE_ADDON}/tool`, {
     type: types.TOOL,
     title: 'Appearance',
-    match: ({ viewMode }) => viewMode === 'story' || viewMode === 'docs',
+    match: ({ viewMode }) => viewMode === VIEW_MODE.story || viewMode === VIEW_MODE.docs,
     render: AppearanceTool,
   });
 });

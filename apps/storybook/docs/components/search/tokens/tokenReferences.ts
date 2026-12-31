@@ -1,26 +1,33 @@
-import type { TokenKind } from '../searchTypes';
+/* `.storybook/main.ts` loads this file in Node, which resolves an import only with its extension. */
+import { TOKEN_KIND, type TokenKind } from '../searchTypes.ts';
 
-/** One token reference found in source: its family and key, not yet checked against the catalog. */
 export type RawTokenRef = readonly [kind: TokenKind, key: string];
 
 interface ReferencePattern {
   kind: TokenKind;
-  /** Global pattern; the token key is the first or second capture group. */
+  /** The token key is the first or the second capture group. */
   pattern: RegExp;
 }
 
 /*
- * Components read tokens as `colors.x`, `theme.spacing.md`, `spacing['2xl']`
- * or, for type, through the Text `variant` prop. Keys are checked against the
- * live catalog later, so a Button `variant="primary"` never counts as a
- * typography reference.
+ * Keys are checked against the catalog later, so a Button `variant="primary"`
+ * never counts as a typography reference.
  */
-const REFERENCE_PATTERNS: readonly ReferencePattern[] = [
-  { kind: 'color', pattern: /\bcolors\.([A-Za-z0-9]+)/g },
-  { kind: 'spacing', pattern: /\bspacing(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g },
-  { kind: 'radius', pattern: /\bborderRadius(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g },
-  { kind: 'typography', pattern: /\btypography(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g },
-  { kind: 'typography', pattern: /\bvariant=["']([A-Za-z0-9]+)["']/g },
+const REFERENCE_PATTERNS: ReadonlyArray<ReferencePattern> = [
+  { kind: TOKEN_KIND.color, pattern: /\bcolors\.([A-Za-z0-9]+)/g },
+  {
+    kind: TOKEN_KIND.spacing,
+    pattern: /\bspacing(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g,
+  },
+  {
+    kind: TOKEN_KIND.radius,
+    pattern: /\bborderRadius(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g,
+  },
+  {
+    kind: TOKEN_KIND.typography,
+    pattern: /\btypography(?:\.([A-Za-z0-9]+)|\[['"]([A-Za-z0-9]+)['"]\])/g,
+  },
+  { kind: TOKEN_KIND.typography, pattern: /\bvariant=["']([A-Za-z0-9]+)["']/g },
 ];
 
 function refsFor(source: string, { kind, pattern }: ReferencePattern): RawTokenRef[] {
@@ -31,11 +38,6 @@ function refsFor(source: string, { kind, pattern }: ReferencePattern): RawTokenR
   });
 }
 
-/**
- * Every token-shaped reference in a source file, deduplicated. Runs both at
- * build time (the Storybook Vite plugin, so the browser never downloads the
- * library sources) and in tests.
- */
 export function extractRawRefs(source: string): RawTokenRef[] {
   const seen = new Map<string, RawTokenRef>();
 

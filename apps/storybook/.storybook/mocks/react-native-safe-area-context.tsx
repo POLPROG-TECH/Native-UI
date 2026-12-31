@@ -1,15 +1,8 @@
-/**
- * Web mock for react-native-safe-area-context.
- * Provides default safe area insets for browser rendering.
- */
 import { createContext, useContext, type ComponentProps } from 'react';
 import { View } from 'react-native';
 import type { SafeAreaProviderProps, SafeAreaViewProps } from 'react-native-safe-area-context';
 
-/**
- * The package types `ref` as `Ref<View>`, which the installed React Native
- * `View` typings reject, so the mock takes `View`'s own `ref` type instead.
- */
+/** The package types `ref` as `Ref<View>`, which the typings of `View` reject. */
 type MockSafeAreaProviderProps = Omit<SafeAreaProviderProps, 'ref'> &
   Pick<ComponentProps<typeof View>, 'ref'>;
 
@@ -32,7 +25,6 @@ export function SafeAreaProvider({ children, ...rest }: MockSafeAreaProviderProp
   );
 }
 
-/** `edges` is dropped so it never reaches the DOM: on web there are no insets to apply. */
 export function SafeAreaView({ children, style, edges: _edges, ...rest }: SafeAreaViewProps) {
   return (
     <View style={[{ flex: 1 }, style]} {...rest}>

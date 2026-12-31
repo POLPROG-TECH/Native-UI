@@ -1,16 +1,22 @@
 import React, { useCallback, useMemo } from 'react';
-import { Pressable, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
+import { CheckboxBox } from '../checkbox/CheckboxBox';
+import { CHOICE_ROLE, type ChoiceRole } from '../selection/choiceRole';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { buildSelectRowStyles, selectStyles } from './selectStyles';
-import { useSelectFocusRing } from './useSelectFocusRing';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
-/**
- * Everything a row needs from the theme, memoized once per theme so the
- * memoized rows only re-render when their own selection changes.
- */
 export interface SelectRowAppearance {
   primaryColor: string;
   primaryLightColor: string;
@@ -18,8 +24,8 @@ export interface SelectRowAppearance {
   textSecondaryColor: string;
   bodyStyle: TextStyle;
   optionStyle: ViewStyle;
-  /** Size of the leading icon and of the selected checkmark. */
   iconSize: number;
+  disabledOpacity: number;
 }
 
 export function useSelectRowAppearance(): SelectRowAppearance {
@@ -34,6 +40,7 @@ export function useSelectRowAppearance(): SelectRowAppearance {
       bodyStyle: theme.typography.body,
       optionStyle: buildSelectRowStyles(theme.components.select).option,
       iconSize: theme.components.select.optionIconSize,
+      disabledOpacity: theme.opacity.disabled,
     }),
     [theme],
   );
@@ -43,28 +50,37 @@ interface SelectRowProps {
   label: string;
   icon?: IconSlot;
   value: string;
+  role: ChoiceRole;
   isSelected: boolean;
+  isDisabled: boolean;
   onSelect: (value: string) => void;
+  onMeasure?: (value: string, height: number) => void;
   appearance: SelectRowAppearance;
 }
 
-/** One option of the built-in sheet, announced as a radio of the list's radiogroup. */
 export const SelectRow = React.memo(function SelectRow(props: SelectRowProps) {
-  const { value, isSelected, onSelect, appearance } = props;
+  const { value, role, isSelected, isDisabled, onSelect, onMeasure, appearance } = props;
   const handlePress = useCallback(() => onSelect(value), [onSelect, value]);
-  const { focusProps, focusRingStyle } = useSelectFocusRing('inset');
+  const handleLayout = useCallback(
+    ({ nativeEvent }: LayoutChangeEvent) => onMeasure?.(value, nativeEvent.layout.height),
+    [onMeasure, value],
+  );
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
 
   return (
     <Pressable
       onPress={handlePress}
+      onLayout={onMeasure ? handleLayout : undefined}
+      disabled={isDisabled}
       {...focusProps}
       style={[
         selectStyles.option,
         appearance.optionStyle,
         isSelected && { backgroundColor: appearance.primaryLightColor },
+        isDisabled && { opacity: appearance.disabledOpacity },
         focusRingStyle,
       ]}
-      {...accessibilityStateProps('radio', { selected: isSelected })}
+      {...accessibilityStateProps(role, rowState(role, isSelected, isDisabled))}
       accessibilityLabel={props.label}
     >
       <SelectRowContent {...props} />
@@ -72,23 +88,36 @@ export const SelectRow = React.memo(function SelectRow(props: SelectRowProps) {
   );
 });
 
-/** Icon, label and the selected checkmark, tinted by the selection state. */
-function SelectRowContent({ label, icon, isSelected, appearance }: SelectRowProps) {
+function rowState(role: ChoiceRole, isSelected: boolean, isDisabled: boolean) {
+  return role === CHOICE_ROLE.checkbox
+    ? { checked: isSelected, disabled: isDisabled }
+    : { selected: isSelected, disabled: isDisabled };
+}
+
+function SelectionMark({ role, isSelected, appearance }: SelectRowProps) {
+  if (role === CHOICE_ROLE.checkbox) {
+    return <CheckboxBox checked={isSelected} size="sm" />;
+  }
+
+  return isSelected ? (
+    <SystemIcon name="check" color={appearance.primaryColor} size={appearance.iconSize} />
+  ) : null;
+}
+
+function SelectRowContent(props: SelectRowProps) {
+  const { label, icon, isSelected, appearance } = props;
   const labelColor = isSelected ? appearance.primaryColor : appearance.textPrimaryColor;
   const iconColor = isSelected ? appearance.primaryColor : appearance.textSecondaryColor;
 
   return (
     <>
       {icon ? (
-        /* Decorative: the row's accessible name is the label alone. */
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <View {...hiddenFromAccessibility}>
           {renderIconSlot(icon, { color: iconColor, size: appearance.iconSize })}
         </View>
       ) : null}
       <Text style={[appearance.bodyStyle, { color: labelColor, flex: 1 }]}>{label}</Text>
-      {isSelected && (
-        <SystemIcon name="check" color={appearance.primaryColor} size={appearance.iconSize} />
-      )}
+      <SelectionMark {...props} />
     </>
   );
 }

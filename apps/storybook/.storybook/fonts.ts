@@ -1,127 +1,95 @@
 /**
- * Load Space Grotesk (the library's default branded family) into the
- * Storybook preview iframe and alias it under the Expo Google Fonts naming
- * that the tokens expect.
- *
- * Why this file is careful about *when* things happen:
- *
- *  - Components reference font families by their Expo name
- *    (`SpaceGrotesk_400Regular`…) via react-native-web's `StyleSheet`.
- *    rn-web caches computed layout on first mount, so if the real font
- *    isn't available by that moment the story is laid out with the
- *    system fallback's metrics and stays misaligned until a remount/
- *    refresh - the classic "STORIES rozjechane po otwarciu, ok po F5".
- *
- *  - To prevent that FOUT we do three things:
- *    1. Inject `<link rel="preload" as="font">` so the browser starts
- *       fetching the woff2 immediately, in parallel with JS init.
- *    2. Use `font-display: block` on the Expo-aliased `@font-face` rules
- *       so any text styled under those families renders *invisibly* for
- *       up to 3 s instead of painting with a fallback whose metrics
- *       don't match. For a ~30 kB local woff2 this is imperceptible,
- *       and eliminates the visible jump.
- *    3. Resolve against `document.fonts.ready` - re-exported as
- *       `fontsReady` - so decorators that need to suspend before the
- *       first paint have something to await.
+ * A story laid out with the metrics of a fallback font stays misaligned until
+ * the next reload, so the text stays invisible (`font-display: block`) and the
+ * story loader waits for `fontsReady`.
  */
-import '@fontsource/space-grotesk/400.css';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/600.css';
-import '@fontsource/space-grotesk/700.css';
+import type { ThemeVariantName } from '@polprog/native-ui';
 
-import woff2_400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
-import woff2_500 from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
-import woff2_600 from '@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2?url';
-import woff2_700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import outfit400 from '@fontsource/outfit/400.css?inline';
+import outfit500 from '@fontsource/outfit/500.css?inline';
+import outfit600 from '@fontsource/outfit/600.css?inline';
+import outfit700 from '@fontsource/outfit/700.css?inline';
+import plusJakartaSans400 from '@fontsource/plus-jakarta-sans/400.css?inline';
+import plusJakartaSans500 from '@fontsource/plus-jakarta-sans/500.css?inline';
+import plusJakartaSans600 from '@fontsource/plus-jakarta-sans/600.css?inline';
+import plusJakartaSans700 from '@fontsource/plus-jakarta-sans/700.css?inline';
+import spaceGrotesk400 from '@fontsource/space-grotesk/400.css?inline';
+import spaceGrotesk500 from '@fontsource/space-grotesk/500.css?inline';
+import spaceGrotesk600 from '@fontsource/space-grotesk/600.css?inline';
+import spaceGrotesk700 from '@fontsource/space-grotesk/700.css?inline';
 
-const STYLE_SOURCE_ID = 'native-ui-space-grotesk-aliases';
-const PRELOAD_SOURCE_ID = 'native-ui-space-grotesk-preload';
+const STYLE_SOURCE = 'native-ui-fonts';
 
-const aliases: Array<[string, string, string]> = [
-  ['SpaceGrotesk_400Regular', '400', woff2_400],
-  ['SpaceGrotesk_500Medium', '500', woff2_500],
-  ['SpaceGrotesk_600SemiBold', '600', woff2_600],
-  ['SpaceGrotesk_700Bold', '700', woff2_700],
-];
+const LOAD_TIMEOUT_MS = 3000;
 
-/**
- * Promise that resolves once every Space Grotesk weight we alias has
- * actually loaded (or the browser decided not to load it). Preview
- * decorators can `await` this to gate first paint.
- */
-export const fontsReady: Promise<void> = (async () => {
-  /* SSR guard - Storybook static build can evaluate preview modules in Node. */
-  if (typeof document === 'undefined') {
-    return;
-  }
+/** A letter of each script: a browser loads the file of a script only for text that needs it. */
+const SAMPLE_TEXT = 'Aą';
 
-  /*
-   * 1) Preload link tags - start the network fetch ASAP, in parallel
-   *    with the rest of preview bundle init. Idempotent on HMR.
-   */
-  if (!document.head.querySelector(`link[data-source="${PRELOAD_SOURCE_ID}"]`)) {
-    for (const [, , url] of aliases) {
-      const link = document.createElement('link');
-      link.setAttribute('rel', 'preload');
-      link.setAttribute('as', 'font');
-      link.setAttribute('type', 'font/woff2');
-      link.setAttribute('crossorigin', 'anonymous');
-      link.setAttribute('data-source', PRELOAD_SOURCE_ID);
-      link.href = url;
-      document.head.appendChild(link);
-    }
-  }
+type FontRules = Record<string, string>;
 
-  /*
-   * 2) Expo-name @font-face aliases. Idempotent guard - HMR re-evaluates
-   *    this module; avoid stacking duplicate <style> tags.
-   */
-  if (!document.querySelector(`style[data-source="${STYLE_SOURCE_ID}"]`)) {
-    const style = document.createElement('style');
-    style.setAttribute('data-source', STYLE_SOURCE_ID);
-    style.textContent = aliases
-      .map(
-        ([family, weight, url]) => `@font-face {
-  font-family: '${family}';
-  font-weight: ${weight};
-  font-style: normal;
-  font-display: block;
-  src: url(${url}) format('woff2');
-}`,
-      )
-      .join('\n');
-    document.head.appendChild(style);
-  }
+const FONTS: Record<ThemeVariantName, FontRules> = {
+  default: {
+    SpaceGrotesk_400Regular: spaceGrotesk400,
+    SpaceGrotesk_500Medium: spaceGrotesk500,
+    SpaceGrotesk_600SemiBold: spaceGrotesk600,
+    SpaceGrotesk_700Bold: spaceGrotesk700,
+  },
+  bloom: {
+    Outfit_400Regular: outfit400,
+    Outfit_500Medium: outfit500,
+    Outfit_600SemiBold: outfit600,
+    Outfit_700Bold: outfit700,
+    PlusJakartaSans_400Regular: plusJakartaSans400,
+    PlusJakartaSans_500Medium: plusJakartaSans500,
+    PlusJakartaSans_600SemiBold: plusJakartaSans600,
+    PlusJakartaSans_700Bold: plusJakartaSans700,
+  },
+};
 
-  /*
-   * 3) Kick off loads explicitly so `document.fonts.ready` flips when
-   *    *these* families are resolved (not just the CSS declarations).
-   *    We also race against a hard timeout so that a broken network
-   *    can't stall the preview module forever (preview.tsx awaits this
-   *    promise at top level).
-   */
-  const timeout = new Promise<void>((resolve) => {
-    setTimeout(resolve, 3000);
+function renamedRules([family, rules]: [string, string]): string {
+  return rules
+    .replace(/font-family:[^;}]+/g, `font-family: '${family}'`)
+    .replace(/font-display:[^;}]+/g, 'font-display: block');
+}
+
+/** A hot reload leaves the rules of the earlier run behind. */
+function addRules(): void {
+  const style = document.createElement('style');
+
+  document.head.querySelector(`[data-source="${STYLE_SOURCE}"]`)?.remove();
+  style.dataset.source = STYLE_SOURCE;
+  style.textContent = Object.values(FONTS)
+    .flatMap((fonts) => Object.entries(fonts).map(renamedRules))
+    .join('\n');
+  document.head.append(style);
+}
+
+async function loadFonts(variant: ThemeVariantName): Promise<void> {
+  const families = Object.keys(FONTS[variant]);
+
+  await Promise.allSettled(
+    families.map((family) => document.fonts.load(`1em '${family}'`, SAMPLE_TEXT)),
+  );
+}
+
+function timeout(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, LOAD_TIMEOUT_MS);
   });
+}
 
-  const loads = Promise.all(
-    aliases.map(([family, weight]) =>
-      document.fonts.load(`${weight} 1em '${family}'`).catch(() => {
-        /* tolerate individual weight failures; fallback is acceptable */
-      }),
-    ),
-  ).then(() => {});
+const settled = new Map<ThemeVariantName, Promise<void>>();
 
-  await Promise.race([loads, timeout]);
+/** A variant is waited for once, so a broken network delays only the first story. */
+export function fontsReady(variant: ThemeVariantName): Promise<void> {
+  const ready = settled.get(variant) ?? Promise.race([loadFonts(variant), timeout()]);
 
-  /*
-   * 4) Wait until all pending font loads settle (swap-in has happened),
-   *    but again bounded by the same timeout so we never block forever.
-   */
-  const ready = document.fonts.ready.then(() => {
-    /* ignore value */
-  });
-  await Promise.race([ready, timeout]).catch(() => {
-    /* ignore - rendering will proceed with fallback */
-  });
-})();
+  settled.set(variant, ready);
+
+  return ready;
+}
+
+/* The static build can evaluate the modules of the preview in Node. */
+if (typeof document !== 'undefined') {
+  addRules();
+}

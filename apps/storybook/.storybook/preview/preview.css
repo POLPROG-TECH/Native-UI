@@ -1,4 +1,3 @@
-/* Story canvas chrome rendered by withNativeUI (theme panes, labels, device stage). */
 .nui-theme-panes {
   display: flex;
   flex-wrap: wrap;
@@ -44,7 +43,6 @@
   color: #6b7280;
 }
 
-/* Inside a device the canvas fills the screen and scrolls like an app screen. */
 .nui-device-content {
   height: 100%;
   overflow-y: auto;
@@ -55,7 +53,6 @@
   display: none;
 }
 
-/* The themed background runs edge to edge; safe-area insets pad its content. */
 .nui-device-content > .nui-theme-canvas {
   box-sizing: border-box;
   min-height: 100%;
@@ -64,18 +61,12 @@
   border-radius: 0;
 }
 
-/*
- * Phone-width stories (`maxWidth` around 420) sit centred on a tablet screen,
- * as an app would lay them out; full-width stories are unaffected.
- */
+/* Centers phone-width stories on a tablet screen. */
 .nui-device-content > .nui-theme-canvas > div > * {
   margin-inline: auto;
 }
 
-/*
- * The preview iframe follows the OS scheme like the manager, so a dark
- * manager never frames a white canvas. Values mirror BRAND in brand.ts.
- */
+/* Values mirror BRAND in brand.ts. */
 :root[data-nui-scheme='dark'] body.sb-show-main {
   background: #0f1424;
 }

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useShowcaseCopy } from './showcaseCopy';
 import {
+  EXPENSE_FILTER,
   SHOWCASE_BUDGET_TOTAL,
   SHOWCASE_EXPENSES,
   SHOWCASE_SEND_DELAY_MS,
+  SHOWCASE_TAB,
   initialPaidIds,
   localizeExpenses,
   matchesExpense,
@@ -13,12 +15,13 @@ import {
   type ShowcaseTab,
 } from './showcaseData';
 
-export type QuoteStatus = 'idle' | 'sending' | 'sent';
+export const QUOTE_STATUS = { idle: 'idle', sending: 'sending', sent: 'sent' } as const;
+
+export type QuoteStatus = (typeof QUOTE_STATUS)[keyof typeof QUOTE_STATUS];
 
 /**
- * Everything the demo app remembers. It lives above the scene layers, so a
- * theme reveal (two layers rendered at once) never resets what the visitor
- * did: the old and new themes show the same tab, list and switches.
+ * Lives above the scene layers: a theme reveal renders two of them at once,
+ * which must not reset what the visitor did.
  */
 export interface ShowcaseApp {
   tab: ShowcaseTab;
@@ -27,14 +30,11 @@ export interface ShowcaseApp {
   setQuery: (query: string) => void;
   filter: ExpenseFilter;
   setFilter: (filter: ExpenseFilter) => void;
-  /** Every expense, titled in the docs language. */
-  expenses: readonly Expense[];
-  /** Expenses matching the filter and query; the query matches the translated titles. */
-  visibleExpenses: readonly Expense[];
+  expenses: ReadonlyArray<Expense>;
+  visibleExpenses: ReadonlyArray<Expense>;
   isPaid: (id: string) => boolean;
   togglePaid: (id: string) => void;
   spent: number;
-  /** Paid amount per category, for the Overview split bar. */
   spentByCategory: Record<ExpenseCategory, number>;
   spentRatio: number;
   left: number;
@@ -83,31 +83,27 @@ function usePaidExpenses() {
   return { isPaid, togglePaid, spent, spentByCategory };
 }
 
-/** Fake "send" with a loading state; the timer is cleared if the hero unmounts. */
 function useQuote() {
-  const [quote, setQuote] = useState<QuoteStatus>('idle');
+  const [quote, setQuote] = useState<QuoteStatus>(QUOTE_STATUS.idle);
 
   useEffect(() => {
-    if (quote !== 'sending') {
+    if (quote !== QUOTE_STATUS.sending) {
       return undefined;
     }
 
-    const timer = window.setTimeout(() => setQuote('sent'), SHOWCASE_SEND_DELAY_MS);
+    const timer = window.setTimeout(() => setQuote(QUOTE_STATUS.sent), SHOWCASE_SEND_DELAY_MS);
 
     return () => window.clearTimeout(timer);
   }, [quote]);
 
-  const sendQuote = useCallback(() => {
-    setQuote((current) => (current === 'sending' ? current : 'sending'));
-  }, []);
+  const sendQuote = useCallback(() => setQuote(QUOTE_STATUS.sending), []);
 
   return { quote, sendQuote };
 }
 
-/** Expenses in the docs language, narrowed by the Expenses tab's search and filter. */
 function useExpenseList() {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<ExpenseFilter>('all');
+  const [filter, setFilter] = useState<ExpenseFilter>(EXPENSE_FILTER.all);
   const { titles } = useShowcaseCopy().expenses;
   const expenses = useMemo(() => localizeExpenses(titles), [titles]);
 
@@ -120,7 +116,7 @@ function useExpenseList() {
 }
 
 export function useShowcaseApp(): ShowcaseApp {
-  const [tab, selectTab] = useState<ShowcaseTab>('overview');
+  const [tab, selectTab] = useState<ShowcaseTab>(SHOWCASE_TAB.overview);
   const [alerts, setAlerts] = useState(true);
   const list = useExpenseList();
   const { isPaid, togglePaid, spent, spentByCategory } = usePaidExpenses();

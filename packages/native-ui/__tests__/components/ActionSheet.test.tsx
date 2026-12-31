@@ -2,10 +2,6 @@ import { fireEvent, screen } from '@testing-library/react';
 import { ActionSheet } from '../../src/components/ActionSheet';
 import { captureTheme, renderWithTheme } from '../test-utils';
 
-/*
- * Action handling, cancel and labels. The menu roles as a screen reader sees
- * them are proven in `__tests__/native/ActionSheet.test.tsx`.
- */
 describe('ActionSheet', () => {
   describe('GIVEN an open sheet with a share and a delete action', () => {
     describe('WHEN an action is pressed', () => {

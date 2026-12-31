@@ -1,0 +1,49 @@
+.nui-scale-row {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 32px;
+}
+
+.nui-scale-cell {
+  display: grid;
+  grid-template-columns: 72px 56px 1fr;
+  align-items: center;
+}
+
+.nui-scale-row,
+.nui-radius-row {
+  color: var(--docs-muted);
+  font-size: 13px;
+}
+
+.nui-scale-row code,
+.nui-radius-row code {
+  color: var(--docs-ink);
+  font-family: var(--docs-mono);
+}
+
+.nui-scale-bar {
+  height: 20px;
+  border-radius: 4px;
+  background: var(--docs-scale);
+}
+
+.nui-radius-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 24px 0 32px;
+}
+
+.nui-radius-cell {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.nui-radius-swatch {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+  background: var(--docs-scale);
+}

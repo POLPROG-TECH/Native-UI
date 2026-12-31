@@ -1,8 +1,9 @@
-import { Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import { ActionSheetItem, type ActionSheetAction } from './actionSheet/ActionSheetItem';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
+import { HEADING_LEVEL, headingProps } from '../utils/headingProps';
 
 export type { ActionSheetAction } from './actionSheet/ActionSheetItem';
 
@@ -28,12 +29,33 @@ function ActionSheetTitle({ title }: { title: string }) {
   return (
     <BottomSheet.Header style={{ paddingBottom: tokens.titlePaddingVertical }}>
       <Text
-        accessibilityRole="header"
+        {...headingProps(HEADING_LEVEL.section)}
         style={[theme.typography[tokens.titleVariant], { color: theme.colors.textSecondary }]}
       >
         {title}
       </Text>
     </BottomSheet.Header>
+  );
+}
+
+interface ActionSheetMenuProps extends Pick<ActionSheetProps, 'actions' | 'testID'> {
+  onSelect: (action: ActionSheetAction) => void;
+}
+
+function ActionSheetMenu({ actions, onSelect, testID }: ActionSheetMenuProps) {
+  return (
+    <ScrollView style={styles.actions} alwaysBounceVertical={false}>
+      <View testID={testID ? `${testID}-actions` : undefined} accessibilityRole="menu">
+        {actions.map((action, index) => (
+          <ActionSheetItem
+            key={`${index}-${action.label}`}
+            action={action}
+            onSelect={onSelect}
+            divided={index > 0}
+          />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -82,16 +104,7 @@ export function ActionSheet(props: ActionSheetProps) {
   return (
     <BottomSheet visible={visible} onClose={onClose} testID={testID}>
       {title ? <ActionSheetTitle title={title} /> : null}
-      <View testID={testID ? `${testID}-actions` : undefined} accessibilityRole="menu">
-        {actions.map((action, index) => (
-          <ActionSheetItem
-            key={action.label}
-            action={action}
-            onSelect={select}
-            divided={index > 0}
-          />
-        ))}
-      </View>
+      <ActionSheetMenu actions={actions} onSelect={select} testID={testID} />
       {showCancel ? (
         <ActionSheetCancel
           label={props.cancelLabel ?? theme.labels.cancel}
@@ -102,3 +115,9 @@ export function ActionSheet(props: ActionSheetProps) {
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  actions: {
+    flexGrow: 0,
+  },
+});

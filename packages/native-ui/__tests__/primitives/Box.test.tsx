@@ -1,140 +1,100 @@
-import { Box } from '../../src/primitives/Box';
-import { spacing, borderRadius } from '../../src/tokens/spacing';
-import { renderWithTheme } from '../test-utils';
+import { screen } from '@testing-library/react';
+import { Box, type BoxProps } from '../../src/primitives/Box';
+import { borderRadius, spacing } from '../../src/tokens/spacing';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
+
+const TOKEN_PROPS: ReadonlyArray<{
+  prop: string;
+  props: BoxProps;
+  expected: Record<string, string>;
+}> = [
+  { prop: 'p', props: { p: 'md' }, expected: { padding: px(spacing.md) } },
+  { prop: 'padding', props: { padding: 'lg' }, expected: { padding: px(spacing.lg) } },
+  {
+    prop: 'px',
+    props: { px: 'lg' },
+    expected: { paddingLeft: px(spacing.lg), paddingRight: px(spacing.lg) },
+  },
+  {
+    prop: 'py',
+    props: { py: 'sm' },
+    expected: { paddingTop: px(spacing.sm), paddingBottom: px(spacing.sm) },
+  },
+  { prop: 'm', props: { m: 'xl' }, expected: { margin: px(spacing.xl) } },
+  {
+    prop: 'mx',
+    props: { mx: 'xs' },
+    expected: { marginLeft: px(spacing.xs), marginRight: px(spacing.xs) },
+  },
+  {
+    prop: 'my',
+    props: { my: 'md' },
+    expected: { marginTop: px(spacing.md), marginBottom: px(spacing.md) },
+  },
+  { prop: 'radius', props: { radius: 'md' }, expected: { borderRadius: px(borderRadius.md) } },
+  {
+    prop: 'borderRadius',
+    props: { borderRadius: 'xl' },
+    expected: { borderRadius: px(borderRadius.xl) },
+  },
+  { prop: 'flex', props: { flex: 1 }, expected: { flex: '1' } },
+];
 
 describe('Box', () => {
-  describe('GIVEN the Box export from the primitives module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Box;
+  describe('GIVEN a Box with one token prop', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(TOKEN_PROPS)('THEN $prop sets the matching style', ({ props, expected }) => {
+        renderWithTheme(<Box testID="box" {...props} />);
 
-        expect(actualType).toBe('function');
+        expect(screen.getByTestId('box')).toHaveStyle(expected);
       });
     });
   });
 
-  describe('GIVEN an empty Box element', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the container has a rendered child element', () => {
-        const { container } = renderWithTheme(<Box />);
+  describe('GIVEN a Box with a background token', () => {
+    describe('WHEN it is rendered in the light and in the dark theme', () => {
+      it.each(['light', 'dark'] as const)(
+        'THEN it takes that color from the active theme (%s)',
+        (colorMode) => {
+          const { surfaceSecondary } = captureTheme({ colorMode }).colors;
 
-        expect(container.firstChild).toBeTruthy();
+          renderWithTheme(<Box testID="box" bg="surfaceSecondary" />, { config: { colorMode } });
+
+          expect(screen.getByTestId('box')).toHaveStyle({ backgroundColor: surfaceSecondary });
+        },
+      );
+    });
+  });
+
+  describe('GIVEN a Box with both a short prop and its alias', () => {
+    describe('WHEN they disagree', () => {
+      it('THEN the short prop wins', () => {
+        renderWithTheme(<Box testID="box" p="sm" padding="xl" radius="sm" borderRadius="xl" />);
+
+        expect(screen.getByTestId('box')).toHaveStyle({
+          padding: px(spacing.sm),
+          borderRadius: px(borderRadius.sm),
+        });
       });
     });
   });
 
-  describe('GIVEN a Box element containing a child span', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the child text is present in the document', () => {
-        const { getByText } = renderWithTheme(
-          <Box>
+  describe('GIVEN a Box with token props and its own style', () => {
+    describe('WHEN both set the same property', () => {
+      it('THEN the own style wins and the other tokens stay', () => {
+        renderWithTheme(
+          <Box testID="box" p="md" radius="md" style={{ padding: 3, width: 100 }}>
             <span>child</span>
           </Box>,
         );
 
-        expect(getByText('child')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with p="md"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it("THEN the element's padding matches the md spacing token", () => {
-        const { container } = renderWithTheme(<Box p="md" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.padding).toBe(`${spacing.md}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with px="lg"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN paddingLeft and paddingRight match the lg spacing token', () => {
-        const { container } = renderWithTheme(<Box px="lg" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.paddingLeft).toBe(`${spacing.lg}px`);
-        expect(el.style.paddingRight).toBe(`${spacing.lg}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with py="sm"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN paddingTop and paddingBottom match the sm spacing token', () => {
-        const { container } = renderWithTheme(<Box py="sm" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.paddingTop).toBe(`${spacing.sm}px`);
-        expect(el.style.paddingBottom).toBe(`${spacing.sm}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with m="xl"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it("THEN the element's margin matches the xl spacing token", () => {
-        const { container } = renderWithTheme(<Box m="xl" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.margin).toBe(`${spacing.xl}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with radius="md"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it("THEN the element's borderRadius matches the md radius token", () => {
-        const { container } = renderWithTheme(<Box radius="md" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.borderRadius).toBe(`${borderRadius.md}px`);
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with bg="surface"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element has a backgroundColor style applied', () => {
-        const { container } = renderWithTheme(<Box bg="surface" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.backgroundColor).toBeTruthy();
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with flex={1}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element\'s flex style contains "1"', () => {
-        const { container } = renderWithTheme(<Box flex={1} />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.flex).toContain('1');
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with elevation="sm"', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the element renders without error', () => {
-        const { container } = renderWithTheme(<Box elevation="sm" />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el).toBeTruthy();
-      });
-    });
-  });
-
-  describe('GIVEN a Box element with p="md" and a custom width style', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN both token padding and custom width styles are applied', () => {
-        const { container } = renderWithTheme(<Box p="md" style={{ width: 100 }} />);
-
-        const el = container.firstChild as HTMLElement;
-        expect(el.style.padding).toBe(`${spacing.md}px`);
-        expect(el.style.width).toBe('100px');
+        const box = screen.getByTestId('box');
+        expect(box).toHaveStyle({
+          padding: '3px',
+          width: '100px',
+          borderRadius: px(borderRadius.md),
+        });
+        expect(box).toHaveTextContent('child');
       });
     });
   });

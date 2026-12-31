@@ -1,18 +1,30 @@
-/*
- * Host components of the jsdom react-native mock that render collections or
- * layers: FlatList renders every item eagerly (with separators between items,
- * as RN does), Modal renders only while visible.
- */
 const React = require('react');
 const { flattenAndTranslate } = require('./styles');
 const { domProps } = require('./accessibility');
+const { forwardNode } = require('./refs');
 
 function renderSlot(Slot) {
-  if (!Slot) {
+  if (!Slot || React.isValidElement(Slot)) {
     return Slot;
   }
 
   return React.createElement(typeof Slot === 'function' ? Slot : 'div', null);
+}
+
+function addScroll(node) {
+  node.scrollToOffset = ({ offset }) => {
+    node.scrollTop = offset;
+  };
+}
+
+function withScroll(ref) {
+  return (node) => {
+    if (node) {
+      addScroll(node);
+    }
+
+    forwardNode(ref, node);
+  };
 }
 
 const FlatList = React.forwardRef(function FlatList(
@@ -25,6 +37,11 @@ const FlatList = React.forwardRef(function FlatList(
     ItemSeparatorComponent,
     accessibilityRole,
     style,
+    initialScrollIndex: _isi,
+    getItemLayout: _gil,
+    maintainVisibleContentPosition: _mvcp,
+    onEndReached: _oer,
+    keyboardShouldPersistTaps: _kspt,
     ...props
   },
   ref,
@@ -34,7 +51,7 @@ const FlatList = React.forwardRef(function FlatList(
   return React.createElement(
     'div',
     {
-      ref,
+      ref: withScroll(ref),
       role: accessibilityRole,
       style: flattenAndTranslate(style),
       ...domProps(props),
@@ -57,7 +74,7 @@ const Modal = function Modal({
   children,
   onRequestClose,
   transparent: _t,
-  animationType: _a,
+  animationType,
   ...props
 }) {
   if (!visible) {
@@ -69,6 +86,7 @@ const Modal = function Modal({
     {
       role: 'dialog',
       'data-onrequestclose': onRequestClose ? 'true' : undefined,
+      'data-animation': animationType,
       ...domProps(props),
     },
     children,

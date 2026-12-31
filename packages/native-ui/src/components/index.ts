@@ -13,6 +13,12 @@ export type { BottomTabBarProps, BottomTabBarItem } from './BottomTabBar';
 export { Card } from './Card';
 export type { CardProps, CardSize, CardElevation } from './Card';
 
+export { Field } from './Field';
+export type { FieldProps, FieldControlProps, FieldIds } from './Field';
+
+export { FieldHint } from './FieldHint';
+export type { FieldHintProps } from './FieldHint';
+
 export { FieldLabel } from './FieldLabel';
 export type { FieldLabelProps } from './FieldLabel';
 
@@ -22,16 +28,24 @@ export type { FieldErrorProps } from './FieldError';
 export { Input } from './Input';
 export type { InputProps } from './Input';
 
+export { NumberInput, INVALID_NUMBER } from './NumberInput';
+export type { NumberInputProps, NumberInputValue } from './NumberInput';
+
 export { TextArea } from './TextArea';
 export type { TextAreaProps } from './TextArea';
 
-export { Select } from './Select';
+export { Select, SELECT_STATUS } from './Select';
 export type {
   SelectProps,
   SelectOption,
+  SelectSearchProps,
+  SelectStatus,
   SelectTriggerProps,
   SelectOptionItemProps,
 } from './Select';
+
+export { MultiSelect, MULTI_SELECT_COMMIT } from './MultiSelect';
+export type { MultiSelectProps, MultiSelectCommit } from './MultiSelect';
 
 export { Checkbox } from './Checkbox';
 export type { CheckboxProps } from './Checkbox';
@@ -147,8 +161,8 @@ export type { SliderProps } from './Slider';
 export { Stepper } from './Stepper';
 export type { StepperProps } from './Stepper';
 
-export { PinInput } from './PinInput';
-export type { PinInputProps } from './PinInput';
+export { PinInput, PIN_INPUT_PURPOSE } from './PinInput';
+export type { PinInputProps, PinInputPurpose } from './PinInput';
 
 export { Tooltip, TOOLTIP_PLACEMENT } from './Tooltip';
 export type { TooltipProps, TooltipPlacement } from './Tooltip';

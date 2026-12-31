@@ -1,15 +1,14 @@
-/**
- * Android branches of the native date picker, with
- * @react-native-community/datetimepicker mocked (it is an optional peer and
- * absent from the test environment). iOS lives in
- * `DatePickerInput.native.test.tsx`.
- */
 import React from 'react';
+import { Platform } from 'react-native';
 import { screen, fireEvent } from '@testing-library/react';
+import { DatePickerInput } from '../../src/components/DatePickerInput';
+import {
+  cancelNativePicker,
+  MockDateTimePicker,
+  pickInNativePicker,
+} from '../shared/dateTimePickerMock';
 import { renderWithTheme } from '../test-utils';
-import { MockDateTimePicker } from '../shared/dateTimePickerMock';
 
-/* Mock the native picker module BEFORE importing DatePickerInput. */
 jest.mock(
   '@react-native-community/datetimepicker',
   () => ({
@@ -19,207 +18,212 @@ jest.mock(
   { virtual: true },
 );
 
-import { DatePickerInput } from '../../src/components/DatePickerInput';
+const REFRESH = 'Refresh';
+const CLOSE = 'Close';
 
-describe('DatePickerInput (Android-specific behavior)', () => {
-  const originalPlatform = require('react-native').Platform;
+function RefreshingForm({ onChange }: { onChange: (date: string, renders: number) => void }) {
+  const [renders, setRenders] = React.useState(0);
 
+  return (
+    <>
+      <button onClick={() => setRenders(renders + 1)}>{REFRESH}</button>
+      <DatePickerInput label="Date" value="" onChange={(date) => onChange(date, renders)} />
+    </>
+  );
+}
+
+function ControlledForm() {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+    <>
+      <button onClick={() => setIsOpen(false)}>{CLOSE}</button>
+      <DatePickerInput
+        label="Date"
+        value=""
+        onChange={() => {}}
+        mode="datetime"
+        isOpen={isOpen}
+        onOpen={() => setIsOpen(true)}
+      />
+    </>
+  );
+}
+
+function openDialog(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'Date' }));
+}
+
+describe('DatePickerInput on Android', () => {
   beforeEach(() => {
     MockDateTimePicker.mockClear();
-    require('react-native').Platform.OS = 'android';
+    jest.replaceProperty(Platform, 'OS', 'android');
   });
 
   afterEach(() => {
-    require('react-native').Platform.OS = originalPlatform.OS;
+    jest.restoreAllMocks();
   });
 
-  describe('GIVEN a DatePickerInput with a value on Android', () => {
-    describe('WHEN rendered', () => {
-      it('THEN a button trigger row is rendered (not inline picker)', () => {
+  describe('GIVEN a date field with a value', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is a button and no dialog is open', () => {
         renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={() => {}} />);
 
         expect(screen.getByRole('button', { name: 'Date' })).toBeInTheDocument();
-        /* AND native picker is NOT shown until opened */
         expect(screen.queryByTestId('native-picker')).not.toBeInTheDocument();
       });
     });
-  });
 
-  describe('GIVEN a DatePickerInput on Android', () => {
-    describe('WHEN the trigger is pressed', () => {
-      it('THEN the native picker dialog appears', () => {
-        renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={() => {}} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-
-        expect(screen.getByTestId('native-picker')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a DatePickerInput in date mode on Android', () => {
-    describe('WHEN the trigger is pressed and a date is selected', () => {
-      it('THEN onChange is called with the formatted date', () => {
-        const onChange = jest.fn();
-
-        renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={onChange} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-        fireEvent.click(screen.getByTestId('native-picker'));
-
-        expect(onChange).toHaveBeenCalledWith('2025-06-15');
-      });
-    });
-  });
-
-  describe('GIVEN a DatePickerInput with onClose on Android', () => {
-    describe('WHEN the trigger is pressed and a selection is made', () => {
-      it('THEN onClose is called', () => {
-        const onClose = jest.fn();
-
-        renderWithTheme(
-          <DatePickerInput label="Date" value="2025-01-15" onChange={() => {}} onClose={onClose} />,
-        );
-        fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-        fireEvent.click(screen.getByTestId('native-picker'));
-
-        expect(onClose).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('GIVEN a DatePickerInput on Android', () => {
-    describe('WHEN the picker is opened and then dismissed', () => {
-      it('THEN onClose is called but onChange is NOT', () => {
+    describe('WHEN a day is picked in the dialog', () => {
+      it('THEN the field reports the day and closes the dialog', () => {
         const onChange = jest.fn();
         const onClose = jest.fn();
-
-        /* Mock picker to simulate dismiss */
-        MockDateTimePicker.mockImplementationOnce((props: Record<string, unknown>) =>
-          React.createElement('button', {
-            'data-testid': 'native-picker',
-            onClick: () => {
-              if (typeof props.onChange === 'function') {
-                props.onChange({ type: 'dismissed' }, undefined);
-              }
-            },
-          }),
-        );
-
         renderWithTheme(
           <DatePickerInput label="Date" value="2025-01-15" onChange={onChange} onClose={onClose} />,
         );
-        fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-        fireEvent.click(screen.getByTestId('native-picker'));
 
+        openDialog();
+        pickInNativePicker();
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith('2025-06-15');
         expect(onClose).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId('native-picker')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the dialog is cancelled', () => {
+      it('THEN it closes and the value stays', () => {
+        const onChange = jest.fn();
+        const onClose = jest.fn();
+        renderWithTheme(
+          <DatePickerInput label="Date" value="2025-01-15" onChange={onChange} onClose={onClose} />,
+        );
+
+        openDialog();
+        cancelNativePicker();
+
         expect(onChange).not.toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId('native-picker')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN its dialog is open', () => {
+      it('THEN the picker does not get the listener it warns about', () => {
+        renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={() => {}} />);
+
+        openDialog();
+
+        expect(MockDateTimePicker.mock.lastCall?.[0]).not.toHaveProperty('onChange');
       });
     });
   });
 
-  describe('GIVEN a DatePickerInput in datetime mode on Android', () => {
-    describe('WHEN the trigger is pressed to start the flow step 1 is completed (user picks a date) step 2 is completed (user picks a time)', () => {
-      it('THEN step 1: date picker is shown onChange is NOT yet called (waiting for time step) onChange is called with the full datetime', () => {
+  describe('GIVEN an open dialog in a form that keeps re-rendering', () => {
+    describe('WHEN the form renders again before the user confirms', () => {
+      it('THEN the dialog gets the same value and listeners, so it keeps the half-made choice', () => {
         const onChange = jest.fn();
-        let callCount = 0;
+        renderWithTheme(<RefreshingForm onChange={onChange} />);
+        openDialog();
+        const before = MockDateTimePicker.mock.lastCall?.[0];
 
-        /* Mock picker to simulate two-step: first returns a date, second returns a time */
-        MockDateTimePicker.mockImplementation((props: Record<string, unknown>) =>
-          React.createElement('button', {
-            'data-testid': 'native-picker',
-            'data-mode': props.mode,
-            onClick: () => {
-              callCount++;
+        fireEvent.click(screen.getByText(REFRESH));
+        const after = MockDateTimePicker.mock.lastCall?.[0];
 
-              if (typeof props.onChange !== 'function') {
-                return;
-              }
+        expect(after?.value).toBe(before?.value);
+        expect(after?.onValueChange).toBe(before?.onValueChange);
+        expect(after?.onDismiss).toBe(before?.onDismiss);
 
-              /* The first press picks the date, the second one the time. */
-              const isDateStep = callCount === 1;
-              const picked = isDateStep
-                ? new Date(2025, 5, 20, 0, 0)
-                : new Date(2025, 5, 20, 16, 45);
-              props.onChange({ type: 'set' }, picked);
-            },
-          }),
-        );
+        pickInNativePicker();
 
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith('2025-06-15', 1);
+      });
+    });
+  });
+
+  describe('GIVEN a form that closed the time dialog on its own', () => {
+    describe('WHEN the user opens the field again', () => {
+      it('THEN it starts with the day', () => {
+        renderWithTheme(<ControlledForm />);
+        openDialog();
+        pickInNativePicker();
+        fireEvent.click(screen.getByText(CLOSE));
+
+        openDialog();
+
+        expect(screen.getByTestId('native-picker')).toHaveAttribute('data-mode', 'date');
+      });
+    });
+  });
+
+  describe('GIVEN a date and time field', () => {
+    describe('WHEN a day is picked', () => {
+      it('THEN the time dialog follows and nothing is reported yet', () => {
+        const onChange = jest.fn();
         renderWithTheme(
           <DatePickerInput
-            label="Event"
+            label="Date"
             value="2025-01-01T09:00"
             onChange={onChange}
             mode="datetime"
           />,
         );
-        fireEvent.click(screen.getByRole('button', { name: 'Event' }));
 
-        const picker1 = screen.getByTestId('native-picker');
+        openDialog();
+        expect(screen.getByTestId('native-picker')).toHaveAttribute('data-mode', 'date');
+        pickInNativePicker();
 
-        expect(picker1).toHaveAttribute('data-mode', 'date');
-
-        fireEvent.click(picker1);
-
+        expect(screen.getByTestId('native-picker')).toHaveAttribute('data-mode', 'time');
         expect(onChange).not.toHaveBeenCalled();
-
-        /* AND step 2: time picker is shown */
-        const picker2 = screen.getByTestId('native-picker');
-
-        expect(picker2).toHaveAttribute('data-mode', 'time');
-
-        fireEvent.click(picker2);
-
-        expect(onChange).toHaveBeenCalledWith('2025-06-20T16:45');
       });
     });
 
-    describe('WHEN the datetime flow starts', () => {
-      it('THEN onChange is called with date + midnight (fallback)', () => {
+    describe('WHEN a day and a time are picked', () => {
+      it('THEN the value joins the day of the first dialog with the time of the second', () => {
         const onChange = jest.fn();
-        let callCount = 0;
-
-        /* Mock picker: first call picks date, second call dismisses time */
-        MockDateTimePicker.mockImplementation((props: Record<string, unknown>) =>
-          React.createElement('button', {
-            'data-testid': 'native-picker',
-            'data-mode': props.mode,
-            onClick: () => {
-              callCount++;
-
-              if (typeof props.onChange !== 'function') {
-                return;
-              }
-
-              /* The first press picks the date, the second one dismisses the time picker. */
-              if (callCount === 1) {
-                props.onChange({ type: 'set' }, new Date(2025, 5, 20, 14, 0));
-
-                return;
-              }
-
-              props.onChange({ type: 'dismissed' }, undefined);
-            },
-          }),
-        );
-
         renderWithTheme(
           <DatePickerInput
-            label="Event"
+            label="Date"
             value="2025-01-01T09:00"
             onChange={onChange}
             mode="datetime"
           />,
         );
-        fireEvent.click(screen.getByRole('button', { name: 'Event' }));
 
-        /* Step 1: select date */
-        fireEvent.click(screen.getByTestId('native-picker'));
+        openDialog();
+        pickInNativePicker();
+        pickInNativePicker();
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith('2025-06-15T16:45');
+        expect(screen.queryByTestId('native-picker')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a day is picked and the time dialog is cancelled', () => {
+      it('THEN the value stays, and the next opening starts with the day again', () => {
+        const onChange = jest.fn();
+        renderWithTheme(
+          <DatePickerInput
+            label="Date"
+            value="2025-01-01T09:00"
+            onChange={onChange}
+            mode="datetime"
+          />,
+        );
+
+        openDialog();
+        pickInNativePicker();
+        cancelNativePicker();
+
         expect(onChange).not.toHaveBeenCalled();
+        expect(screen.queryByTestId('native-picker')).not.toBeInTheDocument();
 
-        /* Step 2: dismiss time */
-        fireEvent.click(screen.getByTestId('native-picker'));
+        openDialog();
 
-        expect(onChange).toHaveBeenCalledWith('2025-06-20T00:00');
+        expect(screen.getByTestId('native-picker')).toHaveAttribute('data-mode', 'date');
       });
     });
   });

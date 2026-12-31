@@ -1,11 +1,16 @@
-import { useState } from 'react';
-import { View, Pressable } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
-import { HStack, VStack } from '../../src/primitives/Stack';
 import { PaginationDots } from '../../src/primitives/PaginationDots';
-import { Text } from '../../src/primitives/Text';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { PaginationDotsProps } from '../../src/primitives/PaginationDots';
+import { PaginationDotsPlayground } from '../examples/PaginationDots/Playground';
+import { PaginationDotsProgressStates } from '../examples/PaginationDots/ProgressStates';
+import { PaginationDotsCustomSizes } from '../examples/PaginationDots/CustomSizes';
+import { PaginationDotsCustomColors } from '../examples/PaginationDots/CustomColors';
+import { PaginationDotsInteractiveStepper } from '../examples/PaginationDots/InteractiveStepper';
+import playgroundSource from '../examples/PaginationDots/Playground.tsx?raw';
+import progressStatesSource from '../examples/PaginationDots/ProgressStates.tsx?raw';
+import customSizesSource from '../examples/PaginationDots/CustomSizes.tsx?raw';
+import customColorsSource from '../examples/PaginationDots/CustomColors.tsx?raw';
+import interactiveStepperSource from '../examples/PaginationDots/InteractiveStepper.tsx?raw';
 
 const meta: Meta<PaginationDotsProps> = {
   title: 'Primitives/PaginationDots',
@@ -53,100 +58,30 @@ export const Playground: Story = {
     gap: 6,
     animated: true,
   },
+  render: (args) => <PaginationDotsPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const ProgressStates: Story = {
   name: 'All Progress States',
-  render: () => (
-    <VStack gap="md">
-      {[0, 1, 2, 3, 4].map((current) => (
-        <HStack key={current} gap="md" align="center">
-          <View style={{ width: 80 }}>
-            <Text variant="caption" color="textTertiary">
-              current: {current}
-            </Text>
-          </View>
-          <PaginationDots count={5} current={current} />
-        </HStack>
-      ))}
-    </VStack>
-  ),
+  render: () => <PaginationDotsProgressStates />,
+  parameters: { docs: { source: { code: progressStatesSource } } },
 };
 
 export const CustomSizes: Story = {
   name: 'Size Variants',
-  render: () => (
-    <VStack gap="lg">
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Compact (dot 4 / active 12)
-        </Text>
-        <PaginationDots count={6} current={2} dotWidth={4} activeWidth={12} height={4} gap={4} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Default
-        </Text>
-        <PaginationDots count={6} current={2} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Oversized (dot 8 / active 28)
-        </Text>
-        <PaginationDots count={6} current={2} dotWidth={8} activeWidth={28} height={8} gap={10} />
-      </VStack>
-    </VStack>
-  ),
+  render: () => <PaginationDotsCustomSizes />,
+  parameters: { docs: { source: { code: customSizesSource } } },
 };
 
 export const CustomColors: Story = {
   name: 'Custom Colors',
-  render: () => (
-    <VStack gap="md">
-      <PaginationDots count={4} current={1} activeColor="#EF4444" color="#FCA5A5" />
-      <PaginationDots count={4} current={2} activeColor="#10B981" color="#A7F3D0" />
-      <PaginationDots count={4} current={3} activeColor="#F59E0B" color="#FDE68A" />
-    </VStack>
-  ),
-};
-
-const Interactive = () => {
-  const theme = useTheme();
-  const [current, setCurrent] = useState(0);
-  const count = 5;
-
-  return (
-    <VStack gap="md" style={{ alignItems: 'center' }}>
-      <PaginationDots count={count} current={current} />
-      <HStack gap="sm">
-        <Pressable
-          onPress={() => setCurrent((c) => Math.max(0, c - 1))}
-          style={{
-            paddingVertical: 8,
-            paddingHorizontal: 14,
-            borderRadius: 8,
-            backgroundColor: theme.colors.surfaceSecondary,
-          }}
-        >
-          <Text variant="bodySmall">◀ Prev</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setCurrent((c) => Math.min(count - 1, c + 1))}
-          style={{
-            paddingVertical: 8,
-            paddingHorizontal: 14,
-            borderRadius: 8,
-            backgroundColor: theme.colors.surfaceSecondary,
-          }}
-        >
-          <Text variant="bodySmall">Next ▶</Text>
-        </Pressable>
-      </HStack>
-    </VStack>
-  );
+  render: () => <PaginationDotsCustomColors />,
+  parameters: { docs: { source: { code: customColorsSource } } },
 };
 
 export const InteractiveStepper: Story = {
   name: 'Interactive Stepper',
-  render: () => <Interactive />,
+  render: () => <PaginationDotsInteractiveStepper />,
+  parameters: { docs: { source: { code: interactiveStepperSource } } },
 };

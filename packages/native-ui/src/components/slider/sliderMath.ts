@@ -1,7 +1,7 @@
 import type { AccessibilityValue } from 'react-native';
 import { roundToStepPrecision } from '../../utils/stepPrecision';
 
-/** Bounds and granularity of a slider. `step` 0 means continuous. */
+/** `step` 0 means continuous. */
 export interface SliderRange {
   min: number;
   max: number;
@@ -24,12 +24,11 @@ export function snapToStep(value: number, range: SliderRange): number {
   }
 
   const steps = Math.round((clamped - range.min) / range.step);
-  const snapped = roundToStepPrecision(range.min + steps * range.step, range.step);
+  const snapped = roundToStepPrecision(range.min + steps * range.step, range.step, range.min);
 
   return clamp(snapped, range.min, range.max);
 }
 
-/** Position of `value` in the range as 0..1; an empty range reads as 0. */
 export function fractionOf(value: number, range: SliderRange): number {
   const span = range.max - range.min;
 
@@ -44,24 +43,22 @@ export function valueAtFraction(fraction: number, range: SliderRange): number {
   return snapToStep(range.min + clamp(fraction, 0, 1) * (range.max - range.min), range);
 }
 
-/**
- * One accessibility increment or decrement: a full `step`, or for a
- * continuous slider the given share of the range.
- */
-export function nudgeValue(
-  value: number,
-  direction: SliderDirection,
-  range: SliderRange,
-  continuousStepRatio: number,
-): number {
+export interface NudgeContext {
+  value: number;
+  range: SliderRange;
+  continuousStepRatio: number;
+}
+
+export function nudgeValue(direction: SliderDirection, context: NudgeContext): number {
+  const { value, range, continuousStepRatio } = context;
   const delta = range.step > 0 ? range.step : (range.max - range.min) * continuousStepRatio;
 
   return snapToStep(value + direction * delta, range);
 }
 
 /**
- * Android reads `min` / `max` / `now` as integers, so they are only sent for
- * whole-number ranges; every slider also sends the value as text.
+ * Android reads `min`, `max` and `now` as integers, so they are only sent for
+ * whole-number ranges.
  */
 export function sliderAccessibilityValue(
   value: number,
@@ -74,7 +71,6 @@ export function sliderAccessibilityValue(
   return wholeNumbers ? { min: range.min, max: range.max, now: value, text } : { text };
 }
 
-/** The browser takes decimals, so on web the numbers are always sent. */
 export function sliderWebValue(
   value: number,
   range: SliderRange,

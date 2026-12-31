@@ -2,7 +2,8 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 import type { SelectTokens } from '../../tokens/components';
 
-/** Token-driven paddings shared by the built-in rows and compound parts. */
+export const SEPARATOR_HEIGHT = StyleSheet.hairlineWidth;
+
 export function buildSelectRowStyles(tokens: SelectTokens) {
   return {
     trigger: {
@@ -20,7 +21,6 @@ export function buildSelectRowStyles(tokens: SelectTokens) {
   };
 }
 
-/** The monolithic Select's trigger: field surface with an error-aware border. */
 export function buildSelectTriggerStyle(
   theme: Theme,
   hasError: boolean,
@@ -51,9 +51,11 @@ export const selectStyles = StyleSheet.create({
     alignItems: 'center',
   },
   separator: {
-    height: StyleSheet.hairlineWidth,
+    height: SEPARATOR_HEIGHT,
   },
-  /* Rows paint their own padding so the selected fill spans the sheet. */
+  picker: {
+    flexShrink: 1,
+  },
   flushBody: {
     paddingHorizontal: 0,
   },

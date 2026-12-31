@@ -16,10 +16,6 @@ type GestureCallbackName =
   | 'onPanResponderRelease'
   | 'onPanResponderTerminate';
 
-/**
- * The dom mock's `PanResponder.create` returns inert handlers; spying on it
- * exposes the callbacks the hook registers so a test can drive the gesture.
- */
 function captureResponderConfig(): () => PanResponderCallbacks {
   const create = jest.spyOn(PanResponder, 'create');
 
@@ -47,9 +43,8 @@ function gestureCallback(config: PanResponderCallbacks, name: GestureCallbackNam
 function renderSheetDrag(enabled: boolean, onDismiss: () => void = jest.fn()) {
   const tokens: BottomSheetTokens = captureTheme().components.bottomSheet;
   const readConfig = captureResponderConfig();
-  const hook = renderHook(() => useSheetDrag(enabled, tokens, onDismiss));
+  const hook = renderHook(() => useSheetDrag({ enabled, tokens, onDismiss }));
 
-  /** Fires one gesture phase, then re-renders so the animated style re-evaluates. */
   const fire = (name: GestureCallbackName, dy: number, vy = 0) => {
     const callback = gestureCallback(readConfig(), name);
     act(() => {
@@ -76,7 +71,9 @@ describe('useSheetDrag', () => {
         const create = jest.spyOn(PanResponder, 'create');
         const tokens = captureTheme().components.bottomSheet;
 
-        const { result } = renderHook(() => useSheetDrag(false, tokens, jest.fn()));
+        const { result } = renderHook(() =>
+          useSheetDrag({ enabled: false, tokens, onDismiss: jest.fn() }),
+        );
 
         expect(result.current.panHandlers).toBeUndefined();
         expect(create).not.toHaveBeenCalled();
@@ -89,7 +86,7 @@ describe('useSheetDrag', () => {
       it('THEN only a mostly vertical move claims the responder', () => {
         const readConfig = captureResponderConfig();
         const tokens = captureTheme().components.bottomSheet;
-        renderHook(() => useSheetDrag(true, tokens, jest.fn()));
+        renderHook(() => useSheetDrag({ enabled: true, tokens, onDismiss: jest.fn() }));
         const shouldClaim = gestureCallback(readConfig(), 'onMoveShouldSetPanResponder');
 
         const vertical = shouldClaim(createGestureEvent(), createGestureState({ dx: 4, dy: 20 }));

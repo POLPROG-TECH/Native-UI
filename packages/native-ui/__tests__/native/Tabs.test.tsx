@@ -13,10 +13,7 @@ describe('Tabs (real React Native renderer)', () => {
   describe('GIVEN tabs with "open" selected', () => {
     describe('WHEN the accessibility tree is queried', () => {
       it('THEN a named tab list holds the tabs and only the selected one is selected', async () => {
-        /*
-         * The list cannot be `accessible` without swallowing its tabs on iOS,
-         * so RNTL does not expose it by role; TalkBack reads these props.
-         */
+        /* Not found by role: the list cannot be `accessible` without hiding its tabs on iOS. */
         await renderWithTheme(
           <Tabs<OrderTab>
             accessibilityLabel="Orders"

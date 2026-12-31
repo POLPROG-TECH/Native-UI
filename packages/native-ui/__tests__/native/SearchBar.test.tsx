@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Text } from 'react-native';
 import { SearchBar } from '../../src/components/SearchBar';
 import { captureTheme, renderWithTheme, screen, userEvent } from './test-utils';
 
@@ -41,6 +42,28 @@ describe('SearchBar (real React Native renderer)', () => {
 
         expect(onChangeText).toHaveBeenLastCalledWith('');
         expect(screen.getByLabelText('Search products')).toHaveDisplayValue('');
+      });
+    });
+  });
+
+  describe('GIVEN a search bar with a leading and a trailing element', () => {
+    describe('WHEN it is drawn', () => {
+      it('THEN the text makes room for both, on the sides of the reading direction', async () => {
+        const { leftSlotPadding, rightSlotPadding } = (await captureTheme()).components.searchBar;
+        await renderWithTheme(
+          <SearchBar
+            value=""
+            placeholder="Search products"
+            onChangeText={() => {}}
+            renderLeft={() => <Text>Icon</Text>}
+            renderRight={() => <Text>Filter</Text>}
+          />,
+        );
+
+        expect(screen.getByLabelText('Search products')).toHaveStyle({
+          paddingStart: leftSlotPadding,
+          paddingEnd: rightSlotPadding,
+        });
       });
     });
   });

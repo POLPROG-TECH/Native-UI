@@ -1,9 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { HStack, VStack } from '../../src/primitives/Stack';
 import { Skeleton } from '../../src/components/Skeleton';
-import { Text } from '../../src/primitives/Text';
 import type { SkeletonProps } from '../../src/components/Skeleton';
+import { SkeletonPlayground } from '../examples/Skeleton/Playground';
+import { SkeletonShapes } from '../examples/Skeleton/Shapes';
+import { SkeletonCardSkeleton } from '../examples/Skeleton/CardSkeleton';
+import { SkeletonListSkeleton } from '../examples/Skeleton/ListSkeleton';
+import { SkeletonDashboardSkeleton } from '../examples/Skeleton/DashboardSkeleton';
+import { SkeletonCardPresetExample } from '../examples/Skeleton/SkeletonCardPreset';
+import playgroundSource from '../examples/Skeleton/Playground.tsx?raw';
+import shapesSource from '../examples/Skeleton/Shapes.tsx?raw';
+import cardSkeletonSource from '../examples/Skeleton/CardSkeleton.tsx?raw';
+import listSkeletonSource from '../examples/Skeleton/ListSkeleton.tsx?raw';
+import dashboardSkeletonSource from '../examples/Skeleton/DashboardSkeleton.tsx?raw';
+import skeletonCardPresetSource from '../examples/Skeleton/SkeletonCardPreset.tsx?raw';
 
 const meta: Meta<SkeletonProps> = {
   title: 'Components/Skeleton',
@@ -12,10 +21,10 @@ const meta: Meta<SkeletonProps> = {
     docs: {
       description: {
         component: [
-          'Loading placeholder with animated shimmer effect. Use to show content layout while data is loading.',
+          'Loading placeholder with a pulsing opacity. Use it to show the content layout while data is loading.',
           '',
           '### Behavior',
-          '- Shimmer animation using react-native-reanimated',
+          '- The opacity pulses with react-native-reanimated',
           '- Respects `reduceAnimations` theme setting (shows static placeholder)',
           '',
           '### When to use',
@@ -43,146 +52,44 @@ type Story = StoryObj<SkeletonProps>;
 
 export const Playground: Story = {
   args: { width: 200, height: 20, borderRadius: 10 },
+  render: (args) => <SkeletonPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Shapes: Story = {
   name: 'Common Shapes',
-  render: () => (
-    <VStack gap="lg">
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Text line
-        </Text>
-        <Skeleton width={240} height={16} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Heading
-        </Text>
-        <Skeleton width={180} height={24} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Avatar (circle)
-        </Text>
-        <Skeleton width={48} height={48} borderRadius={24} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Card
-        </Text>
-        <Skeleton width="100%" height={120} borderRadius={14} />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Button
-        </Text>
-        <Skeleton width={140} height={44} borderRadius={10} />
-      </VStack>
-    </VStack>
-  ),
+  render: () => <SkeletonShapes />,
+  parameters: { docs: { source: { code: shapesSource } } },
 };
 
 export const CardSkeleton: Story = {
   name: 'Card Loading State',
-  render: () => (
-    <Box p="lg" bg="surface" radius="lg" elevation="sm" style={{ maxWidth: 360 }}>
-      <VStack gap="md">
-        <HStack gap="md" align="center">
-          <Skeleton width={40} height={40} borderRadius={20} />
-          <VStack gap="xs" flex={1}>
-            <Skeleton width={120} height={16} />
-            <Skeleton width={80} height={12} />
-          </VStack>
-        </HStack>
-        <Skeleton width="100%" height={14} />
-        <Skeleton width="80%" height={14} />
-        <Skeleton width="60%" height={14} />
-      </VStack>
-    </Box>
-  ),
+  render: () => <SkeletonCardSkeleton />,
+  parameters: { docs: { source: { code: cardSkeletonSource } } },
 };
 
 export const ListSkeleton: Story = {
   name: 'List Loading State',
-  render: () => (
-    <VStack gap="sm" style={{ maxWidth: 400 }}>
-      {[1, 2, 3, 4].map((i) => (
-        <HStack key={i} gap="md" align="center" style={{ paddingVertical: 8 }}>
-          <Skeleton width={44} height={44} borderRadius={10} />
-          <VStack gap="xs" flex={1}>
-            <Skeleton width="70%" height={16} />
-            <Skeleton width="40%" height={12} />
-          </VStack>
-          <Skeleton width={60} height={20} />
-        </HStack>
-      ))}
-    </VStack>
-  ),
+  render: () => <SkeletonListSkeleton />,
+  parameters: { docs: { source: { code: listSkeletonSource } } },
 };
 
 export const DashboardSkeleton: Story = {
   name: 'Dashboard Loading State',
-  render: () => (
-    <VStack gap="lg" style={{ maxWidth: 400 }}>
-      <Box p="lg" bg="surface" radius="lg" elevation="sm">
-        <VStack gap="sm">
-          <Skeleton width={100} height={14} />
-          <Skeleton width={180} height={32} />
-        </VStack>
-      </Box>
-      <Box p="lg" bg="surface" radius="lg" elevation="sm">
-        <VStack gap="md">
-          <Skeleton width={140} height={18} />
-          <Skeleton width="100%" height={8} borderRadius={4} />
-          <HStack justify="space-between">
-            <Skeleton width={80} height={14} />
-            <Skeleton width={60} height={14} />
-          </HStack>
-        </VStack>
-      </Box>
-      <Box p="lg" bg="surface" radius="lg" elevation="sm">
-        <VStack gap="md">
-          <Skeleton width={120} height={18} />
-          {[1, 2, 3].map((i) => (
-            <HStack key={i} gap="sm" align="center">
-              <Skeleton width={32} height={32} borderRadius={8} />
-              <Skeleton width="60%" height={14} />
-              <VStack flex={1} align="flex-end">
-                <Skeleton width={50} height={14} />
-              </VStack>
-            </HStack>
-          ))}
-        </VStack>
-      </Box>
-    </VStack>
-  ),
+  render: () => <SkeletonDashboardSkeleton />,
+  parameters: { docs: { source: { code: dashboardSkeletonSource } } },
 };
 
 export const SkeletonCardPreset: Story = {
   name: 'Skeleton.Card preset',
   parameters: {
     docs: {
+      source: { code: skeletonCardPresetSource },
       description: {
         story:
           '`Skeleton.Card` is a bordered card-shaped preset with a title bar and a configurable number of body lines. Typical use: list-loading placeholders. Pass `withAvatar` for list-item placeholders.',
       },
     },
   },
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 400 }}>
-      <Text variant="caption" color="textTertiary">
-        Default (2 lines)
-      </Text>
-      <Skeleton.Card />
-      <Text variant="caption" color="textTertiary">
-        Dense (4 lines)
-      </Text>
-      <Skeleton.Card lines={4} />
-      <Text variant="caption" color="textTertiary">
-        With avatar (list item)
-      </Text>
-      <Skeleton.Card withAvatar lines={2} />
-    </VStack>
-  ),
+  render: () => <SkeletonCardPresetExample />,
 };

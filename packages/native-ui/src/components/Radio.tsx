@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { StyleSheet, View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { getHaptics } from '../utils/haptics';
+import { CHOICE_ROLE } from './selection/choiceRole';
 import { SelectionLabel, useSelectionRow } from './selection/selectionRow';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 
@@ -18,12 +19,10 @@ export interface RadioProps {
   testID?: string;
 }
 
-/** Square box with fully rounded corners, used for the outer circle and the dot. */
 function circle(diameter: number): ViewStyle {
   return { width: diameter, height: diameter, borderRadius: diameter / 2 };
 }
 
-/** Outer circle; filled with a centred dot when selected, outlined otherwise. */
 function RadioIndicator({ selected, testID }: { selected: boolean; testID?: string }) {
   const theme = useTheme();
   const tokens = theme.components.radio;
@@ -54,12 +53,11 @@ function indicatorTestID(testID: string | undefined): string | undefined {
   return testID ? `${testID}-indicator` : undefined;
 }
 
-/** Indicator-only radio for rows that own the press handling and the label. */
 function PassiveRadio({ selected, accessibilityLabel, style, testID }: RadioProps) {
   return (
     <View
       testID={testID}
-      {...accessibilityStateProps('radio', { selected })}
+      {...accessibilityStateProps(CHOICE_ROLE.radio, { selected })}
       accessibilityLabel={accessibilityLabel}
       style={style}
     >
@@ -78,7 +76,7 @@ function InteractiveRadio({
   testID,
 }: RadioProps) {
   const handlePress = useHapticPress(onPress);
-  const { focusProps, rowStyle } = useSelectionRow('radio', disabled, style);
+  const { focusProps, rowStyle } = useSelectionRow(CHOICE_ROLE.radio, disabled, style);
 
   return (
     <Pressable
@@ -87,11 +85,11 @@ function InteractiveRadio({
       {...focusProps}
       disabled={disabled}
       style={rowStyle}
-      {...accessibilityStateProps('radio', { selected, disabled })}
+      {...accessibilityStateProps(CHOICE_ROLE.radio, { selected, disabled })}
       accessibilityLabel={accessibilityLabel ?? label}
     >
       <RadioIndicator selected={selected} testID={indicatorTestID(testID)} />
-      {label && <SelectionLabel label={label} />}
+      {label ? <SelectionLabel label={label} /> : null}
     </Pressable>
   );
 }
@@ -109,7 +107,6 @@ export const Radio = React.memo(function Radio(props: RadioProps) {
   return <InteractiveRadio {...props} />;
 });
 
-/** Light haptic tick followed by `onPress`; a no-op without a handler. */
 function useHapticPress(onPress: (() => void) | undefined): () => void {
   return useCallback(() => {
     if (!onPress) {

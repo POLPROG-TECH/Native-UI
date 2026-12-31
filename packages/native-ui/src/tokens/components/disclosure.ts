@@ -2,9 +2,6 @@ import type { ComponentTokenContext } from './merge';
 import type { TypographyVariant } from '../typography';
 import type { Elevation } from '../spacing';
 
-/** Navigation and disclosure: Tabs, Accordion, Banner, Tooltip and ActionSheet. */
-
-/** Minimum touch target shared by these components (iOS HIG 44pt). */
 const MIN_TOUCH_TARGET = 44;
 
 export interface TabsTokens {
@@ -82,6 +79,8 @@ export interface DisclosureTokens {
   actionSheet: ActionSheetTokens;
 }
 
+const TOOLTIP_READING_FACTOR = 4;
+
 export function buildDisclosureTokens({
   spacing,
   borderRadius,
@@ -129,7 +128,7 @@ export function buildDisclosureTokens({
       offset: 6,
       edgeInset: spacing.sm,
       maxWidth: 240,
-      visibleDurationMs: duration.slow * 4,
+      visibleDurationMs: duration.slow * TOOLTIP_READING_FACTOR,
       elevation: 'md',
       textVariant: 'caption',
     },

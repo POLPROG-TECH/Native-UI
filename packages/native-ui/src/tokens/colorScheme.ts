@@ -65,5 +65,5 @@ export interface ColorScheme {
   onInverseSurface: string;
   /** Accent as text on `inverseSurface` (toast actions). */
   inversePrimaryText: string;
-  chart: readonly string[];
+  chart: ReadonlyArray<string>;
 }

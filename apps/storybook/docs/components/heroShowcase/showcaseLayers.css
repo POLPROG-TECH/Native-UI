@@ -1,9 +1,3 @@
-/*
- * Hero-only screen layers: the live app, the outgoing theme that dissolves
- * through a growing hole, and the tab-switch fade. Device hardware lives in
- * apps/storybook/shared/device.
- */
-
 /* Registered so the outgoing theme's mask radius can animate. */
 @property --nui-showcase-hole {
   syntax: '<percentage>';
@@ -15,7 +9,6 @@
   --showcase-reveal-duration: 900ms;
 }
 
-/* Positions and sizes the shared device inside the hero stage. */
 .nui-showcase .nui-device[data-device] {
   --device-width: var(--showcase-device-width);
   --device-height: var(--showcase-device-height);
@@ -39,7 +32,6 @@
   flex: 1;
 }
 
-/* Previous theme on top, dissolving through a circle that grows from the middle. */
 .nui-showcase-layer--outgoing {
   z-index: 1;
   pointer-events: none;
@@ -56,7 +48,6 @@
   animation: nui-showcase-hole var(--showcase-reveal-duration) cubic-bezier(0.7, 0, 0.2, 1) forwards;
 }
 
-/* Tab content eases in when the visitor switches tabs. */
 .nui-showcase-tabpane {
   display: flex;
   flex-direction: column;

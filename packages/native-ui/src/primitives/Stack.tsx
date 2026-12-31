@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { View, type ViewProps, type ViewStyle, type StyleProp } from 'react-native';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
@@ -6,7 +6,6 @@ import type { Spacing, BorderRadius, Elevation } from '../tokens/spacing';
 import type { Mutable } from '../utils/types';
 import { buildSurfaceStyle, takeSurfaceTokens, type ColorToken } from './surfaceTokens';
 
-/** Color key accepted by the `bg` prop; public because the props interface names it. */
 export type { ColorToken } from './surfaceTokens';
 
 export interface StackBaseProps extends Omit<ViewProps, 'style'> {
@@ -17,10 +16,9 @@ export interface StackBaseProps extends Omit<ViewProps, 'style'> {
   /** Alias for `gap`. Common across design systems. */
   spacing?: Spacing;
   /** Alignment of children on the cross axis */
-  align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline';
+  align?: ViewStyle['alignItems'];
   /** Alignment of children on the main axis */
-  justify?:
-    'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
+  justify?: ViewStyle['justifyContent'];
   /** Flex value */
   flex?: number;
   /** Allow wrapping */
@@ -74,7 +72,6 @@ function buildStackFlexStyle(theme: Theme, props: StackFlexProps): Mutable<ViewS
   return style;
 }
 
-/** Resolves the stack's token props to one style and returns the View props left over. */
 function useStackLayout(props: Omit<StackBaseProps, 'children' | 'style'>) {
   const theme = useTheme();
   const { gap, spacing, align, justify, wrap, elevation, ...others } = props;

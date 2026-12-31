@@ -2,9 +2,10 @@ import { useCallback } from 'react';
 import { useTheme } from '../theme';
 import { ToastCard } from './toast/ToastCard';
 import { useToastLifecycle } from './toast/toastLifecycle';
-import { toastStore, type ToastConfig, type ToastPosition } from './toast/toastStore';
+import { toastStore } from './toast/toastStore';
+import { TOAST_POSITION, type ToastConfig, type ToastPosition } from './toast/types';
 
-export type { ToastVariant, ToastPosition, ToastConfig } from './toast/toastStore';
+export type { ToastVariant, ToastPosition, ToastConfig } from './toast/types';
 
 export interface ToastProps {
   /**
@@ -58,7 +59,11 @@ export function useToast(): { show: (config: ToastConfig) => void; hide: () => v
  * show({ message: 'Saved!', variant: 'success', duration: 2000 });
  * ```
  */
-export function Toast({ offset, defaultPosition = 'bottom', defaultDuration }: ToastProps = {}) {
+export function Toast({
+  offset,
+  defaultPosition = TOAST_POSITION.bottom,
+  defaultDuration,
+}: ToastProps = {}) {
   const active = useToastLifecycle(defaultDuration);
   const tokens = useTheme().components.toast;
 
@@ -66,7 +71,7 @@ export function Toast({ offset, defaultPosition = 'bottom', defaultDuration }: T
     return null;
   }
 
-  /* Keyed by id so a replacing toast remounts and plays its enter animation. */
+  /* Keyed by id, so a replacing toast plays its enter animation. */
   return (
     <ToastCard
       key={active.id}

@@ -1,79 +1,94 @@
 import { screen } from '@testing-library/react';
-import { Avatar } from '../../src/components/Avatar';
-import { renderWithTheme } from '../test-utils';
+import { Avatar, type AvatarProps } from '../../src/components/Avatar';
+import { AVATAR_SIZE } from '../../src/components/avatar/types';
+import type { NativeUIConfig } from '../../src/theme/types';
+import { getContrastText } from '../../src/tokens/colorUtils';
+import { captureTheme, css, px, renderWithTheme } from '../test-utils';
+
+const TINTED_INK: NativeUIConfig = { colorMode: 'dark', preset: 'midnight' };
+
+function renderInitials(props: AvatarProps = {}, config?: NativeUIConfig) {
+  renderWithTheme(<Avatar initials="AB" testID="avatar" {...props} />, { config });
+
+  return { circle: screen.getByTestId('avatar'), initials: screen.getByText('AB') };
+}
 
 describe('Avatar', () => {
-  describe('GIVEN the Avatar export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        expect(typeof Avatar).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN initials provided directly as a prop', () => {
+  describe('GIVEN an Avatar without a photo', () => {
     describe('WHEN the avatar renders', () => {
-      it('THEN they are displayed uppercased', () => {
-        renderWithTheme(<Avatar initials="dk" />);
+      it.each([
+        { props: { initials: 'dk', name: 'Zakk Wylde' }, shown: 'DK' },
+        { props: { name: 'Zakk Wylde' }, shown: 'ZW' },
+        { props: { name: 'John Ronald Reuel Tolkien' }, shown: 'JR' },
+        { props: {}, shown: '?' },
+      ])('THEN "$shown" stands for $props', ({ props, shown }) => {
+        renderWithTheme(<Avatar {...props} />);
 
-        expect(screen.getByText('DK')).toBeInTheDocument();
+        expect(screen.getByText(shown)).toBeInTheDocument();
       });
     });
   });
 
-  describe('GIVEN a full display name', () => {
+  describe('GIVEN each Avatar size', () => {
     describe('WHEN the avatar renders', () => {
-      it('THEN the first letter of each of the first two words is shown', () => {
-        renderWithTheme(<Avatar name="Zakk Wylde" />);
+      it.each(Object.values(AVATAR_SIZE))(
+        'THEN it is a circle with letters of the sizes of the tokens (%s)',
+        (size) => {
+          const tokens = captureTheme().components.avatar[size];
 
-        expect(screen.getByText('ZW')).toBeInTheDocument();
-      });
-    });
-  });
+          const { circle, initials } = renderInitials({ size });
 
-  describe('GIVEN a name with three words', () => {
-    describe('WHEN the avatar renders', () => {
-      it('THEN only the first two initials are used', () => {
-        renderWithTheme(<Avatar name="John Ronald Reuel Tolkien" />);
-
-        expect(screen.getByText('JR')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN an Avatar rendered without any identifying props', () => {
-    describe('WHEN the component is mounted', () => {
-      it('THEN the fallback question mark is displayed', () => {
-        renderWithTheme(<Avatar />);
-
-        expect(screen.getByText('?')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN the full set of supported Avatar sizes', () => {
-    describe('WHEN each size is rendered in isolation', () => {
-      it('THEN every size renders without throwing', () => {
-        const sizes = ['sm', 'md', 'lg', 'xl'] as const;
-
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(<Avatar initials="AB" size={size} />);
-            unmount();
+          expect(circle).toHaveStyle({
+            width: px(tokens.size),
+            height: px(tokens.size),
+            borderRadius: px(tokens.size / 2),
           });
-        };
+          expect(initials).toHaveStyle(css({ fontSize: px(tokens.fontSize) }));
+        },
+      );
+    });
 
-        expect(renderAll).not.toThrow();
+    describe('WHEN the size is left out', () => {
+      it('THEN it has the medium size', () => {
+        const { md } = captureTheme().components.avatar;
+
+        expect(renderInitials().circle).toHaveStyle({ width: px(md.size) });
+      });
+    });
+  });
+
+  describe('GIVEN the fill behind the initials', () => {
+    describe('WHEN no color is set', () => {
+      it('THEN it is the accent color with the ink that belongs to it', () => {
+        const { onPrimary, primary } = captureTheme(TINTED_INK).colors;
+
+        const { circle, initials } = renderInitials({}, TINTED_INK);
+
+        expect(circle).toHaveStyle({ backgroundColor: primary });
+        expect(initials).toHaveStyle({ color: onPrimary });
+      });
+    });
+
+    describe('WHEN the app sets a color', () => {
+      it.each(['#FFFFFF', '#101010'])('THEN the letters contrast with it (%s)', (color) => {
+        const { circle, initials } = renderInitials({ color });
+
+        expect(circle).toHaveStyle({ backgroundColor: color });
+        expect(initials).toHaveStyle({ color: getContrastText(color) });
       });
     });
   });
 
   describe('GIVEN an Avatar with a remote image source', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN an accessibility-labelled image placeholder is rendered', () => {
-        renderWithTheme(<Avatar source={{ uri: 'https://example.com/a.png' }} />);
+      it('THEN the photo takes the place of the initials and has a name', () => {
+        renderWithTheme(<Avatar source={{ uri: 'https://example.com/a.png' }} initials="AB" />);
 
-        expect(screen.getByLabelText('Avatar')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Avatar' })).toHaveAttribute(
+          'src',
+          'https://example.com/a.png',
+        );
+        expect(screen.queryByText('AB')).not.toBeInTheDocument();
       });
     });
   });
@@ -81,9 +96,9 @@ describe('Avatar', () => {
   describe('GIVEN an Avatar with both initials and an explicit accessibility label', () => {
     describe('WHEN the component is rendered', () => {
       it('THEN the provided accessibility label takes precedence', () => {
-        renderWithTheme(<Avatar initials="dk" accessibilityLabel="User avatar" />);
+        const { circle } = renderInitials({ accessibilityLabel: 'User avatar' });
 
-        expect(screen.getByLabelText('User avatar')).toBeInTheDocument();
+        expect(circle).toHaveAttribute('aria-label', 'User avatar');
       });
     });
   });

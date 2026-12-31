@@ -1,31 +1,3 @@
-/*
- * Component docs page chrome (ComponentDocsPage). Colours are custom
- * properties with a dark variant, matching the manager's light/dark themes.
- */
-.nui-docs {
-  --docs-ink: #0f172a;
-  --docs-muted: #64748b;
-  --docs-border: #e2e8f0;
-  --docs-surface: #f8fafc;
-  --docs-accent: #4f46e5;
-  --docs-do: #059669;
-  --docs-do-bg: #ecfdf5;
-  --docs-dont: #dc2626;
-  --docs-dont-bg: #fef2f2;
-}
-
-:root[data-nui-scheme='dark'] .nui-docs {
-  --docs-ink: #f8fafc;
-  --docs-muted: #94a3b8;
-  --docs-border: #26304a;
-  --docs-surface: #131a2e;
-  --docs-accent: #a5b4fc;
-  --docs-do: #34d399;
-  --docs-do-bg: rgba(16, 185, 129, 0.12);
-  --docs-dont: #f87171;
-  --docs-dont-bg: rgba(239, 68, 68, 0.12);
-}
-
 .nui-docs-header {
   display: grid;
   gap: 10px;
@@ -34,7 +6,7 @@
   border-bottom: 1px solid var(--docs-border);
 }
 
-.nui-docs-eyebrow {
+.sbdocs .nui-docs-eyebrow {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -53,7 +25,7 @@
   gap: 6px;
 }
 
-.nui-docs-badge {
+.sbdocs .nui-docs-badge {
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--docs-border);
@@ -63,31 +35,31 @@
   font-weight: 700;
 }
 
-.nui-docs-badge.is-new,
-.nui-docs-badge.is-stable,
-.nui-docs-badge.is-a11y {
+.sbdocs .nui-docs-badge.is-new,
+.sbdocs .nui-docs-badge.is-stable,
+.sbdocs .nui-docs-badge.is-a11y {
   border-color: color-mix(in srgb, var(--docs-do) 40%, transparent);
   color: var(--docs-do);
 }
 
-.nui-docs-badge.is-native-only,
-.nui-docs-badge.is-beta {
+.sbdocs .nui-docs-badge.is-native-only,
+.sbdocs .nui-docs-badge.is-beta {
   border-color: rgba(234, 88, 12, 0.4);
   color: #ea580c;
 }
 
-.nui-docs-badge.is-deprecated {
+.sbdocs .nui-docs-badge.is-deprecated {
   border-color: color-mix(in srgb, var(--docs-dont) 40%, transparent);
   color: var(--docs-dont);
 }
 
-.nui-docs-usage {
+.sbdocs .nui-docs-usage {
   margin-left: 4px;
   font-size: 12.5px;
   color: var(--docs-muted);
 }
 
-.nui-docs-usage a {
+.sbdocs .nui-docs-usage a {
   color: var(--docs-accent);
   font-weight: 600;
 }
@@ -110,15 +82,16 @@
   background: var(--docs-surface);
 }
 
-.nui-docs-import code {
+.sbdocs .nui-docs-import code {
   background: none;
   border: 0;
   color: var(--docs-ink);
+  font-family: var(--docs-mono);
   font-size: 12.5px;
 }
 
-.nui-docs-import button,
-.nui-docs-source {
+.sbdocs .nui-docs-import button,
+.sbdocs .nui-docs-source {
   padding: 5px 12px;
   border-radius: 8px;
   border: 1px solid var(--docs-border);
@@ -130,10 +103,20 @@
   cursor: pointer;
 }
 
-.nui-docs-import button:hover,
-.nui-docs-source:hover {
+.sbdocs .nui-docs-import button:hover,
+.sbdocs .nui-docs-source:hover {
   border-color: var(--docs-accent);
   color: var(--docs-accent);
+}
+
+@media (max-width: 860px) {
+  .nui-props-scroll {
+    overflow-x: auto;
+  }
+}
+
+.nui-props-scroll textarea {
+  font-family: var(--docs-sans);
 }
 
 .nui-docs-guidelines {
@@ -178,4 +161,75 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--docs-ink);
+}
+
+.sbdocs .nui-docs-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--docs-muted);
+}
+
+.nui-docs-note a {
+  color: var(--docs-accent);
+}
+
+.nui-copy-recovery {
+  width: min(720px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--docs-border);
+  border-radius: 14px;
+  background: var(--docs-surface);
+  color: var(--docs-ink);
+  font-family: var(--docs-sans);
+}
+
+.nui-copy-recovery::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.nui-copy-recovery h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.nui-copy-recovery p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.nui-copy-recovery textarea {
+  display: block;
+  width: 100%;
+  height: min(320px, 45vh);
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--docs-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--docs-ink);
+  font-family: var(--docs-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre;
+  resize: vertical;
+}
+
+.nui-copy-recovery button {
+  margin-top: 14px;
+  padding: 10px 18px;
+  border: 1px solid var(--docs-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--docs-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nui-copy-recovery :is(textarea, button):focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: 2px;
 }

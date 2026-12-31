@@ -1,61 +1,55 @@
 import { Platform } from 'react-native';
 import { screen } from '@testing-library/react';
 import { BottomTabBar } from '../../src/components/BottomTabBar';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
 
 const items = [
   { key: 'home', label: 'Home', icon: () => <></> },
   { key: 'settings', label: 'Settings', icon: () => <></> },
 ];
 
-/**
- * Cross-platform branches (`Platform.OS === 'android'`) are otherwise never
- * exercised because the RN mock defaults to iOS. These tests flip the mocked
- * `Platform.OS` to assert the Android-specific code path, restoring it after.
- */
-describe('Android platform branches', () => {
-  const originalOS = Platform.OS;
+const HOME_INDICATOR = 34;
 
+function renderBar(safeBottomInset?: number) {
+  renderWithTheme(
+    <BottomTabBar
+      items={items}
+      activeKey="home"
+      onSelect={() => {}}
+      safeBottomInset={safeBottomInset}
+    />,
+  );
+
+  return screen.getByRole('tablist');
+}
+
+describe('BottomTabBar bottom padding per platform', () => {
   afterEach(() => {
-    Platform.OS = originalOS;
+    jest.restoreAllMocks();
   });
 
-  describe('GIVEN the mocked platform reports Android', () => {
-    describe('WHEN the BottomTabBar is rendered inside a theme provider', () => {
-      it('THEN the Android base padding is applied (ANDROID_BOTTOM_PAD 8 + safeBottomInset 0)', () => {
-        Platform.OS = 'android';
+  describe.each([
+    { os: 'ios', token: 'paddingBottomIos' },
+    { os: 'android', token: 'paddingBottomAndroid' },
+    { os: 'web', token: 'paddingBottomAndroid' },
+  ] as const)('GIVEN a BottomTabBar on $os', ({ os, token }) => {
+    describe('WHEN nothing covers the bottom of the screen', () => {
+      it(`THEN the tabs keep the distance of ${token}`, () => {
+        jest.replaceProperty(Platform, 'OS', os);
+        const padding = captureTheme().components.bottomTabBar[token];
 
-        renderWithTheme(
-          <BottomTabBar items={items} activeKey="home" onSelect={() => {}} testID="bar" />,
-        );
-
-        expect(screen.getByRole('tablist')).toHaveStyle({ paddingBottom: '8px' });
+        expect(renderBar()).toHaveStyle({ paddingBottom: px(padding) });
       });
     });
-  });
 
-  describe('GIVEN the mocked platform reports iOS', () => {
-    describe('WHEN the BottomTabBar is rendered inside a theme provider', () => {
-      it('THEN the iOS base padding is applied (IOS_BOTTOM_PAD 4 + safeBottomInset 0)', () => {
-        Platform.OS = 'ios';
+    describe('WHEN the home indicator lies over the bottom of the screen', () => {
+      it('THEN the tabs keep that distance from the indicator', () => {
+        jest.replaceProperty(Platform, 'OS', os);
+        const padding = captureTheme().components.bottomTabBar[token];
 
-        renderWithTheme(
-          <BottomTabBar items={items} activeKey="home" onSelect={() => {}} testID="bar" />,
-        );
-
-        expect(screen.getByRole('tablist')).toHaveStyle({ paddingBottom: '4px' });
-      });
-    });
-  });
-
-  describe('GIVEN the mocked platform reports Android', () => {
-    describe('WHEN Platform.select is called with per-platform values', () => {
-      it('THEN the android value is returned', () => {
-        Platform.OS = 'android';
-
-        const selected = Platform.select({ ios: 'a', android: 'b', default: 'c' });
-
-        expect(selected).toBe('b');
+        expect(renderBar(HOME_INDICATOR)).toHaveStyle({
+          paddingBottom: px(padding + HOME_INDICATOR),
+        });
       });
     });
   });

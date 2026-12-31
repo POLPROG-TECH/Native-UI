@@ -1,12 +1,7 @@
 {
-  // Fail the build on moderate+ vulnerabilities.
   "moderate": true,
 
-  // Only scan runtime dependencies. Dev-only tooling (Storybook, Vitest,
-  // nyc, jest-junit) pulls in transitive advisories that never ship to users.
+  // Dev-only tooling never ships to users.
   "skip-dev": true,
-
-  // Per-advisory allowlist for issues we have explicitly triaged.
-  // Keep this list short and revisit whenever dependencies are upgraded.
   "allowlist": [],
 }

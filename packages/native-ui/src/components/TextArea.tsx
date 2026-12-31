@@ -4,26 +4,57 @@ import {
   type ForwardRefExoticComponent,
   type RefAttributes,
 } from 'react';
-import { TextInput, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import {
+  TextInput,
+  useWindowDimensions,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../theme';
-import { useTextField } from '../hooks/useTextField';
+import type { Theme } from '../theme/types';
+import { useTextField } from './field/useTextField';
 import { FieldFrame } from './field/FieldFrame';
 import type { TypographyStyle } from '../tokens/typography';
 
-/** Since React Native 0.87 `TextInput` as a type is the component, not its instance. */
 type TextInputRef = ComponentRef<typeof TextInput>;
 
 export interface TextAreaProps extends Omit<TextInputProps, 'multiline'> {
   label?: string;
+  /** Help text below the field; screen readers read it as the hint. */
+  hint?: string;
   error?: string;
   required?: boolean;
-  /** Number of visible lines. @default theme.components.textArea.defaultLines (4) */
+  /**
+   * Lines of body text the field has room for. With more it grows, or scrolls on web.
+   * @default theme.components.textArea.defaultLines (4)
+   */
   lines?: number;
   containerStyle?: StyleProp<ViewStyle>;
 }
 
-/** Explicit type keeps the emitted declaration portable across React Native versions. */
 type TextAreaType = ForwardRefExoticComponent<TextAreaProps & RefAttributes<TextInputRef>>;
+
+function textScaleOf(props: TextInputProps, systemScale: number): number {
+  const { allowFontScaling = true, maxFontSizeMultiplier: limit } = props;
+
+  if (!allowFontScaling) {
+    return 1;
+  }
+
+  /* React Native reads 0 as "no limit". */
+  return limit ? Math.min(systemScale, limit) : systemScale;
+}
+
+function minHeightForLines(theme: Theme, lines: number | undefined, textScale: number): number {
+  const tokens = theme.components.textArea;
+  /* A typography object built in plain JS may leave the body line height out. */
+  const body: Partial<TypographyStyle> = theme.typography.body;
+  const lineHeight = (body.lineHeight ?? tokens.fallbackLineHeight) * textScale;
+  const edges = 2 * (tokens.paddingVertical + tokens.borderWidth);
+
+  return (lines ?? tokens.defaultLines) * lineHeight + edges;
+}
 
 /**
  * Multiline text input (textarea equivalent) with label and error support.
@@ -31,22 +62,20 @@ type TextAreaType = ForwardRefExoticComponent<TextAreaProps & RefAttributes<Text
  * `.focus()` / `.blur()` imperatively.
  */
 export const TextArea: TextAreaType = forwardRef<TextInputRef, TextAreaProps>(function TextArea(
-  { label, error, required, lines, containerStyle, style, onFocus, onBlur, testID, ...props },
+  { label, hint, error, required, lines, containerStyle, style, onFocus, onBlur, testID, ...props },
   ref,
 ) {
   const theme = useTheme();
   const tokens = theme.components.textArea;
-  const field = useTextField({ label, error, editable: props.editable, tokens, onFocus, onBlur });
-  /* A typography object built in plain JS may leave the body line height out. */
-  const body: Partial<TypographyStyle> = theme.typography.body;
-  const lineHeight = body.lineHeight ?? tokens.fallbackLineHeight;
-  const minHeight = (lines ?? tokens.defaultLines) * lineHeight;
+  const texts = { label, hint, required, error };
+  const field = useTextField({ ...texts, editable: props.editable, tokens, onFocus, onBlur });
+  const { fontScale } = useWindowDimensions();
+  const minHeight = minHeightForLines(theme, lines, textScaleOf(props, fontScale));
 
   return (
     <FieldFrame
-      label={label}
-      required={required}
-      error={error}
+      {...texts}
+      ids={field.ids}
       style={[{ marginBottom: tokens.containerMarginBottom }, containerStyle]}
       testID={testID ? `${testID}-container` : undefined}
     >

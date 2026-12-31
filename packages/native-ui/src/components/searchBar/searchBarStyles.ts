@@ -2,12 +2,11 @@ import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'reac
 import type { Theme } from '../../theme/types';
 
 export interface SearchBarSlotStyles {
-  left: ViewStyle[];
-  right: ViewStyle[];
+  start: ViewStyle[];
+  end: ViewStyle[];
   clear: ViewStyle[];
 }
 
-/** Input padding leaves room for whichever slots are present. */
 export function buildSearchInputStyle(
   theme: Theme,
   hasLeft: boolean,
@@ -21,33 +20,33 @@ export function buildSearchInputStyle(
     {
       paddingHorizontal: tokens.paddingHorizontal,
       paddingVertical: tokens.paddingVertical,
-      paddingRight: tokens.clearButtonPadding,
+      paddingEnd: tokens.clearButtonPadding,
       backgroundColor: theme.colors.surfaceSecondary,
       borderRadius: tokens.radius,
       color: theme.colors.textPrimary,
       textAlignVertical: 'center',
     },
-    hasLeft ? { paddingLeft: tokens.leftSlotPadding } : {},
-    hasRight ? { paddingRight: tokens.rightSlotPadding } : {},
+    hasLeft ? { paddingStart: tokens.leftSlotPadding } : {},
+    hasRight ? { paddingEnd: tokens.rightSlotPadding } : {},
   ];
 }
 
-/** Absolutely positioned slots; the clear button shifts left of a trailing slot. */
-export function buildSearchSlotStyles(theme: Theme, hasRight: boolean): SearchBarSlotStyles {
+/** The touch area is a real frame, because browsers and TalkBack ignore `hitSlop`. */
+function clearButtonFrame(theme: Theme, hasRight: boolean): ViewStyle {
   const tokens = theme.components.searchBar;
-  const inset = tokens.slotInset;
+  const size = tokens.clearButtonSize + 2 * tokens.clearHitSlop;
+  const end = hasRight ? tokens.clearOffsetWithRightSlot : tokens.slotInset;
+
+  return { end: end - tokens.clearHitSlop, width: size, height: size };
+}
+
+export function buildSearchSlotStyles(theme: Theme, hasRight: boolean): SearchBarSlotStyles {
+  const inset = theme.components.searchBar.slotInset;
 
   return {
-    left: [searchBarStyles.slot, { left: inset }],
-    right: [searchBarStyles.slot, { right: inset }],
-    clear: [
-      searchBarStyles.clearButton,
-      {
-        right: hasRight ? tokens.clearOffsetWithRightSlot : inset,
-        width: tokens.clearButtonSize,
-        height: tokens.clearButtonSize,
-      },
-    ],
+    start: [searchBarStyles.slot, { start: inset }],
+    end: [searchBarStyles.slot, { end: inset }],
+    clear: [searchBarStyles.clearButton, clearButtonFrame(theme, hasRight)],
   };
 }
 

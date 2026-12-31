@@ -1,16 +1,26 @@
-/** Where the front camera sits on the display. */
-export type CameraCutout = 'island' | 'punch-hole' | 'bezel';
+import { DEVICE_PROFILE_ID, type DeviceProfileId } from './profileId';
 
-/** Physical buttons along the frame; the CSS places each one. */
-export type SideButton = 'action' | 'volume-up' | 'volume-down' | 'power' | 'top';
+export const CAMERA_CUTOUT = { island: 'island', punchHole: 'punch-hole', bezel: 'bezel' } as const;
 
-/** Bottom system affordance drawn over the screen. */
-export type HomeAffordance = 'indicator' | 'gesture-bar';
+export type CameraCutout = (typeof CAMERA_CUTOUT)[keyof typeof CAMERA_CUTOUT];
+
+export const SIDE_BUTTON = {
+  action: 'action',
+  volumeUp: 'volume-up',
+  volumeDown: 'volume-down',
+  power: 'power',
+  top: 'top',
+} as const;
+
+export type SideButton = (typeof SIDE_BUTTON)[keyof typeof SIDE_BUTTON];
+
+export const HOME_AFFORDANCE = { indicator: 'indicator', gestureBar: 'gesture-bar' } as const;
+
+export type HomeAffordance = (typeof HOME_AFFORDANCE)[keyof typeof HOME_AFFORDANCE];
 
 /**
- * One device's hardware look and screen geometry. Sizes are CSS pixels of
- * the drawn device; `logicalWidth` is the width (pt / dp) the content lays
- * out at before it is scaled into the screen.
+ * Sizes are CSS pixels of the drawn device; `logicalWidth` is the width the
+ * content is laid out at before it is scaled.
  */
 export interface DeviceProfile {
   id: DeviceProfileId;
@@ -23,16 +33,13 @@ export interface DeviceProfile {
   bezel: number;
   camera: CameraCutout;
   home: HomeAffordance;
-  buttons: readonly SideButton[];
-  /** Content insets (logical units) that keep stories clear of camera and home bar. */
+  buttons: ReadonlyArray<SideButton>;
   safeArea: { top: number; bottom: number };
 }
 
-export type DeviceProfileId = 'iphone' | 'pixel' | 'ipad';
-
 export const DEVICE_PROFILES: Record<DeviceProfileId, DeviceProfile> = {
   iphone: {
-    id: 'iphone',
+    id: DEVICE_PROFILE_ID.iphone,
     label: 'iPhone 16 Pro',
     logicalWidth: 393,
     width: 300,
@@ -40,13 +47,13 @@ export const DEVICE_PROFILES: Record<DeviceProfileId, DeviceProfile> = {
     radius: 50,
     band: 3.5,
     bezel: 9,
-    camera: 'island',
-    home: 'indicator',
-    buttons: ['action', 'volume-up', 'volume-down', 'power'],
+    camera: CAMERA_CUTOUT.island,
+    home: HOME_AFFORDANCE.indicator,
+    buttons: [SIDE_BUTTON.action, SIDE_BUTTON.volumeUp, SIDE_BUTTON.volumeDown, SIDE_BUTTON.power],
     safeArea: { top: 59, bottom: 34 },
   },
   pixel: {
-    id: 'pixel',
+    id: DEVICE_PROFILE_ID.pixel,
     label: 'Pixel 9',
     logicalWidth: 412,
     width: 300,
@@ -54,13 +61,13 @@ export const DEVICE_PROFILES: Record<DeviceProfileId, DeviceProfile> = {
     radius: 38,
     band: 3,
     bezel: 8,
-    camera: 'punch-hole',
-    home: 'gesture-bar',
-    buttons: ['power', 'volume-up'],
+    camera: CAMERA_CUTOUT.punchHole,
+    home: HOME_AFFORDANCE.gestureBar,
+    buttons: [SIDE_BUTTON.power, SIDE_BUTTON.volumeUp],
     safeArea: { top: 40, bottom: 24 },
   },
   ipad: {
-    id: 'ipad',
+    id: DEVICE_PROFILE_ID.ipad,
     label: 'iPad mini',
     logicalWidth: 744,
     width: 520,
@@ -68,9 +75,9 @@ export const DEVICE_PROFILES: Record<DeviceProfileId, DeviceProfile> = {
     radius: 30,
     band: 3,
     bezel: 18,
-    camera: 'bezel',
-    home: 'indicator',
-    buttons: ['top', 'volume-up', 'volume-down'],
+    camera: CAMERA_CUTOUT.bezel,
+    home: HOME_AFFORDANCE.indicator,
+    buttons: [SIDE_BUTTON.top, SIDE_BUTTON.volumeUp, SIDE_BUTTON.volumeDown],
     safeArea: { top: 24, bottom: 20 },
   },
 };

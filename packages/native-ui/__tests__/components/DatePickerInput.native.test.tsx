@@ -1,19 +1,12 @@
-/**
- * Mocks @react-native-community/datetimepicker to exercise the native picker
- * branches that are unreachable when the peer dependency is absent (the
- * standard test environment). Android lives in
- * `DatePickerInput.android.test.tsx`.
- *
- * Platform.OS is 'ios' by default in our mock. On iOS:
- *  - With a value → compact picker renders inline (no trigger button)
- *  - With empty value + placeholder → TriggerRow renders, pressing opens picker
- */
-import React from 'react';
 import { screen, fireEvent } from '@testing-library/react';
-import { renderWithTheme } from '../test-utils';
-import { MockDateTimePicker } from '../shared/dateTimePickerMock';
+import { DatePickerInput } from '../../src/components/DatePickerInput';
+import {
+  cancelNativePicker,
+  MockDateTimePicker,
+  pickInNativePicker,
+} from '../shared/dateTimePickerMock';
+import { captureTheme, renderWithTheme } from '../test-utils';
 
-/* Mock the native picker module BEFORE importing DatePickerInput. */
 jest.mock(
   '@react-native-community/datetimepicker',
   () => ({
@@ -22,8 +15,6 @@ jest.mock(
   }),
   { virtual: true },
 );
-
-import { DatePickerInput } from '../../src/components/DatePickerInput';
 
 describe('DatePickerInput (native picker - iOS compact mode)', () => {
   beforeEach(() => {
@@ -47,9 +38,20 @@ describe('DatePickerInput (native picker - iOS compact mode)', () => {
         const onChange = jest.fn();
 
         renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={onChange} />);
-        fireEvent.click(screen.getByTestId('native-picker'));
+        pickInNativePicker();
 
         expect(onChange).toHaveBeenCalledWith('2025-06-15');
+      });
+    });
+
+    describe('WHEN the compact picker is closed without a choice', () => {
+      it('THEN no change is reported', () => {
+        const onChange = jest.fn();
+        renderWithTheme(<DatePickerInput label="Date" value="2025-01-15" onChange={onChange} />);
+
+        cancelNativePicker();
+
+        expect(onChange).not.toHaveBeenCalled();
       });
     });
   });
@@ -118,8 +120,9 @@ describe('DatePickerInput (native picker - iOS compact mode)', () => {
 
   describe('GIVEN a disabled DatePickerInput on iOS', () => {
     describe('WHEN rendered', () => {
-      it('THEN the outer container has reduced opacity', () => {
-        const { container } = renderWithTheme(
+      it('THEN the whole field is dimmed', () => {
+        const { opacity } = captureTheme();
+        renderWithTheme(
           <DatePickerInput
             label="Date"
             value="2025-01-15"
@@ -129,9 +132,7 @@ describe('DatePickerInput (native picker - iOS compact mode)', () => {
           />,
         );
 
-        const outer = container.querySelector('[data-testid="disabled-ios"]') as HTMLElement;
-
-        expect(outer.style.opacity).toBe('0.5');
+        expect(screen.getByTestId('disabled-ios')).toHaveStyle({ opacity: opacity.disabled });
       });
     });
   });
@@ -216,10 +217,9 @@ describe('DatePickerInput (native picker - iOS placeholder mode)', () => {
           />,
         );
         fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-        fireEvent.click(screen.getByTestId('native-picker'));
+        pickInNativePicker();
 
         expect(onChange).toHaveBeenCalledWith('2025-06-15');
-        /* AND onClose is called */
         expect(onClose).toHaveBeenCalledTimes(1);
       });
     });
@@ -231,18 +231,6 @@ describe('DatePickerInput (native picker - iOS placeholder mode)', () => {
         const onChange = jest.fn();
         const onClose = jest.fn();
 
-        /* Override mock to simulate dismiss */
-        MockDateTimePicker.mockImplementationOnce((props: Record<string, unknown>) =>
-          React.createElement('button', {
-            'data-testid': 'native-picker',
-            onClick: () => {
-              if (typeof props.onChange === 'function') {
-                props.onChange({ type: 'dismissed' }, undefined);
-              }
-            },
-          }),
-        );
-
         renderWithTheme(
           <DatePickerInput
             label="Date"
@@ -253,7 +241,7 @@ describe('DatePickerInput (native picker - iOS placeholder mode)', () => {
           />,
         );
         fireEvent.click(screen.getByRole('button', { name: 'Date' }));
-        fireEvent.click(screen.getByTestId('native-picker'));
+        cancelNativePicker();
 
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(onChange).not.toHaveBeenCalled();

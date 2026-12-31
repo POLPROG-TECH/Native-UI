@@ -1,4 +1,5 @@
 import { Banner } from '../../src/components/Banner';
+import { BANNER_VARIANTS } from '../../src/components';
 import { captureTheme, renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('Banner (real React Native renderer)', () => {
@@ -35,6 +36,20 @@ describe('Banner (real React Native renderer)', () => {
 
         expect(onDismiss).toHaveBeenCalledTimes(1);
       });
+    });
+  });
+
+  describe('GIVEN each value of BANNER_VARIANTS', () => {
+    describe('WHEN a banner uses it', () => {
+      it.each(Object.values(BANNER_VARIANTS))(
+        'THEN %s draws its own color on the leading edge',
+        async (variant) => {
+          const { colors } = await captureTheme();
+          await renderWithTheme(<Banner variant={variant} message="Saved." testID="banner" />);
+
+          expect(screen.getByTestId('banner')).toHaveStyle({ borderStartColor: colors[variant] });
+        },
+      );
     });
   });
 });

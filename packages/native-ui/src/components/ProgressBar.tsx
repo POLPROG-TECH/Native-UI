@@ -1,33 +1,29 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { accessibilityValueProps } from '../utils/accessibilityValueProps';
+import { isOneOf } from '../utils/isOneOf';
 import { ProgressFill } from './progressBar/ProgressFill';
 import { clampProgress, progressAccessibilityValue } from './progressBar/progressValue';
+import { PROGRESS_BAR_COLOR } from './progressBar/types';
 
-export type ProgressBarColor = 'primary' | 'success' | 'warning' | 'error';
+export type { ProgressBarColor } from './progressBar/types';
 
 export interface ProgressBarProps {
   /** Progress value from 0 to 1 */
   value?: number;
   /** Alias for `value`. When both are provided, `value` wins. */
   progress?: number;
-  /** Semantic color token or direct color string */
-  color?: ProgressBarColor | string;
+  /** A `ProgressBarColor` by name (`'primary'`, `'success'`, `'warning'`, `'error'`) or any color. */
+  color?: string;
   /** Height in points. @default theme.components.progressBar.height (8) */
   height?: number;
+  /** What is measured, like "Storage used". Without it a screen reader reads only a percentage. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   /** Test ID of the track; the fill receives `{testID}-fill`. */
   testID?: string;
 }
 
-const SEMANTIC_COLORS: readonly ProgressBarColor[] = ['primary', 'success', 'warning', 'error'];
-
-function isSemanticColor(color: string): color is ProgressBarColor {
-  return (SEMANTIC_COLORS as readonly string[]).includes(color);
-}
-
-/** Pill-shaped track: the radius is half the height. */
 function trackStyle(height: number, backgroundColor: string): ViewStyle {
   return { height, borderRadius: height / 2, backgroundColor };
 }
@@ -38,7 +34,7 @@ function trackStyle(height: number, backgroundColor: string): ViewStyle {
 export function ProgressBar({
   value,
   progress,
-  color = 'primary',
+  color = PROGRESS_BAR_COLOR.primary,
   height: heightProp,
   accessibilityLabel,
   style,
@@ -52,13 +48,14 @@ export function ProgressBar({
     <View
       testID={testID}
       style={[styles.track, trackStyle(height, theme.colors.controlTrack), style]}
+      accessible
       accessibilityRole="progressbar"
       {...accessibilityValueProps(progressAccessibilityValue(fraction))}
       accessibilityLabel={accessibilityLabel}
     >
       <ProgressFill
         fraction={fraction}
-        color={isSemanticColor(color) ? theme.colors[color] : color}
+        color={isOneOf(PROGRESS_BAR_COLOR, color) ? theme.colors[color] : color}
         height={height}
         testID={testID ? `${testID}-fill` : undefined}
       />

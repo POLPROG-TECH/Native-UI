@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import type React from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import {
   iconSize,
   hitSlop,
@@ -31,7 +32,6 @@ export interface NativeUIProviderProps {
   children?: React.ReactNode;
 }
 
-/** Global tokens that no config option changes. */
 const STATIC_TOKENS = {
   iconSize,
   hitSlop,
@@ -66,9 +66,7 @@ function assembleTheme({ variant, color, type, scales, ...rest }: ThemeParts): T
   };
 }
 
-/** Resolves every config option into one memoised `Theme`. */
 function useThemeValue(config: NativeUIConfig): Theme {
-  /* Built-in names resolve to registry singletons, so `variant` is stable. */
   const variant = resolveThemeVariant(config.theme);
   const color = useColorParts(config, variant);
   const type = useTypographyParts(config, variant);

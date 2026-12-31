@@ -1,86 +1,165 @@
-import { screen } from '@testing-library/react';
-import { Skeleton } from '../../src/components/Skeleton';
-import { renderWithTheme } from '../test-utils';
+import { screen, within } from '@testing-library/react';
+import { withRepeat, withTiming } from 'react-native-reanimated';
+import {
+  Skeleton,
+  type SkeletonCardProps,
+  type SkeletonProps,
+} from '../../src/components/Skeleton';
+import { NativeUIProvider } from '../../src/theme';
+import type { NativeUIConfig } from '../../src/theme/types';
+import {
+  animatedStyleMock,
+  captureTheme,
+  evaluateAnimatedStyles,
+  px,
+  renderWithTheme,
+} from '../test-utils';
+
+const BLOCK = 'block';
+
+function renderPulsingBlock(config: NativeUIConfig) {
+  const block = <Skeleton width={120} height={16} testID={BLOCK} />;
+  const { rerender } = renderWithTheme(block, { config });
+
+  rerender(
+    <NativeUIProvider config={config}>
+      <Skeleton width={120} height={16} testID={BLOCK} />
+    </NativeUIProvider>,
+  );
+
+  return screen.getByTestId(BLOCK);
+}
+
+function renderBars(props: SkeletonCardProps) {
+  renderWithTheme(<Skeleton.Card {...props} />);
+
+  return Array.from(screen.getByRole('progressbar').querySelectorAll('div'));
+}
 
 describe('Skeleton', () => {
-  describe('GIVEN the Skeleton export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is callable at runtime (function or assigned callable)', () => {
-        const actualType = typeof Skeleton;
-
-        expect(['function', 'object']).toContain(actualType);
-      });
-    });
-  });
-
-  describe('GIVEN the Skeleton compound API', () => {
-    describe('WHEN Skeleton.Card is accessed', () => {
-      it('THEN it is a function component', () => {
-        expect(typeof Skeleton.Card).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN a Skeleton with explicit width and height', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN a placeholder DOM node is mounted', () => {
-        const { container } = renderWithTheme(<Skeleton width={120} height={16} />);
+      const renderBlock = (props: Partial<SkeletonProps> = {}) => {
+        renderWithTheme(<Skeleton width={120} height={16} testID={BLOCK} {...props} />);
 
-        expect(container.firstChild).not.toBeNull();
+        return screen.getByTestId(BLOCK);
+      };
+
+      it('THEN it is a bar of that size with the rounding of the token', () => {
+        const { colors, components } = captureTheme();
+
+        expect(renderBlock()).toHaveStyle({
+          width: '120px',
+          height: '16px',
+          backgroundColor: colors.border,
+          borderRadius: px(components.skeleton.radius),
+        });
       });
-    });
-  });
 
-  describe('GIVEN a Skeleton rendered under a reduce-motion theme', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN no error is thrown', () => {
-        const render = () =>
-          renderWithTheme(<Skeleton width={100} height={20} />, {
-            config: { reduceAnimations: true },
-          });
-
-        expect(render).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a Skeleton configured with a custom border radius', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN no error is thrown', () => {
-        const render = () => renderWithTheme(<Skeleton width={80} height={80} borderRadius={40} />);
-
-        expect(render).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a Skeleton.Card preset with one line', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN no error is thrown', () => {
-        const render = () => renderWithTheme(<Skeleton.Card lines={1} />);
-
-        expect(render).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a Skeleton.Card preset with several lines and an avatar', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the card wrapper is mounted', () => {
-        const { container } = renderWithTheme(<Skeleton.Card lines={3} withAvatar />);
-
-        expect(container.firstChild).not.toBeNull();
+      it('THEN its own border radius replaces the rounding of the token', () => {
+        expect(renderBlock({ borderRadius: 40 })).toHaveStyle({ borderRadius: '40px' });
       });
     });
   });
 
   describe('GIVEN a mounted Skeleton', () => {
-    describe('WHEN the component is unmounted', () => {
-      it('THEN unmounting does not throw', () => {
-        const { unmount } = renderWithTheme(<Skeleton width={10} height={10} />);
+    beforeEach(() => {
+      evaluateAnimatedStyles();
+      jest.mocked(withRepeat).mockClear();
+      jest.mocked(withTiming).mockClear();
+    });
 
-        expect(() => unmount()).not.toThrow();
-        expect(screen.queryByText(/placeholder/i)).not.toBeInTheDocument();
+    afterEach(() => {
+      animatedStyleMock().mockImplementation(() => ({}));
+    });
+
+    describe('WHEN the theme allows animations', () => {
+      it('THEN it pulses back and forth between the two opacities without an end', () => {
+        const { opacityTo, pulseDurationMs } = captureTheme().components.skeleton;
+
+        const block = renderPulsingBlock({ colorMode: 'light' });
+
+        expect(block).toHaveStyle({ opacity: opacityTo });
+        expect(withTiming).toHaveBeenCalledWith(
+          opacityTo,
+          expect.objectContaining({ duration: pulseDurationMs }),
+        );
+        expect(withRepeat).toHaveBeenCalledWith(opacityTo, -1, true);
+      });
+    });
+
+    describe('WHEN the theme reduces animations', () => {
+      it('THEN it keeps one opacity', () => {
+        const { reducedOpacity } = captureTheme().components.skeleton;
+
+        const block = renderPulsingBlock({ colorMode: 'light', reduceAnimations: true });
+
+        expect(block).toHaveStyle({ opacity: reducedOpacity });
+        expect(withRepeat).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a Skeleton.Card', () => {
+    describe('WHEN the number of lines is not set', () => {
+      it('THEN a title bar stands above two lines of text', () => {
+        const tokens = captureTheme().components.skeletonCard;
+
+        const bars = renderBars({});
+
+        expect(bars.map((bar) => [bar.style.width, bar.style.height])).toEqual([
+          [tokens.titleWidth, px(tokens.titleHeight)],
+          ['100%', px(tokens.lineHeight)],
+          [tokens.lastLineWidth, px(tokens.lineHeight)],
+        ]);
+      });
+    });
+
+    describe('WHEN the number of lines is set', () => {
+      it.each([1, 4])('THEN %d are drawn and only the last one is shorter', (lines) => {
+        const { lastLineWidth } = captureTheme().components.skeletonCard;
+        const fullLines = Array.from({ length: lines - 1 }, () => '100%');
+
+        const [, ...body] = renderBars({ lines });
+
+        expect(body.map((bar) => bar.style.width)).toEqual([...fullLines, lastLineWidth]);
+      });
+
+      it('THEN the title bar stands alone when there are none', () => {
+        expect(renderBars({ lines: 0 })).toHaveLength(1);
+      });
+    });
+
+    describe('WHEN it has an avatar', () => {
+      it('THEN a circle stands beside the bars of a name and a subtitle', () => {
+        const theme = captureTheme();
+        const tokens = theme.components.skeletonCard;
+
+        renderWithTheme(<Skeleton.Card withAvatar lines={0} />);
+
+        const header = screen.getByRole('progressbar').firstElementChild;
+        const [circle, texts] = Array.from(header?.children ?? []);
+        const [name, subtitle] = Array.from(texts?.children ?? []);
+        expect(header).toHaveStyle({ flexDirection: 'row' });
+        expect(circle).toHaveStyle({
+          width: px(tokens.avatarSize),
+          height: px(tokens.avatarSize),
+          borderRadius: px(theme.borderRadius.full),
+        });
+        expect(name).toHaveStyle({ width: String(tokens.avatarTitleWidth) });
+        expect(subtitle).toHaveStyle({ width: String(tokens.avatarSubtitleWidth) });
+      });
+    });
+
+    describe('WHEN a screen reader reaches it', () => {
+      it.each([
+        { props: {}, name: 'Loading content' },
+        { props: { accessibilityLabel: 'Loading orders' }, name: 'Loading orders' },
+      ])('THEN the whole card is one loading indicator named "$name"', ({ props, name }) => {
+        renderWithTheme(<Skeleton.Card withAvatar {...props} />);
+
+        const card = screen.getByRole('progressbar', { name });
+        expect(within(card).queryByRole('progressbar')).not.toBeInTheDocument();
       });
     });
   });

@@ -73,7 +73,8 @@ export interface ButtonProps {
   /**
    * Adds a themed colored glow (shadow) around the button. Pass `true` to
    * glow with the variant's own accent color (e.g. primary) or a CSS color
-   * string for a custom hue. Most useful on primary/destructive CTAs.
+   * string for a custom hue. Most useful on primary/destructive CTAs: on
+   * Android a button without a fill (`outline`, `ghost`) has no glow.
    * @default false
    */
   glow?: boolean | string;
@@ -110,9 +111,9 @@ export interface ButtonProps {
  * @example
  * ```tsx
  * <Button title="Save" onPress={handleSave} />
- * <Button title="Delete" variant="danger" loading={isDeleting} />
- * <Button title="Cancel" variant="ghost" size="sm" />
- * <Button title="Sign Up" fullWidth icon={<PlusIcon />} />
+ * <Button title="Delete" variant="danger" loading={isDeleting} onPress={remove} />
+ * <Button title="Cancel" variant="ghost" size="sm" onPress={close} />
+ * <Button title="Sign up" fullWidth icon={<PlusIcon />} onPress={signUp} />
  * <Button title="Next" renderRight={() => <ArrowRight />} onPress={next} />
  * ```
  */

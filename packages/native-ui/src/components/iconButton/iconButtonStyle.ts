@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
-import type { IconButtonSize, IconButtonVariant } from './types';
+import { ICON_BUTTON_VARIANT, type IconButtonSize, type IconButtonVariant } from './types';
 
 export interface IconButtonStyleOptions {
   size: IconButtonSize;
@@ -20,19 +20,18 @@ const layout = StyleSheet.create({
 
 function variantBackground(theme: Theme, variant: IconButtonVariant): string {
   switch (variant) {
-    case 'primary':
+    case ICON_BUTTON_VARIANT.primary:
       return theme.colors.primaryLight;
-    case 'ghost':
+    case ICON_BUTTON_VARIANT.ghost:
       return 'transparent';
-    case 'danger':
+    case ICON_BUTTON_VARIANT.danger:
       return theme.colors.errorLight;
-    case 'default':
+    case ICON_BUTTON_VARIANT.default:
       return theme.colors.surfaceSecondary;
   }
 }
 
-/** Circular container sized by `theme.components.iconButton[size]`, caller style last. */
-export function buildIconButtonStyle(
+function buildIconButtonStyle(
   theme: Theme,
   { size, variant, disabled, style }: IconButtonStyleOptions,
 ): StyleProp<ViewStyle>[] {
@@ -52,7 +51,6 @@ export function buildIconButtonStyle(
   return container;
 }
 
-/** Memoized container style; recomputed only when an input changes. */
 export function useIconButtonStyle({
   size,
   variant,

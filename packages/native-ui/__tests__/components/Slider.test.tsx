@@ -1,8 +1,10 @@
+import { useLayoutEffect, useState } from 'react';
 import { act, renderHook, screen } from '@testing-library/react';
 import { I18nManager, PanResponder, type PanResponderCallbacks } from 'react-native';
 import { Slider } from '../../src/components/Slider';
 import { ADJUST_ACTIONS, useSliderAdjust } from '../../src/components/slider/useSliderAdjust';
-import { useSliderDrag, type SliderDragOptions } from '../../src/components/slider/useSliderDrag';
+import type { SliderDragOptions } from '../../src/components/slider/SliderDrag';
+import { useSliderDrag } from '../../src/components/slider/useSliderDrag';
 import { createAccessibilityActionEvent, createLayoutEvent, createTouchAt } from '../shared/events';
 import { createGestureState } from '../shared/gestures';
 import { defined, renderWithTheme } from '../test-utils';
@@ -31,16 +33,11 @@ function setupDrag(overrides: Partial<SliderDragOptions> = {}) {
   const { result } = renderHook(() => useSliderDrag(options));
   const callbacks: PanResponderCallbacks = lastCreateConfig(create);
 
-  act(() => result.current.onLayout(createLayoutEvent(ROW_WIDTH)));
+  act(() => result.current.handleLayout(createLayoutEvent(ROW_WIDTH)));
 
   return { options, callbacks };
 }
 
-/*
- * Drag math, accessibility adjustments and tokens. That a device exposes the
- * slider as adjustable with its value is proven in
- * `__tests__/native/Slider.test.tsx`.
- */
 describe('Slider', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -114,6 +111,46 @@ describe('Slider', () => {
       });
     });
 
+    describe('WHEN the finger moves on right after the render with the new value', () => {
+      it('THEN the value the slider already has is not reported again', () => {
+        const create = jest.spyOn(PanResponder, 'create');
+        const onValueChange = jest.fn();
+        const moveToMiddle = () =>
+          lastCreateConfig(create).onPanResponderMove?.(
+            createTouchAt(0),
+            createGestureState({ dx: 100 }),
+          );
+        const { result } = renderHook(() => {
+          const [value, setValue] = useState(0);
+          const drag = useSliderDrag({
+            value,
+            range: PERCENT,
+            disabled: false,
+            thumbSize: THUMB_SIZE,
+            onValueChange: (next) => {
+              onValueChange(next);
+              setValue(next);
+            },
+            onSlidingComplete: undefined,
+          });
+
+          /* Before the passive effects, like a touch that waited for the render. */
+          useLayoutEffect(() => void moveToMiddle(), [value]);
+
+          return drag;
+        });
+        act(() => result.current.handleLayout(createLayoutEvent(ROW_WIDTH)));
+        lastCreateConfig(create).onPanResponderGrant?.(
+          createTouchAt(ROW_START),
+          createGestureState(),
+        );
+
+        act(() => void moveToMiddle());
+
+        expect(onValueChange.mock.calls).toEqual([[50]]);
+      });
+    });
+
     describe('WHEN the finger is dragged past the end of the track', () => {
       it('THEN the value stops at the maximum', () => {
         const { options, callbacks } = setupDrag();
@@ -134,6 +171,32 @@ describe('Slider', () => {
 
         expect(options.onSlidingComplete).toHaveBeenCalledTimes(1);
         expect(options.onSlidingComplete).toHaveBeenCalledWith(70);
+      });
+    });
+
+    describe('WHEN the system takes the gesture away in the middle of a drag', () => {
+      it('THEN onSlidingComplete still receives the last reported value once', () => {
+        const { options, callbacks } = setupDrag();
+
+        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
+        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 40 }));
+        callbacks.onPanResponderTerminate?.(createTouchAt(0), createGestureState({ dx: 40 }));
+
+        expect(options.onValueChange).toHaveBeenLastCalledWith(70);
+        expect(options.onSlidingComplete).toHaveBeenCalledTimes(1);
+        expect(options.onSlidingComplete).toHaveBeenCalledWith(70);
+      });
+    });
+
+    describe('WHEN a scroll view takes the gesture before any sideways drag', () => {
+      it('THEN no change and no completion are reported', () => {
+        const { options, callbacks } = setupDrag();
+
+        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
+        callbacks.onPanResponderTerminate?.(createTouchAt(0), createGestureState({ dy: 60 }));
+
+        expect(options.onValueChange).not.toHaveBeenCalled();
+        expect(options.onSlidingComplete).not.toHaveBeenCalled();
       });
     });
 
@@ -163,17 +226,21 @@ describe('Slider', () => {
     });
   });
 
-  describe('GIVEN a disabled slider', () => {
-    describe('WHEN a touch starts on it', () => {
-      it('THEN it refuses to become the responder', () => {
-        const { callbacks } = setupDrag({ disabled: true });
+  describe('GIVEN a finger that comes down on the row or slides onto it from beside it', () => {
+    const claimsOf = ({ callbacks }: ReturnType<typeof setupDrag>) =>
+      [callbacks.onStartShouldSetPanResponder, callbacks.onMoveShouldSetPanResponder].map(
+        (shouldClaim) => shouldClaim?.(createTouchAt(ROW_START), createGestureState()),
+      );
 
-        const claimed = callbacks.onStartShouldSetPanResponder?.(
-          createTouchAt(ROW_START),
-          createGestureState(),
-        );
+    describe('WHEN the slider is enabled', () => {
+      it('THEN it becomes the responder both times', () => {
+        expect(claimsOf(setupDrag())).toEqual([true, true]);
+      });
+    });
 
-        expect(claimed).toBe(false);
+    describe('WHEN the slider is disabled', () => {
+      it('THEN it leaves the touch to the views around it', () => {
+        expect(claimsOf(setupDrag({ disabled: true }))).toEqual([false, false]);
       });
     });
   });
@@ -241,6 +308,29 @@ describe('Slider', () => {
         result.current(createAccessibilityActionEvent(ADJUST_ACTIONS.decrement));
 
         expect(onValueChange).toHaveBeenCalledWith(30);
+      });
+    });
+  });
+
+  describe('GIVEN a slider already at its maximum', () => {
+    describe('WHEN the increment action arrives', () => {
+      it('THEN no change is reported, as for a key press at the bound', () => {
+        const onValueChange = jest.fn();
+        const onSlidingComplete = jest.fn();
+        const { result } = renderHook(() =>
+          useSliderAdjust({
+            value: 100,
+            range: PERCENT,
+            continuousStepRatio: 0.1,
+            onValueChange,
+            onSlidingComplete,
+          }),
+        );
+
+        result.current(createAccessibilityActionEvent(ADJUST_ACTIONS.increment));
+
+        expect(onValueChange).not.toHaveBeenCalled();
+        expect(onSlidingComplete).not.toHaveBeenCalled();
       });
     });
   });

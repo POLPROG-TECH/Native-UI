@@ -1,6 +1,7 @@
 import { View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { HapticsInterface } from '../utils/haptics';
+import { descriptionProps, type DescribedControlProps } from './field/fieldAccessibility';
 import { Segment } from './segmentedControl/Segment';
 import { buildTrackStyle } from './segmentedControl/segmentedControlStyles';
 import { useSegmentSelection } from './segmentedControl/useSegmentSelection';
@@ -8,7 +9,7 @@ import type { SegmentedControlOption } from './segmentedControl/types';
 
 export type { SegmentedControlOption } from './segmentedControl/types';
 
-export interface SegmentedControlProps<T extends string> {
+export interface SegmentedControlProps<T extends string> extends DescribedControlProps {
   options: ReadonlyArray<SegmentedControlOption<T>>;
   /** Currently selected value. */
   value: T;
@@ -55,6 +56,8 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
       testID={props.testID}
       accessibilityRole="radiogroup"
       accessibilityLabel={props.accessibilityLabel}
+      {...descriptionProps(props)}
+      needsOffscreenAlphaCompositing={disabled}
       style={buildTrackStyle(theme, disabled, props.style)}
     >
       {options.map((option) => (
@@ -62,7 +65,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
           key={option.value}
           option={option}
           selected={option.value === value}
-          disabled={disabled || option.disabled === true}
+          controlDisabled={disabled}
           onSelect={select}
           segmentStyle={props.segmentStyle}
           labelStyle={props.labelStyle}

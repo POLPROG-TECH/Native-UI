@@ -1,12 +1,7 @@
 import { readdirSync } from 'node:fs';
-import { defineConfig } from 'tsup';
+import { defineConfig, type Options } from 'tsup';
+import { rewriteSourceMap } from './scripts/shared/sourceMapPaths.mjs';
 
-/**
- * Auto-generate a per-file entry map for tree-shakeable subpath imports
- * (e.g. `@polprog/native-ui/components/Button`). Generating from disk avoids
- * the drift that a hand-maintained list inevitably accumulates when new
- * components are added.
- */
 function entriesFrom(dir: 'components' | 'primitives'): Record<string, string> {
   const entries: Record<string, string> = {};
 
@@ -31,11 +26,22 @@ function entriesFrom(dir: 'components' | 'primitives'): Record<string, string> {
   return entries;
 }
 
+/** Works on the written files, because tsup adds its paths after the last hook that sees a map. */
+const portableSourceMaps: NonNullable<Options['plugins']>[number] = {
+  name: 'portable-source-maps',
+  async buildEnd({ writtenFiles }) {
+    const maps = writtenFiles.filter(({ name }) => name.endsWith('.map'));
+
+    await Promise.all(maps.map(({ name }) => rewriteSourceMap(name)));
+  },
+};
+
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
     'tokens/index': 'src/tokens/index.ts',
     'theme/index': 'src/theme/index.ts',
+    'forms/index': 'src/modules/forms/index.ts',
     ...entriesFrom('primitives'),
     ...entriesFrom('components'),
   },
@@ -46,6 +52,7 @@ export default defineConfig({
   clean: true,
   outDir: 'dist',
   tsconfig: 'tsconfig.build.json',
+  plugins: [portableSourceMaps],
   external: [
     'react',
     'react-native',

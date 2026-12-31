@@ -1,7 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
+import { announceOnIOS } from '../utils/announce';
 import { getHaptics, type HapticsInterface } from '../utils/haptics';
+import type { DescribedControlProps } from './field/fieldAccessibility';
 import { StepperButton } from './stepper/StepperButton';
 import {
   STEP_DIRECTION,
@@ -11,7 +14,7 @@ import {
   type StepperBounds,
 } from './stepper/stepperValue';
 
-export interface StepperProps {
+export interface StepperProps extends DescribedControlProps {
   value: number;
   onChange: (value: number) => void;
   /** @default 0 */
@@ -26,9 +29,9 @@ export interface StepperProps {
   accessibilityLabel: string;
   /** Displayed and spoken form of the value. @default String */
   formatValue?: (value: number) => string;
-  /** @default labels.increase from `NativeUIConfig.labels` */
+  /** @default labels.increase from `NativeUIConfig.labels`, then `accessibilityLabel` */
   increaseAccessibilityLabel?: string;
-  /** @default labels.decrease from `NativeUIConfig.labels` */
+  /** @default labels.decrease from `NativeUIConfig.labels`, then `accessibilityLabel` */
   decreaseAccessibilityLabel?: string;
   /** Haptic played on change, or `false`. @default 'light' */
   haptic?: keyof HapticsInterface | false;
@@ -54,17 +57,18 @@ function frameStyle(theme: Theme, style: StyleProp<ViewStyle>): StyleProp<ViewSt
 
 interface StepperValueProps {
   text: string;
-  accessibilityLabel: string;
+  spokenValue: string;
+  hint: string | undefined;
 }
 
-/** The number between the buttons; a live region, so each change is announced. */
-function StepperValue({ text, accessibilityLabel }: StepperValueProps) {
+function StepperValue({ text, spokenValue, hint }: StepperValueProps) {
   const theme = useTheme();
   const tokens = theme.components.stepper;
 
   return (
     <Text
-      accessibilityLabel={`${accessibilityLabel}: ${text}`}
+      accessibilityLabel={spokenValue}
+      accessibilityHint={hint}
       accessibilityLiveRegion="polite"
       style={[
         theme.typography[tokens.valueVariant],
@@ -81,14 +85,34 @@ function StepperValue({ text, accessibilityLabel }: StepperValueProps) {
   );
 }
 
-function useStepper(props: StepperProps) {
+/** VoiceOver stays on the pressed button, so it has to be told the new value. */
+function usePressAnnouncement(spokenValue: string) {
+  const pressed = useRef(false);
+
+  useEffect(() => {
+    if (!pressed.current) {
+      return;
+    }
+
+    pressed.current = false;
+    announceOnIOS(spokenValue);
+  }, [spokenValue]);
+
+  return () => {
+    pressed.current = true;
+  };
+}
+
+function useStepper(props: StepperProps, spokenValue: string) {
   const { value, min = 0, max = Number.MAX_SAFE_INTEGER, step = 1, haptic = 'light' } = props;
   const bounds: StepperBounds = { min, max, step };
+  const markPressed = usePressAnnouncement(spokenValue);
   const change = (direction: StepDirection) => {
     if (haptic) {
       getHaptics()[haptic]();
     }
 
+    markPressed();
     props.onChange(stepValue(value, direction, bounds));
   };
 
@@ -109,22 +133,26 @@ function useStepper(props: StepperProps) {
 export function Stepper(props: StepperProps) {
   const { value, disabled = false, testID } = props;
   const theme = useTheme();
-  const { bounds, change } = useStepper(props);
   const text = (props.formatValue ?? String)(value);
+  const spokenValue = `${props.accessibilityLabel}: ${text}`;
+  const { bounds, change } = useStepper(props, spokenValue);
+  const nameOf = (action: string) => `${action}, ${props.accessibilityLabel}`;
 
   return (
     <View testID={testID} style={frameStyle(theme, props.style)}>
       <StepperButton
         glyph="minus"
-        accessibilityLabel={props.decreaseAccessibilityLabel ?? theme.labels.decrease}
+        accessibilityLabel={props.decreaseAccessibilityLabel ?? nameOf(theme.labels.decrease)}
+        aria-describedby={props['aria-describedby']}
         disabled={disabled || !canStep(value, STEP_DIRECTION.decrease, bounds)}
         onPress={() => change(STEP_DIRECTION.decrease)}
         testID={testID ? `${testID}-decrease` : undefined}
       />
-      <StepperValue text={text} accessibilityLabel={props.accessibilityLabel} />
+      <StepperValue text={text} spokenValue={spokenValue} hint={props.accessibilityHint} />
       <StepperButton
         glyph="plus"
-        accessibilityLabel={props.increaseAccessibilityLabel ?? theme.labels.increase}
+        accessibilityLabel={props.increaseAccessibilityLabel ?? nameOf(theme.labels.increase)}
+        aria-describedby={props['aria-describedby']}
         disabled={disabled || !canStep(value, STEP_DIRECTION.increase, bounds)}
         onPress={() => change(STEP_DIRECTION.increase)}
         testID={testID ? `${testID}-increase` : undefined}
@@ -140,6 +168,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   value: {
+    flexShrink: 1,
     textAlign: 'center',
   },
 });

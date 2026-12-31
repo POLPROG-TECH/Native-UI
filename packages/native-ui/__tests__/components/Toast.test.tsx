@@ -1,17 +1,21 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AccessibilityInfo, Platform } from 'react-native';
-import { Toast, useToast, type ToastConfig } from '../../src/components/Toast';
+import { Toast, toast, useToast, type ToastConfig } from '../../src/components/Toast';
 import { NativeUIProvider } from '../../src/theme';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, glyphMarkup, renderWithTheme } from '../test-utils';
 
-function Harness({ duration }: { duration?: number }) {
+function ShowOnMount({ config }: { config: ToastConfig }) {
   const { show } = useToast();
   React.useEffect(() => {
-    show({ message: 'Saved', duration });
-  }, [show, duration]);
+    show(config);
+  }, [show, config]);
 
   return <Toast />;
+}
+
+function toastCard(message: string) {
+  return screen.getByText(message).closest('[aria-live="polite"]');
 }
 
 describe('Toast auto-dismiss semantics', () => {
@@ -22,16 +26,20 @@ describe('Toast auto-dismiss semantics', () => {
     jest.useRealTimers();
   });
 
-  describe('GIVEN a Toast shown with no explicit duration (default 3000 ms)', () => {
-    describe('WHEN the default duration elapses', () => {
-      it('THEN the toast is removed', () => {
-        renderWithTheme(<Harness />);
+  describe('GIVEN a Toast shown with no explicit duration', () => {
+    describe('WHEN the duration of the token elapses', () => {
+      it('THEN the toast is removed, and no sooner', () => {
+        const { durationMs } = captureTheme().components.toast;
+        renderWithTheme(<ShowOnMount config={{ message: 'Saved' }} />);
+
+        act(() => {
+          jest.advanceTimersByTime(durationMs - 1);
+        });
         expect(screen.getByText('Saved')).toBeInTheDocument();
 
         act(() => {
-          jest.advanceTimersByTime(3001);
+          jest.advanceTimersByTime(1);
         });
-
         expect(screen.queryByText('Saved')).not.toBeInTheDocument();
       });
     });
@@ -40,7 +48,7 @@ describe('Toast auto-dismiss semantics', () => {
   describe('GIVEN a Toast shown with duration=0 (explicit "sticky" opt-in)', () => {
     describe('WHEN a long time elapses', () => {
       it('THEN the toast is still on screen (no auto-dismiss)', () => {
-        renderWithTheme(<Harness duration={0} />);
+        renderWithTheme(<ShowOnMount config={{ message: 'Saved', duration: 0 }} />);
         expect(screen.getByText('Saved')).toBeInTheDocument();
 
         act(() => {
@@ -52,21 +60,67 @@ describe('Toast auto-dismiss semantics', () => {
     });
   });
 
-  describe('GIVEN a Toast triggered with a `success` variant', () => {
-    describe('WHEN the harness mounts', () => {
-      it('THEN the toast message is rendered alongside the variant glyph', () => {
-        function VariantHarness() {
-          const { show } = useToast();
-          React.useEffect(() => {
-            show({ message: 'All good', variant: 'success' });
-          }, [show]);
+  describe('GIVEN a toast with a semantic variant', () => {
+    describe('WHEN it appears', () => {
+      it.each([
+        { variant: 'success', glyph: 'check' },
+        { variant: 'warning', glyph: 'alert' },
+        { variant: 'error', glyph: 'close' },
+        { variant: 'info', glyph: 'info' },
+      ] as const)(
+        'THEN a $variant toast shows the $glyph glyph in its accent color',
+        ({ variant, glyph }) => {
+          const { colors, components } = captureTheme();
+          const expected = glyphMarkup({
+            name: glyph,
+            color: colors[variant],
+            size: components.toast.iconSize,
+          });
 
-          return <Toast />;
-        }
+          renderWithTheme(<ShowOnMount config={{ message: 'Synced', variant }} />);
 
-        renderWithTheme(<VariantHarness />);
+          expect(toastCard('Synced')).toContainHTML(expected);
+        },
+      );
 
-        expect(screen.getByText('All good')).toBeInTheDocument();
+      it('THEN a toast without a variant shows only its message', () => {
+        renderWithTheme(<ShowOnMount config={{ message: 'Synced' }} />);
+
+        expect(toastCard('Synced')?.childElementCount).toBe(1);
+      });
+    });
+  });
+
+  describe('GIVEN a Toast whose action shows the next toast', () => {
+    describe('WHEN the action button is pressed', () => {
+      it('THEN the next toast stays on screen', () => {
+        renderWithTheme(<Toast />);
+        act(() =>
+          toast.show({
+            message: 'Item deleted',
+            actionLabel: 'Undo',
+            onAction: () => toast.show({ message: 'Item restored' }),
+            duration: 0,
+          }),
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+        expect(screen.queryByText('Item deleted')).not.toBeInTheDocument();
+        expect(screen.getByText('Item restored')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a toast shown while the app root is still mounting', () => {
+    describe('WHEN React StrictMode mounts the Toast root twice', () => {
+      it('THEN the toast is still shown', async () => {
+        toast.show({ message: 'Welcome back', duration: 0 });
+
+        renderWithTheme(<Toast />, { reactStrictMode: true });
+        await act(async () => {});
+
+        expect(screen.getByText('Welcome back')).toBeInTheDocument();
       });
     });
   });
@@ -75,21 +129,11 @@ describe('Toast auto-dismiss semantics', () => {
     describe('WHEN the action button is pressed', () => {
       it('THEN onAction is invoked and the toast is dismissed', () => {
         const onAction = jest.fn();
-        function ActionHarness() {
-          const { show } = useToast();
-          React.useEffect(() => {
-            show({ message: 'Undo?', actionLabel: 'Undo', onAction, duration: 0 });
-          }, [show]);
+        renderWithTheme(
+          <ShowOnMount config={{ message: 'Undo?', actionLabel: 'Undo', onAction, duration: 0 }} />,
+        );
 
-          return <Toast />;
-        }
-
-        renderWithTheme(<ActionHarness />);
-
-        const actionButton = screen.getByRole('button', { name: 'Undo' });
-        act(() => {
-          actionButton.click();
-        });
+        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
         expect(onAction).toHaveBeenCalledTimes(1);
         expect(screen.queryByText('Undo?')).not.toBeInTheDocument();
@@ -107,15 +151,6 @@ describe('Toast accessibility', () => {
     jest.restoreAllMocks();
     Platform.OS = 'ios';
   });
-
-  function ShowOnMount({ config }: { config: ToastConfig }) {
-    const { show } = useToast();
-    React.useEffect(() => {
-      show(config);
-    }, [show, config]);
-
-    return <Toast />;
-  }
 
   async function flushScreenReaderQuery() {
     await act(async () => {

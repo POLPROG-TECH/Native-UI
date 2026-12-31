@@ -5,22 +5,14 @@ import { Checkbox } from '../../src/components/Checkbox';
 import { Radio } from '../../src/components/Radio';
 import { act, captureTheme, fireEvent, renderWithTheme, screen } from './test-utils';
 
-/*
- * Native platforms move focus only from a hardware keyboard or D-pad, so a
- * focus event alone must draw the ring. These controls compute their style
- * from the pressed state, which only the real Pressable resolves.
- */
-
 async function readThemeOutlineColor(): Promise<string> {
   const theme = await captureTheme();
 
   return theme.components.focusRing.color ?? theme.colors.primaryText;
 }
 
-/** Stand-in for the browser `document` the input modality tracker listens on. */
 const fakeDocument = new EventTarget();
 
-/** Runs the rest of the test as React Native Web, where focus can also follow a click. */
 function emulateWeb(): void {
   jest.replaceProperty(Platform, 'OS', 'web');
   Reflect.set(globalThis, 'document', fakeDocument);

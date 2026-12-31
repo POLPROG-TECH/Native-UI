@@ -1,7 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { Platform } from 'react-native';
 import { PinInput } from '../../src/components/PinInput';
-import { PIN_CELL_STATE, pinCellState } from '../../src/components/pinInput/pinValue';
 import { captureTheme, renderWithTheme } from '../test-utils';
 
 const LABEL = 'Verification code';
@@ -10,10 +9,6 @@ function type(text: string) {
   fireEvent.change(screen.getByLabelText(LABEL), { target: { value: text } });
 }
 
-/*
- * Sanitising, completion and cell drawing. Typing through the real text field
- * and its spoken value are proven in `__tests__/native/PinInput.test.tsx`.
- */
 describe('PinInput', () => {
   describe('GIVEN an empty four-digit field', () => {
     describe('WHEN text with letters is entered', () => {
@@ -71,6 +66,24 @@ describe('PinInput', () => {
   });
 
   describe('GIVEN a field that already holds a complete code', () => {
+    describe('WHEN one more digit is typed', () => {
+      it('THEN no change is reported, because the code stays the same', () => {
+        const onChangeText = jest.fn();
+        renderWithTheme(
+          <PinInput
+            accessibilityLabel={LABEL}
+            value="1234"
+            onChangeText={onChangeText}
+            length={4}
+          />,
+        );
+
+        type('12345');
+
+        expect(onChangeText).not.toHaveBeenCalled();
+      });
+    });
+
     describe('WHEN the same code is reported again', () => {
       it('THEN onComplete does not fire a second time', () => {
         const onComplete = jest.fn();
@@ -160,15 +173,76 @@ describe('PinInput', () => {
 
   describe('GIVEN the field on Android', () => {
     describe('WHEN its style is inspected', () => {
-      it('THEN it is faded out, because Android draws a transparent text color as the default one', () => {
+      it('THEN it is faded out but not to zero, which would hide it from TalkBack', () => {
         jest.replaceProperty(Platform, 'OS', 'android');
         renderWithTheme(<PinInput accessibilityLabel={LABEL} value="12" onChangeText={() => {}} />);
 
         const field = screen.getByLabelText(LABEL);
         jest.restoreAllMocks();
 
-        expect(field.style.opacity).toBe('0');
+        const opacity = Number(field.style.opacity);
+
+        expect(opacity).toBeGreaterThan(0);
+        expect(opacity).toBeLessThan(0.05);
         expect(field.style.color).toBe('');
+      });
+    });
+  });
+
+  describe('GIVEN the field on iOS or Android with two of four digits', () => {
+    describe('WHEN a screen reader asks for its value', () => {
+      it('THEN it hears how many digits are in', () => {
+        renderWithTheme(
+          <PinInput accessibilityLabel={LABEL} value="12" length={4} onChangeText={() => {}} />,
+        );
+
+        expect(screen.getByLabelText(LABEL)).toHaveAttribute(
+          'aria-valuetext',
+          '2 of 4 digits entered',
+        );
+      });
+    });
+  });
+
+  describe('GIVEN the field in a browser', () => {
+    describe('WHEN its attributes are inspected', () => {
+      it('THEN it has no value text, which ARIA does not allow on a text box', () => {
+        jest.replaceProperty(Platform, 'OS', 'web');
+        renderWithTheme(
+          <PinInput accessibilityLabel={LABEL} value="12" length={4} onChangeText={() => {}} />,
+        );
+
+        const field = screen.getByLabelText(LABEL);
+        jest.restoreAllMocks();
+
+        expect(field).not.toHaveAttribute('aria-valuetext');
+      });
+    });
+  });
+
+  describe('GIVEN an app that reads from right to left', () => {
+    describe('WHEN the digits are drawn', () => {
+      it('THEN they still run from left to right, as numbers do', () => {
+        renderWithTheme(
+          <PinInput accessibilityLabel={LABEL} value="12" onChangeText={() => {}} testID="pin" />,
+        );
+
+        expect(screen.getByTestId('pin-cells')).toHaveStyle({ direction: 'ltr' });
+      });
+    });
+
+    describe('WHEN the app runs in a browser', () => {
+      it('THEN an attribute keeps the order, because React Native Web rejects the style', () => {
+        jest.replaceProperty(Platform, 'OS', 'web');
+        renderWithTheme(
+          <PinInput accessibilityLabel={LABEL} value="12" onChangeText={() => {}} testID="pin" />,
+        );
+
+        const cells = screen.getByTestId('pin-cells');
+        jest.restoreAllMocks();
+
+        expect(cells).toHaveAttribute('dir', 'ltr');
+        expect(cells.style.direction).toBe('');
       });
     });
   });
@@ -208,38 +282,56 @@ describe('PinInput', () => {
       });
     });
   });
-});
 
-describe('pinCellState', () => {
-  describe('GIVEN a focused field with one of four digits entered', () => {
-    describe('WHEN the cell states are computed', () => {
-      it('THEN the first is filled, the second active and the rest empty', () => {
-        const states = [0, 1, 2, 3].map((index) => pinCellState(index, '7', 4, true));
+  describe('GIVEN a six-digit field', () => {
+    describe('WHEN a code formatted with a space or a hyphen is pasted', () => {
+      it.each(['123 456', '123-456', ' 123\u00a0456 ', '١٢٣ ٤٥٦'])(
+        'THEN every digit arrives (%s)',
+        (pasted) => {
+          const onChangeText = jest.fn();
+          const onComplete = jest.fn();
+          renderWithTheme(
+            <PinInput
+              accessibilityLabel={LABEL}
+              value=""
+              onChangeText={onChangeText}
+              onComplete={onComplete}
+              length={6}
+            />,
+          );
 
-        expect(states).toEqual([
-          PIN_CELL_STATE.filled,
-          PIN_CELL_STATE.active,
-          PIN_CELL_STATE.empty,
-          PIN_CELL_STATE.empty,
-        ]);
+          type(pasted);
+
+          expect(onChangeText).toHaveBeenCalledWith('123456');
+          expect(onComplete).toHaveBeenCalledWith('123456');
+        },
+      );
+    });
+
+    describe('WHEN the text field is inspected', () => {
+      it('THEN the platform does not cut the text before the separators are removed', () => {
+        renderWithTheme(
+          <PinInput accessibilityLabel={LABEL} value="" onChangeText={() => {}} length={6} />,
+        );
+
+        expect(screen.getByLabelText(LABEL)).not.toHaveAttribute('maxlength');
       });
     });
   });
+  describe('GIVEN digits drawn in the cells', () => {
+    describe('WHEN the accessibility tree is read on web', () => {
+      it('THEN the cells are hidden, so the code is not read a second time', () => {
+        renderWithTheme(
+          <PinInput
+            accessibilityLabel={LABEL}
+            value="48"
+            onChangeText={() => {}}
+            length={4}
+            testID="pin"
+          />,
+        );
 
-  describe('GIVEN a focused field with every digit entered', () => {
-    describe('WHEN the last cell state is computed', () => {
-      it('THEN the last cell stays active', () => {
-        expect(pinCellState(3, '1234', 4, true)).toBe(PIN_CELL_STATE.active);
-      });
-    });
-  });
-
-  describe('GIVEN a field without focus', () => {
-    describe('WHEN the cell states are computed', () => {
-      it('THEN no cell is active', () => {
-        const states = [0, 1].map((index) => pinCellState(index, '7', 2, false));
-
-        expect(states).toEqual([PIN_CELL_STATE.filled, PIN_CELL_STATE.empty]);
+        expect(screen.getByTestId('pin-cells')).toHaveAttribute('aria-hidden', 'true');
       });
     });
   });

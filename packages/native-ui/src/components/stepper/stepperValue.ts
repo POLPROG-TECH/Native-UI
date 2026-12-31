@@ -11,7 +11,7 @@ export interface StepperBounds {
 }
 
 export function stepValue(value: number, direction: StepDirection, bounds: StepperBounds): number {
-  const next = roundToStepPrecision(value + direction * bounds.step, bounds.step);
+  const next = roundToStepPrecision(value + direction * bounds.step, bounds.step, value);
 
   return Math.min(Math.max(next, bounds.min), bounds.max);
 }

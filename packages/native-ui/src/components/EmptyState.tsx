@@ -1,10 +1,16 @@
-import React from 'react';
+import type React from 'react';
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { IconSlot } from '../primitives/iconSlot';
 import type { TypographyVariant } from '../tokens/typography';
 import type { EmptyStateSize, EmptyStateSizeTokens } from '../tokens/components';
-import { EmptyStateIcon, EmptyStateMessage, EmptyStateTitle } from './emptyState/EmptyStateParts';
+import { isWeb } from '../utils/platform';
+import {
+  EmptyStateAction,
+  EmptyStateIcon,
+  EmptyStateMessage,
+  EmptyStateTitle,
+} from './emptyState/EmptyStateParts';
 
 export type { EmptyStateSize };
 
@@ -47,6 +53,11 @@ function presetPadding(preset: EmptyStateSizeTokens): ViewStyle {
   return { paddingHorizontal: preset.paddingHorizontal, paddingVertical: preset.paddingVertical };
 }
 
+/** Left out in browsers, where React Native Web turns it into a landmark without a name. */
+function summaryRole() {
+  return isWeb() ? undefined : 'summary';
+}
+
 /**
  * Centered empty/zero-state placeholder with icon, title, message, and
  * optional action. Use inside scrollable containers or full-screen views
@@ -83,12 +94,14 @@ export function EmptyState({
     <View
       testID={testID}
       style={[styles.container, fill && styles.fill, presetPadding(preset), style]}
-      accessibilityRole="summary"
+      accessibilityRole={summaryRole()}
     >
       <EmptyStateIcon icon={icon} preset={preset} />
       <EmptyStateTitle text={title} variant={titleVariant} preset={preset} />
-      {message && <EmptyStateMessage text={message} variant={messageVariant} preset={preset} />}
-      {action && <View style={{ marginTop: preset.actionMarginTop }}>{action}</View>}
+      {message ? (
+        <EmptyStateMessage text={message} variant={messageVariant} preset={preset} />
+      ) : null}
+      {action ? <EmptyStateAction preset={preset}>{action}</EmptyStateAction> : null}
     </View>
   );
 }

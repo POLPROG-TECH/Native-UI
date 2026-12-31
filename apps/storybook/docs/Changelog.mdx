@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Translated } from './components/i18n/Translated';
 
-<Meta title="Changelog" />
+<Meta id="changelog" title="Project/Changelog" />
 
 <Translated lang="en">
 
@@ -21,13 +21,70 @@ We follow [**Semantic Versioning**](https://semver.org):
 - **Patch** (`1.1.1`) - bug fixes, docs, a11y tweaks, internal refactors.
 
 > **How to upgrade.** Run `npm install @polprog/native-ui@latest` then
-> check this page for deprecations and the **Upgrading to 2.0** doc for
+> check this page for deprecations and the [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs) doc for
 > breaking-change recipes. Deprecated APIs are marked `@deprecated` in the
 > types, so editors flag them before they are removed.
 
 ---
 
-## Unreleased (2.1.0)
+## 2.2.0
+
+Forms, `NumberInput`, `MultiSelect` and search in `Select`, with fixes for
+Android dialogs, dates and accessibility. No import, prop name or default value
+was removed or renamed.
+
+### Added
+
+- [Forms](./?path=/docs/modules-forms--docs) from
+  `@polprog/native-ui/forms`: `useForm` with sync and async validation, focus on
+  the first invalid field, and connections to Zod and React Hook Form. The
+  package depends on neither.
+- [NumberInput](./?path=/docs/components-numberinput--docs) reads and writes
+  numbers the way the locale does and reports exact decimal strings.
+  `decimalToMinorUnits`, `minorUnitsToDecimal` and `formatDecimal` help with
+  money.
+- [MultiSelect](./?path=/docs/components-multiselect--docs) chooses several
+  options in a sheet, with search, a limit and one change on confirm or a change
+  with every tap.
+- [Select](./?path=/docs/components-select--docs) searches on the device
+  (`searchable`) or in your app (`onSearch`), and options can be `disabled`.
+- [Field](./?path=/docs/components-field--docs) puts a label, a hint and an error
+  around any control, and [FieldHint](./?path=/docs/components-fieldhint--docs)
+  shows help text. Text fields, `Select` and date fields take a `hint`.
+- `purpose="pin"` of [PinInput](./?path=/docs/components-pininput--docs) turns
+  off SMS codes and saved passwords. `Switch` and `BottomSheet` take an
+  `accessibilityLabel`; `ListSwitchItem` and `SettingsSwitchRow` take `disabled`.
+- [Product Examples](./?path=/docs/product-examples-overview--docs): four whole
+  flows to copy from.
+
+### Check when you update
+
+- A `NativeUILabels` object written by hand needs the new keys `search`,
+  `noResults`, `selectedCount`, `selectionLimit`, `numberInvalid`,
+  `numberTooSmall`, `numberTooLarge` and `numberTooPrecise`.
+- Tests that match exact accessible names or roles may need an update. `Stepper`
+  buttons say what they change, and dialogs and section titles have proper roles
+  on web.
+- `TextArea` shows as many lines as `lines` says, so it is higher than before.
+- `DatePickerInput` with neither a value nor a `placeholder` shows
+  `labels.selectPlaceholder` instead of today's date.
+
+### Fixed
+
+- On Android, cancelling the time step of a date and time picker no longer saves
+  the day at midnight, and the keyboard no longer covers sheets and dialogs.
+- `PinInput` works with TalkBack, accepts pasted codes with spaces or hyphens and
+  calls `onComplete` once per code.
+- `Slider` and `Stepper` keep the precision of small steps, and `Countdown` never
+  skips a second.
+- Long texts, large system fonts and right-to-left layouts no longer push icons
+  or buttons off the edge.
+- React Native apps read the built typings, so strict compiler flags no longer
+  report errors inside the library.
+
+---
+
+## 2.1.0
 
 New components, ready-made translations and a stricter package. No breaking
 changes.
@@ -76,7 +133,7 @@ changes.
 ## 2.0.0
 
 Breaking release: removes the 1.x deprecations, raises the peer floor and
-changes some visual defaults for accessibility. See **Upgrading to 2.0**.
+changes some visual defaults for accessibility. See [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs).
 
 ### Added
 
@@ -84,7 +141,7 @@ changes some visual defaults for accessibility. See **Upgrading to 2.0**.
   stories now run against a mocked `/entries`, `/categories` and
   `/auth/login` backend so Loading / Empty / Error / Slow flows can be
   exercised - and play-tested - without a real server. See
-  `Patterns/Network - Loading States` and `Patterns/Network - Forms`.
+  `Patterns/Network · Loading States` and `Patterns/Network · Forms`.
 - **Density stories** for `ListItem` and `SettingsRow` - side-by-side
   `regular` vs `compact` typography density showcases ~12 % vertical
   real-estate recovery on dense screens.
@@ -190,9 +247,9 @@ and are removed at the next major.
 
 ## What to read next
 
-- **Migration** - step-by-step playbook for upgrading between majors.
-- **Getting Started** - install + first-screen checklist.
-- **Accessibility** - what each release buys you for WCAG compliance.
+- [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs) - every change that needs edits in your code.
+- [Getting Started](./?path=/docs/getting-started--docs) - install + first-screen checklist.
+- [Accessibility](./?path=/docs/accessibility--docs) - what each release buys you for WCAG compliance.
 
 </Translated>
 
@@ -216,17 +273,124 @@ Stosujemy [**wersjonowanie semantyczne (Semantic Versioning)**](https://semver.o
 
 > **Jak zaktualizować.** Uruchom `npm install @polprog/native-ui@latest`, a
 > potem sprawdź na tej stronie przestarzałe API, a w dokumencie
-> **Upgrading to 2.0** przepisy na zmiany łamiące zgodność. Przestarzałe API
+> [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs) przepisy na zmiany łamiące zgodność. Przestarzałe API
 > są oznaczone w typach jako `@deprecated`, więc edytory sygnalizują je,
 > zanim zostaną usunięte.
 
 ---
 
-## Niewydane (2.0.0)
+## 2.2.0
+
+Formularze, `NumberInput`, `MultiSelect` i wyszukiwanie w `Select` oraz poprawki
+okien na Androidzie, dat i dostępności. Żaden import, nazwa propa ani wartość
+domyślna nie zostały usunięte ani zmienione.
+
+### Dodane
+
+- [Formularze](./?path=/docs/modules-forms--docs) z
+  `@polprog/native-ui/forms`: `useForm` z walidacją synchroniczną i
+  asynchroniczną, fokus na pierwszym błędnym polu oraz połączenia z Zod i React
+  Hook Form. Paczka nie zależy od żadnej z tych bibliotek.
+- [NumberInput](./?path=/docs/components-numberinput--docs) czyta i zapisuje
+  liczby zgodnie z językiem i zwraca dokładne zapisy dziesiętne.
+  `decimalToMinorUnits`, `minorUnitsToDecimal` i `formatDecimal` pomagają przy
+  kwotach.
+- [MultiSelect](./?path=/docs/components-multiselect--docs) wybiera kilka opcji
+  w arkuszu, z wyszukiwaniem, limitem i jedną zmianą po zatwierdzeniu albo zmianą
+  przy każdym dotknięciu.
+- [Select](./?path=/docs/components-select--docs) wyszukuje na urządzeniu
+  (`searchable`) albo w Twojej aplikacji (`onSearch`), a opcje można wyłączać
+  przez `disabled`.
+- [Field](./?path=/docs/components-field--docs) dodaje etykietę, podpowiedź i
+  błąd do dowolnej kontrolki, a
+  [FieldHint](./?path=/docs/components-fieldhint--docs) pokazuje tekst pomocy.
+  Pola tekstowe, `Select` i pola dat przyjmują `hint`.
+- `purpose="pin"` w [PinInput](./?path=/docs/components-pininput--docs) wyłącza
+  kody z SMS i zapisane hasła. `Switch` i `BottomSheet` przyjmują
+  `accessibilityLabel`, a `ListSwitchItem` i `SettingsSwitchRow` przyjmują
+  `disabled`.
+- [Product Examples](./?path=/docs/product-examples-overview--docs): cztery
+  całe przepływy do skopiowania.
+
+### Sprawdź przy aktualizacji
+
+- Obiekt `NativeUILabels` napisany ręcznie potrzebuje nowych kluczy: `search`,
+  `noResults`, `selectedCount`, `selectionLimit`, `numberInvalid`,
+  `numberTooSmall`, `numberTooLarge` i `numberTooPrecise`.
+- Testy, które porównują dokładne nazwy dostępności albo role, mogą wymagać
+  zmiany. Przyciski `Stepper` mówią, co zmieniają, a okna i tytuły sekcji mają w
+  przeglądarce właściwe role.
+- `TextArea` pokazuje tyle linii, ile podaje `lines`, więc jest wyższe niż
+  wcześniej.
+- `DatePickerInput` bez wartości i bez `placeholder` pokazuje
+  `labels.selectPlaceholder` zamiast dzisiejszej daty.
+
+### Naprawione
+
+- Na Androidzie anulowanie kroku z godziną nie zapisuje już dnia o północy, a
+  klawiatura nie zasłania arkuszy i okien.
+- `PinInput` działa z TalkBack, przyjmuje wklejone kody ze spacjami lub
+  myślnikami i wywołuje `onComplete` raz dla każdego kodu.
+- `Slider` i `Stepper` zachowują dokładność małych kroków, a `Countdown` nie
+  gubi sekund.
+- Długie teksty, duża czcionka systemowa i układ od prawej do lewej nie
+  wypychają już ikon ani przycisków poza krawędź.
+- Aplikacje React Native czytają zbudowane typy, więc rygorystyczne ustawienia
+  kompilatora nie zgłaszają błędów wewnątrz biblioteki.
+
+---
+
+## 2.1.0
+
+Nowe komponenty, gotowe tłumaczenia i ściślejszy pakiet. Bez zmian łamiących
+zgodność.
+
+### Dodane
+
+- **Osiem komponentów**: `Banner`, `Accordion`, `Tabs`, `Slider`, `Stepper`,
+  `PinInput`, `Tooltip` i `ActionSheet`. Każdy czyta wymiary z
+  `theme.components.<name>` i ma stories, testy na prawdziwym rendererze React
+  Native oraz sprawdzenie axe w każdym przebiegu motywów.
+- **Paczki etykiet**: `plLabels`, `esLabels`, `deLabels` i `arLabels` tłumaczą
+  każdy tekst, który renderuje biblioteka. Przekaż jedną jako `config.labels`.
+- **Klucze etykiet**: `dismiss`, `increase`, `decrease` i `pinProgress`.
+- **Przykładowa aplikacja** (`apps/example`): aplikacja Expo, która uruchamia
+  bibliotekę na iOS i Androidzie, z testem Maestro głównych interakcji.
+- **Obsługa klawiatury w `Slider` w przeglądarce**: przyjmuje fokus i reaguje na
+  strzałki oraz klawisze Home i End.
+- **Eksport typu `ColorToken`** (prop `bg` w `Box`, `VStack` i `HStack`).
+
+### Zmienione
+
+- Zakresy peer zaczynają się od wersji, które instalują się razem z React Native
+  0.84: `react` 19.2.3 i `react-native-reanimated` 4.2.3. CI sprawdza typy
+  biblioteki na tych minimach.
+- Odbiorcy ESM i CJS dostają osobne deklaracje typów.
+- **Stan dociera do przeglądarki.** Każda kontrolka zapisuje w przeglądarce
+  atrybut ARIA właściwy dla swojej roli (`aria-selected`, `aria-checked`,
+  `aria-pressed`, `aria-expanded`, `aria-value*`), bo React Native Web ignoruje
+  `accessibilityState`. Komunikaty natywne są bez zmian. Reguła axe
+  `aria-required-attr` znów działa we wszystkich stories.
+- `Tooltip` odwraca się i przesuwa, żeby zmieścić się w oknie.
+- Rozwój: MSW 3 i React Native Testing Library 14.
+
+### Naprawione
+
+- Eksporty ze ścieżek (`/components/*`, `/primitives/*`, `/tokens`, `/theme`)
+  prowadzą w Metro do tych samych plików co główne wejście. Mieszanie ich
+  ładowało dwie kopie kontekstu motywu, więc `useTheme` zgłaszał błąd wewnątrz
+  providera.
+- Przełącznik w `ListSwitchItem` i `SettingsSwitchRow` ma nazwę z etykiety
+  wiersza, więc czytnik ekranu nie ogłasza już samego przełącznika.
+- Ścieżki z symbolem wieloznacznym nie sięgają już do plików wewnętrznych.
+
+---
+
+## 2.0.0
 
 Wydanie łamiące zgodność: usuwa przestarzałe API z 1.x, podnosi minimalne
 wersje zależności peer i zmienia część domyślnych ustawień wizualnych z
-myślą o dostępności. Zobacz **Upgrading to 2.0**.
+myślą o dostępności. Zobacz [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs).
 
 ### Dodane
 
@@ -234,7 +398,7 @@ myślą o dostępności. Zobacz **Upgrading to 2.0**.
   Patterns działają teraz na zamockowanym backendzie `/entries`, `/categories`
   i `/auth/login`, więc przepływy Loading / Empty / Error / Slow można
   sprawdzać - także testami play - bez prawdziwego serwera. Zobacz
-  `Patterns/Network - Loading States` i `Patterns/Network - Forms`.
+  `Patterns/Network · Loading States` i `Patterns/Network · Forms`.
 - **Stories gęstości** dla `ListItem` i `SettingsRow` - zestawienie obok
   siebie gęstości typografii `regular` i `compact` pokazuje odzyskanie
   ok. 12 % miejsca w pionie na gęstych ekranach.
@@ -346,8 +510,8 @@ jednorazowo wyświetla ostrzeżenie, a samo API znika w kolejnym wydaniu major.
 
 ## Co czytać dalej
 
-- **Migration** - instrukcja krok po kroku, jak przejść między wersjami major.
-- **Getting Started** - instalacja + lista kontrolna pierwszego ekranu.
-- **Accessibility** - co każde wydanie daje w zakresie zgodności z WCAG.
+- [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs) - każda zmiana, która wymaga poprawek w Twoim kodzie.
+- [Getting Started](./?path=/docs/getting-started--docs) - instalacja + lista kontrolna pierwszego ekranu.
+- [Accessibility](./?path=/docs/accessibility--docs) - co każde wydanie daje w zakresie zgodności z WCAG.
 
 </Translated>

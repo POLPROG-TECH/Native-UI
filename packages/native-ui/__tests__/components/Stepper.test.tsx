@@ -1,12 +1,23 @@
+import { useState } from 'react';
 import { fireEvent, screen } from '@testing-library/react';
+import { AccessibilityInfo, Pressable, Text } from 'react-native';
 import { Stepper } from '../../src/components/Stepper';
 import { configureHaptics } from '../../src/utils/haptics';
 import { captureTheme, createHapticsMock, renderWithTheme } from '../test-utils';
 
-/*
- * Stepping, bounds, formatting and labels. The disabled state of the buttons
- * as a screen reader sees it is proven in `__tests__/native/Stepper.test.tsx`.
- */
+function ControlledStepper({ initial }: { initial: number }) {
+  const [value, setValue] = useState(initial);
+
+  return (
+    <>
+      <Stepper accessibilityLabel="Guests" value={value} onChange={setValue} />
+      <Pressable onPress={() => setValue(5)}>
+        <Text>Reset to 5</Text>
+      </Pressable>
+    </>
+  );
+}
+
 describe('Stepper', () => {
   describe('GIVEN a stepper at 2 with bounds 1 to 3', () => {
     describe('WHEN the increase button is pressed', () => {
@@ -19,7 +30,7 @@ describe('Stepper', () => {
           <Stepper accessibilityLabel="Guests" value={2} onChange={onChange} min={1} max={3} />,
         );
 
-        fireEvent.click(screen.getByRole('button', { name: increase }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(increase) }));
 
         expect(onChange).toHaveBeenCalledWith(3);
         expect(haptics.light).toHaveBeenCalledTimes(1);
@@ -34,7 +45,7 @@ describe('Stepper', () => {
           <Stepper accessibilityLabel="Guests" value={2} onChange={onChange} min={1} max={3} />,
         );
 
-        fireEvent.click(screen.getByRole('button', { name: decrease }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(decrease) }));
 
         expect(onChange).toHaveBeenCalledWith(1);
       });
@@ -49,7 +60,7 @@ describe('Stepper', () => {
         renderWithTheme(
           <Stepper accessibilityLabel="Guests" value={3} onChange={onChange} min={1} max={3} />,
         );
-        const button = screen.getByRole('button', { name: increase });
+        const button = screen.getByRole('button', { name: new RegExp(increase) });
 
         fireEvent.click(button);
 
@@ -66,7 +77,7 @@ describe('Stepper', () => {
         const { decrease } = captureTheme().labels;
         renderWithTheme(<Stepper accessibilityLabel="Items" value={0} onChange={onChange} />);
 
-        fireEvent.click(screen.getByRole('button', { name: decrease }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(decrease) }));
 
         expect(onChange).not.toHaveBeenCalled();
       });
@@ -82,7 +93,7 @@ describe('Stepper', () => {
           <Stepper accessibilityLabel="Rate" value={0.2} onChange={onChange} step={0.1} max={1} />,
         );
 
-        fireEvent.click(screen.getByRole('button', { name: increase }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(increase) }));
 
         expect(onChange).toHaveBeenCalledWith(0.3);
       });
@@ -116,8 +127,8 @@ describe('Stepper', () => {
           <Stepper accessibilityLabel="Guests" value={2} onChange={onChange} disabled />,
         );
 
-        fireEvent.click(screen.getByRole('button', { name: increase }));
-        fireEvent.click(screen.getByRole('button', { name: decrease }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(increase) }));
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(decrease) }));
 
         expect(onChange).not.toHaveBeenCalled();
       });
@@ -139,7 +150,76 @@ describe('Stepper', () => {
         );
 
         expect(screen.getByRole('button', { name: 'Dodaj gościa' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Zmniejsz' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Zmniejsz, Goście' })).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN two steppers on one screen', () => {
+    describe('WHEN a screen reader lists the buttons', () => {
+      it('THEN each button says which quantity it changes', () => {
+        const { increase, decrease } = captureTheme().labels;
+        renderWithTheme(
+          <>
+            <Stepper accessibilityLabel="Adults" value={2} onChange={() => {}} />
+            <Stepper accessibilityLabel="Children" value={1} onChange={() => {}} />
+          </>,
+        );
+
+        const names = screen
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label'));
+        expect(names).toEqual([
+          `${decrease}, Adults`,
+          `${increase}, Adults`,
+          `${decrease}, Children`,
+          `${increase}, Children`,
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN a value with more decimals than the step', () => {
+    describe('WHEN it is increased by a whole step', () => {
+      it('THEN the fraction of the value is kept', () => {
+        const onChange = jest.fn();
+        renderWithTheme(
+          <Stepper accessibilityLabel="Hours" value={0.5} onChange={onChange} step={1} />,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: /increase/i }));
+
+        expect(onChange).toHaveBeenCalledWith(1.5);
+      });
+    });
+  });
+
+  describe('GIVEN a stepper on iOS, which has no live regions', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    describe('WHEN the user presses increase and the app accepts the value', () => {
+      it('THEN VoiceOver announces the new value once', () => {
+        const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+        renderWithTheme(<ControlledStepper initial={1} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /increase/i }));
+
+        expect(announce).toHaveBeenCalledTimes(1);
+        expect(announce).toHaveBeenCalledWith('Guests: 2');
+      });
+    });
+
+    describe('WHEN the app changes the value on its own', () => {
+      it('THEN nothing is announced', () => {
+        const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+        renderWithTheme(<ControlledStepper initial={1} />);
+
+        fireEvent.click(screen.getByText('Reset to 5'));
+
+        expect(screen.getByText('5')).toBeInTheDocument();
+        expect(announce).not.toHaveBeenCalled();
       });
     });
   });

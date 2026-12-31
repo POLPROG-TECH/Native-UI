@@ -20,7 +20,8 @@ the real prop types and stories. Read it before you use a component or prop.
   (workflow for UI changes) and `npx storybook skills write-story`.
 
 `packages/native-ui/api/native-ui.api.md` lists every public export with its
-type. Import from the package root only: `import { Button } from '@polprog/native-ui'`.
+type. Import from the package root: `import { Button } from '@polprog/native-ui'`.
+Only form state has its own entry: `import { useForm } from '@polprog/native-ui/forms'`.
 
 ## 2. Wrap the app once
 
@@ -122,9 +123,13 @@ describe('Button', () => {
 ## 7. Before you finish
 
 1. From `packages/native-ui`: `npm run typecheck`, `npm run lint`, `npm test`,
-   and `npm run api:check` when exports changed.
-2. New component: story in `packages/native-ui/stories/components/`, export
-   from `src/components/index.ts` and `src/index.ts`, a changeset.
+   and `npm run api:check` when exports changed. ESLint holds the house rules:
+   named constants instead of bare strings, imports only from lower layers,
+   functions of up to 30 lines and three parameters, and no `text && <Element />`
+   (it renders an empty string or a `0`).
+2. New component: export from `src/components/index.ts` and `src/index.ts`,
+   then `npm run stories:generate` for a first version of its story and
+   example, `npm run exports:sync` when it has a folder of parts, a changeset.
 3. With Storybook running, call the MCP `stories-preview` tool for the stories
    you touched and `test-run` to run their render, play and axe checks
    (CLI: `npx storybook tools test run` from `apps/storybook`).

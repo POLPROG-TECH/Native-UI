@@ -1,33 +1,46 @@
-import type {
-  ComponentDoc,
-  StorybookDocsIndex,
-  TokenEntry,
-  UsageIndex,
+import {
+  TOKEN_KIND,
+  type ComponentDoc,
+  type StorybookDocsIndex,
+  type TokenEntry,
+  type UsageIndex,
 } from '../../docs/components/search/searchTypes';
+import { DOCS_GROUP, type DocsGroup } from '../../shared/docsGroup';
 
-/** A small, hand-written catalog so assertions do not depend on the live theme values. */
-export const FIXTURE_TOKENS: readonly TokenEntry[] = [
-  { kind: 'color', key: 'primary', path: 'colors.primary', light: '#4F46E5', dark: '#818CF8' },
+export const FIXTURE_TOKENS: ReadonlyArray<TokenEntry> = [
   {
-    kind: 'color',
+    kind: TOKEN_KIND.color,
+    key: 'primary',
+    path: 'colors.primary',
+    light: '#4F46E5',
+    dark: '#818CF8',
+  },
+  {
+    kind: TOKEN_KIND.color,
     key: 'primaryText',
     path: 'colors.primaryText',
     light: '#4338CA',
     dark: '#A5B4FC',
   },
   {
-    kind: 'color',
+    kind: TOKEN_KIND.color,
     key: 'textPrimary',
     path: 'colors.textPrimary',
     light: '#0F172A',
     dark: '#F8FAFC',
   },
-  { kind: 'color', key: 'surface', path: 'colors.surface', light: '#FFFFFF', dark: '#161922' },
-  { kind: 'spacing', key: 'md', path: 'spacing.md', value: 16 },
-  { kind: 'spacing', key: '2xl', path: "spacing['2xl']", value: 40 },
-  { kind: 'radius', key: 'md', path: 'borderRadius.md', value: 14 },
   {
-    kind: 'typography',
+    kind: TOKEN_KIND.color,
+    key: 'surface',
+    path: 'colors.surface',
+    light: '#FFFFFF',
+    dark: '#161922',
+  },
+  { kind: TOKEN_KIND.spacing, key: 'md', path: 'spacing.md', value: 16 },
+  { kind: TOKEN_KIND.spacing, key: '2xl', path: "spacing['2xl']", value: 40 },
+  { kind: TOKEN_KIND.radius, key: 'md', path: 'borderRadius.md', value: 14 },
+  {
+    kind: TOKEN_KIND.typography,
     key: 'body',
     path: 'typography.body',
     fontSize: 15,
@@ -36,17 +49,17 @@ export const FIXTURE_TOKENS: readonly TokenEntry[] = [
   },
 ];
 
-const doc = (section: string, name: string, file: string): ComponentDoc => ({
+const doc = (section: DocsGroup, name: string, file: string): ComponentDoc => ({
   id: `${section.toLowerCase()}-${name.toLowerCase()}--docs`,
   name,
   section,
   importPath: `../../packages/native-ui/stories/${section.toLowerCase()}/${file}.stories.tsx`,
 });
 
-export const FIXTURE_COMPONENTS: readonly ComponentDoc[] = [
-  doc('Components', 'Button', 'Button'),
-  doc('Components', 'TextArea', 'TextArea'),
-  doc('Primitives', 'Text', 'Text'),
+export const FIXTURE_COMPONENTS: ReadonlyArray<ComponentDoc> = [
+  doc(DOCS_GROUP.components, 'Button', 'Button'),
+  doc(DOCS_GROUP.components, 'TextArea', 'TextArea'),
+  doc(DOCS_GROUP.primitives, 'Text', 'Text'),
 ];
 
 export const FIXTURE_INDEX: StorybookDocsIndex = {
@@ -68,7 +81,6 @@ export const FIXTURE_USAGE: UsageIndex = new Map([
   ],
 ]);
 
-/** A Storybook `index.json` payload with one entry of each kind the parser must handle. */
 export const FIXTURE_INDEX_PAYLOAD: unknown = {
   v: 5,
   entries: {

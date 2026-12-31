@@ -1,9 +1,18 @@
-import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { TextProps } from '../../src/primitives/Text';
+import { TextPlayground } from '../examples/Text/Playground';
+import { TextAllVariants } from '../examples/Text/AllVariants';
+import { TextSemanticColors } from '../examples/Text/SemanticColors';
+import { TextAlignment } from '../examples/Text/Alignment';
+import { TextTabularNumbers } from '../examples/Text/TabularNumbers';
+import { TextLongContent } from '../examples/Text/LongContent';
+import playgroundSource from '../examples/Text/Playground.tsx?raw';
+import allVariantsSource from '../examples/Text/AllVariants.tsx?raw';
+import semanticColorsSource from '../examples/Text/SemanticColors.tsx?raw';
+import alignmentSource from '../examples/Text/Alignment.tsx?raw';
+import tabularNumbersSource from '../examples/Text/TabularNumbers.tsx?raw';
+import longContentSource from '../examples/Text/LongContent.tsx?raw';
 
 const meta: Meta<TextProps> = {
   title: 'Primitives/Text',
@@ -12,7 +21,7 @@ const meta: Meta<TextProps> = {
     docs: {
       description: {
         component: [
-          'Typography primitive with theme-aware styling. Supports 14+ variants and semantic color tokens.',
+          'Typography primitive with theme-aware styling. Supports every type variant of the theme and the semantic color tokens.',
           '',
           '### When to use',
           '- For all text content in your app',
@@ -79,131 +88,36 @@ export const Playground: Story = {
     align: 'left',
     children: 'The quick brown fox jumps over the lazy dog',
   },
-  /**
-   * Wrap in a full-width block so `align` is visibly applied and the
-   * component reflects every control change. Without this wrapper the
-   * Text element shrinks to its intrinsic content width on web and
-   * `textAlign` has no visible effect.
-   */
-  render: (args) => (
-    <View style={{ width: '100%', maxWidth: 640 }}>
-      <Text {...args} />
-    </View>
-  ),
+  render: (args) => <TextPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const AllVariants: Story = {
   name: 'All Variants',
-  render: () => (
-    <VStack gap="md">
-      <Text variant="displayLarge">displayLarge - Hero Text</Text>
-      <Text variant="displayMedium">displayMedium - Splash</Text>
-      <Text variant="h1">h1 - Page Title</Text>
-      <Text variant="h2">h2 - Section Heading</Text>
-      <Text variant="h3">h3 - Subsection</Text>
-      <Text variant="bodyLarge">bodyLarge - Featured paragraph text</Text>
-      <Text variant="body">body - Standard body text (default)</Text>
-      <Text variant="bodySmall">bodySmall - Small content text</Text>
-      <Text variant="label">label - Form labels, button text</Text>
-      <Text variant="labelSmall">labelSmall - Small labels</Text>
-      <Text variant="caption">caption - Helper text, timestamps</Text>
-      <Text variant="mono">mono - €1,234,567.89</Text>
-      <Text variant="monoLarge">monoLarge - €99,999</Text>
-      <Text variant="monoSmall">monoSmall - €123.45</Text>
-    </VStack>
-  ),
+  render: () => <TextAllVariants />,
+  parameters: { docs: { source: { code: allVariantsSource } } },
 };
 
 export const SemanticColors: Story = {
   name: 'Semantic Colors',
-  render: () => (
-    <VStack gap="sm">
-      <Text color="textPrimary">textPrimary - Main content</Text>
-      <Text color="textSecondary">textSecondary - Helper text</Text>
-      <Text color="textTertiary">textTertiary - Muted/placeholder</Text>
-      <Text color="primary">primary - Accent/link</Text>
-      <Text color="success">success - Positive state</Text>
-      <Text color="warning">warning - Caution state</Text>
-      <Text color="error">error - Error/destructive</Text>
-    </VStack>
-  ),
-};
-
-const AlignmentRow = ({ align, label }: { align: 'left' | 'center' | 'right'; label: string }) => {
-  const theme = useTheme();
-
-  return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surfaceSecondary,
-        padding: 12,
-        borderRadius: theme.borderRadius.sm,
-      }}
-    >
-      <Text align={align}>{label}</Text>
-    </View>
-  );
+  render: () => <TextSemanticColors />,
+  parameters: { docs: { source: { code: semanticColorsSource } } },
 };
 
 export const Alignment: Story = {
   name: 'Text Alignment',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 400 }}>
-      <AlignmentRow align="left" label="Left aligned (default)" />
-      <AlignmentRow align="center" label="Center aligned" />
-      <AlignmentRow align="right" label="Right aligned" />
-    </VStack>
-  ),
+  render: () => <TextAlignment />,
+  parameters: { docs: { source: { code: alignmentSource } } },
 };
 
 export const TabularNumbers: Story = {
   name: 'Tabular Numbers (Mono)',
-  render: () => (
-    <VStack gap="xs" style={{ alignItems: 'flex-end', maxWidth: 200 }}>
-      <Text variant="mono">€1,234.56</Text>
-      <Text variant="mono">€987.00</Text>
-      <Text variant="mono">€12,345.78</Text>
-      <Text variant="mono" color="success">
-        +€500.00
-      </Text>
-      <Text variant="mono" color="error">
-        -€123.45
-      </Text>
-    </VStack>
-  ),
+  render: () => <TextTabularNumbers />,
+  parameters: { docs: { source: { code: tabularNumbersSource } } },
 };
 
 export const LongContent: Story = {
   name: 'Long Content & Truncation',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 300 }}>
-      <View>
-        <Text variant="label" color="textSecondary">
-          Normal wrapping:
-        </Text>
-        <Text variant="body">
-          This is a longer paragraph that demonstrates how text wraps within a constrained
-          container. native-ui text respects container width and wraps naturally.
-        </Text>
-      </View>
-      <View>
-        <Text variant="label" color="textSecondary">
-          Truncated (numberOfLines=1):
-        </Text>
-        <Text variant="body" numberOfLines={1}>
-          This is a very long text that will be truncated with an ellipsis because it exceeds the
-          container width.
-        </Text>
-      </View>
-      <View>
-        <Text variant="label" color="textSecondary">
-          Two lines max:
-        </Text>
-        <Text variant="body" numberOfLines={2}>
-          This text is limited to two lines maximum. Any overflow will be indicated by an ellipsis
-          at the end of the second visible line. This is useful for list items and cards.
-        </Text>
-      </View>
-    </VStack>
-  ),
+  render: () => <TextLongContent />,
+  parameters: { docs: { source: { code: longContentSource } } },
 };

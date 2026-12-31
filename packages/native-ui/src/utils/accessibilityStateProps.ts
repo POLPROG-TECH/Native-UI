@@ -1,6 +1,13 @@
-import { Platform, type AccessibilityRole, type AccessibilityState } from 'react-native';
+import type { AccessibilityRole, AccessibilityState } from 'react-native';
+import { isWeb } from './platform';
 
-type ChoiceAttribute = 'aria-selected' | 'aria-checked' | 'aria-pressed';
+const CHOICE_ATTRIBUTE = {
+  selected: 'aria-selected',
+  checked: 'aria-checked',
+  pressed: 'aria-pressed',
+} as const;
+
+type ChoiceAttribute = (typeof CHOICE_ATTRIBUTE)[keyof typeof CHOICE_ATTRIBUTE];
 
 export interface WebAriaState {
   'aria-selected'?: boolean;
@@ -12,22 +19,18 @@ export interface WebAriaState {
 }
 
 /**
- * ARIA only allows `aria-selected` on tabs and options. A selected radio,
- * checkbox or switch is `aria-checked`, and a selected button is a pressed
- * toggle button. Roles that are not listed get no "chosen" attribute.
+ * ARIA allows `aria-selected` only on tabs and options; a selected radio is
+ * `aria-checked` and a selected button is `aria-pressed`.
  */
-const CHOICE_ATTRIBUTE: Partial<Record<AccessibilityRole, ChoiceAttribute>> = {
-  tab: 'aria-selected',
-  radio: 'aria-checked',
-  checkbox: 'aria-checked',
-  switch: 'aria-checked',
-  button: 'aria-pressed',
-  togglebutton: 'aria-pressed',
+const ROLE_ATTRIBUTE: Partial<Record<AccessibilityRole, ChoiceAttribute>> = {
+  tab: CHOICE_ATTRIBUTE.selected,
+  radio: CHOICE_ATTRIBUTE.checked,
+  checkbox: CHOICE_ATTRIBUTE.checked,
+  switch: CHOICE_ATTRIBUTE.checked,
+  button: CHOICE_ATTRIBUTE.pressed,
+  togglebutton: CHOICE_ATTRIBUTE.pressed,
 };
 
-const WEB = 'web';
-
-/** `aria-checked` may be `'mixed'`; the other choice attributes are booleans. */
 function choiceState(
   attribute: ChoiceAttribute,
   state: AccessibilityState,
@@ -38,7 +41,7 @@ function choiceState(
     return {};
   }
 
-  if (attribute === 'aria-checked') {
+  if (attribute === CHOICE_ATTRIBUTE.checked) {
     return { 'aria-checked': chosen };
   }
 
@@ -46,7 +49,7 @@ function choiceState(
 }
 
 function webAriaState(role: AccessibilityRole, state: AccessibilityState): WebAriaState {
-  const attribute = CHOICE_ATTRIBUTE[role];
+  const attribute = ROLE_ATTRIBUTE[role];
 
   return {
     ...(attribute ? choiceState(attribute, state) : {}),
@@ -57,19 +60,14 @@ function webAriaState(role: AccessibilityRole, state: AccessibilityState): WebAr
 }
 
 /**
- * The role and state props of a control, for every platform. iOS and Android
- * read `accessibilityState`. React Native Web ignores it, so on web the same
- * state is also written as the ARIA attributes that are valid for the role.
- * They are added on web only: on native, React Native would fold them back
- * into the state and could change what a screen reader announces.
- *
- * @example
- * ```tsx
- * <Pressable {...accessibilityStateProps('tab', { selected, disabled })} />
- * ```
+ * A browser gets the ARIA attributes that are valid for the role, never
+ * `accessibilityState` as well: React Native Web copies it one to one since
+ * 0.22, which puts `aria-selected` on a radio, and ignores it before.
  */
 export function accessibilityStateProps(role: AccessibilityRole, state: AccessibilityState) {
-  const base = { accessibilityRole: role, accessibilityState: state };
+  const base = { accessibilityRole: role };
 
-  return Platform.OS === WEB ? { ...base, ...webAriaState(role, state) } : base;
+  return isWeb()
+    ? { ...base, ...webAriaState(role, state) }
+    : { ...base, accessibilityState: state };
 }

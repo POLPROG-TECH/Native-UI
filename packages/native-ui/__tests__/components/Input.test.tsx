@@ -1,32 +1,29 @@
+import { Platform } from 'react-native';
 import { screen, fireEvent } from '@testing-library/react';
 import { Input } from '../../src/components/Input';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, renderWithTheme } from '../test-utils';
 
 describe('Input', () => {
-  describe('GIVEN the Input export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a React.forwardRef exotic component', () => {
-        expect(Input).toHaveProperty('$$typeof', Symbol.for('react.forward_ref'));
-      });
-    });
-  });
-
   describe('GIVEN an Input with a "Email" label', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label text is present in the document', () => {
+      it('THEN the label stands above the field and names it', () => {
         renderWithTheme(<Input label="Email" />);
 
-        expect(screen.getByText('Email')).toBeInTheDocument();
+        const field = screen.getByRole('textbox', { name: 'Email' });
+
+        expect(field.previousElementSibling).toHaveTextContent(/^Email$/);
       });
     });
-  });
 
-  describe('GIVEN an Input with a label and required={true}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN an asterisk appears beside the label', () => {
+    describe('WHEN the field is required', () => {
+      it('THEN a red asterisk follows the label and the name says it in words', () => {
+        const { errorText } = captureTheme().colors;
         renderWithTheme(<Input label="Email" required />);
 
-        expect(screen.getByText('*')).toBeInTheDocument();
+        const field = screen.getByRole('textbox', { name: 'Email, required' });
+
+        expect(field.previousElementSibling).toHaveTextContent(/^Email \*$/);
+        expect(screen.getByText('*')).toHaveStyle({ color: errorText });
       });
     });
   });
@@ -72,12 +69,62 @@ describe('Input', () => {
     });
   });
 
+  describe('GIVEN an Input that gets the focus', () => {
+    describe('WHEN it has no error', () => {
+      it('THEN its border has the accent color until the focus leaves', () => {
+        const { controlBorder, primaryText } = captureTheme().colors;
+        renderWithTheme(<Input label="Name" />);
+        const input = screen.getByLabelText('Name');
+        expect(input).toHaveStyle({ borderColor: controlBorder });
+
+        fireEvent.focus(input);
+        expect(input).toHaveStyle({ borderColor: primaryText });
+
+        fireEvent.blur(input);
+        expect(input).toHaveStyle({ borderColor: controlBorder });
+      });
+    });
+
+    describe('WHEN it has an error', () => {
+      it('THEN its border keeps the error color', () => {
+        const { error } = captureTheme().colors;
+        renderWithTheme(<Input label="Name" error="Too short" />);
+        const input = screen.getByLabelText('Name, Too short');
+        expect(input).toHaveStyle({ borderColor: error });
+
+        fireEvent.focus(input);
+
+        expect(input).toHaveStyle({ borderColor: error });
+      });
+    });
+  });
+
   describe('GIVEN a non-editable Input', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
       it('THEN the underlying element is marked disabled', () => {
         renderWithTheme(<Input label="Locked" editable={false} />);
 
         expect(screen.getByLabelText('Locked')).toBeDisabled();
+      });
+    });
+  });
+
+  describe('GIVEN a required Input with an error in a browser', () => {
+    const originalOs = Platform.OS;
+
+    afterEach(() => {
+      Platform.OS = originalOs;
+    });
+
+    describe('WHEN its attributes are read', () => {
+      it('THEN it is marked as required and invalid', () => {
+        Platform.OS = 'web';
+        renderWithTheme(<Input label="Email" error="Enter an address" required testID="email" />);
+
+        const field = screen.getByTestId('email');
+
+        expect(field).toBeInvalid();
+        expect(field).toBeRequired();
       });
     });
   });

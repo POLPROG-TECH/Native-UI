@@ -1,18 +1,16 @@
 import { SHOWCASE_COMPONENTS, type InspectableComponent } from '../showcaseConfig';
 import type { ComponentTreeNode } from '../useComponentTree';
 
-/** One component and every place it appears on the current screen. */
 export interface ComponentUsage {
   component: InspectableComponent;
-  elements: readonly Element[];
+  elements: ReadonlyArray<Element>;
 }
 
-function flatten(nodes: readonly ComponentTreeNode[]): ComponentTreeNode[] {
+function flatten(nodes: ReadonlyArray<ComponentTreeNode>): ComponentTreeNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children)]);
 }
 
-/** Usages grouped by component name, most used first, then alphabetical. */
-export function componentUsages(tree: readonly ComponentTreeNode[]): ComponentUsage[] {
+export function componentUsages(tree: ReadonlyArray<ComponentTreeNode>): ComponentUsage[] {
   const byName = new Map<string, ComponentUsage>();
 
   flatten(tree).forEach((node) => {
@@ -31,6 +29,6 @@ export function componentUsages(tree: readonly ComponentTreeNode[]): ComponentUs
   );
 }
 
-export function instanceCount(usages: readonly ComponentUsage[]): number {
+export function instanceCount(usages: ReadonlyArray<ComponentUsage>): number {
   return usages.reduce((sum, usage) => sum + usage.elements.length, 0);
 }

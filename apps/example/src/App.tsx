@@ -1,20 +1,22 @@
-import { NativeUIProvider, Toast, useTheme } from '@polprog/native-ui';
-import { StatusBar } from 'react-native';
+import { NativeUIProvider, Toast } from '@polprog/native-ui';
+import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GalleryScreen } from './GalleryScreen';
-
-function ThemedStatusBar() {
-  const { isDark } = useTheme();
-
-  return <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />;
-}
+import type { Product } from './products';
+import { ThemedStatusBar } from './products/shared/ThemedStatusBar';
 
 export function App() {
+  const [product, setProduct] = useState<Product | null>(null);
+
   return (
     <SafeAreaProvider>
       <NativeUIProvider config={{ colorMode: 'system' }}>
         <ThemedStatusBar />
-        <GalleryScreen />
+        {product ? (
+          <product.Screen onBack={() => setProduct(null)} />
+        ) : (
+          <GalleryScreen onOpenProduct={setProduct} />
+        )}
         <Toast />
       </NativeUIProvider>
     </SafeAreaProvider>

@@ -2,27 +2,23 @@ import type { DocsLanguage } from '../../../shared/docsGlobals';
 import costBoardIcon from './assets/costboard-icon.webp';
 import photoToPuzzleIcon from './assets/phototopuzzle-icon.webp';
 
-/** Headline number shown on an app card, e.g. "94%" over "native-ui coverage". */
 export interface AppMetric {
   value: string;
   label: string;
 }
 
-/** Translated card text of one app; the app name, links and brand stay language-neutral. */
 export interface ProductionAppText {
   tagline: string;
   description: string;
-  metrics: readonly AppMetric[];
-  tags: readonly string[];
+  metrics: ReadonlyArray<AppMetric>;
+  tags: ReadonlyArray<string>;
 }
 
-/** A shipped app that uses @polprog/native-ui, as presented on the Introduction page. */
 export interface ProductionApp {
   id: string;
   name: string;
   icon: string;
   url: string;
-  /** Brand gradient of the card banner and CTA, taken from the app icon. */
   brand: { from: string; to: string };
   text: Record<DocsLanguage, ProductionAppText>;
 }
@@ -105,7 +101,7 @@ const PHOTO_TO_PUZZLE_TEXT: Record<DocsLanguage, ProductionAppText> = {
   },
 };
 
-export const PRODUCTION_APPS: readonly ProductionApp[] = [
+export const PRODUCTION_APPS: ReadonlyArray<ProductionApp> = [
   {
     id: 'costboard',
     name: 'CostBoard',

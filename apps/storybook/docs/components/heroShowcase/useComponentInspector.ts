@@ -5,10 +5,8 @@ import {
   type ShowcaseSlot,
 } from './showcaseConfig';
 
-/** Attribute that marks an element on the demo screen as inspectable. */
 export const INSPECT_ATTRIBUTE = 'data-showcase-slot';
 
-/** Box of one inspected element, relative to the inspector's container. */
 export interface InspectedBox {
   top: number;
   left: number;
@@ -17,15 +15,13 @@ export interface InspectedBox {
 }
 
 export interface InspectedComponent extends InspectableComponent {
-  /** The inspected elements; several when the anatomy hovers a repeated node. */
-  elements: readonly Element[];
-  boxes: readonly InspectedBox[];
+  elements: ReadonlyArray<Element>;
+  boxes: ReadonlyArray<InspectedBox>;
 }
 
 export interface ComponentInspector {
   target: InspectedComponent | null;
-  /** Inspect elements chosen elsewhere (the anatomy tree); `[]` clears. */
-  inspectElements: (elements: readonly Element[]) => void;
+  inspectElements: (elements: ReadonlyArray<Element>) => void;
 }
 
 export function isSlot(value: string | null | undefined): value is ShowcaseSlot {
@@ -50,7 +46,10 @@ function boxOf(element: Element, container: HTMLElement): InspectedBox {
   };
 }
 
-function describe(elements: readonly Element[], container: HTMLElement): InspectedComponent | null {
+function describe(
+  elements: ReadonlyArray<Element>,
+  container: HTMLElement,
+): InspectedComponent | null {
   const slot = elements[0] ? slotOf(elements[0]) : null;
 
   if (!slot) {
@@ -66,17 +65,11 @@ function closestSlot(target: EventTarget | null): Element | null {
   return target instanceof Element ? target.closest(`[${INSPECT_ATTRIBUTE}]`) : null;
 }
 
-/**
- * Tracks which demo component sits under the pointer or holds keyboard focus,
- * so the hero can label it like a devtools inspector. `pointerover` fires
- * only when the hovered element changes, so moving inside one component
- * costs no re-renders. The anatomy tree drives it too via `inspectElements`.
- */
 export function useComponentInspector(ref: RefObject<HTMLElement | null>): ComponentInspector {
   const [target, setTarget] = useState<InspectedComponent | null>(null);
 
   const inspectElements = useCallback(
-    (elements: readonly Element[]) => {
+    (elements: ReadonlyArray<Element>) => {
       const container = ref.current;
 
       setTarget(container ? describe(elements, container) : null);

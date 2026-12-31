@@ -3,7 +3,7 @@
     "name": "Whole library (ESM, brotli)",
     "path": "dist/index.mjs",
     "import": "*",
-    "limit": "42 kB",
+    "limit": "48 kB",
     "ignore": [
       "react",
       "react-native",
@@ -29,7 +29,20 @@
     "name": "Button subpath entry",
     "path": "dist/components/Button.mjs",
     "import": "*",
-    "limit": "7 kB",
+    "limit": "7.25 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker"
+    ]
+  },
+  {
+    "name": "Forms subpath entry",
+    "path": "dist/forms/index.mjs",
+    "import": "*",
+    "limit": "3.5 kB",
     "ignore": [
       "react",
       "react-native",

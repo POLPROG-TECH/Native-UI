@@ -1,11 +1,15 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect, fn } from 'storybook/test';
-import { Card } from '../../src/components/Card';
 import { Switch } from '../../src/components/Switch';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { SwitchProps } from '../../src/components/Switch';
+import { SwitchPlayground } from '../examples/Switch/Playground';
+import { SwitchStates } from '../examples/Switch/States';
+import { SwitchWithSubtitle } from '../examples/Switch/WithSubtitle';
+import { SwitchSettingsPattern } from '../examples/Switch/SettingsPattern';
+import playgroundSource from '../examples/Switch/Playground.tsx?raw';
+import statesSource from '../examples/Switch/States.tsx?raw';
+import withSubtitleSource from '../examples/Switch/WithSubtitle.tsx?raw';
+import settingsPatternSource from '../examples/Switch/SettingsPattern.tsx?raw';
 
 const meta: Meta<SwitchProps> = {
   title: 'Components/Switch',
@@ -44,23 +48,10 @@ const meta: Meta<SwitchProps> = {
 export default meta;
 type Story = StoryObj<SwitchProps>;
 
-const Interactive = (props: Partial<SwitchProps> & { label?: string }) => {
-  const [val, setVal] = useState(false);
-
-  return (
-    <Switch
-      value={val}
-      onValueChange={(v) => {
-        setVal(v);
-        fn()(v);
-      }}
-      {...props}
-    />
-  );
-};
-
 export const Playground: Story = {
   args: { value: false, label: 'Dark Mode', disabled: false, onValueChange: fn() },
+  render: (args) => <SwitchPlayground key={String(args.value)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const toggle = canvas.getByLabelText('Dark Mode');
@@ -71,37 +62,18 @@ export const Playground: Story = {
 };
 
 export const States: Story = {
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Switch value={false} onValueChange={fn()} label="Off" />
-      <Switch value={true} onValueChange={fn()} label="On" />
-      <Switch value={false} onValueChange={fn()} label="Disabled (off)" disabled />
-      <Switch value={true} onValueChange={fn()} label="Disabled (on)" disabled />
-    </VStack>
-  ),
+  render: () => <SwitchStates />,
+  parameters: { docs: { source: { code: statesSource } } },
 };
 
 export const WithSubtitle: Story = {
   name: 'With Subtitle',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Interactive label="Push Notifications" subtitle="Receive alerts for new activity" />
-      <Interactive label="Auto-Save" subtitle="Automatically save drafts every 30 seconds" />
-    </VStack>
-  ),
+  render: () => <SwitchWithSubtitle />,
+  parameters: { docs: { source: { code: withSubtitleSource } } },
 };
 
 export const SettingsPattern: Story = {
   name: 'Settings Screen Pattern',
-  render: () => (
-    <Card style={{ maxWidth: 400 }}>
-      <VStack gap="sm">
-        <Text variant="h3">Notifications</Text>
-        <Interactive label="Push Notifications" subtitle="Alerts for important updates" />
-        <Interactive label="Email Notifications" subtitle="Weekly summary and reports" />
-        <Interactive label="Sound" subtitle="Play sound for notifications" />
-        <Interactive label="Vibration" />
-      </VStack>
-    </Card>
-  ),
+  render: () => <SwitchSettingsPattern />,
+  parameters: { docs: { source: { code: settingsPatternSource } } },
 };

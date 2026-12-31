@@ -1,12 +1,12 @@
-import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ScreenContainer } from '../../src/components/ScreenContainer';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
-import { Heading } from '../../src/primitives/Heading';
-import { Card } from '../../src/components/Card';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { ScreenContainerProps } from '../../src/components/ScreenContainer';
+import { ScreenContainerPlayground } from '../examples/ScreenContainer/Playground';
+import { ScreenContainerDefault } from '../examples/ScreenContainer/Default';
+import { ScreenContainerNoPadding } from '../examples/ScreenContainer/NoPadding';
+import playgroundSource from '../examples/ScreenContainer/Playground.tsx?raw';
+import defaultSource from '../examples/ScreenContainer/Default.tsx?raw';
+import noPaddingSource from '../examples/ScreenContainer/NoPadding.tsx?raw';
 
 const meta: Meta<ScreenContainerProps> = {
   title: 'Components/ScreenContainer',
@@ -21,8 +21,8 @@ const meta: Meta<ScreenContainerProps> = {
           '### Features',
           '- Respects safe area insets via `react-native-safe-area-context`',
           '- Max-width 768px (centered on tablets)',
-          '- Optional padding (16px horizontal)',
-          '- Configurable safe area edges',
+          '- Horizontal padding (24px), turned off with `padded={false}`',
+          '- Safe area edges chosen with `edges` (none by default)',
           '',
           '### When to use',
           '- As the outermost wrapper for every screen',
@@ -49,86 +49,17 @@ export const Playground: Story = {
   args: {
     padded: true,
   },
-  render: (args) => (
-    <ScreenContainer {...args}>
-      <Text>Screen content goes here.</Text>
-    </ScreenContainer>
-  ),
+  render: (args) => <ScreenContainerPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Default: Story = {
-  render: () => {
-    const DefaultFrame = () => {
-      const theme = useTheme();
-
-      return (
-        <View
-          style={{
-            height: 500,
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            borderRadius: 14,
-            overflow: 'hidden',
-          }}
-        >
-          <ScreenContainer>
-            <VStack gap="lg">
-              <Heading level={1}>Dashboard</Heading>
-              <Card>
-                <VStack gap="sm">
-                  <Text variant="h2">Welcome Back</Text>
-                  <Text variant="body" color="textSecondary">
-                    Your screen content goes here.
-                  </Text>
-                </VStack>
-              </Card>
-              <Card>
-                <Text variant="body">Another card section</Text>
-              </Card>
-            </VStack>
-          </ScreenContainer>
-        </View>
-      );
-    };
-
-    return <DefaultFrame />;
-  },
+  render: () => <ScreenContainerDefault />,
+  parameters: { docs: { source: { code: defaultSource } } },
 };
 
 export const NoPadding: Story = {
   name: 'Without Padding',
-  render: () => {
-    const NoPaddingFrame = () => {
-      const theme = useTheme();
-
-      return (
-        <View
-          style={{
-            height: 300,
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            borderRadius: 14,
-            overflow: 'hidden',
-          }}
-        >
-          <ScreenContainer padded={false}>
-            <View
-              style={{
-                backgroundColor: theme.colors.surfaceSecondary,
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <Text variant="body" color="primary">
-                Edge-to-edge content (padded=false)
-              </Text>
-            </View>
-          </ScreenContainer>
-        </View>
-      );
-    };
-
-    return <NoPaddingFrame />;
-  },
+  render: () => <ScreenContainerNoPadding />,
+  parameters: { docs: { source: { code: noPaddingSource } } },
 };

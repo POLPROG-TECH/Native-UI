@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 
 export interface DividerProps {
   /** Left/right inset for the divider line */
@@ -28,7 +29,7 @@ export function Divider({ inset = 0, style, testID }: DividerProps) {
         style,
       ]}
       testID={testID}
-      accessibilityElementsHidden
+      {...hiddenFromAccessibility}
     />
   );
 }

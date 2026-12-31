@@ -1,13 +1,20 @@
-import { useState } from 'react';
-import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { Button } from '../../src/components/Button';
-import { ErrorBoundary, withErrorBoundary } from '../../src/components/ErrorBoundary';
-import { Text } from '../../src/primitives/Text';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
-import { VStack } from '../../src/primitives/Stack';
+import { ErrorBoundary } from '../../src/components/ErrorBoundary';
 import type { ErrorBoundaryProps } from '../../src/components/ErrorBoundary';
+import { ErrorBoundaryPlayground } from '../examples/ErrorBoundary/Playground';
+import { ErrorBoundaryDefaultFallback } from '../examples/ErrorBoundary/DefaultFallback';
+import { ErrorBoundaryCustomFallbackIcon } from '../examples/ErrorBoundary/CustomFallbackIcon';
+import { ErrorBoundaryCustomFallbackNode } from '../examples/ErrorBoundary/CustomFallbackNode';
+import { ErrorBoundaryRenderFallback } from '../examples/ErrorBoundary/RenderFallback';
+import { ErrorBoundaryResetKeys } from '../examples/ErrorBoundary/ResetKeys';
+import { ErrorBoundaryHOCPattern } from '../examples/ErrorBoundary/HOCPattern';
+import playgroundSource from '../examples/ErrorBoundary/Playground.tsx?raw';
+import defaultFallbackSource from '../examples/ErrorBoundary/DefaultFallback.tsx?raw';
+import customFallbackIconSource from '../examples/ErrorBoundary/CustomFallbackIcon.tsx?raw';
+import customFallbackNodeSource from '../examples/ErrorBoundary/CustomFallbackNode.tsx?raw';
+import renderFallbackSource from '../examples/ErrorBoundary/RenderFallback.tsx?raw';
+import resetKeysSource from '../examples/ErrorBoundary/ResetKeys.tsx?raw';
+import hOCPatternSource from '../examples/ErrorBoundary/HOCPattern.tsx?raw';
 
 const meta: Meta<ErrorBoundaryProps> = {
   title: 'Components/ErrorBoundary',
@@ -38,122 +45,42 @@ export default meta;
 type Story = StoryObj<ErrorBoundaryProps>;
 
 export const Playground: Story = {
-  args: {
-    fallback: <Text>Something went wrong. Please try again.</Text>,
-  },
-  render: (args) => (
-    <ErrorBoundary {...args}>
-      <Text>This content is protected by ErrorBoundary.</Text>
-    </ErrorBoundary>
-  ),
+  render: (args) => <ErrorBoundaryPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
-
-function Crasher({ label = 'Crash the subtree' }: { label?: string }) {
-  const [boom, setBoom] = useState(false);
-
-  if (boom) {
-    throw new Error('Boom - this subtree crashed on purpose.');
-  }
-
-  return <Button title={label} variant="danger" onPress={() => setBoom(true)} />;
-}
 
 export const DefaultFallback: Story = {
   name: 'Default Fallback',
-  render: () => (
-    <ErrorBoundary onError={(e, info) => fn()(e.message, info.componentStack)}>
-      <Box p="lg" bg="surface" radius="lg">
-        <VStack gap="md">
-          <Text variant="h3">Dashboard widget</Text>
-          <Text variant="body" color="textSecondary">
-            Click the button to simulate a render-time exception.
-          </Text>
-          <Crasher />
-        </VStack>
-      </Box>
-    </ErrorBoundary>
-  ),
+  render: () => <ErrorBoundaryDefaultFallback />,
+  parameters: { docs: { source: { code: defaultFallbackSource } } },
 };
 
 export const CustomFallbackIcon: Story = {
   name: 'Custom `fallbackIcon` render function',
-  render: () => (
-    <ErrorBoundary
-      fallbackIcon={({ color, size }) => <SystemIcon name="info" color={color} size={size} />}
-    >
-      <Crasher label="Crash → fallback with info icon" />
-    </ErrorBoundary>
-  ),
+  render: () => <ErrorBoundaryCustomFallbackIcon />,
+  parameters: { docs: { source: { code: customFallbackIconSource } } },
 };
 
 export const CustomFallbackNode: Story = {
   name: 'Static `fallback` prop',
-  render: () => (
-    <ErrorBoundary
-      fallback={
-        <Box p="md" bg="surface" radius="md">
-          <Text variant="body" color="error">
-            Widget unavailable right now.
-          </Text>
-        </Box>
-      }
-    >
-      <Crasher label="Crash → show static fallback" />
-    </ErrorBoundary>
-  ),
+  render: () => <ErrorBoundaryCustomFallbackNode />,
+  parameters: { docs: { source: { code: customFallbackNodeSource } } },
 };
 
 export const RenderFallback: Story = {
   name: 'Render-prop fallback (with retry)',
-  render: () => (
-    <ErrorBoundary
-      renderFallback={(error, reset) => (
-        <Box p="md" bg="surface" radius="md">
-          <VStack gap="sm">
-            <Text variant="label" color="error">
-              Oops: {error.message}
-            </Text>
-            <Button title="Reset and try again" variant="outline" onPress={reset} />
-          </VStack>
-        </Box>
-      )}
-    >
-      <Crasher label="Crash → use render-prop" />
-    </ErrorBoundary>
-  ),
+  render: () => <ErrorBoundaryRenderFallback />,
+  parameters: { docs: { source: { code: renderFallbackSource } } },
 };
 
 export const ResetKeys: Story = {
   name: 'Automatic reset via `resetKeys`',
-  render: () => {
-    const ResetKeysDemo = () => {
-      const [userId, setUserId] = useState(1);
-
-      return (
-        <VStack gap="md">
-          <Text variant="caption" color="textTertiary">
-            Changing the user id resets the boundary even after a crash.
-          </Text>
-          <ErrorBoundary resetKeys={[userId]}>
-            <VStack gap="sm">
-              <Text variant="body">Current userId: {userId}</Text>
-              <Crasher />
-            </VStack>
-          </ErrorBoundary>
-          <Button title={`Change userId (now ${userId})`} onPress={() => setUserId((n) => n + 1)} />
-        </VStack>
-      );
-    };
-
-    return <ResetKeysDemo />;
-  },
+  render: () => <ErrorBoundaryResetKeys />,
+  parameters: { docs: { source: { code: resetKeysSource } } },
 };
-
-const WrappedWidget = withErrorBoundary(() => <Crasher label="HOC-wrapped widget - crash me" />, {
-  fallbackMessage: 'Widget crashed - pulling in the fallback.',
-});
 
 export const HOCPattern: Story = {
   name: 'withErrorBoundary HOC',
-  render: () => <WrappedWidget />,
+  render: () => <ErrorBoundaryHOCPattern />,
+  parameters: { docs: { source: { code: hOCPatternSource } } },
 };

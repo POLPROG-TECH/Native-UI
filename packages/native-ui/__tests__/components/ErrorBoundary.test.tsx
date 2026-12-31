@@ -4,16 +4,6 @@ import { NativeUIProvider } from '../../src/theme';
 import { renderWithTheme } from '../test-utils';
 
 describe('ErrorBoundary', () => {
-  describe('GIVEN the ErrorBoundary export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function constructor (class)', () => {
-        const actualType = typeof ErrorBoundary;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
   describe('GIVEN an ErrorBoundary wrapping a benign child', () => {
     describe('WHEN the tree is rendered inside a theme provider', () => {
       it('THEN the child content is present in the document', () => {
@@ -30,7 +20,6 @@ describe('ErrorBoundary', () => {
 });
 
 describe('ErrorBoundary resetKeys', () => {
-  /* Silence React's error logging during intentional render-error tests. */
   let errorSpy: jest.SpyInstance;
   beforeEach(() => {
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});

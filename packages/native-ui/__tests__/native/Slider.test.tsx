@@ -52,5 +52,13 @@ describe('Slider (real React Native renderer)', () => {
         expect(slider.props.accessibilityActions).toBeUndefined();
       });
     });
+
+    describe('WHEN the row is faded', () => {
+      it('THEN it fades as one layer, so the track does not show through the thumb', async () => {
+        const { slider } = await renderVolume({ disabled: true });
+
+        expect(slider).toHaveProp('needsOffscreenAlphaCompositing', true);
+      });
+    });
   });
 });

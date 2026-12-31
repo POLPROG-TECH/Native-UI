@@ -7,7 +7,6 @@ import {
 import { sceneConfig, type ShowcaseScene } from './showcaseConfig';
 import { useShowcaseCopy } from './showcaseCopy';
 
-/** WCAG 2.x AAA minimum for normal-size text; the library only exports AA. */
 const WCAG_AAA_TEXT_CONTRAST = 7;
 
 function contrastGrade(ratio: number, largeTextGrade: string): string {
@@ -54,11 +53,6 @@ function Readout({ scene }: { scene: ShowcaseScene }) {
   );
 }
 
-/**
- * Floating glass chips beside the device. Values come from the resolved
- * theme of the active scene (accent, live WCAG ratio of the button label),
- * so they always describe what the device shows instead of a canned number.
- */
 export function TokenReadout({ scene }: { scene: ShowcaseScene }) {
   return (
     <NativeUIProvider config={sceneConfig(scene)}>

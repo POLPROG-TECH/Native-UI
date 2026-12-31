@@ -1,25 +1,10 @@
-/**
- * MSW request handlers for Storybook stories.
- *
- * The goal is NOT to mirror a real backend - it is to give Patterns
- * stories a realistic network surface so reviewers can exercise real
- * loading / error / empty flows instead of manually flipping `args`.
- *
- * Conventions
- * -----------
- * - All demo endpoints live under `https://api.polprog.dev/*` so handlers
- *   are obvious in DevTools.
- * - Each story that needs overrides sets `parameters.msw.handlers` - these
- *   are layered **on top** of the defaults.
- * - Artificial delay is applied only where the loading state is the point
- *   of the story (`LoadingStates.*`); other stories resolve quickly.
- */
 import { http, HttpResponse, delay } from 'msw';
 import { numberField, stringField } from './json';
 
-const BASE = 'https://api.polprog.dev';
+const BASE = 'https://api.example.com';
 
-/** A tiny, deterministic list of entries used across multiple stories. */
+export const REJECTED_PASSWORD = 'wrong';
+
 export const DEMO_ENTRIES = [
   { id: 'e1', title: 'Groceries', amount: 47.8, date: '2026-04-20', category: 'food' },
   { id: 'e2', title: 'Gym', amount: 120, date: '2026-04-19', category: 'health' },
@@ -36,7 +21,6 @@ export const DEMO_CATEGORIES = [
   { value: 'utilities', label: 'Utilities' },
 ];
 
-/** Happy-path defaults. Stories override these via `parameters.msw.handlers`. */
 export const defaultHandlers = [
   http.get(`${BASE}/entries`, async () => {
     await delay(600);
@@ -73,7 +57,7 @@ export const defaultHandlers = [
     const password = stringField(body, 'password');
     await delay(900);
 
-    if (password === 'wrong') {
+    if (password === REJECTED_PASSWORD) {
       return HttpResponse.json({ message: 'Invalid credentials' }, { status: 401 });
     }
 
@@ -81,16 +65,11 @@ export const defaultHandlers = [
       return HttpResponse.json({ message: 'Missing credentials' }, { status: 400 });
     }
 
-    return HttpResponse.json({ token: 'demo-jwt', user: { email } });
+    return HttpResponse.json({ user: { email } });
   }),
 ];
 
-/**
- * Helper factories for stories that need one-off overrides.
- * Re-exporting keeps story files free of deep msw imports.
- */
 export const mockEndpoints = {
-  /** Return an empty list. Use for EmptyState patterns. */
   entriesEmpty: () =>
     http.get(`${BASE}/entries`, async () => {
       await delay(500);
@@ -98,7 +77,6 @@ export const mockEndpoints = {
       return HttpResponse.json([]);
     }),
 
-  /** Return a 500 error. Use for Error patterns. */
   entriesError: () =>
     http.get(`${BASE}/entries`, async () => {
       await delay(500);
@@ -106,7 +84,6 @@ export const mockEndpoints = {
       return HttpResponse.json({ message: 'Upstream unavailable' }, { status: 500 });
     }),
 
-  /** Never resolve. Use for infinite-loading screenshots. */
   entriesPending: () =>
     http.get(`${BASE}/entries`, async () => {
       await delay('infinite');
@@ -114,7 +91,6 @@ export const mockEndpoints = {
       return HttpResponse.json([]);
     }),
 
-  /** Return a slow response to exercise skeleton animations. */
   entriesSlow: (ms = 3000) =>
     http.get(`${BASE}/entries`, async () => {
       await delay(ms);
@@ -122,13 +98,10 @@ export const mockEndpoints = {
       return HttpResponse.json(DEMO_ENTRIES);
     }),
 
-  /** Simulate a 401 on login. */
-  loginUnauthorized: () =>
+  loginUnavailable: () =>
     http.post(`${BASE}/auth/login`, async () => {
       await delay(600);
 
-      return HttpResponse.json({ message: 'Invalid credentials' }, { status: 401 });
+      return HttpResponse.json({ message: 'Service unavailable' }, { status: 503 });
     }),
 };
-
-export const API_BASE = BASE;

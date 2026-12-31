@@ -22,7 +22,10 @@ describe('buildExports', () => {
         const map = buildExports({ primitives: [], components: [] });
 
         assert.deepEqual(map['./theme'], {
-          'react-native': './src/theme/index.ts',
+          'react-native': {
+            types: './dist/theme/index.d.mts',
+            default: './src/theme/index.ts',
+          },
           import: { types: './dist/theme/index.d.mts', default: './dist/theme/index.mjs' },
           require: { types: './dist/theme/index.d.ts', default: './dist/theme/index.js' },
         });
@@ -39,12 +42,14 @@ describe('buildExports', () => {
         const files = [
           'package.json',
           'src/index.ts',
+          'src/modules/forms/index.ts',
           'src/theme/index.ts',
           'src/tokens/index.ts',
           'src/primitives/Box.tsx',
           'src/components/Button.tsx',
           'src/components/button/ButtonContent.tsx',
           ...built('dist/index'),
+          ...built('dist/forms/index'),
           ...built('dist/theme/index'),
           ...built('dist/tokens/index'),
           ...built('dist/primitives/Box'),

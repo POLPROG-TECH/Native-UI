@@ -1,10 +1,12 @@
-import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
 import { Divider } from '../../src/primitives/Divider';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { DividerProps } from '../../src/primitives/Divider';
+import { DividerPlayground } from '../examples/Divider/Playground';
+import { DividerFullWidth } from '../examples/Divider/FullWidth';
+import { DividerInsetStory } from '../examples/Divider/InsetStory';
+import playgroundSource from '../examples/Divider/Playground.tsx?raw';
+import fullWidthSource from '../examples/Divider/FullWidth.tsx?raw';
+import insetStorySource from '../examples/Divider/InsetStory.tsx?raw';
 
 const meta: Meta<DividerProps> = {
   title: 'Primitives/Divider',
@@ -41,42 +43,18 @@ type Story = StoryObj<DividerProps>;
 
 export const Playground: Story = {
   args: { inset: 0 },
-  render: (args) => (
-    <VStack gap="md" style={{ maxWidth: 400 }}>
-      <Text variant="body">Content above divider</Text>
-      <Divider {...args} />
-      <Text variant="body">Content below divider</Text>
-    </VStack>
-  ),
+  render: (args) => <DividerPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const FullWidth: Story = {
   name: 'Full Width',
-  render: () => (
-    <Box bg="surface" radius="md" p="md" style={{ maxWidth: 400 }}>
-      <VStack gap="md">
-        <Text variant="body">Item One</Text>
-        <Divider />
-        <Text variant="body">Item Two</Text>
-        <Divider />
-        <Text variant="body">Item Three</Text>
-      </VStack>
-    </Box>
-  ),
+  render: () => <DividerFullWidth />,
+  parameters: { docs: { source: { code: fullWidthSource } } },
 };
 
 export const InsetStory: Story = {
   name: 'With Inset',
-  render: () => (
-    <Box bg="surface" radius="md" style={{ maxWidth: 400, overflow: 'hidden' }}>
-      {['Profile', 'Settings', 'Notifications', 'Sign Out'].map((item, idx, arr) => (
-        <React.Fragment key={item}>
-          <Box px="md" py="md">
-            <Text variant="body">{item}</Text>
-          </Box>
-          {idx < arr.length - 1 && <Divider inset={16} />}
-        </React.Fragment>
-      ))}
-    </Box>
-  ),
+  render: () => <DividerInsetStory />,
+  parameters: { docs: { source: { code: insetStorySource } } },
 };

@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 /**
- * Scans the production apps for the native-ui components they import or
- * re-export and writes docs/data/production-usage.json, which component
- * docs pages show as "Part of the UI kit of". A re-export counts: CostBoard
- * builds its UI layer (src/shared/ui) on top of these components. The output is committed: CI has no access
- * to the app repositories, so the snapshot is refreshed by hand with
- * `npm run scan-usage` whenever an app changes. Apps missing on disk are
- * skipped with a warning instead of being reported as unused.
+ * The output is committed, because CI has no access to the app repositories.
+ * Refresh it with `npm run scan-usage`.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +11,6 @@ const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const libraryRoot = path.resolve(appRoot, '../../packages/native-ui');
 const outputFile = path.join(appRoot, 'docs', 'data', 'production-usage.json');
 
-/** Apps to scan, relative to the monorepo's parent folder (workspace layout). */
 const APPS = [
   {
     name: 'CostBoard',
@@ -33,7 +27,7 @@ const APPS = [
 const SOURCE_FILE = /\.(ts|tsx|js|jsx)$/;
 /*
  * Named imports and re-exports, with either quote style, an optional default
- * import before the braces, and deep paths such as '@polprog/native-ui/x'.
+ * import and deep paths.
  */
 const LIBRARY_SPECIFIER = String.raw`['"]@polprog\/native-ui(?:\/[^'"]*)?['"]`;
 const FROM_LIBRARY = new RegExp(
@@ -41,7 +35,6 @@ const FROM_LIBRARY = new RegExp(
     LIBRARY_SPECIFIER,
   'g',
 );
-/* `export * from '@polprog/native-ui'` puts the whole library into the app's kit. */
 const EXPORT_ALL = new RegExp(String.raw`export\s*\*\s*from\s*` + LIBRARY_SPECIFIER);
 
 function libraryExports() {
@@ -61,7 +54,6 @@ function sourceFiles(directory) {
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-/** Imported names, with `Original as Alias` reduced to the library's name. */
 function importedNames(file, known) {
   const text = readFileSync(file, 'utf8');
 

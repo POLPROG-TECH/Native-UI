@@ -7,6 +7,8 @@ import {
   type StyleProp,
 } from 'react-native';
 import { useTheme } from '../theme';
+import { HEADING_LEVEL, headingProps } from '../utils/headingProps';
+import { nativeTextTransform, TEXT_TRANSFORM, type TextTransform } from './textTransform';
 
 export interface SectionLabelProps {
   /** Label text. By default rendered uppercased via `textTransform`. */
@@ -15,7 +17,7 @@ export interface SectionLabelProps {
    * Override the default uppercase transform.
    * @default 'uppercase'
    */
-  transform?: 'uppercase' | 'lowercase' | 'capitalize' | 'none';
+  transform?: TextTransform;
   /** Override the color; defaults to `theme.colors.textTertiary`. */
   color?: string;
   /** Wrapper style. */
@@ -36,29 +38,26 @@ export interface SectionLabelProps {
  * `theme.components.sectionLabel`.
  */
 export function SectionLabel(props: SectionLabelProps) {
-  const { transform = 'uppercase', color } = props;
+  const { transform = TEXT_TRANSFORM.uppercase, color } = props;
   const theme = useTheme();
   const tokens = theme.components.sectionLabel;
+  const spacing: ViewStyle = {
+    paddingHorizontal: tokens.paddingHorizontal,
+    marginTop: tokens.marginTop,
+    marginBottom: tokens.marginBottom,
+  };
   const textAppearance: TextStyle = {
     color: color ?? theme.colors.textTertiary,
-    textTransform: transform === 'none' ? undefined : transform,
+    textTransform: nativeTextTransform(transform),
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          paddingHorizontal: tokens.paddingHorizontal,
-          marginTop: tokens.marginTop,
-          marginBottom: tokens.marginBottom,
-        },
-        props.style,
-      ]}
-      testID={props.testID}
-      accessibilityRole="header"
-    >
-      <Text style={[theme.typography.overline, textAppearance, props.textStyle]}>
+    <View style={[styles.container, spacing, props.style]} testID={props.testID}>
+      {/* The role sits on the text: a plain View is not a screen reader element on iOS. */}
+      <Text
+        {...headingProps(HEADING_LEVEL.section)}
+        style={[theme.typography.overline, textAppearance, props.textStyle]}
+      >
         {props.children}
       </Text>
     </View>

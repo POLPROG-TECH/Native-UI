@@ -1,12 +1,67 @@
-import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Keyboard, Platform, type View } from 'react-native';
+import { useEffect, useState, type RefObject } from 'react';
+import { Keyboard } from 'react-native';
+import { measureOnScreen, type MeasurableView } from '../utils/measureView';
 
-/** Instance type of a mounted `View` (the object exposing `measure`). */
-export type ViewRef = ComponentRef<typeof View>;
+function measureBottomEdge(ref: RefObject<MeasurableView | null>, onMeasured: (y: number) => void) {
+  requestAnimationFrame(() => {
+    if (ref.current) {
+      measureOnScreen(ref.current, ({ y, height }) => onMeasured(y + height));
+    }
+  });
+}
 
-/** The part of a host view the hook needs; any mounted `View` satisfies it. */
-export interface MeasurableView {
-  measure: ViewRef['measure'];
+interface KeyboardSession {
+  visible: boolean;
+  baseBottom: number | null;
+}
+
+function withBaseBottom(
+  ref: RefObject<MeasurableView | null>,
+  session: KeyboardSession,
+  onReady: (baseBottom: number) => void,
+): void {
+  if (session.baseBottom !== null) {
+    onReady(session.baseBottom);
+
+    return;
+  }
+
+  measureBottomEdge(ref, (baseBottom) => {
+    /* The measurement arrives later; by then the keyboard may be gone. */
+    if (!session.visible) {
+      return;
+    }
+
+    session.baseBottom = baseBottom;
+    onReady(baseBottom);
+  });
+}
+
+function subscribeToKeyboardLift(
+  ref: RefObject<MeasurableView | null>,
+  onLift: (lift: number) => void,
+): () => void {
+  const session: KeyboardSession = { visible: false, baseBottom: null };
+
+  const reset = () => {
+    session.visible = false;
+    session.baseBottom = null;
+    onLift(0);
+  };
+
+  const show = Keyboard.addListener('keyboardDidShow', (event) => {
+    session.visible = true;
+    withBaseBottom(ref, session, (baseBottom) => {
+      onLift(Math.max(0, baseBottom - event.endCoordinates.screenY));
+    });
+  });
+  const hide = Keyboard.addListener('keyboardDidHide', reset);
+
+  return () => {
+    show.remove();
+    hide.remove();
+    reset();
+  };
 }
 
 /**
@@ -21,49 +76,12 @@ export interface MeasurableView {
  * the shifted position. The cache resets on hide because layout may change
  * meanwhile (rotation, font scale).
  */
-/** Bottom edge of the view in screen coordinates, measured after layout settles. */
-function measureBottomEdge(ref: RefObject<MeasurableView | null>, onMeasured: (y: number) => void) {
-  requestAnimationFrame(() => {
-    ref.current?.measure((_x, _y, _width, height, _pageX, pageY) => onMeasured(pageY + height));
-  });
-}
-
 export function useKeyboardLift(ref: RefObject<MeasurableView | null>, enabled: boolean): number {
-  const baseBottomRef = useRef<number | null>(null);
   const [lift, setLift] = useState(0);
 
   useEffect(() => {
-    if (!enabled) {
-      return;
-    }
-
-    const show = Keyboard.addListener('keyboardDidShow', (event) => {
-      const applyLift = (baseBottom: number) => {
-        baseBottomRef.current = baseBottom;
-        setLift(Math.max(0, baseBottom - event.endCoordinates.screenY));
-      };
-
-      if (baseBottomRef.current != null) {
-        applyLift(baseBottomRef.current);
-
-        return;
-      }
-
-      measureBottomEdge(ref, applyLift);
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
-      baseBottomRef.current = null;
-      setLift(0);
-    });
-
-    return () => {
-      show.remove();
-      hide.remove();
-    };
+    return enabled ? subscribeToKeyboardLift(ref, setLift) : undefined;
   }, [enabled, ref]);
 
   return enabled ? lift : 0;
 }
-
-/** Platforms where the lift is needed by default (see `useKeyboardLift`). */
-export const KEYBOARD_LIFT_DEFAULT_ENABLED = Platform.OS === 'android';

@@ -1,9 +1,12 @@
-import React, { useCallback, useRef } from 'react';
+import type React from 'react';
 import { StyleSheet, View, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { FieldHint } from './FieldHint';
 import { FieldLabel } from './FieldLabel';
 import { DatePickerInput, type DatePickerInputProps } from './DatePickerInput';
 import { resolveRangeBounds, type DateRangeBounds } from './datePicker/rangeBounds';
+import { fieldAccessibleName, fieldGroupProps } from './field/fieldAccessibility';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 
 /**
  * Value tuple for {@link DateRangePickerInput}.
@@ -27,6 +30,8 @@ export interface DateRangePickerInputProps {
   maximumDate?: Date;
   /** Additional styles applied to the outer wrapper. */
   containerStyle?: StyleProp<ViewStyle>;
+  /** Help text below both pickers. */
+  hint?: string;
   /** Error message for the start date picker. */
   startError?: string;
   /** Error message for the end date picker. */
@@ -70,37 +75,13 @@ export interface DateRangePickerInputProps {
   clearable?: boolean;
 }
 
-type RangeEndpoint = 'start' | 'end';
+type RangeEndpoint = keyof DateRangeValue;
 type EndpointProps = Record<RangeEndpoint, DatePickerInputProps>;
-
-/**
- * Change handlers read the latest range from a ref so each keeps a stable
- * identity while still merging into the current value of the other endpoint.
- */
-function useEndpointChangeHandlers(
-  value: DateRangeValue,
-  onChange: (range: DateRangeValue) => void,
-): Record<RangeEndpoint, (date: string) => void> {
-  const valueRef = useRef(value);
-  valueRef.current = value;
-
-  const start = useCallback(
-    (date: string) => onChange({ ...valueRef.current, start: date }),
-    [onChange],
-  );
-  const end = useCallback(
-    (date: string) => onChange({ ...valueRef.current, end: date }),
-    [onChange],
-  );
-
-  return { start, end };
-}
 
 function childTestID(testID: string | undefined, endpoint: RangeEndpoint): string | undefined {
   return testID ? `${testID}-${endpoint}` : undefined;
 }
 
-/** Props both endpoint pickers receive unchanged. */
 function sharedEndpointProps(props: DateRangePickerInputProps) {
   return {
     locale: props.locale,
@@ -110,7 +91,6 @@ function sharedEndpointProps(props: DateRangePickerInputProps) {
   };
 }
 
-/** Start picker: bounded above by the end date. */
 function startEndpointProps(
   props: DateRangePickerInputProps,
   bounds: DateRangeBounds,
@@ -128,7 +108,6 @@ function startEndpointProps(
   };
 }
 
-/** End picker: bounded below by the start date. */
 function endEndpointProps(
   props: DateRangePickerInputProps,
   bounds: DateRangeBounds,
@@ -148,17 +127,21 @@ function endEndpointProps(
 
 function useEndpointProps(props: DateRangePickerInputProps): EndpointProps {
   const labels = useTheme().labels;
-  const handlers = useEndpointChangeHandlers(props.value, props.onChange);
   const bounds = resolveRangeBounds(props.value, props.minimumDate, props.maximumDate);
   const shared = sharedEndpointProps(props);
+  const { value, onChange } = props;
 
   return {
     start: {
       ...shared,
       ...startEndpointProps(props, bounds, labels.rangeStart),
-      onChange: handlers.start,
+      onChange: (start) => onChange({ ...value, start }),
     },
-    end: { ...shared, ...endEndpointProps(props, bounds, labels.rangeEnd), onChange: handlers.end },
+    end: {
+      ...shared,
+      ...endEndpointProps(props, bounds, labels.rangeEnd),
+      onChange: (end) => onChange({ ...value, end }),
+    },
   };
 }
 
@@ -178,8 +161,7 @@ function RangeSeparator() {
     >
       <Text
         style={[theme.typography.body, { color: theme.colors.textTertiary }]}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
+        {...hiddenFromAccessibility}
       >
         {theme.labels.rangeSeparator}
       </Text>
@@ -207,7 +189,7 @@ function RangeSeparator() {
  * ```
  */
 export function DateRangePickerInput(props: DateRangePickerInputProps) {
-  const { label, required, containerStyle, testID } = props;
+  const { label, required, hint, containerStyle, testID } = props;
   const theme = useTheme();
   const endpoints = useEndpointProps(props);
 
@@ -218,8 +200,9 @@ export function DateRangePickerInput(props: DateRangePickerInputProps) {
         containerStyle,
       ]}
       testID={testID}
+      {...fieldGroupProps(fieldAccessibleName({ label, required }, theme.labels.required))}
     >
-      {label && <FieldLabel label={label} required={required} />}
+      {label ? <FieldLabel label={label} required={required} /> : null}
       <View style={styles.row}>
         <View style={styles.half}>
           <DatePickerInput {...endpoints.start} />
@@ -229,6 +212,7 @@ export function DateRangePickerInput(props: DateRangePickerInputProps) {
           <DatePickerInput {...endpoints.end} />
         </View>
       </View>
+      {hint ? <FieldHint hint={hint} /> : null}
     </View>
   );
 }

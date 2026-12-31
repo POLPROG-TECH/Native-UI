@@ -1,0 +1,101 @@
+/*
+ * Storybook styles plain tags of a docs page, so these rules need two classes
+ * to win. `>` leaves out headings that belong to a card or a live example.
+ */
+.sbdocs.sbdocs-content {
+  color: var(--docs-ink);
+  font-family: var(--docs-sans);
+}
+
+.sbdocs.sbdocs-content > h2 {
+  margin: 48px 0 16px;
+}
+
+.sbdocs.sbdocs-content > h3 {
+  margin: 32px 0 8px;
+}
+
+.sbdocs.sbdocs-content > hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--docs-border);
+}
+
+/* A heading draws its own line. */
+.sbdocs.sbdocs-content > hr:has(+ h2) {
+  display: none;
+}
+
+.sbdocs.sbdocs-content > blockquote {
+  margin: 20px 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--docs-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--docs-surface);
+  color: var(--docs-body);
+}
+
+.sbdocs.sbdocs-content :is(p, li, td, th) > code:where(:not(.sb-unstyled *, .nui-page *)) {
+  margin: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--docs-border);
+  border-radius: 5px;
+  background: var(--docs-surface);
+  color: var(--docs-ink);
+  font-family: var(--docs-mono);
+  font-size: 0.875em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sbdocs.sbdocs-content :is(td, th) > code:where(:not(.sb-unstyled *, .nui-page *)) {
+  white-space: nowrap;
+}
+
+.sbdocs-content .nui-table-scroll {
+  max-width: 100%;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+.sbdocs.sbdocs-content .nui-table-scroll table {
+  margin: 0;
+}
+
+.sbdocs.sbdocs-content .nui-table-scroll :is(tr, th, td) {
+  border-color: var(--docs-border);
+  color: var(--docs-ink);
+}
+
+.sbdocs.sbdocs-content .nui-table-scroll th {
+  background: var(--docs-surface);
+  text-align: left;
+}
+
+.sbdocs.sbdocs-content .nui-table-scroll tr:nth-of-type(2n) {
+  background: var(--docs-surface);
+}
+
+.sbdocs.sbdocs-content > details {
+  margin: 8px 0;
+  border: 1px solid var(--docs-border);
+  border-radius: 10px;
+  background: var(--docs-card);
+  font-size: 14px;
+}
+
+.sbdocs.sbdocs-content > details > summary {
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sbdocs.sbdocs-content > details > summary:focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.sbdocs.sbdocs-content > details > :is(p, ul) {
+  margin: 4px 14px 12px;
+}

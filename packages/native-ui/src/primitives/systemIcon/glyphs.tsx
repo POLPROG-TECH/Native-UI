@@ -1,51 +1,39 @@
 import type { ReactNode } from 'react';
 import { I18nManager, StyleSheet, View, type ViewStyle } from 'react-native';
+import { leftToRightProps } from '../../utils/leftToRightProps';
 
-export type SystemIconName =
-  | 'close'
-  | 'check'
-  | 'alert'
-  | 'info'
-  | 'chevronDown'
-  | 'chevronUp'
-  | 'chevronLeft'
-  | 'chevronRight'
-  | 'plus'
-  | 'minus'
-  | 'search'
-  | 'more';
-
-type ChevronName = Extract<SystemIconName, `chevron${string}`>;
-
-/** Resolved drawing inputs shared by every glyph. */
 export interface GlyphGeometry {
-  /** Edge length of the square icon box. */
   box: number;
-  /** Stroke thickness in points. */
   stroke: number;
   color: string;
 }
 
 /**
- * Rotation of the L-shaped stroke pair and the axis it is nudged along so the
- * visual center of the chevron sits in the middle of the box.
+ * Rotation of the L-shaped pair of strokes, and the direction that moves its
+ * visual center to the middle of the box.
  */
-const CHEVRON_GEOMETRY: Record<ChevronName, { rotate: string; axis: 'x' | 'y'; sign: 1 | -1 }> = {
-  chevronDown: { rotate: '45deg', axis: 'y', sign: -1 },
-  chevronUp: { rotate: '-135deg', axis: 'y', sign: 1 },
-  chevronRight: { rotate: '-45deg', axis: 'x', sign: -1 },
-  chevronLeft: { rotate: '135deg', axis: 'x', sign: 1 },
+const CHEVRON_GEOMETRY = {
+  chevronDown: { rotate: '45deg', nudgeX: 0, nudgeY: -1 },
+  chevronUp: { rotate: '-135deg', nudgeX: 0, nudgeY: 1 },
+  chevronRight: { rotate: '-45deg', nudgeX: -1, nudgeY: 0 },
+  chevronLeft: { rotate: '135deg', nudgeX: 1, nudgeY: 0 },
+} as const;
+
+type ChevronName = keyof typeof CHEVRON_GEOMETRY;
+
+const MIRRORED_CHEVRON: Partial<Record<ChevronName, ChevronName>> = {
+  chevronLeft: 'chevronRight',
+  chevronRight: 'chevronLeft',
 };
 
-/** Geometry as fractions of the icon box, so every size renders identically. */
 const CROSS_LENGTH = 0.9;
 const CHECK_SHORT = 0.35;
 const CHECK_LONG = 0.75;
 const CHEVRON_ARM = 0.5;
+const CHEVRON_NUDGE = 0.125;
 const BAR_LENGTH = 0.5;
 const DOT_GAP = 0.12;
 const PLUS_LENGTH = 0.8;
-/* Lens is shifted up-left so lens and handle together stay centred in the box. */
 const LENS_DIAMETER = 0.62;
 const LENS_SHIFT = -0.1;
 const HANDLE_LENGTH = 0.4;
@@ -53,7 +41,7 @@ const HANDLE_SHIFT = 0.26;
 const MORE_DOT = 0.18;
 const MORE_GAP = 0.1;
 
-function bar(length: number, stroke: number, color: string, rotate: string): ViewStyle {
+function bar({ stroke, color }: GlyphGeometry, length: number, rotate: string): ViewStyle {
   return {
     position: 'absolute',
     width: length,
@@ -64,69 +52,53 @@ function bar(length: number, stroke: number, color: string, rotate: string): Vie
   };
 }
 
-function renderCross({ box, stroke, color }: GlyphGeometry) {
+function renderCross(geometry: GlyphGeometry) {
+  const length = geometry.box * CROSS_LENGTH;
+
   return (
     <>
-      <View style={bar(box * CROSS_LENGTH, stroke, color, '45deg')} />
-      <View style={bar(box * CROSS_LENGTH, stroke, color, '-45deg')} />
+      <View style={bar(geometry, length, '45deg')} />
+      <View style={bar(geometry, length, '-45deg')} />
     </>
   );
 }
 
-/** An L-shape (two borders of a box) rotated 45deg: short and long arm. */
-function renderCheck({ box, stroke, color }: GlyphGeometry) {
-  return (
-    <View
-      style={{
-        width: box * CHECK_SHORT,
-        height: box * CHECK_LONG,
-        borderColor: color,
-        borderRightWidth: stroke,
-        borderBottomWidth: stroke,
-        transform: [{ translateY: -stroke }, { rotate: '45deg' }],
-      }}
-    />
-  );
-}
-
 /**
- * Left/right chevrons express reading direction, so they swap in RTL like the
- * Unicode glyphs they replace.
+ * The strokes are rotated borders. React Native swaps left and right ones in a
+ * right-to-left app, which would turn a chevron by 90 degrees.
  */
-function mirrorForLayout(name: ChevronName): ChevronName {
-  if (!I18nManager.isRTL) {
-    return name;
-  }
-
-  if (name === 'chevronLeft') {
-    return 'chevronRight';
-  }
-
-  if (name === 'chevronRight') {
-    return 'chevronLeft';
-  }
-
-  return name;
-}
-
-/** The check's L-shape with equal arms, rotated toward the pointing side. */
-function renderChevron(name: ChevronName, { box, stroke, color }: GlyphGeometry) {
-  const arm = box * CHEVRON_ARM;
-  const { rotate, axis, sign } = CHEVRON_GEOMETRY[mirrorForLayout(name)];
-  const nudge = (sign * arm) / 4;
-
+function renderCorner({ stroke, color }: GlyphGeometry, shape: ViewStyle) {
   return (
     <View
-      style={{
-        width: arm,
-        height: arm,
+      {...leftToRightProps({
         borderColor: color,
         borderRightWidth: stroke,
         borderBottomWidth: stroke,
-        transform: [axis === 'x' ? { translateX: nudge } : { translateY: nudge }, { rotate }],
-      }}
+        ...shape,
+      })}
     />
   );
+}
+
+function renderCheck(geometry: GlyphGeometry) {
+  return renderCorner(geometry, {
+    width: geometry.box * CHECK_SHORT,
+    height: geometry.box * CHECK_LONG,
+    transform: [{ translateY: -geometry.stroke }, { rotate: '45deg' }],
+  });
+}
+
+function renderChevron(name: ChevronName, geometry: GlyphGeometry) {
+  const arm = geometry.box * CHEVRON_ARM;
+  const nudge = geometry.box * CHEVRON_NUDGE;
+  const shown = I18nManager.isRTL ? (MIRRORED_CHEVRON[name] ?? name) : name;
+  const { rotate, nudgeX, nudgeY } = CHEVRON_GEOMETRY[shown];
+
+  return renderCorner(geometry, {
+    width: arm,
+    height: arm,
+    transform: [{ translateX: nudgeX * nudge }, { translateY: nudgeY * nudge }, { rotate }],
+  });
 }
 
 function dotStyle(stroke: number, color: string): ViewStyle {
@@ -137,39 +109,33 @@ function stemStyle({ box, stroke, color }: GlyphGeometry): ViewStyle {
   return { ...dotStyle(stroke, color), height: box * BAR_LENGTH };
 }
 
-/** Vertical stem and dot: `alert` reads stem first (!), `info` dot first (i). */
-function renderStemAndDot(order: 'stemFirst' | 'dotFirst', geometry: GlyphGeometry) {
-  const dot = <View style={dotStyle(geometry.stroke, geometry.color)} />;
-  const stem = <View style={stemStyle(geometry)} />;
-  const gap = <View style={{ height: geometry.box * DOT_GAP }} />;
-
+function renderAlert(geometry: GlyphGeometry) {
   return (
-    <View style={styles.column}>
-      {order === 'stemFirst' ? (
-        <>
-          {stem}
-          {gap}
-          {dot}
-        </>
-      ) : (
-        <>
-          {dot}
-          {gap}
-          {stem}
-        </>
-      )}
+    <View style={[styles.column, { gap: geometry.box * DOT_GAP }]}>
+      <View style={stemStyle(geometry)} />
+      <View style={dotStyle(geometry.stroke, geometry.color)} />
     </View>
   );
 }
 
-/** Horizontal bar, plus a vertical one for `plus`. */
-function renderPlusMinus(withVertical: boolean, { box, stroke, color }: GlyphGeometry) {
-  const length = box * PLUS_LENGTH;
+function renderInfo(geometry: GlyphGeometry) {
+  return (
+    <View style={[styles.column, { gap: geometry.box * DOT_GAP }]}>
+      <View style={dotStyle(geometry.stroke, geometry.color)} />
+      <View style={stemStyle(geometry)} />
+    </View>
+  );
+}
 
+function renderMinus(geometry: GlyphGeometry) {
+  return <View style={bar(geometry, geometry.box * PLUS_LENGTH, '0deg')} />;
+}
+
+function renderPlus(geometry: GlyphGeometry) {
   return (
     <>
-      <View style={bar(length, stroke, color, '0deg')} />
-      {withVertical && <View style={bar(length, stroke, color, '90deg')} />}
+      {renderMinus(geometry)}
+      <View style={bar(geometry, geometry.box * PLUS_LENGTH, '90deg')} />
     </>
   );
 }
@@ -189,12 +155,10 @@ function lensStyle({ box, stroke, color }: GlyphGeometry): ViewStyle {
   };
 }
 
-/** Ring lens up-left with a 45deg handle leaving it towards the bottom-right. */
 function renderSearch(geometry: GlyphGeometry) {
-  const { box, stroke, color } = geometry;
-  const shift = box * HANDLE_SHIFT;
+  const shift = geometry.box * HANDLE_SHIFT;
   const handle: ViewStyle = {
-    ...bar(box * HANDLE_LENGTH, stroke, color, '45deg'),
+    ...bar(geometry, geometry.box * HANDLE_LENGTH, '45deg'),
     transform: [{ translateX: shift }, { translateY: shift }, { rotate: '45deg' }],
   };
 
@@ -206,7 +170,6 @@ function renderSearch(geometry: GlyphGeometry) {
   );
 }
 
-/** Three evenly spaced dots in a row (horizontal ellipsis). */
 function renderMore({ box, color }: GlyphGeometry) {
   const dot = dotStyle(box * MORE_DOT, color);
 
@@ -219,21 +182,22 @@ function renderMore({ box, color }: GlyphGeometry) {
   );
 }
 
-/** How each icon is drawn inside its box. */
-export const GLYPH_RENDERERS: Record<SystemIconName, (geometry: GlyphGeometry) => ReactNode> = {
+export const GLYPH_RENDERERS = {
   close: renderCross,
   check: renderCheck,
-  alert: (geometry) => renderStemAndDot('stemFirst', geometry),
-  info: (geometry) => renderStemAndDot('dotFirst', geometry),
+  alert: renderAlert,
+  info: renderInfo,
   chevronDown: (geometry) => renderChevron('chevronDown', geometry),
   chevronUp: (geometry) => renderChevron('chevronUp', geometry),
   chevronLeft: (geometry) => renderChevron('chevronLeft', geometry),
   chevronRight: (geometry) => renderChevron('chevronRight', geometry),
-  plus: (geometry) => renderPlusMinus(true, geometry),
-  minus: (geometry) => renderPlusMinus(false, geometry),
+  plus: renderPlus,
+  minus: renderMinus,
   search: renderSearch,
   more: renderMore,
-};
+} satisfies Record<string, (geometry: GlyphGeometry) => ReactNode>;
+
+export type SystemIconName = keyof typeof GLYPH_RENDERERS;
 
 const styles = StyleSheet.create({
   column: {

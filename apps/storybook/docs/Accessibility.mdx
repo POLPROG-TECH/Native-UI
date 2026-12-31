@@ -1,21 +1,19 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Translated } from './components/i18n/Translated';
 
-<Meta title="Accessibility" />
+<Meta id="accessibility" title="Guides/Accessibility" />
 
 <Translated lang="en">
 
 # Accessibility
 
-Native-UI targets **WCAG 2.2 Level AA** on both iOS and Android. Every
-interactive component ships with semantic roles, labelled states, a
-44 × 44 pt minimum hit target, and respects the user's OS-level
-preferences (Reduce Motion, Dynamic Type, Bold Text, High Contrast,
-Reduce Transparency).
+Native-UI targets **WCAG 2.2 Level AA** on iOS, Android and web. Interactive
+components have a role, a name and a state, and their default sizes give a
+touch target of about 44 pt or more. Text follows the system text size.
 
-> **Principle.** Accessibility is not a list of things you remember to
-> do when you use the library - it is a set of defaults that ship with
-> every component and that your code cannot accidentally opt out of.
+> **What stays with your app.** The library cannot name an icon button for
+> you, choose a sensible focus order or read the Reduce Motion setting on its
+> own. The sections below say what you have to pass in.
 
 ---
 
@@ -23,140 +21,141 @@ Reduce Transparency).
 
 ### 1.1 Semantic roles
 
-Every interactive primitive sets the correct `accessibilityRole`:
-
 | Component | Role | Notes |
 |---|---|---|
-| `Button` | `button` | `busy` while `loading`, `disabled` when disabled |
-| `IconButton` | `button` | `accessibilityLabel` is **required** (compile error without it) |
-| `Checkbox` | `checkbox` | Exposes `checked` as `true`, `false` or `'mixed'` |
-| `Radio` | `radio` | Nested in `radiogroup` container for arrow-key nav |
-| `Switch` | `switch` | Native role via React Native `<Switch>` |
-| `Input` / `TextArea` | inherited | Error messages use `accessibilityLiveRegion="polite"` |
-| `SearchBar` | `search` | Announces result count changes when wired to results |
-| `ProgressBar` | `progressbar` | `accessibilityValue.now/min/max` auto-filled |
-| `Modal` / `BottomSheet` | modal dialog | Focus trapped on open, restored on close |
-| `Heading` | `header` | Screen readers announce heading level |
-| `ListItem` | `button` (pressable) / `text` | Role matches whether `onPress` is provided |
-| `Toast` | `alert` | Announced by screen readers on enter |
+| `Button`, `IconButton` | `button` | `Button` is `busy` while `loading`. `IconButton` requires `accessibilityLabel` |
+| `Checkbox` | `checkbox` | Named by `label` or `accessibilityLabel` |
+| `Radio` | `radio` | Put related radios in your own `radiogroup`, or use `SegmentedControl` |
+| `SegmentedControl` | `radiogroup` of `radio` | Name the group with `accessibilityLabel` |
+| `Switch` | `switch` | A labelled row is one switch, not two |
+| `Chip` | `button` | Reports `selected` (`aria-pressed` on web) |
+| `Input`, `TextArea` | text field | The name includes the label, "required" and the error |
+| `Select` | `button` | Opens a `radiogroup` of options and reports `expanded` |
+| `SearchBar` | text field | Named by `accessibilityLabel` or the placeholder |
+| `Slider` | `adjustable` (`slider` on web) | Screen reader gestures, and arrow keys on web |
+| `Tabs`, `BottomTabBar` | `tablist` of `tab` | Each tab reports `selected` |
+| `ProgressBar` | `progressbar` | Reports the current value |
+| `Modal`, `BottomSheet` | modal view | Screen readers stay inside while it is open |
+| `Heading` | `header` | `level` sets the size, and on web also the announced level |
+| `ListItem` | `button` with `onPress` | Without `onPress` the row is plain text |
+| `Toast`, `Banner`, `FieldError` | `alert` | Announced when they appear |
 
 ### 1.2 State announcements
 
-Interactive components expose complete `accessibilityState` objects:
+- `disabled` - every pressable component.
+- `checked` - `Checkbox`, `Radio` and `Switch`.
+- `selected` - `Chip`, `Radio` and tabs.
+- `busy` - `Button` while `loading`.
+- `expanded` - `Select` and `Accordion`.
 
-- `disabled` - announced as "dimmed" / "disabled".
-- `checked` - tri-state for `Checkbox` indeterminate.
-- `selected` - for `Radio` and selected `Chip`.
-- `busy` - for `Button` during `loading`, for `SearchBar` while
-  debouncing.
-- `expanded` - for `BottomSheet` and collapsible `Section`.
+On web the same state is also written as the matching ARIA attribute.
 
 ### 1.3 Live regions
 
-Validation errors (`Input`, `TextArea`, `Select`) use
-`accessibilityLiveRegion="polite"`. When the error message flips from
-empty to populated, the screen reader announces it without interrupting
-the current focus context.
+`FieldError`, used by every form field, is a polite live region, so a new
+error is read without moving the focus.
 
-Toasts use `alert` role (`aria-live="assertive"` on web) so critical
-messages are announced immediately.
+A toast is announced on iOS and is a polite live region on Android and web.
+Toasts stay longer while a screen reader runs.
 
 ---
 
 ## 2. Touch targets
 
-Every pressable meets platform minimums:
-
-| Platform | Minimum | How the library enforces it |
+| Platform | Recommended minimum | Token for your own components |
 |---|---|---|
-| iOS | 44 × 44 pt (HIG) | `hitSlop.ios = { top: 8, bottom: 8, left: 8, right: 8 }` around any smaller visual |
-| Android | 48 × 48 dp (Material) | `hitSlop.android = { top: 10, bottom: 10, left: 10, right: 10 }` |
+| iOS | 44 × 44 pt | `hitSlop.ios` adds 8 pt on each side |
+| Android | 48 × 48 dp | `hitSlop.android` adds 10 dp on each side |
+
+The default sizes of `Button`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`,
+`Chip` and `Stepper` are 44 or taller. `IconButton` adds `hitSlop` around its 40 pt
+circle. `Button size="sm"` (36) and `Chip size="sm"` (28) are smaller, so leave
+space around them or keep them for dense toolbars.
 
 ```tsx
-// Built-in token (exported for custom components)
+import { Platform, Pressable, type Insets, type PressableProps } from 'react-native';
 import { hitSlop } from '@polprog/native-ui';
 
-<Pressable hitSlop={hitSlop.ios} /* or platform-select */>
-```
+const SLOP = Platform.select<Insets>({ android: hitSlop.android, default: hitSlop.ios });
 
-> **Do not** override `hitSlop` to shrink targets. If a visual is
-> smaller than 44 pt, keep the default slop - the extra invisible area
-> is what makes the button tappable for users with tremors or oily /
-> gloved fingers.
+export function SmallTarget(props: PressableProps) {
+  return <Pressable hitSlop={SLOP} {...props} />;
+}
+```
 
 ---
 
 ## 3. Color contrast (WCAG 2.2 AA)
 
-- Every `textOn<Background>` token is picked by `getContrastText()` to
-  guarantee a contrast ratio of **≥ 4.5 : 1** for body copy and
-  **≥ 3 : 1** for large text (≥ 18 pt / 14 pt bold).
-- Semantic `success` / `warning` / `error` colors are tuned against
-  surface tokens, not just white - so errors on dark mode are still
-  legible.
-- `highContrast: true` strengthens `textSecondary` and `textTertiary`
-  toward `textPrimary` for low-vision users without changing layout.
+- Text tokens meet **4.5 : 1** on the surface tokens, in both modes and in every
+  preset. `minTextContrast: 7` raises the bar to AAA.
+- Every `on<Color>` token (`onPrimary`, `onError`, ...) is picked to be readable
+  on a solid fill of that color.
+- For text in the accent or a feedback color use `primaryText`, `errorText` and
+  the other `<color>Text` tokens. The plain `primary` can be too light for text.
+- `highContrast: true` strengthens text and feedback colors without changing
+  the layout.
 
 ### Verifying contrast in stories
 
-The **a11y** addon panel at the bottom of every story runs axe-core
-live. Violations appear as red items you can click to expand. Every
-story also runs as a Vitest browser test (`npm run test --workspace=@polprog/storybook`,
-or the testing widget in the Storybook sidebar), and CI fails on any
-violation in stories whose `parameters.a11y.test` is `'error'`, the
-project default. Stories with known, tracked issues use `'todo'`, which
-reports violations as warnings.
+The **Accessibility** panel of each story runs axe. Every story also runs as a
+browser test (`npm run test --workspace=@polprog/storybook`), and CI fails on
+any violation, because `parameters.a11y.test` is `'error'` for the project. A
+story can switch single axe rules off, with the reason next to it.
 
 ---
 
 ## 4. Motion and animation
 
-The `reduceAnimations` config toggle (or the OS "Reduce Motion"
-setting surfaced through it) flips the whole library into a
-no-animation branch:
+`reduceAnimations: true` in the config turns the library animations off. The
+library does not read the system setting itself, so pass it in as shown below.
 
 | Component | Default | `reduceAnimations: true` |
 |---|---|---|
-| `PressableScale` | Spring scale to 0.97 on press | No-op (instant) |
-| `Skeleton` | Linear shimmer | Static base color |
-| `Toast` | Slide + fade 300 ms | Instant appear / disappear |
-| `BottomSheet` | Spring slide 250 ms | Instant open / close |
-| `Modal` | Fade 200 ms | Instant |
-| `ConfettiOverlay` | 60 fps particle burst | No-op (visual stays, no motion) |
+| `PressableScale` | Spring to 0.97 on press | No scaling |
+| `Skeleton` | Opacity pulse | Static |
+| `Toast` | Fade and slide, 250 ms | Appears at once |
+| `BottomSheet` | Slides up, 300 ms | Appears at once |
+| `MarqueeText` | Scrolls long text | Cut off with an ellipsis |
+| `ConfettiOverlay` | Particle burst | Not drawn, `onComplete` still runs |
+| `Modal` | System fade | Unchanged |
 
 ```tsx
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
-// real-world wiring:
-const [reduce, setReduce] = useState(false);
-useEffect(() => {
-  AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
-  const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-  return () => sub.remove();
-}, []);
+import { NativeUIProvider } from '@polprog/native-ui';
 
-<NativeUIProvider config={{ reduceAnimations: reduce }}>
+export function MotionAwareTheme({ children }: { children: ReactNode }) {
+  const [reduceAnimations, setReduceAnimations] = useState(false);
+
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceAnimations);
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceAnimations,
+    );
+
+    return () => subscription.remove();
+  }, []);
+
+  return <NativeUIProvider config={{ reduceAnimations }}>{children}</NativeUIProvider>;
+}
 ```
 
 ---
 
 ## 5. Font scaling (Dynamic Type)
 
-Three library-level scale tiers that **compose on top of** the system
-font scale from OS accessibility settings:
+Three tiers that add to the system text size:
 
-| Tier | Library adjustment | With OS "XL" text scale |
-|---|---|---|
-| `default` | ±0 px | still respects OS scale |
-| `medium` | +2 px | +2 + OS |
-| `large` | +4 px | +4 + OS |
+| Tier | Added to every type variant |
+|---|---|
+| `default` | 0 px |
+| `medium` | 2 px |
+| `large` | 4 px |
 
-Every type variant is defined via `fontSize` + `lineHeight` tokens that
-scale together, so no paragraph ever clips vertically under Dynamic
-Type.
-
-> **Tip.** To mirror iOS "Large Text" exactly, use
-> `PixelRatio.getFontScale()` and map > 1.2 -> `'large'`, > 1.0 ->
-> `'medium'`, else `'default'`.
+The font size and the line height grow together. Do not derive `fontSize` from
+the system scale: React Native already applies it, so the text would grow twice.
 
 ---
 
@@ -165,36 +164,35 @@ Type.
 `IconButton` **requires** `accessibilityLabel` at the TypeScript level:
 
 ```tsx
-// ❌ compile error - no accessibilityLabel
-<IconButton icon={<SearchIcon />} onPress={open} />
+import { IconButton, SystemIcon } from '@polprog/native-ui';
 
-// ✅
-<IconButton icon={<SearchIcon />} accessibilityLabel="Search" onPress={open} />
+export function AddButton({ onPress }: { onPress: () => void }) {
+  return <IconButton icon={<SystemIcon name="plus" />} accessibilityLabel="Add entry" onPress={onPress} />;
+}
 ```
 
-This is a deliberate library-level escape hatch elimination: you cannot
-ship an unlabelled icon button even by accident.
+Without the label the code does not compile, so an icon button cannot ship
+without a name.
 
 ---
 
 ## 7. Focus management
 
-- `Modal` and `BottomSheet` trap focus inside on open and restore it to
-  the opening trigger on close.
-- `Input` exposes a `focus()` / `blur()` ref API so forms can drive
-  focus explicitly.
-- `BottomTabBar` sets `accessibilityRole="tablist"` with each tab as
-  `tab` + `accessibilityState.selected` so VoiceOver announces "Tab 1
-  of 4, selected".
+- While a `Modal` or a `BottomSheet` is open, screen readers stay inside it. On
+  web the keyboard focus stays inside too.
+- `Input` forwards its `ref` to the React Native `TextInput`, so a form can call
+  `focus()` and `blur()`.
+- With a keyboard, components draw a focus ring from `components.focusRing`.
+  Touch and mouse do not show it.
 
 ---
 
 ## 8. RTL support
 
-Native-UI uses `I18nManager.isRTL` where layout direction matters
-(`HStack`, `PressableScale` pressed highlights, `HeaderBar` back
-button). Stories expose **Locale** in the **Appearance** menu with an **AR** option that
-flips the storybook canvas to `direction: 'rtl'` live.
+React Native mirrors rows by itself. The library also mirrors what it cannot:
+chevrons and arrows (`SystemIcon`), the `MarqueeText` direction and the `Slider`
+drag and arrow keys. In Storybook, choose **AR** under **Locale** in the
+**Appearance** menu to see a story from right to left.
 
 ---
 
@@ -203,10 +201,8 @@ flips the storybook canvas to `direction: 'rtl'` live.
 ### Do ✅
 
 - Provide `accessibilityLabel` to **every** icon-only button.
-- Use semantic `Text` variants (`h1`, `h2`, `body`, `caption`) for
-  proper heading hierarchy - screen readers parse them.
-- Use `<Heading level={n}>` for section headings
-  (`accessibilityRole="header"` + `aria-level={n}` on web).
+- Use `<Heading level={n}>` for titles. It has the `header` role. A `Text` with
+  `variant="h1"` only looks like a heading.
 - Run VoiceOver (iOS: triple-click side button) and TalkBack (Android:
   Settings > Accessibility > TalkBack) on every new screen **before**
   code review.
@@ -217,11 +213,7 @@ flips the storybook canvas to `direction: 'rtl'` live.
 
 ### Don't ❌
 
-- Don't disable `accessibilityLabel` to save keystrokes.
 - Don't rely on color alone (red = error) - always add an icon / word.
-- Don't use `<Text variant="h2">` as a visual style while
-  semantically a subtitle - use the right variant and adjust via
-  `semantic` tokens if needed.
 - Don't override `hitSlop` to shrink touch targets.
 - Don't add custom animations that ignore `reduceAnimations`.
 - Don't interrupt the user's task with `Toast` variant `error` when a
@@ -233,7 +225,7 @@ flips the storybook canvas to `direction: 'rtl'` live.
 
 Run this before every release tag.
 
-- [ ] **Axe** panel clean on every story (0 violations in `build-storybook`).
+- [ ] `npm run test --workspace=@polprog/storybook` passes (axe on every story).
 - [ ] **VoiceOver** sweep of each flagship screen - titles, buttons,
       form errors all announce correctly.
 - [ ] **TalkBack** sweep - focus order matches visual order.
@@ -250,11 +242,10 @@ Run this before every release tag.
 
 ## What to read next
 
-- **Theming** - how `highContrast` / `fontSize` / `reduceAnimations`
+- [Theming](./?path=/docs/theming--docs) - how `highContrast` / `fontSize` / `reduceAnimations`
   interact with the preset system.
-- **Components / Button**, **Components / Input** - the "Do / Don't" and
-  "HighContrastPreview" stories show every a11y rule in action.
-- **Patterns / Forms** - live-region error announcement patterns.
+- [Components / Button](./?path=/docs/components-button--docs) - the "High contrast preview", RTL and localized stories.
+- [Patterns / Forms](./?path=/docs/patterns-forms--docs) - forms with validation errors.
 
 </Translated>
 
@@ -262,16 +253,13 @@ Run this before every release tag.
 
 # Dostępność
 
-Native-UI celuje w **WCAG 2.2 poziom AA** na iOS i Androidzie. Każdy
-interaktywny komponent ma semantyczne role, opisane stany, minimalny obszar
-dotyku 44 × 44 pt i respektuje preferencje użytkownika z poziomu systemu
-(Reduce Motion, Dynamic Type, Bold Text, High Contrast, Reduce
-Transparency).
+Native-UI celuje w **WCAG 2.2 poziom AA** na iOS, Androidzie i w przeglądarce.
+Interaktywne komponenty mają rolę, nazwę i stan, a ich domyślne rozmiary dają
+obszar dotyku około 44 pt lub większy. Tekst podąża za systemowym rozmiarem.
 
-> **Zasada.** Dostępność to nie lista rzeczy, o których trzeba pamiętać
-> przy korzystaniu z biblioteki - to zestaw ustawień domyślnych, które
-> każdy komponent ma od razu i których Twój kod nie może przypadkiem
-> wyłączyć.
+> **Co zostaje po stronie aplikacji.** Biblioteka nie nazwie za Ciebie
+> przycisku z ikoną, nie ustali sensownej kolejności fokusu i sama nie odczyta
+> ustawienia Reduce Motion. Poniższe sekcje mówią, co trzeba przekazać.
 
 ---
 
@@ -279,141 +267,140 @@ Transparency).
 
 ### 1.1 Role semantyczne
 
-Każdy interaktywny prymityw ustawia właściwe `accessibilityRole`:
-
 | Komponent | Rola | Uwagi |
 |---|---|---|
-| `Button` | `button` | `busy` podczas `loading`, `disabled`, gdy jest wyłączony |
-| `IconButton` | `button` | `accessibilityLabel` jest **wymagany** (bez niego błąd kompilacji) |
-| `Checkbox` | `checkbox` | Udostępnia `checked` jako `true`, `false` lub `'mixed'` |
-| `Radio` | `radio` | Zagnieżdżony w kontenerze `radiogroup` dla nawigacji strzałkami |
-| `Switch` | `switch` | Natywna rola przez `<Switch>` z React Native |
-| `Input` / `TextArea` | dziedziczona | Komunikaty błędów używają `accessibilityLiveRegion="polite"` |
-| `SearchBar` | `search` | Ogłasza zmiany liczby wyników, gdy jest połączony z wynikami |
-| `ProgressBar` | `progressbar` | `accessibilityValue.now/min/max` wypełniane automatycznie |
-| `Modal` / `BottomSheet` | okno modalne | Fokus uwięziony po otwarciu, przywracany po zamknięciu |
-| `Heading` | `header` | Czytniki ekranu ogłaszają poziom nagłówka |
-| `ListItem` | `button` (klikalny) / `text` | Rola zależy od tego, czy podano `onPress` |
-| `Toast` | `alert` | Ogłaszany przez czytniki ekranu po pojawieniu się |
+| `Button`, `IconButton` | `button` | `Button` jest `busy` podczas `loading`. `IconButton` wymaga `accessibilityLabel` |
+| `Checkbox` | `checkbox` | Nazwa z `label` albo `accessibilityLabel` |
+| `Radio` | `radio` | Powiązane opcje umieść we własnym `radiogroup` albo użyj `SegmentedControl` |
+| `SegmentedControl` | `radiogroup` z `radio` | Nazwij grupę przez `accessibilityLabel` |
+| `Switch` | `switch` | Wiersz z etykietą to jeden przełącznik, nie dwa |
+| `Chip` | `button` | Zgłasza `selected` (`aria-pressed` w przeglądarce) |
+| `Input`, `TextArea` | pole tekstowe | Nazwa zawiera etykietę, informację o wymagalności i błąd |
+| `Select` | `button` | Otwiera `radiogroup` z opcjami i zgłasza `expanded` |
+| `SearchBar` | pole tekstowe | Nazwa z `accessibilityLabel` albo z placeholdera |
+| `Slider` | `adjustable` (`slider` w przeglądarce) | Gesty czytnika ekranu, a w przeglądarce klawisze strzałek |
+| `Tabs`, `BottomTabBar` | `tablist` z `tab` | Każda karta zgłasza `selected` |
+| `ProgressBar` | `progressbar` | Zgłasza bieżącą wartość |
+| `Modal`, `BottomSheet` | widok modalny | Czytnik ekranu pozostaje w środku, dopóki jest otwarty |
+| `Heading` | `header` | `level` ustawia rozmiar, a w przeglądarce także odczytywany poziom |
+| `ListItem` | `button` z `onPress` | Bez `onPress` wiersz jest zwykłym tekstem |
+| `Toast`, `Banner`, `FieldError` | `alert` | Ogłaszane po pojawieniu się |
 
 ### 1.2 Ogłaszanie stanów
 
-Interaktywne komponenty udostępniają pełne obiekty `accessibilityState`:
+- `disabled` - każdy klikalny komponent.
+- `checked` - `Checkbox`, `Radio` i `Switch`.
+- `selected` - `Chip`, `Radio` i karty.
+- `busy` - `Button` podczas `loading`.
+- `expanded` - `Select` i `Accordion`.
 
-- `disabled` - ogłaszany jako „dimmed” / „disabled”.
-- `checked` - trójstanowy dla nieokreślonego stanu `Checkbox`.
-- `selected` - dla `Radio` i zaznaczonego `Chip`.
-- `busy` - dla `Button` podczas `loading`, dla `SearchBar` w trakcie
-  debounce.
-- `expanded` - dla `BottomSheet` i zwijanego `Section`.
+W przeglądarce ten sam stan trafia też do odpowiedniego atrybutu ARIA.
 
 ### 1.3 Regiony live
 
-Błędy walidacji (`Input`, `TextArea`, `Select`) używają
-`accessibilityLiveRegion="polite"`. Gdy komunikat błędu zmienia się z
-pustego na wypełniony, czytnik ekranu ogłasza go bez przerywania bieżącego
-kontekstu fokusu.
+`FieldError`, którego używa każde pole formularza, to region live typu polite,
+więc nowy błąd jest odczytywany bez przenoszenia fokusu.
 
-Toasty używają roli `alert` (`aria-live="assertive"` w wersji web), więc
-krytyczne komunikaty są ogłaszane natychmiast.
+Toast jest ogłaszany na iOS, a na Androidzie i w przeglądarce jest regionem
+live typu polite. Gdy działa czytnik ekranu, toasty są widoczne dłużej.
 
 ---
 
 ## 2. Obszary dotyku
 
-Każdy klikalny element spełnia minimalne wymagania platformy:
-
-| Platforma | Minimum | Jak egzekwuje to biblioteka |
+| Platforma | Zalecane minimum | Token do własnych komponentów |
 |---|---|---|
-| iOS | 44 × 44 pt (HIG) | `hitSlop.ios = { top: 8, bottom: 8, left: 8, right: 8 }` wokół każdego mniejszego elementu |
-| Android | 48 × 48 dp (Material) | `hitSlop.android = { top: 10, bottom: 10, left: 10, right: 10 }` |
+| iOS | 44 × 44 pt | `hitSlop.ios` dodaje 8 pt z każdej strony |
+| Android | 48 × 48 dp | `hitSlop.android` dodaje 10 dp z każdej strony |
+
+Domyślne rozmiary `Button`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`,
+`Chip` i `Stepper` mają co najmniej 44. `IconButton` dodaje `hitSlop` wokół koła 40 pt.
+`Button size="sm"` (36) i `Chip size="sm"` (28) są mniejsze, więc zostaw wokół
+nich miejsce albo używaj ich w gęstych paskach narzędzi.
 
 ```tsx
-// Wbudowany token (eksportowany na potrzeby własnych komponentów)
+import { Platform, Pressable, type Insets, type PressableProps } from 'react-native';
 import { hitSlop } from '@polprog/native-ui';
 
-<Pressable hitSlop={hitSlop.ios} /* lub wybór zależny od platformy */>
-```
+const SLOP = Platform.select<Insets>({ android: hitSlop.android, default: hitSlop.ios });
 
-> **Nie** nadpisuj `hitSlop`, żeby zmniejszyć obszar dotyku. Jeśli element
-> jest mniejszy niż 44 pt, zostaw domyślny slop - dodatkowy niewidoczny
-> obszar sprawia, że przycisk da się trafić osobom z drżeniem rąk albo z
-> wilgotnymi palcami lub w rękawiczkach.
+export function SmallTarget(props: PressableProps) {
+  return <Pressable hitSlop={SLOP} {...props} />;
+}
+```
 
 ---
 
 ## 3. Kontrast kolorów (WCAG 2.2 AA)
 
-- Każdy token `textOn<Background>` jest dobierany przez `getContrastText()`
-  tak, by zagwarantować współczynnik kontrastu **≥ 4.5 : 1** dla tekstu
-  podstawowego i **≥ 3 : 1** dla dużego tekstu (≥ 18 pt / 14 pt pogrubiony).
-- Semantyczne kolory `success` / `warning` / `error` są dostrajane względem
-  tokenów powierzchni, a nie tylko bieli - dzięki temu błędy w trybie
-  ciemnym pozostają czytelne.
-- `highContrast: true` przybliża `textSecondary` i `textTertiary` do
-  `textPrimary` z myślą o osobach słabowidzących, bez zmiany układu.
+- Tokeny tekstu mają kontrast co najmniej **4.5 : 1** na tokenach powierzchni, w
+  obu trybach i w każdym presecie. `minTextContrast: 7` podnosi próg do AAA.
+- Każdy token `on<Color>` (`onPrimary`, `onError`, ...) jest dobrany tak, aby był
+  czytelny na pełnym wypełnieniu tym kolorem.
+- Do tekstu w kolorze akcentu albo stanu używaj `primaryText`, `errorText` i
+  pozostałych tokenów `<color>Text`. Samo `primary` bywa zbyt jasne dla tekstu.
+- `highContrast: true` wzmacnia tekst i kolory stanów bez zmiany układu.
 
 ### Sprawdzanie kontrastu w story
 
-Panel dodatku **a11y** na dole każdej story uruchamia axe-core na żywo.
-Naruszenia pojawiają się jako czerwone pozycje, które można rozwinąć
-kliknięciem. Każda story działa też jako test przeglądarkowy Vitest
-(`npm run test --workspace=@polprog/storybook` lub widżet testów w pasku
-bocznym Storybooka), a CI kończy się błędem przy każdym naruszeniu w
-story, których `parameters.a11y.test` ma wartość `'error'`, czyli domyślną
-dla projektu. Story ze znanymi, śledzonymi problemami używają `'todo'`,
-które zgłasza naruszenia jako ostrzeżenia.
+Panel **Accessibility** każdej story uruchamia axe. Każda story działa też jako
+test przeglądarkowy (`npm run test --workspace=@polprog/storybook`), a CI kończy
+się błędem przy każdym naruszeniu, bo `parameters.a11y.test` ma w projekcie
+wartość `'error'`. Story może wyłączyć pojedynczą regułę axe, z podanym obok powodem.
 
 ---
 
 ## 4. Ruch i animacje
 
-Przełącznik konfiguracji `reduceAnimations` (albo udostępnione przez niego
-systemowe ustawienie „Reduce Motion”) przełącza całą bibliotekę w tryb bez
-animacji:
+`reduceAnimations: true` w konfiguracji wyłącza animacje biblioteki. Biblioteka
+sama nie odczytuje ustawienia systemowego, więc przekaż je tak jak poniżej.
 
 | Komponent | Domyślnie | `reduceAnimations: true` |
 |---|---|---|
-| `PressableScale` | Sprężynowe skalowanie do 0.97 przy naciśnięciu | Brak efektu (natychmiast) |
-| `Skeleton` | Liniowy shimmer | Statyczny kolor bazowy |
-| `Toast` | Wsunięcie + zanikanie 300 ms | Natychmiastowe pojawienie / zniknięcie |
-| `BottomSheet` | Sprężynowe wsunięcie 250 ms | Natychmiastowe otwarcie / zamknięcie |
-| `Modal` | Zanikanie 200 ms | Natychmiast |
-| `ConfettiOverlay` | Wybuch cząsteczek w 60 fps | Brak efektu (element widoczny, bez ruchu) |
+| `PressableScale` | Sprężynowo do 0.97 przy naciśnięciu | Bez skalowania |
+| `Skeleton` | Pulsowanie krycia | Statyczny |
+| `Toast` | Zanikanie i przesunięcie, 250 ms | Pojawia się od razu |
+| `BottomSheet` | Wsuwa się, 300 ms | Pojawia się od razu |
+| `MarqueeText` | Przewija długi tekst | Tekst ucięty wielokropkiem |
+| `ConfettiOverlay` | Wybuch cząsteczek | Nie jest rysowany, `onComplete` nadal działa |
+| `Modal` | Systemowe zanikanie | Bez zmian |
 
 ```tsx
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
-// podłączenie w prawdziwej aplikacji:
-const [reduce, setReduce] = useState(false);
-useEffect(() => {
-  AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
-  const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-  return () => sub.remove();
-}, []);
+import { NativeUIProvider } from '@polprog/native-ui';
 
-<NativeUIProvider config={{ reduceAnimations: reduce }}>
+export function MotionAwareTheme({ children }: { children: ReactNode }) {
+  const [reduceAnimations, setReduceAnimations] = useState(false);
+
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceAnimations);
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceAnimations,
+    );
+
+    return () => subscription.remove();
+  }, []);
+
+  return <NativeUIProvider config={{ reduceAnimations }}>{children}</NativeUIProvider>;
+}
 ```
 
 ---
 
 ## 5. Skalowanie czcionek (Dynamic Type)
 
-Trzy poziomy skali na poziomie biblioteki, które **nakładają się na**
-systemową skalę czcionek z ustawień dostępności systemu:
+Trzy poziomy, które dodają się do systemowego rozmiaru tekstu:
 
-| Poziom | Korekta biblioteki | Przy systemowej skali tekstu „XL” |
-|---|---|---|
-| `default` | ±0 px | nadal respektuje skalę systemu |
-| `medium` | +2 px | +2 + system |
-| `large` | +4 px | +4 + system |
+| Poziom | Dodawane do każdego wariantu pisma |
+|---|---|
+| `default` | 0 px |
+| `medium` | 2 px |
+| `large` | 4 px |
 
-Każdy wariant typografii jest zdefiniowany przez tokeny `fontSize` +
-`lineHeight`, które skalują się razem, więc żaden akapit nie zostanie
-przycięty w pionie przy Dynamic Type.
-
-> **Wskazówka.** Aby dokładnie odwzorować iOS „Large Text”, użyj
-> `PixelRatio.getFontScale()` i mapuj > 1.2 -> `'large'`, > 1.0 ->
-> `'medium'`, w pozostałych przypadkach `'default'`.
+Rozmiar czcionki i wysokość wiersza rosną razem. Nie wyliczaj `fontSize` ze
+skali systemowej: React Native już ją stosuje, więc tekst urósłby dwa razy.
 
 ---
 
@@ -422,37 +409,35 @@ przycięty w pionie przy Dynamic Type.
 `IconButton` **wymaga** `accessibilityLabel` na poziomie TypeScriptu:
 
 ```tsx
-// ❌ błąd kompilacji - brak accessibilityLabel
-<IconButton icon={<SearchIcon />} onPress={open} />
+import { IconButton, SystemIcon } from '@polprog/native-ui';
 
-// ✅
-<IconButton icon={<SearchIcon />} accessibilityLabel="Search" onPress={open} />
+export function AddButton({ onPress }: { onPress: () => void }) {
+  return <IconButton icon={<SystemIcon name="plus" />} accessibilityLabel="Dodaj wpis" onPress={onPress} />;
+}
 ```
 
-To celowe usunięcie furtki na poziomie biblioteki: nie da się wydać
-przycisku z ikoną bez etykiety, nawet przez przypadek.
+Bez etykiety kod się nie skompiluje, więc nie da się wydać przycisku z ikoną
+bez nazwy.
 
 ---
 
 ## 7. Zarządzanie fokusem
 
-- `Modal` i `BottomSheet` po otwarciu więżą fokus w swoim wnętrzu, a po
-  zamknięciu przywracają go do elementu, który je otworzył.
-- `Input` udostępnia przez ref API `focus()` / `blur()`, dzięki czemu
-  formularze mogą jawnie sterować fokusem.
-- `BottomTabBar` ustawia `accessibilityRole="tablist"`, a każdą kartę jako
-  `tab` + `accessibilityState.selected`, więc VoiceOver ogłasza „Tab 1
-  of 4, selected”.
+- Dopóki `Modal` albo `BottomSheet` jest otwarty, czytnik ekranu pozostaje w
+  środku. W przeglądarce pozostaje tam też fokus klawiatury.
+- `Input` przekazuje `ref` do `TextInput` z React Native, więc formularz może
+  wywołać `focus()` i `blur()`.
+- Przy obsłudze klawiaturą komponenty rysują obwódkę fokusu z
+  `components.focusRing`. Dotyk i mysz jej nie pokazują.
 
 ---
 
 ## 8. Obsługa RTL
 
-Native-UI korzysta z `I18nManager.isRTL` tam, gdzie kierunek układu ma
-znaczenie (`HStack`, podświetlenia po naciśnięciu w `PressableScale`,
-przycisk powrotu w `HeaderBar`). Story udostępniają **Locale** w menu
-**Appearance** z opcją **AR**, która na żywo przełącza kanwę Storybooka
-na `direction: 'rtl'`.
+React Native sam odwraca wiersze. Biblioteka odwraca też to, czego on nie zrobi:
+strzałki (`SystemIcon`), kierunek `MarqueeText` oraz przeciąganie i klawisze
+strzałek w `Slider`. W Storybooku wybierz **AR** pod **Locale** w menu
+**Appearance**, aby zobaczyć story od prawej do lewej.
 
 ---
 
@@ -461,11 +446,8 @@ na `direction: 'rtl'`.
 ### Rób tak ✅
 
 - Podawaj `accessibilityLabel` **każdemu** przyciskowi z samą ikoną.
-- Używaj semantycznych wariantów `Text` (`h1`, `h2`, `body`, `caption`),
-  żeby zachować poprawną hierarchię nagłówków - czytniki ekranu ją
-  analizują.
-- Używaj `<Heading level={n}>` do nagłówków sekcji
-  (`accessibilityRole="header"` + `aria-level={n}` w wersji web).
+- Używaj `<Heading level={n}>` do tytułów. Ma rolę `header`. `Text` z
+  `variant="h1"` tylko wygląda jak nagłówek.
 - Uruchamiaj VoiceOver (iOS: trzykrotne naciśnięcie przycisku bocznego) i
   TalkBack (Android: Ustawienia > Ułatwienia dostępu > TalkBack) na każdym
   nowym ekranie **przed** code review.
@@ -477,12 +459,8 @@ na `direction: 'rtl'`.
 
 ### Nie rób tak ❌
 
-- Nie pomijaj `accessibilityLabel`, żeby zaoszczędzić kilka znaków.
 - Nie polegaj wyłącznie na kolorze (czerwony = błąd) - zawsze dodaj ikonę
   lub słowo.
-- Nie używaj `<Text variant="h2">` jako stylu wizualnego dla czegoś, co
-  semantycznie jest podtytułem - użyj właściwego wariantu i w razie
-  potrzeby dostosuj go tokenami `semantic`.
 - Nie nadpisuj `hitSlop`, żeby zmniejszyć obszar dotyku.
 - Nie dodawaj własnych animacji, które ignorują `reduceAnimations`.
 - Nie przerywaj zadania użytkownika `Toast` w wariancie `error`, gdy
@@ -494,7 +472,7 @@ na `direction: 'rtl'`.
 
 Przejdź ją przed każdym tagiem wydania.
 
-- [ ] Panel **Axe** czysty w każdej story (0 naruszeń w `build-storybook`).
+- [ ] `npm run test --workspace=@polprog/storybook` przechodzi (axe w każdej story).
 - [ ] Przegląd z **VoiceOver** każdego kluczowego ekranu - tytuły,
       przyciski i błędy formularzy są poprawnie ogłaszane.
 - [ ] Przegląd z **TalkBack** - kolejność fokusu zgadza się z kolejnością
@@ -513,10 +491,9 @@ Przejdź ją przed każdym tagiem wydania.
 
 ## Co czytać dalej
 
-- **Theming** - jak `highContrast` / `fontSize` / `reduceAnimations`
+- [Theming](./?path=/docs/theming--docs) - jak `highContrast` / `fontSize` / `reduceAnimations`
   współdziałają z systemem presetów.
-- **Components / Button**, **Components / Input** - story „Do / Don't” i
-  „HighContrastPreview” pokazują każdą regułę a11y w działaniu.
-- **Patterns / Forms** - wzorce ogłaszania błędów przez regiony live.
+- [Components / Button](./?path=/docs/components-button--docs) - story z wysokim kontrastem, RTL i tłumaczeniami.
+- [Patterns / Forms](./?path=/docs/patterns-forms--docs) - formularze z błędami walidacji.
 
 </Translated>

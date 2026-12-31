@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { TypographyVariant } from '../tokens/typography';

@@ -7,14 +7,20 @@ import {
 } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
 import { contrastRatio, ensureReadable, WCAG_AA_TEXT_CONTRAST } from '../../src/tokens/colorUtils';
+import { NON_TEXT_CONTRAST, readableGlyph } from '../../src/tokens/controlColors';
 
-type TextKey = 'textPrimary' | 'textSecondary' | 'textTertiary' | 'primaryText';
+type FeedbackTextKey = 'errorText' | 'successText' | 'warningText' | 'infoText';
+type TextKey = 'textPrimary' | 'textSecondary' | 'textTertiary' | 'primaryText' | FeedbackTextKey;
 
 const TEXT_KEYS: readonly TextKey[] = [
   'textPrimary',
   'textSecondary',
   'textTertiary',
   'primaryText',
+  'errorText',
+  'successText',
+  'warningText',
+  'infoText',
 ];
 const FONT_COLORS: readonly FontColor[] = ['default', 'warm', 'cool'];
 
@@ -25,13 +31,15 @@ function surfacesOf(scheme: ColorScheme): string[] {
 function allSchemes(palette: ColorPalette): Array<{ id: string; scheme: ColorScheme }> {
   return palette.presets.flatMap((preset) =>
     [false, true].flatMap((isDark) =>
-      FONT_COLORS.map((fontColor) => ({
-        id: `${palette.id}/${preset.id}/${isDark ? 'dark' : 'light'}/${fontColor}`,
-        scheme: resolveColorScheme(
-          { isDark, preset: preset.id, fontColor, highContrast: false, customAccent: null },
-          palette,
-        ),
-      })),
+      FONT_COLORS.flatMap((fontColor) =>
+        [false, true].map((highContrast) => ({
+          id: `${palette.id}/${preset.id}/${isDark ? 'dark' : 'light'}/${fontColor}/${highContrast}`,
+          scheme: resolveColorScheme(
+            { isDark, preset: preset.id, fontColor, highContrast, customAccent: null },
+            palette,
+          ),
+        })),
+      ),
     ),
   );
 }
@@ -42,6 +50,19 @@ function failuresOf(id: string, scheme: ColorScheme): string[] {
       .filter((surface) => contrastRatio(scheme[key], surface) < WCAG_AA_TEXT_CONTRAST)
       .map((surface) => `${id}: ${key} ${scheme[key]} on ${surface}`),
   );
+}
+
+function tintFailures(id: string, scheme: ColorScheme): string[] {
+  const pairs = [
+    [scheme.primaryText, scheme.primaryLight],
+    [scheme.errorText, scheme.errorLight],
+    [scheme.successText, scheme.successLight],
+    [scheme.warningText, scheme.warningLight],
+  ] as const;
+
+  return pairs
+    .filter(([glyph, fill]) => contrastRatio(readableGlyph(glyph, fill), fill) < NON_TEXT_CONTRAST)
+    .map(([glyph, fill]) => `${id}: ${glyph} on ${fill}`);
 }
 
 describe('ensureReadable', () => {
@@ -109,6 +130,16 @@ describe('readable text tokens', () => {
       describe('WHEN text and accent-text colors are measured on every surface', () => {
         it('THEN all of them meet WCAG AA', () => {
           const failures = allSchemes(palette).flatMap(({ id, scheme }) => failuresOf(id, scheme));
+
+          expect(failures).toEqual([]);
+        });
+      });
+
+      describe('WHEN icons on the tint of their own color are measured', () => {
+        it('THEN all of them reach 3:1', () => {
+          const failures = allSchemes(palette).flatMap(({ id, scheme }) =>
+            tintFailures(id, scheme),
+          );
 
           expect(failures).toEqual([]);
         });

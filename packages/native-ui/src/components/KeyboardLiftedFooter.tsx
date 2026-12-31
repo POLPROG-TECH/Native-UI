@@ -1,11 +1,10 @@
-import React, { useRef } from 'react';
+import type React from 'react';
+import { useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import {
-  KEYBOARD_LIFT_DEFAULT_ENABLED,
-  useKeyboardLift,
-  type ViewRef,
-} from '../hooks/useKeyboardLift';
+import { useKeyboardLift } from '../hooks/useKeyboardLift';
+import type { ViewRef } from '../utils/measureView';
+import { isAndroid } from '../utils/platform';
 
 export interface KeyboardLiftedFooterProps {
   children: React.ReactNode;
@@ -35,7 +34,7 @@ export interface KeyboardLiftedFooterProps {
  */
 export function KeyboardLiftedFooter({
   children,
-  enabled = KEYBOARD_LIFT_DEFAULT_ENABLED,
+  enabled = isAndroid(),
   style,
   testID,
 }: KeyboardLiftedFooterProps) {

@@ -1,12 +1,11 @@
 import { ErrorBoundary, withErrorBoundary } from '../../src/components/ErrorBoundary';
-import { fireEvent, renderWithTheme, screen } from '../test-utils';
+import { NativeUIProvider } from '../../src/theme';
+import { withDev } from '../shared/withDev';
+import { fireEvent, render, renderWithTheme, screen } from '../test-utils';
 
 const failure = new Error('Profile failed to load');
 
-/**
- * A child that throws until `recover()` is called, so a test controls when a
- * retry can succeed (React may re-render a failing child more than once).
- */
+/** React may render a failing child more than once, so the test decides when it recovers. */
 function createFlakyChild() {
   const health = { failing: true };
 
@@ -35,7 +34,6 @@ function RetryFallback({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 describe('ErrorBoundary fallbacks', () => {
-  /* Silence React's error logging during intentional render-error tests. */
   let errorSpy: jest.SpyInstance;
   beforeEach(() => {
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -95,7 +93,7 @@ describe('ErrorBoundary fallbacks', () => {
 
         expect(onError).toHaveBeenCalledWith(
           failure,
-          expect.objectContaining({ componentStack: expect.any(String) }),
+          expect.objectContaining({ componentStack: expect.stringContaining('ErrorBoundary') }),
         );
       });
     });
@@ -167,6 +165,77 @@ describe('ErrorBoundary fallbacks', () => {
 
         expect(Wrapped.displayName).toBe('withErrorBoundary(ProfileCard)');
         expect(screen.getByTestId('error-boundary-icon')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an onError reporter that fails itself', () => {
+    describe('WHEN a child throws in a development build', () => {
+      it('THEN the fallback still shows and a warning names the reporter error', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const onError = () => {
+          throw new Error('reporter offline');
+        };
+
+        withDev(() => {
+          renderWithTheme(
+            <ErrorBoundary onError={onError} fallback={<span>Static fallback</span>}>
+              <AlwaysThrows />
+            </ErrorBoundary>,
+          );
+        });
+
+        expect(screen.getByText('Static fallback')).toBeInTheDocument();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('reporter offline'));
+        warn.mockRestore();
+      });
+    });
+  });
+
+  describe('GIVEN a child that throws something other than an Error', () => {
+    describe.each([[null], [undefined], ['offline']])('WHEN it throws %p', (thrown) => {
+      it('THEN the fallback and the reporter both receive an Error', () => {
+        const onError = jest.fn();
+        const ThrowsValue = (): never => {
+          throw thrown;
+        };
+
+        renderWithTheme(
+          <ErrorBoundary
+            onError={onError}
+            renderFallback={(error, reset) => <RetryFallback error={error} reset={reset} />}
+          >
+            <ThrowsValue />
+          </ErrorBoundary>,
+        );
+
+        expect(screen.getByText(`Retry after: ${String(thrown)}`)).toBeInTheDocument();
+        expect(onError).toHaveBeenCalledWith(new Error(String(thrown)), expect.anything());
+      });
+    });
+  });
+
+  describe('GIVEN a healthy child', () => {
+    describe('WHEN the same update changes resetKeys and makes the child throw', () => {
+      it('THEN the error is reported once and the fallback stays', () => {
+        const onError = jest.fn();
+        const profile = (userId: number) => (
+          <NativeUIProvider config={{ colorMode: 'light' }}>
+            <ErrorBoundary
+              resetKeys={[userId]}
+              onError={onError}
+              fallback={<span>Static fallback</span>}
+            >
+              {userId === 1 ? <span>Profile</span> : <AlwaysThrows />}
+            </ErrorBoundary>
+          </NativeUIProvider>
+        );
+        const { rerender } = render(profile(1));
+
+        rerender(profile(2));
+
+        expect(screen.getByText('Static fallback')).toBeInTheDocument();
+        expect(onError).toHaveBeenCalledTimes(1);
       });
     });
   });

@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import { useKeyboardLift, type MeasurableView } from '../../src/hooks/useKeyboardLift';
+import { useKeyboardLift } from '../../src/hooks/useKeyboardLift';
+import type { MeasurableView } from '../../src/utils/measureView';
 import { captureKeyboardListeners, keyboardAt } from '../shared/keyboard';
 
-/** A view whose bottom edge sits at y = 600 + 40 = 640. */
 function viewEndingAt640(): { current: MeasurableView } {
   return {
     current: {
@@ -38,7 +38,6 @@ describe('useKeyboardLift', () => {
         expect(result.current).toBe(200);
         expect(ref.current.measure).toHaveBeenCalledTimes(1);
 
-        /* AND hiding the keyboard drops the lift */
         act(() => listeners.get('keyboardDidHide')?.(keyboardAt(640)));
         expect(result.current).toBe(0);
       });
@@ -66,6 +65,28 @@ describe('useKeyboardLift', () => {
         const { result } = renderHook(() => useKeyboardLift(viewEndingAt640(), false));
 
         expect(listeners.size).toBe(0);
+        expect(result.current).toBe(0);
+      });
+    });
+  });
+
+  describe('GIVEN a view whose position has not been measured yet', () => {
+    describe('WHEN the keyboard hides before the measurement arrives', () => {
+      it('THEN the view is not lifted for a keyboard that is gone', () => {
+        const frames: Array<(time: number) => void> = [];
+        jest.spyOn(global, 'requestAnimationFrame').mockImplementation((callback) => {
+          frames.push(callback);
+
+          return frames.length;
+        });
+        const listeners = captureKeyboardListeners();
+        const { result } = renderHook(() => useKeyboardLift(viewEndingAt640(), true));
+
+        act(() => listeners.get('keyboardDidShow')?.(keyboardAt(400)));
+        act(() => listeners.get('keyboardDidHide')?.(keyboardAt(640)));
+        act(() => frames.forEach((frame) => frame(0)));
+
+        expect(frames).toHaveLength(1);
         expect(result.current).toBe(0);
       });
     });

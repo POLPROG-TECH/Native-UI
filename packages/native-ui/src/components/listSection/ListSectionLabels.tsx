@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 import { useTheme } from '../../theme';
+import { HEADING_LEVEL, headingProps } from '../../utils/headingProps';
 
-/** Uppercase, muted section title announced as a header. */
 export function ListSectionTitle({ title }: { title: string }) {
   const theme = useTheme();
   const tokens = theme.components.listSection;
@@ -17,14 +17,13 @@ export function ListSectionTitle({ title }: { title: string }) {
           textTransform: 'uppercase',
         },
       ]}
-      accessibilityRole="header"
+      {...headingProps(HEADING_LEVEL.section)}
     >
       {title}
     </Text>
   );
 }
 
-/** Caption-sized note rendered below the section body. */
 export function ListSectionFooter({ footer }: { footer: string }) {
   const theme = useTheme();
 

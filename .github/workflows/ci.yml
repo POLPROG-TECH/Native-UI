@@ -26,8 +26,12 @@ jobs:
         run: npm run typecheck:all --workspace=@polprog/native-ui
       - name: Storybook app type-check
         run: npm run typecheck --workspace=@polprog/storybook
-      - name: Example app type-check (resolves the library through its exports map)
-        run: npm run typecheck --workspace=@polprog/example
+      - name: Every code example in the READMEs and guides compiles
+        run: npm run docs:check --workspace=@polprog/native-ui
+      - name: Every story copies the example it renders
+        run: npm run examples:check --workspace=@polprog/storybook
+      - name: Links and page names in the guides resolve
+        run: npm run docs:links --workspace=@polprog/storybook
       - name: Public API report is up to date
         run: npm run api:check --workspace=@polprog/native-ui
       - name: Exports map closes every internal folder
@@ -68,7 +72,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:ci --workspace=@polprog/native-ui
-      - name: Tooling script tests (exports map, peer ranges, docs stats)
+      - name: Date tests in time zones with different clock changes
+        run: npm run test:timezones --workspace=@polprog/native-ui
+      - name: Tooling scripts and lint rules (exports map, peer ranges, docs stats)
         run: npm run test:scripts
       - uses: actions/upload-artifact@v7
         if: always()
@@ -112,6 +118,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build --workspace=@polprog/native-ui
+      - name: The typings work in a strict app and in a library that re-exports them
+        run: npm run types:consumer --workspace=@polprog/native-ui
+      - name: Example app type-check (reads the built typings through the exports map)
+        run: npm run typecheck --workspace=@polprog/example
+      - name: Story examples compile against the published typings
+        run: npm run typecheck:examples --workspace=@polprog/storybook
       - name: Verify publish tarball contents and exports map
         run: npm run verify-tarball --workspace=@polprog/native-ui
       - name: Lint the package (publint, are-the-types-wrong)
@@ -153,7 +165,6 @@ jobs:
   build-storybook:
     name: Build Storybook
     runs-on: ubuntu-latest
-    # Reuses the Jest report from `test` for the docs stats instead of rerunning Jest.
     needs: test
     steps:
       - uses: actions/checkout@v7
@@ -174,6 +185,30 @@ jobs:
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
+
+  copied-examples:
+    name: Copied examples
+    runs-on: ubuntu-latest
+    needs: [build, build-storybook]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-ui-dist
+          path: packages/native-ui/dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: apps/storybook/storybook-static
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Copy from the docs pages, then type-check, bundle and use the files in a new project
+        run: npm run test:copy --workspace=@polprog/storybook
 
   storybook-tests:
     name: Storybook tests (${{ matrix.project }})
@@ -222,5 +257,4 @@ jobs:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           buildScriptName: build-storybook
           workingDir: .
-          # Unreviewed visual changes fail the job; accept them in Chromatic and rerun.
           exitZeroOnChanges: false

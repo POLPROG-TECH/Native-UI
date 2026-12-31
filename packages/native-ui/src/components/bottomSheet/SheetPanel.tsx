@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   StyleSheet,
   View,
@@ -12,6 +12,7 @@ import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { SheetTokensContext, resolveSheetDurations } from './sheetTokens';
 import { useSheetDrag } from './useSheetDrag';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 
 export interface SheetPanelProps {
   children: React.ReactNode;
@@ -27,10 +28,6 @@ function buildPanelStyle(theme: Theme, bottomInset: number, backgroundColor?: st
   const tokens = theme.components.bottomSheet;
 
   return {
-    /*
-     * Full width up to `maxWidth`, then centered: phones keep the edge to
-     * edge sheet, tablets and web get a readable column instead of a bar.
-     */
     width: '100%',
     maxWidth: tokens.maxWidth,
     alignSelf: 'center',
@@ -42,7 +39,6 @@ function buildPanelStyle(theme: Theme, bottomInset: number, backgroundColor?: st
   };
 }
 
-/** Drag handle: decorative for screen readers, which use the escape gesture. */
 function SheetHandle({ panHandlers }: { panHandlers?: GestureResponderHandlers }) {
   const theme = useTheme();
   const tokens = theme.components.bottomSheet;
@@ -50,8 +46,7 @@ function SheetHandle({ panHandlers }: { panHandlers?: GestureResponderHandlers }
   return (
     <View
       style={[styles.handle, { paddingVertical: tokens.handlePaddingVertical }]}
-      importantForAccessibility="no"
-      accessibilityElementsHidden
+      {...hiddenFromAccessibility}
       {...panHandlers}
     >
       <View
@@ -66,14 +61,18 @@ function SheetHandle({ panHandlers }: { panHandlers?: GestureResponderHandlers }
   );
 }
 
-/** The sliding sheet surface: handle, drag gesture and content. */
 export function SheetPanel(props: SheetPanelProps) {
   const { dismissable, onClose } = props;
   const theme = useTheme();
   const tokens = theme.components.bottomSheet;
   const insets = useSafeAreaInsets();
   const { enterMs, exitMs } = resolveSheetDurations(theme);
-  const drag = useSheetDrag(dismissable && props.swipeToDismiss, tokens, onClose);
+  const drag = useSheetDrag({
+    enabled: dismissable && props.swipeToDismiss,
+    tokens,
+    onDismiss: onClose,
+    springBackMs: exitMs,
+  });
   const panelStyle = buildPanelStyle(theme, insets.bottom, props.backgroundColor);
 
   return (
@@ -83,10 +82,6 @@ export function SheetPanel(props: SheetPanelProps) {
       exiting={SlideOutDown.duration(exitMs)}
       style={[panelStyle, theme.elevation.xl, drag.animatedStyle, props.style]}
       accessibilityViewIsModal
-      /*
-       * The backdrop sits outside this modal view, so VoiceOver cannot
-       * focus it; the two-finger "escape" gesture closes instead.
-       */
       onAccessibilityEscape={dismissable ? onClose : undefined}
     >
       <SheetHandle panHandlers={drag.panHandlers} />

@@ -1,31 +1,17 @@
-import { Platform } from 'react-native';
-
-/** The slice of the DOM `document` this module needs (the package has no DOM lib). */
-interface ListenerTarget {
-  addEventListener(type: string, listener: () => void, capture: boolean): void;
-}
+import { isWeb } from '../utils/platform';
+import { getWebDocument } from '../utils/webDocument';
 
 let keyboardInput = false;
 let installed = false;
 
-function isListenerTarget(value: unknown): value is ListenerTarget {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof Reflect.get(value, 'addEventListener') === 'function'
-  );
-}
-
 /**
- * Records whether the latest interaction on web was a key press or a
- * pointer, so a focus ring is drawn only for keyboard focus (the
- * `:focus-visible` rule, which React Native Web styles cannot express).
- * Native platforms focus controls only from a keyboard or D-pad.
+ * React Native Web styles cannot express `:focus-visible`, so the latest kind
+ * of input is recorded here.
  */
 export function trackInputModality(): void {
-  const target: unknown = Reflect.get(globalThis, 'document');
+  const target = getWebDocument();
 
-  if (installed || Platform.OS !== 'web' || !isListenerTarget(target)) {
+  if (installed || target === null) {
     return;
   }
 
@@ -47,5 +33,5 @@ export function trackInputModality(): void {
 }
 
 export function lastInputWasKeyboard(): boolean {
-  return Platform.OS !== 'web' || keyboardInput;
+  return !isWeb() || keyboardInput;
 }

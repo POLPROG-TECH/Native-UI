@@ -1,7 +1,6 @@
 /*
- * The package's own Jest mock calls `jest.requireActual` on the package, which
- * the `moduleNameMapper` entry pointing here would route back to this file.
- * A self-contained mock with zero insets avoids that cycle.
+ * The package's own mock requires the package, which `moduleNameMapper` would
+ * route back to this file.
  */
 const React = require('react');
 

@@ -8,14 +8,12 @@ import type { ShowcaseApp } from '../useShowcaseApp';
 const PERCENT = 100;
 const BAR_HEIGHT = 10;
 
-/** Segment colour per category, taken from the theme's chart palette in order. */
 function useCategoryColor(): (category: ExpenseCategory) => string {
   const { chart, primary } = useColors();
 
   return (category) => chart[SHOWCASE_CATEGORIES.indexOf(category)] ?? primary;
 }
 
-/** "Where it went" from CostBoard's dashboard: one split bar plus a legend. */
 export function SpendingSplit({ app }: { app: ShowcaseApp }) {
   const colorOf = useCategoryColor();
   const copy = useShowcaseCopy();

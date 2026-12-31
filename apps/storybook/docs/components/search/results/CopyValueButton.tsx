@@ -1,15 +1,13 @@
 import { SEARCH_LIMITS } from '../searchConfig';
 import type { CSSProperties } from 'react';
 import { useSearchCopy, type SearchCopy } from '../searchCopy';
-import { useCopyFeedback, type CopyStatus } from '../../../../shared/useCopyFeedback';
+import { COPY_STATUS, useCopyFeedback, type CopyStatus } from '../../../../shared/useCopyFeedback';
 
 type DotStyle = CSSProperties & { '--dot-color': string };
 
 interface CopyValueButtonProps {
   value: string;
-  /** What the value is, for the accessible name: "Light", "Spacing"... */
   what: string;
-  /** Color values get a small dot of the color itself and their mode as a caption. */
   showDot?: boolean;
   caption?: string;
   onAnnounce: (message: string) => void;
@@ -17,7 +15,7 @@ interface CopyValueButtonProps {
 
 /* While idle the status slot still holds the longer label, so the pill keeps its width. */
 function statusText(status: CopyStatus, text: SearchCopy): string {
-  return status === 'failed' ? text.copyFailed : text.copied;
+  return status === COPY_STATUS.failed ? text.copyFailed : text.copied;
 }
 
 function CopyIcon() {
@@ -29,10 +27,6 @@ function CopyIcon() {
   );
 }
 
-/**
- * Pill that shows a token value and copies it. The value and the status text
- * share one grid cell, so swapping them never changes the pill's width.
- */
 export function CopyValueButton({
   value,
   what,
@@ -47,7 +41,9 @@ export function CopyValueButton({
   const handleClick = async () => {
     const outcome = await copy(value);
 
-    onAnnounce(outcome === 'copied' ? text.copiedAnnouncement(value) : text.copyFailedAnnouncement);
+    onAnnounce(
+      outcome === COPY_STATUS.copied ? text.copiedAnnouncement(value) : text.copyFailedAnnouncement,
+    );
   };
 
   return (
@@ -67,8 +63,8 @@ export function CopyValueButton({
         <span className="nui-search-copy-dot" style={dotStyle} aria-hidden="true" />
       ) : null}
       <span className="nui-search-copy-text">
-        <span data-visible={status === 'idle'}>{value}</span>
-        <span data-visible={status !== 'idle'} aria-hidden="true">
+        <span data-visible={status === COPY_STATUS.idle}>{value}</span>
+        <span data-visible={status !== COPY_STATUS.idle} aria-hidden="true">
           {statusText(status, text)}
         </span>
       </span>

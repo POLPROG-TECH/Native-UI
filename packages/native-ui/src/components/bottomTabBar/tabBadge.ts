@@ -1,10 +1,5 @@
 import type { BottomTabBarItem } from './types';
 
-/**
- * Whether a tab badge should render. Hides `null` / `undefined` (no badge),
- * numeric `0` and negatives (common "no unread" state, mirroring `Badge.hideZero`),
- * and empty strings.
- */
 export function shouldRenderBadge(badge: BottomTabBarItem['badge']): badge is number | string {
   if (badge == null) {
     return false;
@@ -17,7 +12,6 @@ export function shouldRenderBadge(badge: BottomTabBarItem['badge']): badge is nu
   return badge.length > 0;
 }
 
-/** Badge text; numbers above `maxNumericBadge` collapse to the overflow label (e.g. "99+"). */
 export function formatBadge(
   badge: number | string,
   maxNumericBadge: number,

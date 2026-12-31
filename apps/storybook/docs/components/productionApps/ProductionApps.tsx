@@ -3,10 +3,8 @@ import { useLocalized } from '../../../shared/docsGlobals';
 import { PRODUCTION_APPS, PRODUCTION_APPS_COPY, type ProductionApp } from './productionAppsConfig';
 import './productionApps.css';
 
-/** Brand colours reach the CSS as custom properties, so one stylesheet serves every app. */
 type BrandStyle = CSSProperties & { '--app-from': string; '--app-to': string };
 
-/** Rendered size of the app icon; the WebP files are 2.5x for sharp retina output. */
 const ICON_SIZE = 64;
 
 function AppCard({ app }: { app: ProductionApp }) {
@@ -56,13 +54,11 @@ function AppCard({ app }: { app: ProductionApp }) {
   );
 }
 
-/** "Shipped with native-ui" section: promo cards for the apps running the library. */
 export function ProductionApps() {
   const titleId = useId();
   const copy = useLocalized(PRODUCTION_APPS_COPY);
 
   return (
-    /* `sb-unstyled` keeps Storybook Docs typography from restyling the cards. */
     <section className="nui-apps sb-unstyled" aria-labelledby={titleId}>
       <div className="nui-apps-head">
         <span className="nui-apps-eyebrow">{copy.eyebrow}</span>

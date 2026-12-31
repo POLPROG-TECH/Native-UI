@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { borderRadius, spacing } from '@polprog/native-ui';
 import { Translated } from '../components/i18n/Translated';
+import './scales.css';
 
 <Meta title="Tokens/Spacing & Radii" />
 
@@ -7,24 +9,26 @@ import { Translated } from '../components/i18n/Translated';
 
 # Spacing & Radii
 
-A calm, 4-point grid. Consume via `theme.spacing.md`, the `p="md"` prop on
-`Box`, or `gap="md"` on `Stack`.
+Use a token through `theme.spacing.md`, the `p="md"` prop of `Box` or the
+`gap="md"` prop of `VStack` and `HStack`.
 
-> **Never hardcode.** If you catch yourself writing `marginTop: 12`, you are
-> going off-scale. Use `spacing.md` (= 16) or `spacing.sm` (= 8) instead.
+> **Do not hardcode.** Instead of `marginTop: 12` write `theme.spacing.smPlus`.
+> An app can change the scale with `config.spacing`, and only tokens follow it.
 
 ## Spacing scale
 
 | Token | Value | Common use |
 |---|---|---|
-| `2xs` | **2 px** | Hairline separators, fine border offsets |
-| `xs`  | **4 px** | Icon-to-label gap, badge padding |
-| `sm`  | **8 px** | List-item vertical rhythm, inline chip gap |
-| `md`  | **16 px** | **Default** - card padding, form field gap |
-| `lg`  | **24 px** | Section spacing, screen side margin |
-| `xl`  | **32 px** | Hero padding, large block separation |
-| `2xl` | **40 px** | Landing-page sections |
-| `3xl` | **56 px** | Exceptional emphasis only |
+| `2xs` | **2 px** | Fine offsets |
+| `xs` | **4 px** | Gap between an icon and its label |
+| `sm` | **8 px** | Gap between chips in a row |
+| `smPlus` | **12 px** | Gap between a section header and its content |
+| `md` | **16 px** | Gap between form fields, compact card padding |
+| `mdPlus` | **20 px** | Side padding of a medium button |
+| `lg` | **24 px** | Side padding of `ScreenContainer`, default card padding |
+| `xl` | **32 px** | Spacious card padding, space between large blocks |
+| `2xl` | **40 px** | Space between page sections |
+| `3xl` | **56 px** | Exceptional emphasis |
 
 </Translated>
 
@@ -32,45 +36,36 @@ A calm, 4-point grid. Consume via `theme.spacing.md`, the `p="md"` prop on
 
 # Odstępy i promienie
 
-Spokojna siatka 4-punktowa. Korzystaj z niej przez `theme.spacing.md`, prop
-`p="md"` na `Box` albo `gap="md"` na `Stack`.
+Używaj tokenu przez `theme.spacing.md`, prop `p="md"` w `Box` albo prop
+`gap="md"` w `VStack` i `HStack`.
 
-> **Nigdy nie wpisuj wartości na sztywno.** Jeśli łapiesz się na pisaniu
-> `marginTop: 12`, wychodzisz poza skalę. Użyj zamiast tego `spacing.md`
-> (= 16) albo `spacing.sm` (= 8).
+> **Nie wpisuj wartości na sztywno.** Zamiast `marginTop: 12` napisz
+> `theme.spacing.smPlus`. Aplikacja może zmienić skalę przez `config.spacing`, a
+> podążają za nią tylko tokeny.
 
 ## Skala odstępów
 
 | Token | Wartość | Typowe zastosowanie |
 |---|---|---|
-| `2xs` | **2 px** | Cienkie separatory, drobne przesunięcia obramowań |
-| `xs`  | **4 px** | Odstęp ikona-etykieta, padding badge |
-| `sm`  | **8 px** | Pionowy rytm elementów listy, odstęp między chipami w linii |
-| `md`  | **16 px** | **Domyślny** - padding karty, odstęp między polami formularza |
-| `lg`  | **24 px** | Odstępy między sekcjami, boczny margines ekranu |
-| `xl`  | **32 px** | Padding sekcji hero, oddzielenie dużych bloków |
-| `2xl` | **40 px** | Sekcje stron typu landing page |
-| `3xl` | **56 px** | Tylko do wyjątkowego wyróżnienia |
+| `2xs` | **2 px** | Drobne przesunięcia |
+| `xs` | **4 px** | Odstęp między ikoną a etykietą |
+| `sm` | **8 px** | Odstęp między chipami w rzędzie |
+| `smPlus` | **12 px** | Odstęp między nagłówkiem sekcji a treścią |
+| `md` | **16 px** | Odstęp między polami formularza, padding kompaktowej karty |
+| `mdPlus` | **20 px** | Boczny padding średniego przycisku |
+| `lg` | **24 px** | Boczny padding `ScreenContainer`, domyślny padding karty |
+| `xl` | **32 px** | Padding przestronnej karty, odstęp między dużymi blokami |
+| `2xl` | **40 px** | Odstęp między sekcjami strony |
+| `3xl` | **56 px** | Wyjątkowe wyróżnienie |
 
 </Translated>
 
-<div className="nui-scale-row">
-  {[
-    { k: '2xs', v: 2 },
-    { k: 'xs', v: 4 },
-    { k: 'sm', v: 8 },
-    { k: 'md', v: 16 },
-    { k: 'lg', v: 24 },
-    { k: 'xl', v: 32 },
-    { k: '2xl', v: 40 },
-    { k: '3xl', v: 56 },
-  ].map(({ k, v }) => (
+<div className="nui-scale-row sb-unstyled">
+  {Object.entries(spacing).map(([k, v]) => (
     <div key={k} className="nui-scale-cell">
-      <div className="nui-scale-bar" style={{ width: v, height: 24 }} />
-      <div className="nui-scale-label">
-        <code>{k}</code>
-        <span>{v}px</span>
-      </div>
+      <code>{k}</code>
+      <span>{v} px</span>
+      <div className="nui-scale-bar" style={{ width: v }} />
     </div>
   ))}
 </div>
@@ -81,13 +76,15 @@ Spokojna siatka 4-punktowa. Korzystaj z niej przez `theme.spacing.md`, prop
 
 | Token | Value | Common use |
 |---|---|---|
-| `xs`   | **6 px**  | Tags, chips, small inputs |
-| `sm`   | **10 px** | Inline controls, compact cards |
-| `md`   | **14 px** | **Default** for `Card`, `Input`, `Button` (md) |
-| `lg`   | **18 px** | Card with elevated surface, modal headers |
-| `xl`   | **24 px** | Hero cards, bottom sheets |
-| `2xl`  | **32 px** | Full-bleed result screens |
-| `full` | **9999 px** | Pills, avatars, circular icon buttons |
+| `xs` | **6 px** | `Tooltip` |
+| `sm` | **10 px** | `PinInput` cells, icon tile of `SettingsRow` |
+| `md` | **14 px** | Compact card, `DatePickerInput`, `Banner`, `Toast` |
+| `lg` | **18 px** | Default `Card`, `Input`, `SearchBar`, `Select` |
+| `xl` | **24 px** | `Modal`, `BottomSheet` |
+| `2xl` | **32 px** | Large decorative surfaces |
+| `full` | **9999 px** | `Button`, pill-shaped chips, avatars |
+
+The Bloom theme has its own radii. Read them from `theme.borderRadius`.
 
 </Translated>
 
@@ -97,32 +94,24 @@ Spokojna siatka 4-punktowa. Korzystaj z niej przez `theme.spacing.md`, prop
 
 | Token | Wartość | Typowe zastosowanie |
 |---|---|---|
-| `xs`   | **6 px**  | Tagi, chipy, małe pola |
-| `sm`   | **10 px** | Kontrolki w linii, kompaktowe karty |
-| `md`   | **14 px** | **Domyślny** dla `Card`, `Input`, `Button` (md) |
-| `lg`   | **18 px** | Karta z uniesioną powierzchnią, nagłówki modali |
-| `xl`   | **24 px** | Karty hero, bottom sheety |
-| `2xl`  | **32 px** | Pełnoekranowe ekrany wyników |
-| `full` | **9999 px** | Pigułki, awatary, okrągłe przyciski z ikoną |
+| `xs` | **6 px** | `Tooltip` |
+| `sm` | **10 px** | Pola `PinInput`, kafelek ikony w `SettingsRow` |
+| `md` | **14 px** | Kompaktowa karta, `DatePickerInput`, `Banner`, `Toast` |
+| `lg` | **18 px** | Domyślne `Card`, `Input`, `SearchBar`, `Select` |
+| `xl` | **24 px** | `Modal`, `BottomSheet` |
+| `2xl` | **32 px** | Duże powierzchnie ozdobne |
+| `full` | **9999 px** | `Button`, chipy w kształcie pigułki, awatary |
+
+Motyw Bloom ma własne promienie. Odczytuj je z `theme.borderRadius`.
 
 </Translated>
 
-<div className="nui-radius-row">
-  {[
-    { k: 'xs', v: 6 },
-    { k: 'sm', v: 10 },
-    { k: 'md', v: 14 },
-    { k: 'lg', v: 18 },
-    { k: 'xl', v: 24 },
-    { k: '2xl', v: 32 },
-    { k: 'full', v: 36 },
-  ].map(({ k, v }) => (
+<div className="nui-radius-row sb-unstyled">
+  {Object.entries(borderRadius).map(([k, v]) => (
     <div key={k} className="nui-radius-cell">
       <div className="nui-radius-swatch" style={{ borderRadius: v }} />
-      <div className="nui-radius-label">
-        <code>{k}</code>
-        <span>{v === 36 ? 'full' : `${v}px`}</span>
-      </div>
+      <code>{k}</code>
+      <span>{v} px</span>
     </div>
   ))}
 </div>
@@ -133,35 +122,24 @@ Spokojna siatka 4-punktowa. Korzystaj z niej przez `theme.spacing.md`, prop
 
 | Token | Value | Use case |
 |---|---|---|
-| `sm` | **16 px** | Inline icons in body text, input affixes |
-| `md` | **20 px** | Default icon button, list-item lead |
-| `lg` | **24 px** | Header bar, tab bar |
-| `xl` | **32 px** | Empty states, feature cards |
+| `sm` | **16 px** | Icons next to small text |
+| `md` | **20 px** | Icons in rows and buttons |
+| `lg` | **24 px** | Icons in headers |
+| `xl` | **32 px** | Icons of small empty states |
 
 ## Touch targets
 
-Minimum tap target follows platform guidelines:
+`hitSlop.ios` (8) and `hitSlop.android` (10) extend the touch area of small
+controls of your own. `IconButton` extends its area by itself, and the default
+`Button` is 48 high. See [Accessibility](./?path=/docs/accessibility--docs) for the platform minimums.
 
-- **iOS**: `8 px` hitSlop → 44×44 effective target
-- **Android**: `10 px` hitSlop → 48×48 effective target
+## Do and don't
 
-`IconButton` and `Button` apply these automatically; `Pressable` children
-should call `hitSlop={theme.hitSlop.ios}` on interactive icons smaller than
-the platform minimum.
-
-## Do's & Don'ts
-
-✅ **Do** reach for the closest valid token. If a 12px margin feels right, pick
-`sm` (8) or `md` (16) - never introduce `12`.
-
-✅ **Do** scale with `theme.spacing[key]` in StyleSheet when you cannot use
-`Box` / `Stack` primitives.
-
-❌ **Don't** mix `padding: 20` with `gap="md"` - the grid breaks as soon as
-fonts re-render.
-
-❌ **Don't** hardcode `borderRadius: 12`. Use `radii.sm` (10) or `radii.md`
-(14). Visual tolerance is 2 px; users notice anything larger.
+- **Do** pick the nearest token: 12 is `smPlus` and 20 is `mdPlus`.
+- **Do** read `theme.spacing` inside a component, so an override in
+  `config.spacing` reaches it. The exported `spacing` object is the default scale.
+- **Don't** hardcode `borderRadius: 12`. Use `theme.borderRadius.sm` (10) or
+  `theme.borderRadius.md` (14).
 
 </Translated>
 
@@ -171,47 +149,23 @@ fonts re-render.
 
 | Token | Wartość | Zastosowanie |
 |---|---|---|
-| `sm` | **16 px** | Ikony w tekście, dodatki w polach input |
-| `md` | **20 px** | Domyślny przycisk z ikoną, element wiodący w liście |
-| `lg` | **24 px** | Pasek nagłówka, pasek kart |
-| `xl` | **32 px** | Stany puste, karty funkcji |
+| `sm` | **16 px** | Ikony przy małym tekście |
+| `md` | **20 px** | Ikony w wierszach i przyciskach |
+| `lg` | **24 px** | Ikony w nagłówkach |
+| `xl` | **32 px** | Ikony małych stanów pustych |
 
 ## Obszary dotyku
 
-Minimalny obszar dotyku jest zgodny z wytycznymi platform:
-
-- **iOS**: hitSlop `8 px` → efektywny obszar 44×44
-- **Android**: hitSlop `10 px` → efektywny obszar 48×48
-
-`IconButton` i `Button` stosują to automatycznie; dzieci `Pressable`
-powinny ustawiać `hitSlop={theme.hitSlop.ios}` na interaktywnych ikonach
-mniejszych niż minimum platformy.
+`hitSlop.ios` (8) i `hitSlop.android` (10) powiększają obszar dotyku Twoich
+małych kontrolek. `IconButton` powiększa go sam, a domyślny `Button` ma 48
+wysokości. Minima platform opisuje [Accessibility](./?path=/docs/accessibility--docs).
 
 ## Co robić, a czego nie
 
-✅ **Sięgaj** po najbliższy poprawny token. Jeśli margines 12px wydaje się
-właściwy, wybierz `sm` (8) albo `md` (16) - nigdy nie wprowadzaj `12`.
-
-✅ **Skaluj** przez `theme.spacing[key]` w StyleSheet, gdy nie możesz użyć
-prymitywów `Box` / `Stack`.
-
-❌ **Nie mieszaj** `padding: 20` z `gap="md"` - siatka rozjedzie się, gdy
-tylko czcionki się przerenderują.
-
-❌ **Nie wpisuj** na sztywno `borderRadius: 12`. Użyj `radii.sm` (10) albo
-`radii.md` (14). Tolerancja wizualna to 2 px; użytkownicy zauważają
-większe różnice.
+- **Wybieraj** najbliższy token: 12 to `smPlus`, a 20 to `mdPlus`.
+- **Odczytuj** `theme.spacing` wewnątrz komponentu, wtedy dotrze do niego
+  nadpisanie z `config.spacing`. Eksportowany obiekt `spacing` to skala domyślna.
+- **Nie wpisuj** na sztywno `borderRadius: 12`. Użyj `theme.borderRadius.sm` (10)
+  albo `theme.borderRadius.md` (14).
 
 </Translated>
-
-<style>{`
-  .sbdocs-content { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Roboto, sans-serif; }
-  .nui-scale-row { display: grid; gap: 12px; margin: 16px 0 28px; }
-  .nui-scale-cell { display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 16px; }
-  .nui-scale-bar { background: linear-gradient(90deg, #4F46E5, #7C3AED); border-radius: 3px; }
-  .nui-scale-label { display: flex; justify-content: space-between; align-items: center; color: #475569; font-size: 13px; }
-  .nui-radius-row { display: flex; flex-wrap: wrap; gap: 20px; margin: 16px 0 28px; }
-  .nui-radius-cell { text-align: center; }
-  .nui-radius-swatch { width: 72px; height: 72px; background: linear-gradient(135deg, #4F46E5, #7C3AED); margin-bottom: 8px; }
-  .nui-radius-label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #475569; }
-`}</style>

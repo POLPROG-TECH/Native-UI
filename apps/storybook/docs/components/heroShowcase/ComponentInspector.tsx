@@ -2,21 +2,14 @@ import type { ReactNode } from 'react';
 import type { ShowcaseSlot } from './showcaseConfig';
 import { INSPECT_ATTRIBUTE, type InspectedComponent } from './useComponentInspector';
 
-/** Above this offset the label fits over the element; otherwise it drops below. */
 const LABEL_CLEARANCE = 30;
 
-/**
- * Marks one demo component for the inspector. A plain DOM wrapper is fine
- * here: react-native-web renders to the DOM, and the wrapper only carries
- * the slot attribute.
- */
 export function Inspectable({
   slot,
   flex,
   children,
 }: {
   slot: ShowcaseSlot;
-  /** Flex share of the wrapper inside a row, standing in for the child's own `flex`. */
   flex?: number;
   children: ReactNode;
 }) {
@@ -31,7 +24,6 @@ export function Inspectable({
   );
 }
 
-/** Devtools-style outlines, with a name tag on the first, over the inspected component(s). */
 export function ComponentInspector({ target }: { target: InspectedComponent | null }) {
   if (!target) {
     return null;

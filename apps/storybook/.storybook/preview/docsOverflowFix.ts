@@ -1,13 +1,7 @@
 /**
- * Keep our Docs-canvas overflow override the *last* stylesheet in <head>.
- *
- * @storybook/blocks injects Emotion rules (e.g. `overflow: auto` on the
- * Docs Canvas/Story containers) *after* our preview-head.html <style>
- * when Storybook does client-side navigation between Docs pages. At
- * equal specificity the later rule wins → stories render with an inner
- * scroll ("rozjechane") until a hard refresh pushes our rules back to
- * the end. A small, single MutationObserver re-appends the tag whenever
- * new stylesheets are inserted.
+ * Storybook adds rules to <head> on every navigation between docs pages. At
+ * equal specificity the later rule wins, so the override is moved back to the
+ * end.
  */
 const OVERRIDE_STYLE_ID = 'native-ui-docs-overflow-fix';
 const OVERRIDE_CSS = `

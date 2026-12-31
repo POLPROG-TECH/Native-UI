@@ -1,7 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { DensityTable } from './components/theming/DensityTable';
+import { PresetTable } from './components/theming/PresetTable';
+import { ThemeFlow } from './components/theming/ThemeFlow';
 import { Translated } from './components/i18n/Translated';
 
-<Meta title="Theming" />
+<Meta id="theming" title="Guides/Theming" />
 
 <Translated lang="en">
 
@@ -19,12 +22,12 @@ The theme system is built around four concepts:
    bundle colours, radii, elevation, type density and default fonts. Switch with
    `config={{ theme: 'bloom' }}`, or use **Variant** in the **Appearance** menu above.
    The biggest Aurora-to-Bloom differences show on `Card`, `Button`, `Chip`,
-   `Switch` and the `SettingsRow` list - open the **Patterns / Theme variants**
+   `Switch` and the `SettingsRow` list - open the [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs)
    story to see them side by side.
 2. **Presets** - curated accent + neutral pairings (each variant ships its own).
 3. **Custom accent** - a single hex color that rebrands the whole app.
-4. **Semantic tokens** - designer-facing aliases that decouple intent
-   from raw values (`semantic.colors.danger` rather than `colors.error`).
+4. **Semantic tokens** - intent names for your own components that point at
+   theme tokens (`actionDanger` points at `colors.error`).
 
 ---
 
@@ -49,12 +52,12 @@ System motywów opiera się na czterech pojęciach:
    gęstość typografii i domyślne fonty. Przełączysz je przez
    `config={{ theme: 'bloom' }}` albo opcją **Variant** w menu **Appearance** powyżej.
    Największe różnice między Aurorą a Bloom widać na `Card`, `Button`, `Chip`,
-   `Switch` i liście `SettingsRow` - otwórz story **Patterns / Theme variants**,
+   `Switch` i liście `SettingsRow` - otwórz story [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs),
    aby zobaczyć je obok siebie.
 2. **Presety** - dobrane pary kolorów akcentu i neutralnych (każdy wariant ma własne).
 3. **Własny akcent** - jeden kolor hex, który zmienia identyfikację całej aplikacji.
-4. **Tokeny semantyczne** - aliasy dla projektantów, które oddzielają
-   intencję od surowych wartości (`semantic.colors.danger` zamiast `colors.error`).
+4. **Tokeny semantyczne** - nazwy intencji dla Twoich komponentów, które
+   wskazują tokeny motywu (`actionDanger` wskazuje `colors.error`).
 
 ---
 
@@ -62,91 +65,78 @@ System motywów opiera się na czterech pojęciach:
 
 </Translated>
 
-<div style={{ display: 'grid', gap: 12, padding: 16, background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 12, margin: '16px 0' }}>
-  <div style={{ padding: 14, background: '#EEF2FF', border: '1px solid #C7D2FE', borderRadius: 10 }}>
-    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#4338CA', textTransform: 'uppercase' }}>1 · <Translated lang="en">Input</Translated><Translated lang="pl">Wejście</Translated></div>
-    <div style={{ marginTop: 4, fontSize: 14, color: '#1F2937' }}>
-      <code>&lt;NativeUIProvider config=&#123;...&#125;&gt;</code> + <Translated lang="en">OS</Translated><Translated lang="pl">systemowe</Translated> <code>useColorScheme()</code>
-    </div>
-  </div>
-  <div style={{ textAlign: 'center', color: '#9CA3AF', fontSize: 18, lineHeight: 1 }}>↓</div>
-  <div style={{ padding: 14, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 10 }}>
-    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#6B7280', textTransform: 'uppercase' }}>2 · <Translated lang="en">Resolve</Translated><Translated lang="pl">Rozwiązanie</Translated></div>
-    <div style={{ marginTop: 4, fontSize: 14, color: '#1F2937' }}>
-      <code>resolveColorScheme()</code> · <code>resolveTypography()</code> · <Translated lang="en">semantic overrides merge</Translated><Translated lang="pl">scalenie nadpisań semantycznych</Translated>
-    </div>
-  </div>
-  <div style={{ textAlign: 'center', color: '#9CA3AF', fontSize: 18, lineHeight: 1 }}>↓</div>
-  <div style={{ padding: 14, background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 10 }}>
-    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#047857', textTransform: 'uppercase' }}>3 · <Translated lang="en">Theme (frozen)</Translated><Translated lang="pl">Motyw (zamrożony)</Translated></div>
-    <div style={{ marginTop: 6, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 6, fontSize: 12, color: '#065F46' }}>
-      <span>colors</span><span>typography</span><span>spacing</span>
-      <span>radii</span><span>elevation</span><span>motion</span>
-      <span>semantic</span><span>iconSize</span><span>hitSlop</span>
-    </div>
-  </div>
-  <div style={{ textAlign: 'center', color: '#9CA3AF', fontSize: 18, lineHeight: 1 }}>↓</div>
-  <div style={{ padding: 14, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 10 }}>
-    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#6B7280', textTransform: 'uppercase' }}>4 · <Translated lang="en">Consume</Translated><Translated lang="pl">Użycie</Translated></div>
-    <div style={{ marginTop: 4, fontSize: 14, color: '#1F2937' }}>
-      <code>useTheme()</code> · <code>useColors()</code> · <code>useSemantic()</code>
-    </div>
-  </div>
-</div>
+<ThemeFlow />
 
 <Translated lang="en">
 
-All components downstream of `NativeUIProvider` read from the same
-frozen `Theme` object. Re-renders only happen when the provider `config`
-or the OS color scheme actually changes.
+All components below `NativeUIProvider` read the same `Theme` object. It is
+rebuilt only when a value in `config` or the OS color scheme changes.
 
 ---
 
 ## 2. Color presets
 
-Each preset ships matched light **and** dark palettes plus a primary
-accent. Switching preset is a one-prop change.
+Each preset has matching light **and** dark palettes. Changing the preset
+changes one config key. The values below come from the library itself.
 
-| Preset | Light accent | Dark accent | Use case |
-|---|---|---|---|
-| `default` | Indigo `#4F46E5` | Indigo `#818CF8` | General-purpose enterprise apps |
-| `midnight` | Slate blue `#6366F1` | Slate `#A5B4FC` | Professional / corporate |
-| `ocean` | Cyan `#0891B2` | Cyan `#22D3EE` | Fresh, modern utilities |
-| `forest` | Emerald `#059669` | Emerald `#34D399` | Health, nature, sustainability |
-| `sunset` | Amber `#D97706` | Amber `#FBBF24` | Warm consumer / lifestyle |
-| `rose` | Pink `#E11D48` | Pink `#FB7185` | Fitness, community, media |
-| `amoled` | White `#FFFFFF` | Pure white on `#000000` | OLED battery savings |
+**Aurora** (`theme: 'default'`), default preset `default`:
 
 </Translated>
 
 <Translated lang="pl">
 
-Wszystkie komponenty poniżej `NativeUIProvider` czytają z tego samego
-zamrożonego obiektu `Theme`. Ponowne renderowanie następuje tylko wtedy,
-gdy faktycznie zmieni się `config` providera albo systemowy schemat
-kolorów.
+Wszystkie komponenty poniżej `NativeUIProvider` czytają ten sam obiekt
+`Theme`. Powstaje on od nowa tylko wtedy, gdy zmieni się wartość w `config`
+albo systemowy schemat kolorów.
 
 ---
 
 ## 2. Presety kolorów
 
-Każdy preset zawiera dopasowane palety jasną **i** ciemną oraz główny
-kolor akcentu. Zmiana presetu to zmiana jednego propa.
+Każdy preset ma dopasowaną paletę jasną **i** ciemną. Zmiana presetu to
+zmiana jednego klucza konfiguracji. Wartości poniżej pochodzą wprost z biblioteki.
 
-| Preset | Akcent jasny | Akcent ciemny | Zastosowanie |
-|---|---|---|---|
-| `default` | Indygo `#4F46E5` | Indygo `#818CF8` | Uniwersalne aplikacje firmowe |
-| `midnight` | Łupkowy niebieski `#6366F1` | Łupkowy `#A5B4FC` | Profesjonalne / korporacyjne |
-| `ocean` | Cyjan `#0891B2` | Cyjan `#22D3EE` | Świeże, nowoczesne narzędzia |
-| `forest` | Szmaragd `#059669` | Szmaragd `#34D399` | Zdrowie, natura, zrównoważony rozwój |
-| `sunset` | Bursztyn `#D97706` | Bursztyn `#FBBF24` | Ciepłe aplikacje konsumenckie / lifestyle |
-| `rose` | Róż `#E11D48` | Róż `#FB7185` | Fitness, społeczności, media |
-| `amoled` | Biały `#FFFFFF` | Czysta biel na `#000000` | Oszczędność baterii na ekranach OLED |
+**Aurora** (`theme: 'default'`), domyślny preset `default`:
+
+</Translated>
+
+<PresetTable variant="aurora" />
+
+<Translated lang="en">
+
+**Bloom** (`theme: 'bloom'`), default preset `violet`:
+
+</Translated>
+
+<Translated lang="pl">
+
+**Bloom** (`theme: 'bloom'`), domyślny preset `violet`:
+
+</Translated>
+
+<PresetTable variant="bloom" />
+
+<Translated lang="en">
+
+A bright accent is hard to read as text, so text in the accent color uses
+`colors.primaryText`, a shade that meets the contrast minimum.
+
+</Translated>
+
+<Translated lang="pl">
+
+Jasny akcent jest nieczytelny jako tekst, dlatego tekst w kolorze akcentu
+używa `colors.primaryText`, odcienia spełniającego minimalny kontrast.
 
 </Translated>
 
 ```tsx
-<NativeUIProvider config={{ preset: 'forest', colorMode: 'system' }}>
+import type { ReactNode } from 'react';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ preset: 'forest', colorMode: 'system' }}>{children}</NativeUIProvider>;
+}
 ```
 
 <Translated lang="en">
@@ -172,7 +162,12 @@ kolor akcentu. Zmiana presetu to zmiana jednego propa.
 </Translated>
 
 ```tsx
-<NativeUIProvider config={{ colorMode: 'system' }}>
+import type { ReactNode } from 'react';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ colorMode: 'system' }}>{children}</NativeUIProvider>;
+}
 ```
 
 <Translated lang="en">
@@ -182,8 +177,8 @@ kolor akcentu. Zmiana presetu to zmiana jednego propa.
 - `'system'` - follows `useColorScheme()`; re-renders automatically when
   the user flips the OS toggle.
 
-Each preset resolves to a full `ColorScheme` of 25+ semantic tokens so
-you never hand-pick a hex.
+Each preset resolves to a full `ColorScheme`, so you never pick a hex by hand.
+These are the main tokens. The `ColorScheme` type lists all of them.
 
 ### What you get (resolved scheme)
 
@@ -204,8 +199,10 @@ you never hand-pick a hex.
 - `textPrimary` - Body + headings.
 - `textSecondary` - Captions, helper text.
 - `textTertiary` - Muted / placeholder.
-- `textInverse` - Text that sits on colored backgrounds.
-- `textOnPrimary` - Text on the accent color (auto WCAG-picked).
+- `primaryText`, `successText`, `warningText`, `errorText`, `infoText` - Readable
+  text in the accent and feedback colors.
+- `onPrimary`, `onSuccess`, `onWarning`, `onError`, `onInfo` - Text on a solid
+  fill of that color, picked for contrast. `textInverse` equals `onPrimary`.
 
 </details>
 
@@ -216,19 +213,19 @@ you never hand-pick a hex.
 - `success` / `successLight`
 - `warning` / `warningLight`
 - `error` / `errorLight`
-- `info` / `infoLight`
+- `info`
 
-Each `*Light` variant is pre-tinted for badges, callouts and tinted
-surfaces (~9 % alpha over the base).
+Each `*Light` token is an opaque tint for badges, callouts and tinted surfaces.
 
 </details>
 
 <details>
 <summary>System</summary>
 
-- `border` / `borderLight` - Hairlines at 1px / 0.5px.
+- `border` / `borderLight` - Decorative outlines, stronger and softer.
+- `controlBorder` / `controlTrack` - Field borders and unfilled tracks (3:1 contrast).
 - `divider` - List separators.
-- `shadow` - Elevation colour (iOS shadow, Android elevation).
+- `shadow` - Shadow tint. The `elevation` presets carry their own shadow color.
 
 </details>
 
@@ -247,8 +244,8 @@ One hex color. Done.
 - `'system'` - podąża za `useColorScheme()`; renderuje się ponownie
   automatycznie, gdy użytkownik przełączy ustawienie w systemie.
 
-Każdy preset rozwiązuje się do pełnego `ColorScheme` z ponad 25 tokenami
-semantycznymi, więc nigdy nie dobierasz koloru hex ręcznie.
+Każdy preset daje pełny `ColorScheme`, więc nigdy nie dobierasz koloru hex
+ręcznie. Poniżej są główne tokeny. Wszystkie wymienia typ `ColorScheme`.
 
 ### Co otrzymujesz (rozwiązany schemat)
 
@@ -269,8 +266,10 @@ semantycznymi, więc nigdy nie dobierasz koloru hex ręcznie.
 - `textPrimary` - Treść + nagłówki.
 - `textSecondary` - Podpisy, tekst pomocniczy.
 - `textTertiary` - Wyciszony / placeholder.
-- `textInverse` - Tekst na kolorowych tłach.
-- `textOnPrimary` - Tekst na kolorze akcentu (dobierany automatycznie wg WCAG).
+- `primaryText`, `successText`, `warningText`, `errorText`, `infoText` - Czytelny
+  tekst w kolorze akcentu i w kolorach stanów.
+- `onPrimary`, `onSuccess`, `onWarning`, `onError`, `onInfo` - Tekst na pełnym
+  wypełnieniu danym kolorem, dobierany pod kontrast. `textInverse` jest równy `onPrimary`.
 
 </details>
 
@@ -281,19 +280,20 @@ semantycznymi, więc nigdy nie dobierasz koloru hex ręcznie.
 - `success` / `successLight`
 - `warning` / `warningLight`
 - `error` / `errorLight`
-- `info` / `infoLight`
+- `info`
 
-Każdy wariant `*Light` jest wstępnie zabarwiony na potrzeby badge'y,
-callouts i zabarwionych powierzchni (~9 % alfa nad kolorem bazowym).
+Każdy token `*Light` to nieprzezroczysty odcień do badge'y, wyróżnień i
+zabarwionych powierzchni.
 
 </details>
 
 <details>
 <summary>System</summary>
 
-- `border` / `borderLight` - Cienkie linie 1px / 0.5px.
+- `border` / `borderLight` - Ozdobne obramowania, mocniejsze i delikatniejsze.
+- `controlBorder` / `controlTrack` - Obramowania pól i puste tory (kontrast 3:1).
 - `divider` - Separatory list.
-- `shadow` - Kolor elewacji (cień w iOS, elevation w Androidzie).
+- `shadow` - Odcień cienia. Presety `elevation` mają własny kolor cienia.
 
 </details>
 
@@ -306,172 +306,216 @@ Jeden kolor hex. Gotowe.
 </Translated>
 
 ```tsx
-<NativeUIProvider config={{ customAccent: '#7C3AED', colorMode: 'system' }}>
+import type { ReactNode } from 'react';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ customAccent: '#7C3AED', colorMode: 'system' }}>{children}</NativeUIProvider>;
+}
 ```
 
 <Translated lang="en">
 
-Internally `customAccent` flows through `tintColor()` and the contrast
-picker so:
+One hex sets the whole accent family:
 
 - `primary` = your hex
-- `primaryLight` = your hex at ~15 % alpha (for tinted surfaces)
-- `primaryDark` = your hex luminance-shifted for pressed states
-- `textOnPrimary` = auto-picked black/white for WCAG AA on your hex
+- `primaryLight` = a light tint of it (a dark one in dark mode)
+- `primaryDark` = a darker shade (a lighter one in dark mode)
+- `onPrimary` = near-black or near-white, whichever meets the contrast minimum
+- `primaryText` = your hex, or a shade of it that is readable as text
 
-> **Trade-off.** `customAccent` overrides **only** the primary family.
-> `success` / `error` / neutrals stay on the preset. If you need
-> full brand-level overrides, use the `semantic` prop instead (next
-> section).
+The contrast minimum is 4.5:1 (WCAG AA). `minTextContrast: 7` asks for AAA.
+
+> **Trade-off.** `customAccent` changes **only** the accent. The feedback
+> colors and neutrals stay on the preset. For a complete identity pass your own
+> `ThemeVariant` object as `config.theme`.
 
 ---
 
-## 5. Semantic token overrides
+## 5. Semantic tokens
 
-For a complete rebrand, pass a partial `semantic` object. Anything you
-omit falls back to the preset defaults, so you only override what you
-care about.
+Semantic tokens name an intent and point at a theme token. They hold **token
+names, not hex values**. Use them in your own components, and remap them with
+`semanticTokens`. What you leave out keeps its default.
+
+> The library components read `theme.colors` directly, so remapping a semantic
+> token does not restyle them. Use `customAccent`, a preset or `components` for that.
 
 </Translated>
 
 <Translated lang="pl">
 
-Wewnętrznie `customAccent` przechodzi przez `tintColor()` i mechanizm
-doboru kontrastu, więc:
+Jeden kolor hex ustawia całą rodzinę akcentu:
 
 - `primary` = Twój hex
-- `primaryLight` = Twój hex z ~15 % alfa (dla zabarwionych powierzchni)
-- `primaryDark` = Twój hex z przesuniętą luminancją dla stanów wciśnięcia
-- `textOnPrimary` = automatycznie dobrany czarny/biały, spełniający WCAG AA na Twoim kolorze
+- `primaryLight` = jego jasny odcień (w trybie ciemnym ciemny)
+- `primaryDark` = ciemniejszy odcień (w trybie ciemnym jaśniejszy)
+- `onPrimary` = prawie czarny albo prawie biały, zależnie od kontrastu
+- `primaryText` = Twój hex albo jego odcień czytelny jako tekst
 
-> **Kompromis.** `customAccent` nadpisuje **tylko** rodzinę primary.
-> `success` / `error` / kolory neutralne pozostają z presetu. Jeśli
-> potrzebujesz pełnych nadpisań na poziomie marki, użyj zamiast tego
-> propa `semantic` (następna sekcja).
+Minimalny kontrast to 4.5:1 (WCAG AA). `minTextContrast: 7` włącza próg AAA.
+
+> **Kompromis.** `customAccent` zmienia **tylko** akcent. Kolory stanów i
+> kolory neutralne pozostają z presetu. Pełną identyfikację przekażesz jako
+> własny obiekt `ThemeVariant` w `config.theme`.
 
 ---
 
-## 5. Nadpisywanie tokenów semantycznych
+## 5. Tokeny semantyczne
 
-Przy pełnej zmianie identyfikacji przekaż częściowy obiekt `semantic`.
-Wszystko, co pominiesz, wraca do domyślnych wartości presetu, więc
-nadpisujesz tylko to, na czym Ci zależy.
+Tokeny semantyczne nazywają intencję i wskazują token motywu. Przechowują
+**nazwy tokenów, a nie wartości hex**. Używaj ich we własnych komponentach i
+zmieniaj przez `semanticTokens`. Pominięte klucze zachowują wartości domyślne.
+
+> Komponenty biblioteki czytają bezpośrednio `theme.colors`, więc zmiana tokenu
+> semantycznego nie zmienia ich wyglądu. Do tego służą `customAccent`, preset i
+> `components`.
 
 </Translated>
 
 ```tsx
-<NativeUIProvider
-  config={{
-    preset: 'default',
-    semantic: {
-      colors: {
-        brand: '#0066CC',
-        brandMuted: '#DCE8F4',
-        danger: '#D32F2F',
-      },
-      spacing: { screenGutter: 20 }, // default is 16
-    },
-  }}
->
+import { Box, NativeUIProvider, Text, useSemantic } from '@polprog/native-ui';
+
+function Notice() {
+  const { spacing, typography } = useSemantic();
+
+  return (
+    <Box bg="surface" p={spacing.cardPadding}>
+      <Text variant={typography.cardTitle}>Saved</Text>
+    </Box>
+  );
+}
+
+export function App() {
+  return (
+    <NativeUIProvider
+      config={{
+        semanticTokens: {
+          spacing: { cardPadding: 'md' }, // the default is 'lg'
+          typography: { cardTitle: 'title' }, // the default is 'h3'
+        },
+      }}
+    >
+      <Notice />
+    </NativeUIProvider>
+  );
+}
 ```
 
 <Translated lang="en">
 
-Components that consume semantic aliases (`useSemantic()`) switch
-instantly. Good candidates for per-app override: `brand`, `danger`,
-`successToneBg`, `screenGutter`.
+The names are `actionPrimary`, `feedbackError`, `surfaceCard`, `textMuted` and
+others for colors, `pageHorizontal`, `cardPadding`, `stackGap` and others for
+spacing, and `pageTitle`, `bodyDefault` and others for typography. See
+[Tokens / SemanticTokens](./?path=/docs/tokens-semantictokens--docs) for the full list.
 
 ---
 
 ## 6. Accessibility toggles
 
-All four toggles compose; every component responds without any prop
-drilling.
+The toggles can be combined, and every component follows them.
 
 | Config | Effect |
 |---|---|
-| `fontSize: 'large'` | +4 px across every type variant, matching iOS "Larger Text". |
-| `highContrast: true` | Promotes `textSecondary` to `textPrimary` weight / opacity. |
-| `reduceAnimations: true` | `PressableScale` and `Skeleton` skip animations; `BottomSheet` / `Toast` use instant transitions. |
-| `fontColor: 'warm'` / `'cool'` | Tints text tokens by ±2° on the color wheel for eye strain. |
+| `fontSize: 'medium'` / `'large'` | Adds 2 or 4 px to the font size and line height of every type variant. |
+| `highContrast: true` | Darkens text and feedback colors in light mode and brightens them in dark mode. |
+| `reduceAnimations: true` | Press scale, skeleton pulse, confetti, marquee and tab transitions stop. `BottomSheet` and `Toast` appear at once. |
+| `fontColor: 'warm'` / `'cool'` | Gives the text tokens a warm or a cool tint. |
 
 </Translated>
 
 <Translated lang="pl">
 
-Komponenty korzystające z aliasów semantycznych (`useSemantic()`)
-przełączają się natychmiast. Dobrzy kandydaci do nadpisania per aplikacja:
-`brand`, `danger`, `successToneBg`, `screenGutter`.
+Nazwy to między innymi `actionPrimary`, `feedbackError`, `surfaceCard` i
+`textMuted` dla kolorów, `pageHorizontal`, `cardPadding` i `stackGap` dla
+odstępów oraz `pageTitle` i `bodyDefault` dla typografii. Pełną listę zawiera
+[Tokens / SemanticTokens](./?path=/docs/tokens-semantictokens--docs).
 
 ---
 
 ## 6. Przełączniki dostępności
 
-Wszystkie cztery przełączniki można łączyć; każdy komponent reaguje bez
-przekazywania propsów w dół drzewa.
+Przełączniki można łączyć, a każdy komponent się do nich stosuje.
 
 | Konfiguracja | Efekt |
 |---|---|
-| `fontSize: 'large'` | +4 px w każdym wariancie typografii, zgodnie z „Larger Text” w iOS. |
-| `highContrast: true` | Podnosi `textSecondary` do wagi / krycia `textPrimary`. |
-| `reduceAnimations: true` | `PressableScale` i `Skeleton` pomijają animacje; `BottomSheet` / `Toast` używają natychmiastowych przejść. |
-| `fontColor: 'warm'` / `'cool'` | Zabarwia tokeny tekstu o ±2° na kole barw, aby zmniejszyć zmęczenie oczu. |
+| `fontSize: 'medium'` / `'large'` | Dodaje 2 albo 4 px do rozmiaru i wysokości wiersza każdego wariantu pisma. |
+| `highContrast: true` | Przyciemnia tekst i kolory stanów w trybie jasnym, a rozjaśnia je w ciemnym. |
+| `reduceAnimations: true` | Skalowanie przy naciśnięciu, pulsowanie szkieletu, konfetti, marquee i przejścia kart nie działają. `BottomSheet` i `Toast` pojawiają się od razu. |
+| `fontColor: 'warm'` / `'cool'` | Nadaje tokenom tekstu ciepły albo chłodny odcień. |
 
 </Translated>
 
 ```tsx
-<NativeUIProvider
-  config={{
-    fontSize: 'large',
-    highContrast: true,
-    reduceAnimations: true,
-  }}
->
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo } from 'react-native';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  const [reduceAnimations, setReduceAnimations] = useState(false);
+
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceAnimations);
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceAnimations,
+    );
+
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <NativeUIProvider config={{ reduceAnimations, highContrast: true, fontSize: 'large' }}>
+      {children}
+    </NativeUIProvider>
+  );
+}
 ```
 
 <Translated lang="en">
 
-> **Pair with OS preferences.** In real apps, drive these values from
-> `AccessibilityInfo.isReduceMotionEnabled()` and
-> `PixelRatio.getFontScale()` rather than hard-coding them.
+> **Pair with OS preferences.** The library does not read Reduce Motion by
+> itself. Pass it in as above. React Native already scales text with the
+> system text size, so `fontSize` adds to that scale.
 
 ---
 
 ## 7. Typography density
 
-| Density | Body | Use case |
-|---|---|---|
-| `regular` | 17/22 (iOS-default) | Marketing, primary flows, read-once screens |
-| `compact` | 15/20 | Settings bundles, transaction lists, data-dense screens |
+`compact` is the default of both variants. `regular` follows the iOS text
+styles. Values are font size / line height.
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Łącz z preferencjami systemu.** W prawdziwych aplikacjach ustawiaj te
-> wartości na podstawie `AccessibilityInfo.isReduceMotionEnabled()` i
-> `PixelRatio.getFontScale()` zamiast wpisywać je na sztywno.
+> **Łącz z preferencjami systemu.** Biblioteka sama nie odczytuje ustawienia
+> Reduce Motion. Przekaż je jak wyżej. React Native skaluje tekst zgodnie z
+> systemowym rozmiarem, więc `fontSize` dodaje się do tej skali.
 
 ---
 
 ## 7. Gęstość typografii
 
-| Gęstość | Body | Zastosowanie |
-|---|---|---|
-| `regular` | 17/22 (domyślne w iOS) | Marketing, główne ścieżki, ekrany czytane raz |
-| `compact` | 15/20 | Zestawy ustawień, listy transakcji, ekrany gęste od danych |
+`compact` jest domyślne w obu wariantach. `regular` odpowiada stylom tekstu
+iOS. Wartości to rozmiar czcionki / wysokość wiersza.
 
 </Translated>
 
+<DensityTable />
+
 ```tsx
-<NativeUIProvider config={{ typography: 'compact' }}>
+import type { ReactNode } from 'react';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ typography: 'regular' }}>{children}</NativeUIProvider>;
+}
 ```
 
 <Translated lang="en">
 
-Compact recovers ~12 % vertical real estate on settings screens without
-information loss. See **Components / SettingsRow** for the side-by-side
-comparison.
+See **Components / SettingsRow** for both densities side by side.
 
 ---
 
@@ -481,9 +525,7 @@ comparison.
 
 <Translated lang="pl">
 
-Tryb compact odzyskuje ~12 % miejsca w pionie na ekranach ustawień bez
-utraty informacji. Porównanie obok siebie znajdziesz w
-**Components / SettingsRow**.
+Obie gęstości obok siebie pokazuje **Components / SettingsRow**.
 
 ---
 
@@ -492,28 +534,41 @@ utraty informacji. Porównanie obok siebie znajdziesz w
 </Translated>
 
 ```tsx
-import { useTheme, useColors, useSemantic } from '@polprog/native-ui';
+import { View } from 'react-native';
+import { Text, useColors, useTheme } from '@polprog/native-ui';
 
-// Heaviest: full theme object (re-renders on any token change)
-const theme = useTheme();
-theme.colors.primary;
-theme.typography.h1;
-theme.spacing.lg;
-theme.borderRadius.md;
-theme.elevation.md;
+export function Panel({ title }: { title: string }) {
+  const theme = useTheme();
 
-// Medium: just the color scheme
-const colors = useColors();
+  return (
+    <View
+      style={[
+        theme.elevation.md,
+        {
+          backgroundColor: theme.colors.surface,
+          borderRadius: theme.borderRadius.lg,
+          padding: theme.spacing.lg,
+        },
+      ]}
+    >
+      <Text variant="h3">{title}</Text>
+    </View>
+  );
+}
 
-// Lightest: designer-facing aliases (brand, danger, screenGutter, ...)
-const semantic = useSemantic();
+export function StatusDot() {
+  const colors = useColors();
+
+  return (
+    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success }} />
+  );
+}
 ```
 
 <Translated lang="en">
 
-Pick the smallest hook. They are backed by separate React Contexts so
-your custom component only re-renders when the slice it reads actually
-changes.
+`useColors()`, `useSemantic()` and `useLabels()` are shortcuts for one part of
+`useTheme()`. They read the same context, so they re-render together.
 
 ---
 
@@ -523,9 +578,8 @@ changes.
 
 <Translated lang="pl">
 
-Wybieraj najmniejszy hook. Każdy opiera się na osobnym React Context, więc
-Twój komponent renderuje się ponownie tylko wtedy, gdy faktycznie zmieni
-się odczytywany przez niego fragment.
+`useColors()`, `useSemantic()` i `useLabels()` to skróty do części
+`useTheme()`. Czytają ten sam kontekst, więc renderują się razem.
 
 ---
 
@@ -534,62 +588,53 @@ się odczytywany przez niego fragment.
 </Translated>
 
 ```tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, systemFontFamilies, type NativeUIConfig } from '@polprog/native-ui';
+
 const BRAND_CONFIG: NativeUIConfig = {
   colorMode: 'system',
-  preset: 'default',
-  customAccent: '#00E67A',    // brand accent
-  fontColor: 'default',
-  fontSize: 'default',
-  highContrast: false,
-  reduceAnimations: false,
-  typography: 'regular',
-  semantic: {
-    colors: {
-      brand: '#00E67A',
-      brandMuted: '#DCFCE7',
-    },
-  },
+  customAccent: '#0066CC',
+  fontFamilies: systemFontFamilies,
+  borderRadius: { lg: 12, xl: 16 },
+  components: { button: { pressScale: 0.98 } },
 };
 
-export default function App() {
-  return (
-    <NativeUIProvider config={BRAND_CONFIG}>
-      <Root />
-    </NativeUIProvider>
-  );
+export function BrandTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={BRAND_CONFIG}>{children}</NativeUIProvider>;
 }
 ```
 
 <Translated lang="en">
 
-> **Do not** spread theme config through app state if you can avoid it.
-> Pin it to a module constant - React will skip the reconciliation cost
-> of a new config object on every render.
+> Keep a fixed config in a module constant. An inline object also works: the
+> provider compares the values. Keep functions (a `typography` builder, a label
+> function) and `ThemeVariant` objects outside the component, because those are
+> compared by reference.
 
 ---
 
 ## What to read next
 
-- **Accessibility** - WCAG checklist + how each token contributes.
-- **Tokens / Spacing & Radii** - spacing scale, radius tokens.
-- **Tokens / Typography** - type ramp and density details.
-- **Components / Button** - see every token in action on a single component.
+- [Accessibility](./?path=/docs/accessibility--docs) - what the library covers and what your app still has to do.
+- [Tokens / Spacing & Radii](./?path=/docs/tokens-spacing-radii--docs) - spacing scale, radius tokens.
+- [Tokens / Typography](./?path=/docs/tokens-typography--docs) - type ramp and density details.
+- [Components / Button](./?path=/docs/components-button--docs) - variants, sizes and states on one component.
 
 </Translated>
 
 <Translated lang="pl">
 
-> **Nie** przekazuj konfiguracji motywu przez stan aplikacji, jeśli możesz
-> tego uniknąć. Przypnij ją do stałej modułu - React pominie wtedy koszt
-> uzgadniania nowego obiektu konfiguracji przy każdym renderowaniu.
+> Stałą konfigurację trzymaj w stałej modułu. Obiekt inline też działa, bo
+> provider porównuje wartości. Funkcje (builder `typography`, funkcja etykiety) i
+> obiekty `ThemeVariant` trzymaj poza komponentem, bo są porównywane po referencji.
 
 ---
 
 ## Co czytać dalej
 
-- **Accessibility** - lista kontrolna WCAG + wkład każdego tokenu.
-- **Tokens / Spacing & Radii** - skala odstępów, tokeny promieni.
-- **Tokens / Typography** - skala typografii i szczegóły gęstości.
-- **Components / Button** - wszystkie tokeny w działaniu na jednym komponencie.
+- [Accessibility](./?path=/docs/accessibility--docs) - co zapewnia biblioteka, a co pozostaje po stronie aplikacji.
+- [Tokens / Spacing & Radii](./?path=/docs/tokens-spacing-radii--docs) - skala odstępów, tokeny promieni.
+- [Tokens / Typography](./?path=/docs/tokens-typography--docs) - skala typografii i szczegóły gęstości.
+- [Components / Button](./?path=/docs/components-button--docs) - warianty, rozmiary i stany jednego komponentu.
 
 </Translated>

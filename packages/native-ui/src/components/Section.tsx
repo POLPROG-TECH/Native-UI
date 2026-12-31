@@ -1,6 +1,7 @@
-import React from 'react';
+import type React from 'react';
 import { StyleSheet, View, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { HEADING_LEVEL, headingProps } from '../utils/headingProps';
 
 export interface SectionProps {
   /** Section title */
@@ -31,7 +32,12 @@ export function Section({ title, action, children, style, testID }: SectionProps
       testID={testID}
     >
       <View style={[styles.header, { marginBottom: tokens.headerMarginBottom }]}>
-        <Text style={[theme.typography.h3, { color: theme.colors.textPrimary }]}>{title}</Text>
+        <Text
+          {...headingProps(HEADING_LEVEL.section)}
+          style={[theme.typography.h3, styles.title, { color: theme.colors.textPrimary }]}
+        >
+          {title}
+        </Text>
         {action}
       </View>
       {children}
@@ -44,5 +50,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  title: {
+    flexShrink: 1,
   },
 });

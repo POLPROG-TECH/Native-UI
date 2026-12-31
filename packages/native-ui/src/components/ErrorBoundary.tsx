@@ -1,7 +1,9 @@
 import { Component, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import type { IconSlot } from '../primitives/iconSlot';
 import { DefaultFallback, renderDefaultFallbackIcon } from './errorBoundary/DefaultFallback';
+import { devWarn } from '../utils/devWarn';
 import { resetKeysChanged } from './errorBoundary/resetKeys';
+import { toError } from './errorBoundary/toError';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -35,7 +37,8 @@ export interface ErrorBoundaryProps {
   renderFallback?: (error: Error, reset: () => void, info?: ErrorInfo) => ReactNode;
   /**
    * Called after `componentDidCatch`. Hook up your crash reporter here - this
-   * keeps the library generic and crash-reporter-agnostic.
+   * keeps the library generic and crash-reporter-agnostic. An exception
+   * thrown here never breaks the fallback; development builds warn about it.
    */
   onError?: (error: Error, info: ErrorInfo) => void;
   /**
@@ -73,20 +76,24 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
   state: State = { error: null, info: null };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
-    return { error };
+    return { error: toError(error) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     this.setState({ info });
     try {
-      this.props.onError?.(error, info);
-    } catch {
-      /* Consumer's onError must never take down the boundary itself. */
+      this.props.onError?.(toError(error), info);
+    } catch (reporterError) {
+      devWarn(`ErrorBoundary: \`onError\` threw an exception. ${String(reporterError)}`);
     }
   }
 
-  componentDidUpdate(prevProps: ErrorBoundaryProps) {
-    if (!this.state.error) {
+  componentDidUpdate(prevProps: ErrorBoundaryProps, prevState: State) {
+    /*
+     * An error thrown by the update that changed the keys belongs to the new
+     * keys, so it must not be reset.
+     */
+    if (this.state.error === null || prevState.error === null) {
       return;
     }
 
@@ -102,7 +109,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
   render() {
     const { error, info } = this.state;
 
-    if (!error) {
+    if (error === null) {
       return this.props.children;
     }
 
@@ -150,7 +157,6 @@ export function withErrorBoundary<P extends object>(
       <Wrapped {...props} />
     </ErrorBoundary>
   );
-  /* Anonymous components have an empty `name`, so it falls back as well. */
   const name = Wrapped.displayName ?? (Wrapped.name || 'Component');
   Wrapper.displayName = `withErrorBoundary(${name})`;
 

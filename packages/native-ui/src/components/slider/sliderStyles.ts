@@ -16,7 +16,6 @@ export function buildRowStyle(
   ];
 }
 
-/** Inset by half a thumb on each side, so the thumb center reaches both ends. */
 export function buildTrackStyle(theme: Theme): ViewStyle {
   const tokens = theme.components.slider;
 
@@ -43,9 +42,8 @@ export function buildFillStyle(
 }
 
 /**
- * The percentage places the thumb's leading edge along the full row and the
- * negative margin pulls it back by the same share of its own width, which
- * together equal `fraction * (rowWidth - thumbSize)` without measuring the row.
+ * The negative margin pulls the thumb back by the same share of its own width,
+ * which gives `fraction * (rowWidth - thumbSize)` without measuring the row.
  */
 export function buildThumbStyle(theme: Theme, fraction: number): StyleProp<ViewStyle> {
   const tokens = theme.components.slider;

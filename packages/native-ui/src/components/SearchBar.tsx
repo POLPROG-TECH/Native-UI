@@ -69,7 +69,7 @@ export function SearchBar(props: SearchBarProps) {
 
   return (
     <View testID={testID} style={[searchBarStyles.container, style]}>
-      {renderLeft && <View style={slotStyles.left}>{renderLeft()}</View>}
+      {renderLeft && <View style={slotStyles.start}>{renderLeft()}</View>}
       <SearchInput
         inputRef={search.inputRef}
         value={search.localValue}
@@ -87,12 +87,11 @@ export function SearchBar(props: SearchBarProps) {
           testID={childTestID('clear')}
         />
       )}
-      {renderRight && <View style={slotStyles.right}>{renderRight()}</View>}
+      {renderRight && <View style={slotStyles.end}>{renderRight()}</View>}
     </View>
   );
 }
 
-/** Theme- and slot-dependent styles, recomputed only when either changes. */
 function useSearchBarStyles(hasLeft: boolean, hasRight: boolean) {
   const theme = useTheme();
 

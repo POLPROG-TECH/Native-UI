@@ -1,13 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { renderIconSlot, type IconSlot } from '../../src/primitives/iconSlot';
-import { SystemIcon } from '../../src/primitives/SystemIcon';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
-import { useTheme } from '../../src/theme';
+import { IconSlotConventions } from '../examples/IconSlot/Conventions';
+import conventionsSource from '../examples/IconSlot/Conventions.tsx?raw';
 
 const meta: Meta = {
   title: 'Primitives/Icon slot',
   parameters: {
+    publicApi: { imports: ['renderIconSlot', 'type IconSlot'], sourceFile: 'iconSlot' },
     docs: {
       description: {
         component: [
@@ -32,28 +30,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-function SlotPreview({ label, slot }: { label: string; slot: IconSlot }) {
-  const theme = useTheme();
-
-  return (
-    <VStack gap="xs" align="center">
-      {renderIconSlot(slot, { color: theme.colors.primaryText, size: theme.iconSize.lg })}
-      <Text variant="caption" color="textSecondary">
-        {label}
-      </Text>
-    </VStack>
-  );
-}
-
 export const Conventions: Story = {
-  render: () => (
-    <HStack gap="xl">
-      <SlotPreview
-        label="Render function"
-        slot={({ color, size }) => <SystemIcon name="search" color={color} size={size} />}
-      />
-      <SlotPreview label="Node" slot={<SystemIcon name="check" />} />
-      <SlotPreview label="Emoji string" slot="📁" />
-    </HStack>
-  ),
+  render: () => <IconSlotConventions />,
+  parameters: { docs: { source: { code: conventionsSource } } },
 };

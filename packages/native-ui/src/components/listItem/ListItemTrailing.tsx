@@ -33,7 +33,6 @@ interface ListItemTrailingProps extends ListItemChevronProps {
   styles: ListItemStyles;
 }
 
-/** Right-hand region: value text, custom trailing element, then the chevron. */
 export function ListItemTrailing({
   value,
   trailing,
@@ -47,9 +46,10 @@ export function ListItemTrailing({
 
   return (
     <View style={[listItemLayout.right, styles.right]}>
-      {value && (
+      {value ? (
         <Text
           style={[
+            listItemLayout.value,
             theme.typography.bodySmall,
             secondaryTextStyle,
             showChevron ? styles.valueBeforeChevron : null,
@@ -58,7 +58,7 @@ export function ListItemTrailing({
         >
           {value}
         </Text>
-      )}
+      ) : null}
       {trailing}
       {showChevron && <ListItemChevron renderChevron={renderChevron} testID={testID} />}
     </View>

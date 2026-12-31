@@ -7,12 +7,11 @@ import { ConfettiPiece } from './ConfettiPiece';
 interface ConfettiBurstProps {
   burstKey: number;
   particleCount: number;
-  colors: readonly string[];
+  colors: ReadonlyArray<string>;
   tokens: ConfettiTokens;
   testID?: string;
 }
 
-/** Full-screen layer of falling pieces that never intercepts touches. */
 export function ConfettiBurst({
   burstKey,
   particleCount,

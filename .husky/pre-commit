@@ -1,6 +1,3 @@
-# Run lint-staged (ESLint on changed TS/TSX) and then quick typecheck + tests.
-# This mirrors what CI runs so failures caught here won't later break the PR.
-
 echo "▸ lint-staged (ESLint on staged files)"
 npx lint-staged || exit 1
 

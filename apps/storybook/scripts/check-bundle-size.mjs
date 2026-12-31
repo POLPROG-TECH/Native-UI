@@ -1,27 +1,5 @@
 #!/usr/bin/env node
-/**
- * Storybook bundle size budget.
- *
- * Why
- * ---
- * `build-storybook` prints a Vite warning when any chunk exceeds 500 kB,
- * but the warning is advisory. This script turns the budget into a hard
- * gate so PRs that 2x the preview bundle cannot merge silently.
- *
- * Budgets
- * -------
- * - Total `storybook-static` directory: **15 MB**
- * - Single JS chunk (minified): **3 MB**
- * - Single CSS file: **200 kB**
- *
- * Usage
- * -----
- * Run *after* `npm run build-storybook`. Exits non-zero when any budget
- * is breached and prints a readable diff so authors know which chunk
- * regressed.
- *
- *   node apps/storybook/scripts/check-bundle-size.mjs
- */
+/** Vite only warns about large chunks, this check fails. Run it after `npm run build-storybook`. */
 
 import { readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -31,14 +9,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', 'storybook-static');
 
 const BUDGETS = {
-  /**
-   * Total output dir. Headroom above current ~9 MB to absorb a few new
-   * pattern stories / assets before the gate trips.
-   */
   total: 15 * 1024 * 1024,
   singleJs: 4 * 1024 * 1024,
   singleCss: 200 * 1024,
 };
+
+const FILE_BUDGETS = [
+  { extension: '.js', label: 'JS chunk', limit: BUDGETS.singleJs },
+  { extension: '.css', label: 'CSS', limit: BUDGETS.singleCss },
+];
+
+const HEAVIEST_SHOWN = 10;
+
+const NOT_FOUND = 'ENOENT';
 
 async function walk(dir, acc = []) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -68,53 +51,61 @@ function fmt(bytes) {
   return `${bytes} B`;
 }
 
-async function main() {
-  let files;
+async function readBuild() {
   try {
-    files = await walk(ROOT);
+    return await walk(ROOT);
   } catch (err) {
-    if (err.code === 'ENOENT') {
-      console.error('storybook-static/ not found. Run "npm run build-storybook" first.');
-      process.exit(1);
+    if (err.code !== NOT_FOUND) {
+      throw err;
     }
 
-    throw err;
+    console.error('storybook-static/ not found. Run "npm run build-storybook" first.');
+    process.exit(1);
   }
+}
 
-  const total = files.reduce((s, f) => s + f.size, 0);
-  const violations = [];
+function fileViolations(file) {
+  return FILE_BUDGETS.filter(
+    ({ extension, limit }) => file.path.endsWith(extension) && file.size > limit,
+  ).map(({ label, limit }) => `${label} "${file.path}": ${fmt(file.size)} > budget ${fmt(limit)}`);
+}
+
+function findViolations(files, total) {
+  const violations = files.flatMap(fileViolations);
 
   if (total > BUDGETS.total) {
-    violations.push(`TOTAL: ${fmt(total)} > budget ${fmt(BUDGETS.total)}`);
+    violations.unshift(`TOTAL: ${fmt(total)} > budget ${fmt(BUDGETS.total)}`);
   }
 
-  for (const f of files) {
-    if (f.path.endsWith('.js') && f.size > BUDGETS.singleJs) {
-      violations.push(`JS chunk "${f.path}": ${fmt(f.size)} > budget ${fmt(BUDGETS.singleJs)}`);
-    }
+  return violations;
+}
 
-    if (f.path.endsWith('.css') && f.size > BUDGETS.singleCss) {
-      violations.push(`CSS "${f.path}": ${fmt(f.size)} > budget ${fmt(BUDGETS.singleCss)}`);
-    }
-  }
+function printReport(files, total) {
+  const heaviest = [...files].sort((a, b) => b.size - a.size).slice(0, HEAVIEST_SHOWN);
 
-  const heaviest = [...files].sort((a, b) => b.size - a.size).slice(0, 10);
   console.log('\nStorybook bundle report');
   console.log(`   Total: ${fmt(total)}  (budget: ${fmt(BUDGETS.total)})`);
   console.log(`   Files: ${files.length}`);
-  console.log('\n   Top 10 heaviest:');
-  for (const f of heaviest) {
-    console.log(`     ${fmt(f.size).padStart(10)}  ${f.path}`);
-  }
+  console.log(`\n   Top ${HEAVIEST_SHOWN} heaviest:`);
+  heaviest.forEach((file) => console.log(`     ${fmt(file.size).padStart(10)}  ${file.path}`));
+}
+
+function printViolations(violations) {
+  console.error('\nBundle size budget exceeded:');
+  violations.forEach((violation) => console.error(`   - ${violation}`));
+  console.error('\n   Budgets live in apps/storybook/scripts/check-bundle-size.mjs; bump them');
+  console.error('   explicitly in a PR if growth is intentional.');
+}
+
+async function main() {
+  const files = await readBuild();
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  const violations = findViolations(files, total);
+
+  printReport(files, total);
 
   if (violations.length > 0) {
-    console.error('\nBundle size budget exceeded:');
-    for (const v of violations) {
-      console.error(`   - ${v}`);
-    }
-
-    console.error('\n   Budgets live in apps/storybook/scripts/check-bundle-size.mjs; bump them');
-    console.error('   explicitly in a PR if growth is intentional.');
+    printViolations(violations);
     process.exit(1);
   }
 

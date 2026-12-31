@@ -1,0 +1,154 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import expenseFields from '../../../example/src/products/expenses/ExpenseFields.tsx?raw';
+import skillSearch from '../../../example/src/products/profile/useSkillSearch.ts?raw';
+import storageSettings from '../../../example/src/products/settings/StorageSettings.tsx?raw';
+import verification from '../../../example/src/products/verification/useVerification.ts?raw';
+import { Translated } from '../components/i18n/Translated';
+
+<Meta title="Product Examples/Overview" />
+
+<Translated lang="en">
+
+# Product examples
+
+Four small screens built only from the public API, the way an app would build
+them. The same code runs here and in the example app on iOS and Android
+([source](https://github.com/POLPROG-TECH/Native-UI/tree/main/apps/example/src/products)).
+Servers, people and codes are simulated: nothing leaves the page, and **Reset**
+brings the first data back.
+
+## Expenses
+
+A list with an exact total and an editor.
+[Open the example](?path=/story/product-examples-expenses--expenses).
+
+- Amounts are kept in the smallest unit of the currency, so the total is exact.
+- A failed save keeps everything the user typed.
+- Leaving with unsaved changes asks first, also with the Back button of Android.
+
+The fields of the editor:
+
+</Translated>
+
+<Translated lang="pl">
+
+# Przykłady produktowe
+
+Cztery małe ekrany zbudowane wyłącznie z publicznego API, tak jak w zwykłej
+aplikacji. Ten sam kod działa tutaj i w aplikacji przykładowej na iOS i Androidzie
+([kod źródłowy](https://github.com/POLPROG-TECH/Native-UI/tree/main/apps/example/src/products)).
+Serwery, osoby i kody są przykładowe: nic nie opuszcza tej strony, a przycisk
+**Reset** przywraca dane początkowe.
+
+## Wydatki
+
+Lista z dokładną sumą i edytor.
+[Otwórz przykład](?path=/story/product-examples-expenses--expenses).
+
+- Kwoty są przechowywane w najmniejszej jednostce waluty, więc suma jest dokładna.
+- Nieudany zapis nie kasuje tego, co wpisał użytkownik.
+- Przed wyjściem z niezapisanymi zmianami pojawia się pytanie, także po
+  naciśnięciu przycisku Wstecz na Androidzie.
+
+Pola edytora:
+
+</Translated>
+
+<Source code={expenseFields} language="tsx" />
+
+<Translated lang="en">
+
+## Profile
+
+A specialist's profile with a loading state and a form.
+[Open the example](?path=/story/product-examples-profile--profile).
+
+- The handle is checked on the simulated server after a pause in typing.
+- Skills are searched on the server. An answer to an older query is dropped.
+
+The search behind the skill list:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Profil
+
+Profil specjalisty ze stanem ładowania i formularzem.
+[Otwórz przykład](?path=/story/product-examples-profile--profile).
+
+- Nazwa użytkownika jest sprawdzana na przykładowym serwerze po przerwie w pisaniu.
+- Umiejętności są wyszukiwane na serwerze. Spóźniona odpowiedź na starsze
+  zapytanie jest pomijana.
+
+Wyszukiwanie dla listy umiejętności:
+
+</Translated>
+
+<Source code={skillSearch} language="tsx" />
+
+<Translated lang="en">
+
+## Settings
+
+Settings that act at once.
+[Open the example](?path=/story/product-examples-settings--settings).
+
+- Theme, color mode and language change under the open screen, and the other
+  settings stay as they were.
+- A confirmation opens over a sheet. Back closes the dialog first, then the sheet.
+
+The sheet with the dialog:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Ustawienia
+
+Ustawienia, które działają od razu.
+[Otwórz przykład](?path=/story/product-examples-settings--settings).
+
+- Motyw, tryb kolorów i język zmieniają się na otwartym ekranie, a pozostałe
+  ustawienia zostają bez zmian.
+- Potwierdzenie otwiera się nad panelem. Wstecz zamyka najpierw okno, a potem panel.
+
+Panel z oknem potwierdzenia:
+
+</Translated>
+
+<Source code={storageSettings} language="tsx" />
+
+<Translated lang="en">
+
+## Verification
+
+A one-time code from a simulated message.
+[Open the example](?path=/story/product-examples-verification--verification).
+
+- A wrong code can be corrected without starting again.
+- A new code can be requested after 30 seconds and replaces the old one. The
+  pause is a point in time, so it is right after the app returns from the
+  background.
+
+The state of the screen:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Weryfikacja
+
+Jednorazowy kod z przykładowej wiadomości.
+[Otwórz przykład](?path=/story/product-examples-verification--verification).
+
+- Błędny kod można poprawić bez zaczynania od nowa.
+- Po 30 sekundach można poprosić o nowy kod, który zastępuje poprzedni. Koniec
+  przerwy jest zapisany jako konkretna chwila, więc czas zgadza się też po
+  powrocie aplikacji z tła.
+
+Stan ekranu:
+
+</Translated>
+
+<Source code={verification} language="tsx" />

@@ -1,11 +1,6 @@
 import { borderWidth } from '../spacing';
 import type { ComponentTokenContext } from './merge';
 
-/**
- * Display and motion primitives (dividers, labels, indicators, celebratory
- * effects). Aggregated by `layout.ts`.
- */
-
 export interface DividerTokens {
   /** Line thickness; also used by the hairlines between grouped list rows. */
   thickness: number;
@@ -41,7 +36,7 @@ export interface PaginationDotsTokens {
 
 export interface ConfettiTokens {
   /** Palette used when no `colors` prop is given; pieces pick it round-robin. */
-  colors: readonly string[];
+  colors: ReadonlyArray<string>;
   particleCount: number;
   /** How long the overlay stays mounted before auto-hiding. */
   durationMs: number;
@@ -89,8 +84,7 @@ export interface DisplayTokens {
   errorBoundary: ErrorBoundaryTokens;
 }
 
-/* Unchanged from earlier releases so existing celebrations keep their look. */
-const DEFAULT_CONFETTI_COLORS: readonly string[] = [
+const DEFAULT_CONFETTI_COLORS: ReadonlyArray<string> = [
   '#FF6B6B',
   '#FECA57',
   '#4DA6FF',

@@ -22,7 +22,8 @@
     "sourceMap": true,
     "types": ["jest", "node", "@testing-library/jest-dom"],
     "paths": {
-      "@polprog/native-ui": ["./src/index.ts"]
+      "@polprog/native-ui": ["./src/index.ts"],
+      "@polprog/native-ui/*": ["./src/*"]
     }
   },
   "include": ["src", "__tests__", "stories", "jest.setup.js", "jest.config.js"],

@@ -1,18 +1,12 @@
-import React from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import React, { type FunctionComponent } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import type { SheetFooterLayout } from '../tokens/components';
+import { SHEET_FOOTER_LAYOUT, type SheetFooterLayout } from '../tokens/components/overlays';
 import { SheetBackdrop } from './bottomSheet/SheetBackdrop';
 import { SheetPanel } from './bottomSheet/SheetPanel';
 import { useSheetTokens } from './bottomSheet/sheetTokens';
+import { KeyboardArea } from './dialog/KeyboardArea';
+import { NamedModal, useDialogHeaderID } from './dialog/NamedModal';
 
 export interface BottomSheetHeaderProps {
   children: React.ReactNode;
@@ -44,7 +38,12 @@ export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  /** Close on backdrop press and handle swipe (default: true) */
+  /**
+   * Whether a tap on the backdrop, a swipe on the handle and the VoiceOver
+   * escape gesture call `onClose`. The Back button on Android and Escape on web
+   * always call it.
+   * @default true
+   */
   dismissable?: boolean;
   /**
    * Dismiss by dragging the handle down. Ignored when `dismissable` is false.
@@ -52,11 +51,15 @@ export interface BottomSheetProps {
    */
   swipeToDismiss?: boolean;
   /**
-   * Lift the sheet above the software keyboard (iOS padding behaviour;
-   * Android resizes the window natively).
+   * Lift the sheet above the software keyboard.
    * @default true
    */
   avoidKeyboard?: boolean;
+  /**
+   * Name of the sheet for screen readers in a browser, where a dialog needs one.
+   * @default the text of `BottomSheet.Header`
+   */
+  accessibilityLabel?: string;
   /**
    * Accessible name of the dismissing backdrop.
    * @default labels.close from `NativeUIConfig.labels`
@@ -97,12 +100,8 @@ function BottomSheetComponent(props: BottomSheetProps) {
   const theme = useTheme();
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.wrapper}
-        behavior={avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined}
-        enabled={avoidKeyboard}
-      >
+    <NamedModal name={props.accessibilityLabel} visible={visible} onClose={onClose}>
+      <KeyboardArea enabled={avoidKeyboard} style={styles.wrapper}>
         <SheetBackdrop
           onDismiss={dismissable ? onClose : undefined}
           accessibilityLabel={props.closeAccessibilityLabel ?? theme.labels.close}
@@ -117,18 +116,19 @@ function BottomSheetComponent(props: BottomSheetProps) {
         >
           {props.children}
         </SheetPanel>
-      </KeyboardAvoidingView>
-    </Modal>
+      </KeyboardArea>
+    </NamedModal>
   );
 }
 
-/** Header section for BottomSheet compound pattern. */
 function BottomSheetHeader({ children, style, testID }: BottomSheetHeaderProps) {
   const tokens = useSheetTokens();
+  const headerID = useDialogHeaderID();
 
   return (
     <View
       testID={testID}
+      nativeID={headerID}
       style={[
         {
           paddingHorizontal: tokens.paddingHorizontal,
@@ -145,7 +145,6 @@ function BottomSheetHeader({ children, style, testID }: BottomSheetHeaderProps) 
 
 BottomSheetHeader.displayName = 'BottomSheet.Header';
 
-/** Body / scrollable content area for BottomSheet compound pattern. */
 function BottomSheetBody({ children, style, testID }: BottomSheetBodyProps) {
   const tokens = useSheetTokens();
 
@@ -153,6 +152,7 @@ function BottomSheetBody({ children, style, testID }: BottomSheetBodyProps) {
     <View
       testID={testID}
       style={[
+        styles.body,
         {
           paddingHorizontal: tokens.paddingHorizontal,
           paddingVertical: tokens.bodyPaddingVertical,
@@ -173,16 +173,11 @@ const FOOTER_LAYOUT_STYLE: Record<SheetFooterLayout, ViewStyle> = {
   stacked: { flexDirection: 'column', alignItems: 'stretch' },
 };
 
-/** Footer / action bar for BottomSheet compound pattern. */
 function BottomSheetFooter({ children, layout, style, testID }: BottomSheetFooterProps) {
   const tokens = useSheetTokens();
   const resolvedLayout = layout ?? tokens.footerLayout;
-  /*
-   * `fill` gives every action an equal share; wrapping keeps the actions'
-   * own styles untouched.
-   */
   const content =
-    resolvedLayout === 'fill'
+    resolvedLayout === SHEET_FOOTER_LAYOUT.fill
       ? React.Children.map(children, (child) =>
           child == null ? null : <View style={styles.fillItem}>{child}</View>,
         )
@@ -209,16 +204,21 @@ function BottomSheetFooter({ children, layout, style, testID }: BottomSheetFoote
 
 BottomSheetFooter.displayName = 'BottomSheet.Footer';
 
-export const BottomSheet = Object.assign(BottomSheetComponent, {
-  Header: BottomSheetHeader,
-  Body: BottomSheetBody,
-  Footer: BottomSheetFooter,
-});
+const parts: {
+  Header: FunctionComponent<BottomSheetHeaderProps>;
+  Body: FunctionComponent<BottomSheetBodyProps>;
+  Footer: FunctionComponent<BottomSheetFooterProps>;
+} = { Header: BottomSheetHeader, Body: BottomSheetBody, Footer: BottomSheetFooter };
+
+export const BottomSheet = Object.assign(BottomSheetComponent, parts);
 
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
+  },
+  body: {
+    flexShrink: 1,
   },
   fillItem: {
     flex: 1,

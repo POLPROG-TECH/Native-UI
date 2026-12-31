@@ -1,9 +1,13 @@
 import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-export type CardSize = 'compact' | 'regular' | 'spacious';
+export const CARD_SIZE = { compact: 'compact', regular: 'regular', spacious: 'spacious' } as const;
 
-export type CardElevation = 'xs' | 'sm' | 'md' | 'lg';
+export type CardSize = (typeof CARD_SIZE)[keyof typeof CARD_SIZE];
+
+export const CARD_ELEVATION = { xs: 'xs', sm: 'sm', md: 'md', lg: 'lg' } as const;
+
+export type CardElevation = (typeof CARD_ELEVATION)[keyof typeof CARD_ELEVATION];
 
 export interface CardProps {
   /** Content rendered inside the card surface. */

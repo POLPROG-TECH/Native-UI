@@ -11,23 +11,15 @@ import type { Theme } from '../../theme/types';
 import { TOOLTIP_PLACEMENT, type TooltipPlacement, type TooltipPosition } from './tooltipPosition';
 
 const FULL = '100%';
-const HALF = '50%';
 
-/**
- * Anchor centered on the trigger and as wide as the bubble may get, so the
- * bubble can be wider than a small trigger (an icon button).
- */
 function anchorStyle(theme: Theme, placement: TooltipPlacement): ViewStyle {
-  const { maxWidth, offset } = theme.components.tooltip;
-  const edge: ViewStyle =
-    placement === TOOLTIP_PLACEMENT.top
-      ? { bottom: FULL, marginBottom: offset }
-      : { top: FULL, marginTop: offset };
+  const { offset } = theme.components.tooltip;
 
-  return { ...edge, left: HALF, width: maxWidth, marginLeft: -maxWidth / 2 };
+  return placement === TOOLTIP_PLACEMENT.top
+    ? { bottom: FULL, marginBottom: offset }
+    : { top: FULL, marginTop: offset };
 }
 
-/** Hidden until it is measured, then moved sideways to stay inside the window. */
 function bubbleStyle(theme: Theme, position: TooltipPosition | null): StyleProp<ViewStyle> {
   const tokens = theme.components.tooltip;
 
@@ -45,14 +37,12 @@ function bubbleStyle(theme: Theme, position: TooltipPosition | null): StyleProp<
 
 export interface TooltipBubbleProps {
   content: string;
-  /** Side the app asked for; used until the measured position is known. */
   placement: TooltipPlacement;
   position: TooltipPosition | null;
   onLayout: (event: LayoutChangeEvent) => void;
   testID: string | undefined;
 }
 
-/** The floating label. It never takes touches, so it cannot block the trigger. */
 export function TooltipBubble(props: TooltipBubbleProps) {
   const { position } = props;
   const theme = useTheme();
@@ -61,25 +51,36 @@ export function TooltipBubble(props: TooltipBubbleProps) {
 
   return (
     <View style={[styles.anchor, { zIndex: theme.zIndex.overlay }, anchorStyle(theme, placement)]}>
-      <View
-        testID={props.testID}
-        role="tooltip"
-        onLayout={props.onLayout}
-        style={bubbleStyle(theme, position)}
-      >
-        <Text style={[typography, styles.text, { color: theme.colors.onInverseSurface }]}>
-          {props.content}
-        </Text>
+      <View style={[styles.room, { width: theme.components.tooltip.maxWidth }]}>
+        <View
+          testID={props.testID}
+          role="tooltip"
+          onLayout={props.onLayout}
+          style={bubbleStyle(theme, position)}
+        >
+          <Text style={[typography, styles.text, { color: theme.colors.onInverseSurface }]}>
+            {props.content}
+          </Text>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  /*
+   * Not `left: '50%'`: on phones that is half of the column around the trigger,
+   * not of the trigger.
+   */
   anchor: {
     position: 'absolute',
+    left: 0,
+    right: 0,
     alignItems: 'center',
     pointerEvents: 'none',
+  },
+  room: {
+    alignItems: 'center',
   },
   text: {
     textAlign: 'center',

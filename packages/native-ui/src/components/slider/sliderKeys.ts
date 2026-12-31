@@ -1,6 +1,11 @@
-import { SLIDER_DIRECTION, nudgeValue, type SliderDirection, type SliderRange } from './sliderMath';
+import {
+  SLIDER_DIRECTION,
+  nudgeValue,
+  snapToStep,
+  type NudgeContext,
+  type SliderDirection,
+} from './sliderMath';
 
-/** Keys a focused slider answers to, as in the ARIA slider pattern. */
 const SLIDER_KEY = {
   right: 'ArrowRight',
   left: 'ArrowLeft',
@@ -10,7 +15,6 @@ const SLIDER_KEY = {
   end: 'End',
 } as const;
 
-/** Up always increases; the horizontal arrows follow the reading direction. */
 function keyDirection(key: string, isRTL: boolean): SliderDirection | null {
   const forward = isRTL ? SLIDER_KEY.left : SLIDER_KEY.right;
   const backward = isRTL ? SLIDER_KEY.right : SLIDER_KEY.left;
@@ -26,25 +30,22 @@ function keyDirection(key: string, isRTL: boolean): SliderDirection | null {
   return null;
 }
 
-export interface SliderKeyContext {
-  value: number;
-  range: SliderRange;
-  continuousStepRatio: number;
+export interface SliderKeyContext extends NudgeContext {
   isRTL: boolean;
 }
 
 export function valueForKey(key: string, context: SliderKeyContext): number | null {
-  const { value, range, continuousStepRatio, isRTL } = context;
+  const { range, isRTL } = context;
 
   if (key === SLIDER_KEY.home) {
     return range.min;
   }
 
   if (key === SLIDER_KEY.end) {
-    return range.max;
+    return snapToStep(range.max, range);
   }
 
   const direction = keyDirection(key, isRTL);
 
-  return direction === null ? null : nudgeValue(value, direction, range, continuousStepRatio);
+  return direction === null ? null : nudgeValue(direction, context);
 }

@@ -2,23 +2,19 @@ import type { ReactNode } from 'react';
 import type { Decorator } from '@storybook/react';
 import type { Globals } from 'storybook/internal/types';
 import { NativeUIProvider, useTheme, type NativeUIConfig } from '@polprog/native-ui';
+import { RTL_LOCALES } from '../../shared/languages';
+import { SCHEME } from '../../shared/scheme';
+import { VIEW_MODE } from '../../shared/viewMode';
+import { DEVICE_CHOICE, GLOBAL_KEY, THEME_MODE, TOGGLE } from '../globals/definitions';
 import { LIBRARY_LOCALES } from '../globals/libraryLocales';
 import { readGlobal } from '../globals/read';
-import { RTL_LOCALES, StoryLocaleProvider } from '../storyI18n';
 import { DeviceStage } from './device/DeviceStage';
 import { SCHEME_ATTRIBUTE, schemeForMode } from '../schemeSync';
 
-/** Breathing room around compact stories; full-bleed stories pass `canvasPadding: 0`. */
 const DEFAULT_CANVAS_PADDING = 20;
 
-/* 'system' is resolved by NativeUIProvider itself, which follows OS changes live. */
 type CanvasMode = NonNullable<NativeUIConfig['colorMode']>;
 
-/**
- * Paints the story surface with the live theme background, so dark mode and
- * preset switches never leave the canvas on a hardcoded hex. Typography is
- * left to NativeUIProvider so token changes propagate.
- */
 function ThemeCanvas({
   children,
   label,
@@ -45,86 +41,74 @@ function ThemeCanvas({
   );
 }
 
-/** Provider config shared by every pane; only the colour mode differs between panes. */
 function baseConfig(globals: Globals): Omit<NativeUIConfig, 'colorMode'> {
-  const libraryLocale = LIBRARY_LOCALES[readGlobal(globals, 'locale')];
+  const libraryLocale = LIBRARY_LOCALES[readGlobal(globals, GLOBAL_KEY.locale)];
 
   return {
     locale: libraryLocale.bcp47,
     labels: libraryLocale.labels,
-    theme: readGlobal(globals, 'variant'),
-    preset: readGlobal(globals, 'preset'),
-    fontSize: readGlobal(globals, 'fontSize'),
-    highContrast: readGlobal(globals, 'highContrast') === 'on',
-    reduceAnimations: readGlobal(globals, 'reduceMotion') === 'on',
+    theme: readGlobal(globals, GLOBAL_KEY.variant),
+    preset: readGlobal(globals, GLOBAL_KEY.preset),
+    fontSize: readGlobal(globals, GLOBAL_KEY.fontSize),
+    highContrast: readGlobal(globals, GLOBAL_KEY.highContrast) === TOGGLE.on,
+    reduceAnimations: readGlobal(globals, GLOBAL_KEY.reduceMotion) === TOGGLE.on,
   };
 }
 
-/** Colour modes to render: one pane, or light and dark next to each other. */
-function canvasModes(globals: Globals): readonly CanvasMode[] {
-  const mode = readGlobal(globals, 'theme');
+function canvasModes(globals: Globals): ReadonlyArray<CanvasMode> {
+  const mode = readGlobal(globals, GLOBAL_KEY.theme);
 
-  if (mode === 'side-by-side') {
-    return ['light', 'dark'];
+  if (mode === THEME_MODE.sideBySide) {
+    return [SCHEME.light, SCHEME.dark];
   }
 
   return [mode];
 }
 
 /*
- * In story view the iframe holds just this story, so <html> carries its
- * locale and scheme too: Modal, BottomSheet and Toast portal outside the
- * story root and would otherwise lose the direction, and docs-section CSS
- * (Search, Introduction cards) reads `data-nui-scheme`. Docs pages own
- * <html> themselves (see SchemeDocsContainer), so inline docs stories never
- * touch it. Side by side keeps the docs-wide scheme: there is no single one.
+ * Modal, BottomSheet and Toast render outside the story root, so <html> has to
+ * carry the locale and the scheme as well. Docs pages own <html> themselves.
  */
 function applyStoryDocument(globals: Globals, viewMode: string): void {
-  if (typeof document === 'undefined' || viewMode !== 'story') {
+  if (typeof document === 'undefined' || viewMode !== VIEW_MODE.story) {
     return;
   }
 
-  const locale = readGlobal(globals, 'locale');
-  const mode = readGlobal(globals, 'theme');
+  const locale = readGlobal(globals, GLOBAL_KEY.locale);
+  const mode = readGlobal(globals, GLOBAL_KEY.theme);
 
   document.documentElement.lang = locale;
   document.documentElement.dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
 
-  if (mode !== 'side-by-side') {
+  if (mode !== THEME_MODE.sideBySide) {
     document.documentElement.setAttribute(SCHEME_ATTRIBUTE, schemeForMode(mode));
   }
 }
 
-/**
- * Wraps every story in NativeUIProvider, the locale context (scoped to the
- * story with lang / dir attributes) and, in story view, an optional device frame.
- */
 export const withNativeUI: Decorator = (Story, context) => {
   const { globals, parameters, viewMode } = context;
-  const locale = readGlobal(globals, 'locale');
+  const locale = readGlobal(globals, GLOBAL_KEY.locale);
   const rtl = RTL_LOCALES.has(locale);
   const modes = canvasModes(globals);
   const padding =
     typeof parameters.canvasPadding === 'number' ? parameters.canvasPadding : undefined;
   const label = (mode: CanvasMode) => (modes.length > 1 ? mode : undefined);
-  /* A device frame per inline docs story would bury the docs page; frames are for story view. */
-  const device = viewMode === 'story' ? readGlobal(globals, 'device') : 'none';
+  const device =
+    viewMode === VIEW_MODE.story ? readGlobal(globals, GLOBAL_KEY.device) : DEVICE_CHOICE.none;
 
   applyStoryDocument(globals, viewMode);
 
   return (
-    <StoryLocaleProvider locale={locale}>
-      <div className="nui-theme-panes" lang={locale} dir={rtl ? 'rtl' : 'ltr'}>
-        {modes.map((mode) => (
-          <NativeUIProvider key={mode} config={{ ...baseConfig(globals), colorMode: mode }}>
-            <DeviceStage device={device}>
-              <ThemeCanvas label={label(mode)} padding={padding}>
-                <Story />
-              </ThemeCanvas>
-            </DeviceStage>
-          </NativeUIProvider>
-        ))}
-      </div>
-    </StoryLocaleProvider>
+    <div className="nui-theme-panes" lang={locale} dir={rtl ? 'rtl' : 'ltr'}>
+      {modes.map((mode) => (
+        <NativeUIProvider key={mode} config={{ ...baseConfig(globals), colorMode: mode }}>
+          <DeviceStage device={device}>
+            <ThemeCanvas label={label(mode)} padding={padding}>
+              <Story />
+            </ThemeCanvas>
+          </DeviceStage>
+        </NativeUIProvider>
+      ))}
+    </div>
   );
 };

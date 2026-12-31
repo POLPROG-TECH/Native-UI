@@ -1,11 +1,6 @@
-/**
- * Checks of the `exports` map in package.json against the files that are
- * actually published. Pure functions, so `verify-tarball.mjs` can run them
- * on the real tarball and the tests on small fixtures.
- */
-
-/** Condition that makes Metro load the TypeScript sources instead of `dist`. */
 export const SOURCE_CONDITION = 'react-native';
+
+export const TYPES_CONDITION = 'types';
 
 const WILDCARD = '*';
 
@@ -52,14 +47,17 @@ function missingTargetProblem(subpath, leaf, files) {
   return `${subpath} [${leaf.conditions.join(' > ')}]: ${leaf.target} is not in the tarball`;
 }
 
+function isSource({ conditions }) {
+  return conditions[0] === SOURCE_CONDITION && !conditions.includes(TYPES_CONDITION);
+}
+
 function hasSourceCondition(leaves) {
-  return leaves.some((leaf) => leaf.conditions[0] === SOURCE_CONDITION);
+  return leaves.some(isSource);
 }
 
 /**
- * A package that serves sources to Metro on one subpath and `dist` on another
- * loads two copies of every module, so the theme context of the provider and
- * of a component imported from the other subpath no longer match.
+ * Sources on one subpath and `dist` on another load every module twice, so the
+ * theme of the provider does not reach the components.
  */
 function mixedSourceProblems(entries) {
   const code = entries.filter(({ leaves }) => leaves.some((leaf) => leaf.conditions.length > 0));
@@ -113,12 +111,11 @@ function sourceOnlyProblems(subpath, leaf, sourceNames, files) {
 }
 
 /**
- * A wildcard subpath must expose the same names from sources and from `dist`.
- * A name only in `dist` breaks Metro; a name only in sources is an internal
- * file that leaks to React Native apps and to no one else.
+ * A name only in `dist` breaks Metro; a name only in the sources leaks an
+ * internal file to React Native apps.
  */
 function unpairedWildcardProblems(subpath, leaves, files, closed) {
-  const source = leaves.find((leaf) => leaf.conditions[0] === SOURCE_CONDITION);
+  const source = leaves.find(isSource);
 
   if (!source?.target.includes(WILDCARD)) {
     return [];
@@ -136,10 +133,6 @@ function unpairedWildcardProblems(subpath, leaves, files, closed) {
     ]);
 }
 
-/**
- * Every problem found in the `exports` map, as human readable messages.
- * `files` are the tarball paths relative to the package root.
- */
 export function findExportProblems(exportsField, files) {
   const entries = Object.entries(exportsField).map(([subpath, entry]) => ({
     subpath,

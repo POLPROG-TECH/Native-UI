@@ -11,16 +11,8 @@ import { useShowcaseCopy } from './showcaseCopy';
 import './heroShowcase.css';
 import './showcaseLayers.css';
 
-/** Glow colour custom property, registered in CSS so it can transition. */
 type StageStyle = CSSProperties & { '--nui-showcase-accent'?: string };
 
-/**
- * Right side of the Introduction hero: a device running a small native-ui
- * app (three tabs, shared state, in-app theme settings) that re-themes with
- * a circular reveal, labels whatever component is hovered or focused, floats
- * token chips with the live WCAG ratio, and offers keyboard / reduced-motion
- * aware controls. State comes from <ShowcaseProvider>, shared with ScreenAnatomy.
- */
 export function HeroShowcase() {
   const { app, cycle, inspector, reducedMotion, stageRef, deviceRef, liveLayerRef } = useShowcase();
   const copy = useShowcaseCopy();
@@ -39,7 +31,6 @@ export function HeroShowcase() {
   const stageStyle: StageStyle = { '--nui-showcase-accent': presetAccent(cycle.scene.preset) };
 
   return (
-    /* `sb-unstyled` opts out of Storybook Docs typography, which would restyle react-native-web. */
     <div className="nui-showcase sb-unstyled" role="region" aria-label={copy.regionLabel}>
       <div ref={stageRef} className="nui-showcase-stage" style={stageStyle}>
         <DeviceFrame
@@ -50,11 +41,7 @@ export function HeroShowcase() {
           intrinsicSize={false}
           overlay={<ComponentInspector target={inspector.target} />}
         >
-          {/*
-           * The live layer never remounts, so focus, scroll and input survive a
-           * theme change made from the in-app Settings. The outgoing theme sits
-           * on top and dissolves through a growing circular hole instead.
-           */}
+          {/* The live layer never remounts, so focus, scroll and input survive a theme change. */}
           <div ref={liveLayerRef} className="nui-showcase-layer">
             <ShowcaseApp app={app} theme={{ scene: cycle.scene, customize }} />
           </div>

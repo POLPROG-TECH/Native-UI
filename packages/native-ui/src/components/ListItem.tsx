@@ -10,7 +10,8 @@ export type { ListItemProps } from './listItem/types';
 /**
  * Configurable list row for settings screens, menus, and data lists.
  * Supports leading icon, subtitle, trailing value or element, and a
- * disclosure chevron that appears automatically for pressable rows.
+ * disclosure chevron that appears automatically for pressable rows. A
+ * pressable row is one button named by its title, subtitle and value.
  *
  * Accepts render props (`renderIcon`, `renderTrailing`) as alternatives to
  * the static `icon` and `trailing` props. Render props take priority when both
@@ -33,14 +34,20 @@ export const ListItem = React.memo(function ListItem({
   hideDivider: _hideDivider,
   ...props
 }: ListItemProps) {
-  const { title, onPress, disabled = false, testID } = props;
+  const { title, subtitle, value, onPress, disabled = false, testID } = props;
   const theme = useTheme();
   const styles = useListItemStyles();
   const content = <ListItemRow {...props} styles={styles} />;
 
-  if (onPress && !disabled) {
+  if (onPress) {
     return (
-      <ListItemPressable title={title} onPress={onPress} testID={testID} styles={styles}>
+      <ListItemPressable
+        accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
+        onPress={onPress}
+        disabled={disabled}
+        testID={testID}
+        styles={styles}
+      >
         {content}
       </ListItemPressable>
     );

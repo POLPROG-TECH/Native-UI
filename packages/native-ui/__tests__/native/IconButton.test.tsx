@@ -1,8 +1,28 @@
+import { Platform } from 'react-native';
 import { IconButton } from '../../src/components/IconButton';
 import { SystemIcon } from '../../src/primitives/SystemIcon';
+import { hitSlop } from '../../src/tokens/spacing';
 import { renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('IconButton (real React Native renderer)', () => {
+  describe('GIVEN an icon button that is smaller than a finger', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    describe.each(['ios', 'android'] as const)('WHEN it is drawn on %s', (platform) => {
+      it('THEN presses next to it count as far as that platform recommends', async () => {
+        jest.replaceProperty(Platform, 'OS', platform);
+
+        await renderWithTheme(
+          <IconButton icon={null} accessibilityLabel="Close" onPress={() => {}} />,
+        );
+
+        expect(screen.getByRole('button')).toHaveProp('hitSlop', hitSlop[platform]);
+      });
+    });
+  });
+
   describe('GIVEN an icon-only button', () => {
     describe('WHEN the accessibility tree is queried', () => {
       it('THEN it is a button named by its label, with the glyph hidden', async () => {

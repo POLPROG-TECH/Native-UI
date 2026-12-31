@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTheme } from '../theme';
 import { FieldFrame } from './field/FieldFrame';
-import { emitPeerWarning } from './datePicker/datePickerNative';
+import { emitPeerWarning } from './datePicker/nativePickerModule';
 import { useDatePickerModel } from './datePicker/useDatePickerModel';
 import { DatePickerControl } from './datePicker/datePickerVariants';
 import type { DatePickerInputProps } from './datePicker/types';
@@ -27,7 +27,9 @@ export function DatePickerInput(props: DatePickerInputProps) {
     <FieldFrame
       label={props.label}
       required={props.required}
+      hint={props.hint}
       error={props.error}
+      ids={model.ids}
       style={[
         { marginBottom: theme.components.datePicker.containerMarginBottom },
         model.disabled ? { opacity: theme.opacity.disabled } : undefined,

@@ -1,27 +1,39 @@
 import { Dimensions } from 'react-native';
-import type { Spacing } from './spacing';
-import { spacing } from './spacing';
+import { spacing, type Spacing } from './spacing';
 
-type Breakpoint = 'compact' | 'regular' | 'expanded';
-
-const BREAKPOINTS = {
-  compact: 0 /* phones portrait */,
-  regular: 600 /* phones landscape / small tablets */,
-  expanded: 840 /* tablets */,
+const BREAKPOINT_NAME = {
+  compact: 'compact',
+  regular: 'regular',
+  expanded: 'expanded',
 } as const;
 
-function getBreakpoint(): Breakpoint {
-  const { width } = Dimensions.get('window');
+export type Breakpoint = (typeof BREAKPOINT_NAME)[keyof typeof BREAKPOINT_NAME];
 
+/** Window width each breakpoint starts at. */
+export const BREAKPOINTS = {
+  compact: 0,
+  regular: 600,
+  expanded: 840,
+} as const;
+
+function windowWidth(): number {
+  return Dimensions.get('window').width;
+}
+
+function breakpointOf(width: number): Breakpoint {
   if (width >= BREAKPOINTS.expanded) {
-    return 'expanded';
+    return BREAKPOINT_NAME.expanded;
   }
 
   if (width >= BREAKPOINTS.regular) {
-    return 'regular';
+    return BREAKPOINT_NAME.regular;
   }
 
-  return 'compact';
+  return BREAKPOINT_NAME.compact;
+}
+
+export function getBreakpoint(): Breakpoint {
+  return breakpointOf(windowWidth());
 }
 
 export interface ResponsiveSpacing {
@@ -52,9 +64,8 @@ const RESPONSIVE_MAP: Record<Breakpoint, Record<keyof ResponsiveSpacing, Spacing
   },
 };
 
-export function getResponsiveSpacing(): ResponsiveSpacing {
-  const bp = getBreakpoint();
-  const map = RESPONSIVE_MAP[bp];
+export function responsiveSpacingOf(width: number): ResponsiveSpacing {
+  const map = RESPONSIVE_MAP[breakpointOf(width)];
 
   return {
     pageHorizontal: spacing[map.pageHorizontal],
@@ -64,5 +75,6 @@ export function getResponsiveSpacing(): ResponsiveSpacing {
   };
 }
 
-export { getBreakpoint, BREAKPOINTS };
-export type { Breakpoint };
+export function getResponsiveSpacing(): ResponsiveSpacing {
+  return responsiveSpacingOf(windowWidth());
+}

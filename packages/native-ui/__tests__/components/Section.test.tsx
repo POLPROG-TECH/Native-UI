@@ -1,44 +1,48 @@
 import { screen } from '@testing-library/react';
 import { Text } from 'react-native';
 import { Section } from '../../src/components/Section';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, px, renderWithTheme, typeface } from '../test-utils';
+
+function renderSection() {
+  renderWithTheme(
+    <Section title="Stats" action={<Text>MORE</Text>} testID="section">
+      <Text>Body</Text>
+    </Section>,
+  );
+
+  return { section: screen.getByTestId('section'), title: screen.getByRole('header') };
+}
 
 describe('Section', () => {
-  describe('GIVEN the Section export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Section;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a Section with a title and a child', () => {
+  describe('GIVEN a Section with a title, an action and a child', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN both the title and the child content are present', () => {
-        renderWithTheme(
-          <Section title="Stats">
-            <Text>Body</Text>
-          </Section>,
-        );
+      it('THEN the title is a heading above the content', () => {
+        const { colors, typography } = captureTheme();
 
-        expect(screen.getByText('Stats')).toBeInTheDocument();
-        expect(screen.getByText('Body')).toBeInTheDocument();
+        const { section, title } = renderSection();
+
+        expect(section).toHaveTextContent('StatsMOREBody');
+        expect(title).toHaveTextContent('Stats');
+        expect(title).toHaveStyle({ ...typeface(typography.h3), color: colors.textPrimary });
       });
-    });
-  });
 
-  describe('GIVEN a Section with a custom action element', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the action element is present', () => {
-        renderWithTheme(
-          <Section title="Stats" action={<Text>MORE</Text>}>
-            <Text>Body</Text>
-          </Section>,
-        );
+      it('THEN the action stands at the other end of the line of the title', () => {
+        const { headerMarginBottom } = captureTheme().components.section;
 
-        expect(screen.getByText('MORE')).toBeInTheDocument();
+        const { title } = renderSection();
+
+        expect(title.nextElementSibling).toHaveTextContent('MORE');
+        expect(title.parentElement).toHaveStyle({
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginBottom: px(headerMarginBottom),
+        });
+      });
+
+      it('THEN a long title wraps instead of pushing the action off the screen', () => {
+        const { title } = renderSection();
+
+        expect(title).toHaveStyle({ flexShrink: 1 });
       });
     });
   });

@@ -1,7 +1,6 @@
 import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 
-/** Track container: themed inset and fill, dimmed as a whole when disabled. */
 export function buildTrackStyle(
   theme: Theme,
   disabled: boolean,
@@ -21,10 +20,14 @@ export function buildTrackStyle(
   ];
 }
 
-/** One segment; the selected one is raised on the thumb fill and elevation. */
+interface SegmentLook {
+  selected: boolean;
+  dimmed: boolean;
+}
+
 export function buildSegmentStyle(
   theme: Theme,
-  selected: boolean,
+  { selected, dimmed }: SegmentLook,
   segmentStyle: StyleProp<ViewStyle>,
 ): StyleProp<ViewStyle> {
   const tokens = theme.components.segmentedControl;
@@ -42,6 +45,7 @@ export function buildSegmentStyle(
       { backgroundColor: tokens.thumbColor ?? theme.colors.surfaceSelected },
       theme.elevation[tokens.thumbElevation],
     ],
+    dimmed && { opacity: theme.opacity.disabled },
     segmentStyle,
   ];
 }

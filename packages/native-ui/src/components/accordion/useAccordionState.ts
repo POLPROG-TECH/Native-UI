@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { getHaptics, type HapticsInterface } from '../../utils/haptics';
 
 export interface AccordionStateOptions {
-  /** Controlled state; when set, the component never keeps its own. */
   expanded: boolean | undefined;
   defaultExpanded: boolean;
   haptic: keyof HapticsInterface | false;

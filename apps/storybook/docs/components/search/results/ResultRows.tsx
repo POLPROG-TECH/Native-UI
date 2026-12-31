@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 import { SEARCH_LIMITS } from '../searchConfig';
 import { useSearchCopy } from '../searchCopy';
-import type { ComponentHit, MatchedTokenRef, TokenEntry, TokenHit } from '../searchTypes';
+import {
+  TOKEN_KIND,
+  type ComponentHit,
+  type MatchedTokenRef,
+  type TokenEntry,
+  type TokenHit,
+} from '../searchTypes';
 import { tokenValueText } from '../tokens/tokenCatalog';
 import { ComponentPreview, TokenPreview } from './TokenPreview';
 import { CopyValueButton } from './CopyValueButton';
@@ -16,10 +22,6 @@ interface ResultLinkProps {
   subtitle: string;
 }
 
-/**
- * The row's main target. It stretches over the whole row (see the CSS), and
- * opens the docs page in the manager window rather than inside the preview.
- */
 function ResultLink({ href, title, subtitle }: ResultLinkProps) {
   const { noDocsPage } = useSearchCopy();
   const content: ReactNode = (
@@ -52,7 +54,7 @@ interface AnnounceProps {
 function TokenValues({ entry, onAnnounce }: { entry: TokenEntry } & AnnounceProps) {
   const { groupLabels, modeLabels } = useSearchCopy();
 
-  if (entry.kind !== 'color') {
+  if (entry.kind !== TOKEN_KIND.color) {
     return (
       <CopyValueButton
         value={tokenValueText(entry)}
@@ -96,7 +98,13 @@ export function TokenRow({ hit, onAnnounce }: { hit: TokenHit } & AnnounceProps)
   );
 }
 
-function TokenChips({ refs, component }: { refs: readonly MatchedTokenRef[]; component: string }) {
+function TokenChips({
+  refs,
+  component,
+}: {
+  refs: ReadonlyArray<MatchedTokenRef>;
+  component: string;
+}) {
   const visible = refs.slice(0, SEARCH_LIMITS.maxTokenChips);
   const hidden = refs.length - visible.length;
   const copy = useSearchCopy();

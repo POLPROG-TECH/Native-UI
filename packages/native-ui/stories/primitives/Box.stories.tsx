@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Box } from '../../src/primitives/Box';
-import { Text } from '../../src/primitives/Text';
 import type { BoxProps } from '../../src/primitives/Box';
+import { BoxPlayground } from '../examples/Box/Playground';
+import { BoxSpacing } from '../examples/Box/Spacing';
+import { BoxBackgroundColors } from '../examples/Box/BackgroundColors';
+import { BoxElevationLevels } from '../examples/Box/ElevationLevels';
+import { BoxComposition } from '../examples/Box/Composition';
+import playgroundSource from '../examples/Box/Playground.tsx?raw';
+import spacingSource from '../examples/Box/Spacing.tsx?raw';
+import backgroundColorsSource from '../examples/Box/BackgroundColors.tsx?raw';
+import elevationLevelsSource from '../examples/Box/ElevationLevels.tsx?raw';
+import compositionSource from '../examples/Box/Composition.tsx?raw';
 
 const meta: Meta<BoxProps> = {
   title: 'Primitives/Box',
@@ -88,83 +97,31 @@ export const Playground: Story = {
     bg: 'surface',
     radius: 'md',
     elevation: 'sm',
-    children: <Text variant="body">Box content with token-based spacing</Text>,
   },
+  render: (args) => <BoxPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Spacing: Story = {
   name: 'Spacing Tokens',
-  render: () => (
-    <Box>
-      {(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const).map((size) => (
-        <Box key={size} p={size} bg="primaryLight" radius="sm" m="xs">
-          <Text variant="bodySmall">p="{size}"</Text>
-        </Box>
-      ))}
-    </Box>
-  ),
+  render: () => <BoxSpacing />,
+  parameters: { docs: { source: { code: spacingSource } } },
 };
 
 export const BackgroundColors: Story = {
   name: 'Background Tokens',
-  render: () => (
-    <Box style={{ gap: 8 }}>
-      {(
-        [
-          'surface',
-          'surfaceSecondary',
-          'primaryLight',
-          'successLight',
-          'errorLight',
-          'warningLight',
-        ] as const
-      ).map((color) => (
-        <Box key={color} p="md" bg={color} radius="sm">
-          <Text variant="bodySmall">bg="{color}"</Text>
-        </Box>
-      ))}
-    </Box>
-  ),
+  render: () => <BoxBackgroundColors />,
+  parameters: { docs: { source: { code: backgroundColorsSource } } },
 };
 
 export const ElevationLevels: Story = {
   name: 'Elevation',
-  render: () => (
-    <Box style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-      {(['none', 'sm', 'md', 'lg', 'xl'] as const).map((level) => (
-        <Box
-          key={level}
-          p="lg"
-          bg="surface"
-          radius="md"
-          elevation={level}
-          style={{ width: 120, alignItems: 'center' }}
-        >
-          <Text variant="label">{level}</Text>
-        </Box>
-      ))}
-    </Box>
-  ),
+  render: () => <BoxElevationLevels />,
+  parameters: { docs: { source: { code: elevationLevelsSource } } },
 };
 
 export const Composition: Story = {
   name: 'Real-World Composition',
-  render: () => (
-    <Box p="lg" bg="surface" radius="lg" elevation="md" style={{ maxWidth: 360 }}>
-      <Box py="sm">
-        <Text variant="h2">Card Title</Text>
-      </Box>
-      <Box py="xs">
-        <Text variant="body" color="textSecondary">
-          Box is the building block for composed layouts. Combine padding, background, radius, and
-          elevation tokens.
-        </Text>
-      </Box>
-      <Box p="md" bg="primaryLight" radius="sm" m="xs" style={{ marginTop: 12 }}>
-        <Text variant="label" color="primary">
-          Nested Box with token props
-        </Text>
-      </Box>
-    </Box>
-  ),
+  render: () => <BoxComposition />,
+  parameters: { docs: { source: { code: compositionSource } } },
 };

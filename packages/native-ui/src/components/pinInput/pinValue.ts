@@ -1,7 +1,9 @@
+import { toAsciiDigits } from '../../utils/digits';
+
 const NON_DIGITS = /\D/g;
 
 export function sanitizePin(text: string, length: number): string {
-  return text.replace(NON_DIGITS, '').slice(0, length);
+  return toAsciiDigits(text).replace(NON_DIGITS, '').slice(0, length);
 }
 
 export const PIN_CELL_STATE = {
@@ -12,16 +14,14 @@ export const PIN_CELL_STATE = {
 
 export type PinCellState = (typeof PIN_CELL_STATE)[keyof typeof PIN_CELL_STATE];
 
-/**
- * The cell that receives the next digit is active while the field has focus;
- * when every cell is filled, the last one stays active.
- */
-export function pinCellState(
-  index: number,
-  value: string,
-  length: number,
-  focused: boolean,
-): PinCellState {
+interface PinFieldState {
+  value: string;
+  length: number;
+  focused: boolean;
+}
+
+export function pinCellState(index: number, field: PinFieldState): PinCellState {
+  const { value, length, focused } = field;
   const nextIndex = Math.min(value.length, length - 1);
 
   if (focused && index === nextIndex) {

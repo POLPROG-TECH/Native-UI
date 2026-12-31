@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useFocusRing } from '../hooks/useFocusRing';
 import { useTheme } from '../theme';
 import { accessibilityValueProps } from '../utils/accessibilityValueProps';
+import { descriptionProps, type DescribedControlProps } from './field/fieldAccessibility';
 import {
   fractionOf,
   sliderAccessibilityValue,
@@ -21,7 +22,7 @@ import { useSliderDrag } from './slider/useSliderDrag';
 import { useSliderKeyboard } from './slider/useSliderKeyboard';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 
-export interface SliderProps {
+export interface SliderProps extends DescribedControlProps {
   value: number;
   /** Called while dragging and for every accessibility adjustment. */
   onValueChange: (value: number) => void;
@@ -52,7 +53,6 @@ interface SliderVisualProps {
   thumbTestID: string | undefined;
 }
 
-/** Track, fill and thumb; none of them takes touches (the row does). */
 function SliderVisual({ fraction, color, thumbTestID }: SliderVisualProps) {
   const theme = useTheme();
 
@@ -97,9 +97,9 @@ function sliderAccessibilityProps(props: SliderProps, range: SliderRange) {
 
   return {
     accessible: true,
-    /* Keyboard and D-pad focus; a disabled slider is skipped. */
     focusable: !disabled,
     accessibilityLabel: props.accessibilityLabel,
+    ...descriptionProps(props),
     ...accessibilityValueProps(
       sliderAccessibilityValue(value, range, formatValue),
       sliderWebValue(value, range, formatValue),
@@ -141,12 +141,13 @@ export function Slider(props: SliderProps) {
   return (
     <View
       testID={props.testID}
-      onLayout={drag.onLayout}
+      onLayout={drag.handleLayout}
       {...drag.panHandlers}
       {...focusProps}
       {...keyboard}
       {...sliderAccessibilityProps(props, range)}
       onAccessibilityAction={adjust}
+      needsOffscreenAlphaCompositing={disabled}
       style={[buildRowStyle(theme, disabled, props.style), focusRingStyle]}
     >
       <SliderVisual

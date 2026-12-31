@@ -29,4 +29,30 @@ describe('BottomTabBar (real React Native renderer)', () => {
       });
     });
   });
+
+  describe('GIVEN tabs with badges', () => {
+    describe('WHEN the accessibility tree is queried', () => {
+      it('THEN the badge is part of the name unless the tab brings its own', async () => {
+        await renderWithTheme(
+          <BottomTabBar
+            items={[
+              { key: 'inbox', label: 'Inbox', icon: () => null, badge: 3 },
+              {
+                key: 'orders',
+                label: 'Orders',
+                icon: () => null,
+                badge: 2,
+                accessibilityLabel: 'Orders, 2 unpaid',
+              },
+            ]}
+            activeKey="inbox"
+            onSelect={() => {}}
+          />,
+        );
+
+        expect(screen.getByRole('tab', { name: 'Inbox, 3' })).toBeOnTheScreen();
+        expect(screen.getByRole('tab', { name: 'Orders, 2 unpaid' })).toBeOnTheScreen();
+      });
+    });
+  });
 });

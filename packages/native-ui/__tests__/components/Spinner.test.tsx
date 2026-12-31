@@ -1,53 +1,41 @@
 import { screen } from '@testing-library/react';
 import { Spinner } from '../../src/components/Spinner';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, px, renderWithTheme, typeface } from '../test-utils';
 
 describe('Spinner', () => {
-  describe('GIVEN the Spinner export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Spinner;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a Spinner with no explicit label', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the default "Loading" accessibility label is present', () => {
+  describe('GIVEN a Spinner that wraps the platform indicator', () => {
+    describe('WHEN a screen reader looks for progress bars', () => {
+      it('THEN it finds one, with a name', () => {
         renderWithTheme(<Spinner />);
 
-        expect(screen.getByLabelText('Loading')).toBeInTheDocument();
+        expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+        expect(screen.getByRole('progressbar')).toHaveAccessibleName('Loading');
       });
     });
   });
 
   describe('GIVEN a Spinner with a custom label', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the label text is present and also used as the a11y label', () => {
+      it('THEN the label is body text under the spinner and also its accessible name', () => {
+        const theme = captureTheme();
+
         renderWithTheme(<Spinner label="Fetching..." />);
 
-        expect(screen.getByText('Fetching...')).toBeInTheDocument();
-        expect(screen.getByLabelText('Fetching...')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toHaveAccessibleName('Fetching...');
+        expect(screen.getByText('Fetching...')).toHaveStyle({
+          ...typeface(theme.typography.body),
+          color: theme.colors.textSecondary,
+          marginTop: px(theme.components.spinner.labelMarginTop),
+        });
       });
     });
-  });
 
-  describe('GIVEN both supported spinner sizes', () => {
-    describe('WHEN each size is rendered with a matching label', () => {
-      it('THEN every size renders without crashing', () => {
-        const sizes = ['small', 'large'] as const;
+    describe('WHEN it also has an accessibilityLabel', () => {
+      it('THEN screen readers get that name and the label stays visible', () => {
+        renderWithTheme(<Spinner label="Fetching..." accessibilityLabel="Fetching 12 orders" />);
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(<Spinner label={`size-${size}`} size={size} />);
-            expect(screen.getByLabelText(`size-${size}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
-
-        expect(renderAll).not.toThrow();
+        expect(screen.getByRole('progressbar')).toHaveAccessibleName('Fetching 12 orders');
+        expect(screen.getByText('Fetching...')).toBeInTheDocument();
       });
     });
   });

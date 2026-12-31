@@ -6,24 +6,26 @@ import {
   STORYBOOK_URLS,
   TOKEN_DOCS_TITLES,
 } from '../searchConfig';
-import type {
-  ComponentDoc,
-  ComponentHit,
-  MatchedTokenRef,
-  ResultGroup,
-  ResultKind,
-  StorybookDocsIndex,
-  TokenEntry,
-  TokenHit,
-  TokenKind,
-  TokenRelation,
-  TokenUsage,
-  UsageIndex,
+import {
+  RESULT_KIND,
+  TOKEN_KIND,
+  TOKEN_RELATION,
+  type ComponentDoc,
+  type ComponentHit,
+  type MatchedTokenRef,
+  type ResultGroup,
+  type ResultKind,
+  type StorybookDocsIndex,
+  type TokenEntry,
+  type TokenHit,
+  type TokenKind,
+  type TokenRelation,
+  type TokenUsage,
+  type UsageIndex,
 } from '../searchTypes';
 
-/** Everything a query runs against; the index and usage arrive later than the tokens. */
 export interface SearchInput {
-  tokens: readonly TokenEntry[];
+  tokens: ReadonlyArray<TokenEntry>;
   index: StorybookDocsIndex | null;
   usage: UsageIndex | null;
 }
@@ -31,16 +33,15 @@ export interface SearchInput {
 function tokenSearchFields(entry: TokenEntry): SearchFields {
   const names = [entry.key, entry.path];
 
-  if (entry.kind === 'color') {
+  if (entry.kind === TOKEN_KIND.color) {
     return { names, values: [entry.light, entry.dark] };
   }
 
-  const value = entry.kind === 'typography' ? entry.fontSize : entry.value;
+  const value = entry.kind === TOKEN_KIND.typography ? entry.fontSize : entry.value;
 
   return { names, values: [String(value)] };
 }
 
-/** Link to the token reference page of a family, or null when the index lacks it. */
 export function tokenDocsHref(kind: TokenKind, index: StorybookDocsIndex | null): string | null {
   const title = TOKEN_DOCS_TITLES[kind].find((candidate) => index?.docsIdByTitle.has(candidate));
   const id = title === undefined ? undefined : index?.docsIdByTitle.get(title);
@@ -52,10 +53,9 @@ function byScore<T extends { score: number }>(a: T, b: T): number {
   return b.score - a.score;
 }
 
-/** Matching tokens, best first; ties keep the theme's own order. */
 export function searchTokens(
-  tokens: readonly TokenEntry[],
-  terms: readonly string[],
+  tokens: ReadonlyArray<TokenEntry>,
+  terms: ReadonlyArray<string>,
   index: StorybookDocsIndex | null,
 ): TokenHit[] {
   return tokens
@@ -70,16 +70,15 @@ export function searchTokens(
 
 function relationOf(usage: TokenUsage, path: string): TokenRelation | null {
   if (usage.uses.has(path)) {
-    return 'uses';
+    return TOKEN_RELATION.uses;
   }
 
-  return usage.documents.has(path) ? 'documents' : null;
+  return usage.documents.has(path) ? TOKEN_RELATION.documents : null;
 }
 
-/** Matched token paths this component uses or documents, in token relevance order. */
 function matchedTokensOf(
   usage: TokenUsage | undefined,
-  tokenPaths: readonly string[],
+  tokenPaths: ReadonlyArray<string>,
 ): MatchedTokenRef[] {
   if (usage === undefined) {
     return [];
@@ -94,8 +93,8 @@ function matchedTokensOf(
 
 function componentHit(
   doc: ComponentDoc,
-  terms: readonly string[],
-  matchedTokens: readonly MatchedTokenRef[],
+  terms: ReadonlyArray<string>,
+  matchedTokens: ReadonlyArray<MatchedTokenRef>,
 ): ComponentHit {
   const nameScore = scoreFields({ names: [doc.name], values: [] }, terms);
   const tokenScore =
@@ -109,11 +108,10 @@ function componentHit(
   };
 }
 
-/** Components matched by name or through a matching token they use or document. */
 export function searchComponents(
   input: SearchInput,
-  terms: readonly string[],
-  tokenHits: readonly TokenHit[],
+  terms: ReadonlyArray<string>,
+  tokenHits: ReadonlyArray<TokenHit>,
 ): ComponentHit[] {
   const tokenPaths = tokenHits.map((hit) => hit.entry.path);
   const docs = input.index?.components ?? [];
@@ -126,12 +124,12 @@ export function searchComponents(
 
 function groupFor(
   kind: ResultKind,
-  tokenHits: readonly TokenHit[],
-  componentHits: readonly ComponentHit[],
+  tokenHits: ReadonlyArray<TokenHit>,
+  componentHits: ReadonlyArray<ComponentHit>,
 ): ResultGroup {
   const limit = SEARCH_LIMITS.maxHitsPerGroup;
 
-  if (kind === 'component') {
+  if (kind === RESULT_KIND.component) {
     return { kind, hits: componentHits.slice(0, limit), total: componentHits.length };
   }
 
@@ -140,7 +138,6 @@ function groupFor(
   return { kind, hits: hits.slice(0, limit), total: hits.length };
 }
 
-/** Runs a query and returns the non-empty result groups in page order. */
 export function searchCatalog(input: SearchInput, query: string): ResultGroup[] {
   const terms = toSearchTerms(query);
 
@@ -156,7 +153,6 @@ export function searchCatalog(input: SearchInput, query: string): ResultGroup[] 
   );
 }
 
-/** Total matches across groups, including those hidden by the per-group cap. */
-export function countResults(groups: readonly ResultGroup[]): number {
+export function countResults(groups: ReadonlyArray<ResultGroup>): number {
   return groups.reduce((sum, group) => sum + group.total, 0);
 }

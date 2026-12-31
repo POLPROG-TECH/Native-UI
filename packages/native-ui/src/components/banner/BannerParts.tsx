@@ -13,7 +13,6 @@ export interface BannerAction {
 }
 
 interface BannerIconProps {
-  /** Consumer icon; `false` removes the icon, `undefined` draws the variant glyph. */
   icon: IconSlot | false | undefined;
   variant: BannerVariant;
 }
@@ -63,7 +62,6 @@ interface BannerDismissProps {
   testID?: string;
 }
 
-/** Close button; the hit slop grows the small glyph to a comfortable target. */
 export function BannerDismiss({ onDismiss, accessibilityLabel, testID }: BannerDismissProps) {
   const theme = useTheme();
   const tokens = theme.components.banner;

@@ -15,10 +15,6 @@ const PACKS: ReadonlyArray<[name: string, pack: NativeUILabels]> = [
   ['ar', arLabels],
 ];
 
-/**
- * Keys that are punctuation or number formats, plus words that are spelled
- * the same in the target language, so they may equal the English default.
- */
 const SAME_AS_ENGLISH: Record<string, ReadonlyArray<keyof NativeUILabels>> = {
   pl: ['confirm'],
   es: ['avatar'],
@@ -52,6 +48,11 @@ describe('label packs', () => {
         expect(pack.stepOf(2, 5)).toMatch(/2.*5/);
         expect(pack.countOverflow(99)).toContain('99');
         expect(pack.statValue('A', 'B')).toMatch(/A.*B/);
+        expect(pack.selectedCount(7)).toContain('7');
+        expect(pack.selectionLimit(5)).toContain('5');
+        expect(pack.numberTooSmall('1,50')).toContain('1,50');
+        expect(pack.numberTooLarge('9,50')).toContain('9,50');
+        expect(pack.numberTooPrecise(3)).toContain('3');
       });
     });
 
@@ -61,8 +62,8 @@ describe('label packs', () => {
           config: { colorMode: 'light', labels: pack },
         });
 
-        expect(screen.getByRole('button', { name: pack.increase })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: pack.decrease })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: `${pack.increase}, x` })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: `${pack.decrease}, x` })).toBeInTheDocument();
       });
     });
   });

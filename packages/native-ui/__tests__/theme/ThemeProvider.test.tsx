@@ -2,6 +2,16 @@ import React from 'react';
 import { render, renderHook } from '@testing-library/react';
 
 import { NativeUIProvider, useColors, useSemantic, useTheme } from '../../src/theme';
+import { colors } from '../../src/tokens/colors';
+import { systemFontFamilies } from '../../src/tokens/fonts';
+import {
+  buildTypography,
+  FONT_SCALE,
+  resolveTypography,
+  type Typography,
+} from '../../src/tokens/typography';
+import { typedKeys } from '../../src/utils/typedKeys';
+import { captureTheme } from '../test-utils';
 
 function wrapper(config?: React.ComponentProps<typeof NativeUIProvider>['config']) {
   return ({ children }: { children: React.ReactNode }) => (
@@ -9,7 +19,19 @@ function wrapper(config?: React.ComponentProps<typeof NativeUIProvider>['config'
   );
 }
 
+function sizesOf(typography: Typography) {
+  return typedKeys(typography).map((variant) => {
+    const { fontSize, lineHeight } = typography[variant];
+
+    return { variant, fontSize, lineHeight };
+  });
+}
+
 describe('NativeUIProvider / useTheme', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   describe('GIVEN a tree without a NativeUIProvider ancestor', () => {
     describe('WHEN useTheme is invoked', () => {
       it('THEN a descriptive error mentioning NativeUIProvider is thrown', () => {
@@ -20,72 +42,60 @@ describe('NativeUIProvider / useTheme', () => {
     });
   });
 
-  describe('GIVEN a provider configured with colorMode="dark"', () => {
+  describe('GIVEN a provider with a fixed color mode', () => {
     describe('WHEN useTheme is read inside it', () => {
-      it('THEN the resolved theme is dark', () => {
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'dark' }),
-        });
+      it.each([
+        { colorMode: 'dark', isDark: true },
+        { colorMode: 'light', isDark: false },
+      ] as const)('THEN the theme has the colors of $colorMode mode', ({ colorMode, isDark }) => {
+        const theme = captureTheme({ colorMode });
 
-        expect(result.current.isDark).toBe(true);
+        expect(theme.isDark).toBe(isDark);
+        expect(theme.colors).toEqual(colors[colorMode]);
       });
     });
   });
 
-  describe('GIVEN a provider configured with colorMode="light"', () => {
-    describe('WHEN useTheme is read inside it', () => {
-      it('THEN the resolved theme is not dark', () => {
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light' }),
-        });
+  describe('GIVEN a provider with colorMode="system"', () => {
+    describe('WHEN the device is set to a mode', () => {
+      it.each([
+        { scheme: 'dark', isDark: true },
+        { scheme: 'light', isDark: false },
+      ] as const)('THEN the theme mirrors it ($scheme)', ({ scheme, isDark }) => {
+        const reactNative: typeof import('react-native') = require('react-native');
+        jest.spyOn(reactNative, 'useColorScheme').mockReturnValue(scheme);
 
-        expect(result.current.isDark).toBe(false);
-      });
-    });
-  });
-
-  describe('GIVEN the OS-level color scheme is mocked to dark', () => {
-    describe('WHEN useTheme runs inside a provider with colorMode="system"', () => {
-      it('THEN the resolved theme mirrors the system preference', () => {
-        const rn = require('react-native') as { useColorScheme: () => string };
-        const spy = jest.spyOn(rn, 'useColorScheme').mockReturnValue('dark');
-
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'system' }),
-        });
-
-        expect(result.current.isDark).toBe(true);
-
-        spy.mockRestore();
+        expect(captureTheme({ colorMode: 'system' }).isDark).toBe(isDark);
       });
     });
   });
 
   describe('GIVEN two providers that differ only in fontSize preference', () => {
-    describe('WHEN the bodyMedium sizes are compared', () => {
-      it('THEN the large preset is bigger than the default preset', () => {
-        const { result: base } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light' }),
-        });
-        const { result: large } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light', fontSize: 'large' }),
-        });
+    describe('WHEN their text styles are compared', () => {
+      it.each(['medium', 'large'] as const)(
+        'THEN every style and its line height grow by the step of that size (%s)',
+        (fontSize) => {
+          const step = FONT_SCALE[fontSize];
+          const base = sizesOf(captureTheme().typography);
 
-        expect(large.current.typography.bodyMedium.fontSize).toBeGreaterThan(
-          base.current.typography.bodyMedium.fontSize,
-        );
-      });
+          const scaled = sizesOf(captureTheme({ fontSize }).typography);
+
+          expect(scaled).toEqual(
+            base.map((style) => ({
+              variant: style.variant,
+              fontSize: style.fontSize + step,
+              lineHeight: style.lineHeight + step,
+            })),
+          );
+        },
+      );
     });
   });
 
   describe('GIVEN a provider with reduceAnimations=true', () => {
     describe('WHEN useTheme is read', () => {
       it('THEN the flag is surfaced on the theme object', () => {
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light', reduceAnimations: true }),
-        });
-
-        expect(result.current.reduceAnimations).toBe(true);
+        expect(captureTheme({ reduceAnimations: true }).reduceAnimations).toBe(true);
       });
     });
   });
@@ -105,28 +115,42 @@ describe('NativeUIProvider / useTheme', () => {
     });
   });
 
-  describe('GIVEN a provider requesting the regular typography density', () => {
+  describe('GIVEN a provider that picks a typography density', () => {
     describe('WHEN useTheme is read', () => {
-      it('THEN a valid body font size is produced', () => {
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light', typography: 'regular' }),
-        });
+      it.each([
+        { typography: 'regular', density: 'regular' },
+        { typography: 'compact', density: 'compact' },
+        { typography: undefined, density: 'compact' },
+      ] as const)(
+        'THEN the text styles are the ones of $density for typography=$typography',
+        ({ typography, density }) => {
+          const theme = captureTheme({ typography });
 
-        expect(result.current.typography.bodyMedium.fontSize).toBeGreaterThan(0);
-      });
+          expect(theme.typography).toEqual(resolveTypography(density, theme.fontFamilies));
+        },
+      );
     });
   });
 
-  describe('GIVEN a provider passing a pre-built typography object', () => {
-    describe('WHEN useTheme is read', () => {
+  describe('GIVEN a provider with a typography of its own', () => {
+    describe('WHEN it is a finished scale', () => {
       it('THEN the supplied values are used verbatim', () => {
-        const fake = { bodyMedium: { fontSize: 42, lineHeight: 50, fontWeight: '400' } } as never;
+        const scale = buildTypography(systemFontFamilies);
+        const typography = { ...scale, bodyMedium: { ...scale.bodyMedium, fontSize: 42 } };
 
-        const { result } = renderHook(() => useTheme(), {
-          wrapper: wrapper({ colorMode: 'light', typography: fake }),
+        expect(captureTheme({ typography }).typography).toEqual(typography);
+      });
+    });
+
+    describe('WHEN it is a function', () => {
+      it('THEN it builds the scale from the fonts of the theme', () => {
+        const { fontFamilies, typography } = captureTheme({
+          typography: buildTypography,
+          fontFamilies: { bold: 'Brand-Bold' },
         });
 
-        expect(result.current.typography.bodyMedium.fontSize).toBe(42);
+        expect(typography).toEqual(buildTypography(fontFamilies));
+        expect(typography.displayLarge.fontFamily).toBe('Brand-Bold');
       });
     });
   });
@@ -134,10 +158,9 @@ describe('NativeUIProvider / useTheme', () => {
   describe('GIVEN a provider tree', () => {
     describe('WHEN useColors is invoked', () => {
       it('THEN it returns the colors of the current theme', () => {
-        const { result: colors } = renderHook(() => useColors(), { wrapper: wrapper() });
-        const { result: theme } = renderHook(() => useTheme(), { wrapper: wrapper() });
+        const { result } = renderHook(() => useColors(), { wrapper: wrapper() });
 
-        expect(colors.current).toEqual(theme.current.colors);
+        expect(result.current).toEqual(captureTheme({}).colors);
       });
     });
   });

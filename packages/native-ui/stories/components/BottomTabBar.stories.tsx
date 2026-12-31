@@ -1,53 +1,19 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect, fn } from 'storybook/test';
 import { BottomTabBar } from '../../src/components/BottomTabBar';
-import type { BottomTabBarItem, BottomTabBarProps } from '../../src/components/BottomTabBar';
-import { Box } from '../../src/primitives/Box';
-import { SystemIcon, type SystemIconName } from '../../src/primitives/SystemIcon';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
-
-/**
- * Emoji icons keep this story standalone - consumers usually plug in
- * lucide / react-native-vector-icons.
- */
-const EmojiIcon = (glyph: string) =>
-  function Icon({ color, size }: { color: string; size: number }) {
-    return (
-      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: size - 2, color }}>{glyph}</Text>
-      </View>
-    );
-  };
-
-/** Tintable vector glyphs: the renderer forwards `color` and `size` straight to `SystemIcon`. */
-const GlyphIcon = (name: SystemIconName): BottomTabBarItem['icon'] =>
-  function Icon({ color, size }) {
-    return <SystemIcon name={name} color={color} size={size} />;
-  };
-
-const GLYPH_TABS: BottomTabBarItem[] = [
-  { key: 'search', label: 'Search', icon: GlyphIcon('search') },
-  { key: 'create', label: 'Create', icon: GlyphIcon('plus') },
-  { key: 'alerts', label: 'Alerts', icon: GlyphIcon('alert'), badge: 2 },
-  { key: 'more', label: 'More', icon: GlyphIcon('more') },
-];
-
-const HOME_TABS: BottomTabBarItem[] = [
-  { key: 'home', label: 'Home', icon: EmojiIcon('🏠') },
-  { key: 'stats', label: 'Stats', icon: EmojiIcon('📊') },
-  { key: 'challenges', label: 'Challenges', icon: EmojiIcon('🏆') },
-  { key: 'settings', label: 'Settings', icon: EmojiIcon('⚙️') },
-];
-
-const BADGED_TABS: BottomTabBarItem[] = [
-  { key: 'home', label: 'Home', icon: EmojiIcon('🏠') },
-  { key: 'inbox', label: 'Inbox', icon: EmojiIcon('✉️'), badge: 3 },
-  { key: 'notifications', label: 'Alerts', icon: EmojiIcon('🔔'), badge: '99+' },
-  { key: 'profile', label: 'Profile', icon: EmojiIcon('👤') },
-];
+import type { BottomTabBarProps } from '../../src/components/BottomTabBar';
+import { BottomTabBarPlayground } from '../examples/BottomTabBar/Playground';
+import { BottomTabBarAllStates } from '../examples/BottomTabBar/AllStates';
+import { BottomTabBarSafeAreaComparison } from '../examples/BottomTabBar/SafeAreaComparison';
+import { BottomTabBarThreeTabsMinimal } from '../examples/BottomTabBar/ThreeTabsMinimal';
+import { BottomTabBarVectorIcons } from '../examples/BottomTabBar/VectorIcons';
+import { BottomTabBarKeyboardFocus } from '../examples/BottomTabBar/KeyboardFocus';
+import playgroundSource from '../examples/BottomTabBar/Playground.tsx?raw';
+import allStatesSource from '../examples/BottomTabBar/AllStates.tsx?raw';
+import safeAreaComparisonSource from '../examples/BottomTabBar/SafeAreaComparison.tsx?raw';
+import threeTabsMinimalSource from '../examples/BottomTabBar/ThreeTabsMinimal.tsx?raw';
+import vectorIconsSource from '../examples/BottomTabBar/VectorIcons.tsx?raw';
+import keyboardFocusSource from '../examples/BottomTabBar/KeyboardFocus.tsx?raw';
 
 const meta: Meta<BottomTabBarProps> = {
   title: 'Components/BottomTabBar',
@@ -57,7 +23,7 @@ const meta: Meta<BottomTabBarProps> = {
     docs: {
       description: {
         component: [
-          'Opinionated bottom navigation bar designed to match the DailyForma / PuzzleGo tab rails 1:1.',
+          'Bottom navigation bar for the main areas of an app, usually three to five tabs.',
           '',
           '### Layout rules',
           '- Surface = `colors.surface` (not `background`) so it sits visually above canvas',
@@ -107,25 +73,14 @@ const meta: Meta<BottomTabBarProps> = {
 export default meta;
 type Story = StoryObj<BottomTabBarProps>;
 
-/** Wrap the bar in a phone-sized frame so it reads as a tab rail, not a banner. */
-const Frame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Box bg="background" style={{ width: 390, height: 120, justifyContent: 'flex-end' }}>
-    {children}
-  </Box>
-);
-
 export const Playground: Story = {
   args: {
-    items: HOME_TABS,
     activeKey: 'home',
     safeBottomInset: 24,
     onSelect: fn(),
   },
-  render: (args) => (
-    <Frame>
-      <BottomTabBar {...args} />
-    </Frame>
-  ),
+  render: (args) => <BottomTabBarPlayground key={String(args.activeKey)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const stats = canvas.getByRole('tab', { name: /stats/i });
@@ -136,116 +91,56 @@ export const Playground: Story = {
 
 export const AllStates: Story = {
   name: 'All States',
-  render: () => {
-    const [active, setActive] = useState('home');
-
-    return (
-      <VStack gap="lg">
-        <VStack gap="sm">
-          <Text variant="label" color="textSecondary">
-            Default - 4 tabs, active = Home
-          </Text>
-          <Frame>
-            <BottomTabBar items={HOME_TABS} activeKey="home" onSelect={fn()} />
-          </Frame>
-        </VStack>
-        <VStack gap="sm">
-          <Text variant="label" color="textSecondary">
-            With badges
-          </Text>
-          <Frame>
-            <BottomTabBar items={BADGED_TABS} activeKey="inbox" onSelect={fn()} />
-          </Frame>
-        </VStack>
-        <VStack gap="sm">
-          <Text variant="label" color="textSecondary">
-            Interactive (click to switch)
-          </Text>
-          <Frame>
-            <BottomTabBar items={HOME_TABS} activeKey={active} onSelect={setActive} />
-          </Frame>
-        </VStack>
-      </VStack>
-    );
-  },
+  render: () => <BottomTabBarAllStates />,
+  parameters: { docs: { source: { code: allStatesSource } } },
 };
 
 export const SafeAreaComparison: Story = {
   name: 'iOS vs Android safe area',
   parameters: {
     docs: {
+      source: { code: safeAreaComparisonSource },
       description: {
         story:
           'iPhones with the home-indicator need a ~34px bottom inset; Android devices with gesture nav need a ~24px inset; legacy 3-button Android gets 0. Pass the actual value from `useSafeAreaInsets().bottom`.',
       },
     },
   },
-  render: () => (
-    <VStack gap="lg">
-      {[
-        { label: 'iPhone 15 Pro (home indicator)', inset: 34 },
-        { label: 'Pixel 8 (gesture nav)', inset: 24 },
-        { label: 'Android 3-button nav', inset: 0 },
-      ].map(({ label, inset }) => (
-        <VStack key={label} gap="sm">
-          <Text variant="label" color="textSecondary">
-            {label} - safeBottomInset = {inset}
-          </Text>
-          <Frame>
-            <BottomTabBar
-              items={HOME_TABS}
-              activeKey="home"
-              safeBottomInset={inset}
-              onSelect={fn()}
-            />
-          </Frame>
-        </VStack>
-      ))}
-    </VStack>
-  ),
+  render: () => <BottomTabBarSafeAreaComparison />,
 };
 
 export const ThreeTabsMinimal: Story = {
   name: 'Minimum 3 tabs',
-  render: () => (
-    <Frame>
-      <BottomTabBar items={HOME_TABS.slice(0, 3)} activeKey="stats" onSelect={fn()} />
-    </Frame>
-  ),
+  render: () => <BottomTabBarThreeTabsMinimal />,
+  parameters: { docs: { source: { code: threeTabsMinimalSource } } },
 };
 
 export const VectorIcons: Story = {
   name: 'Vector icons (SystemIcon)',
   parameters: {
     docs: {
+      source: { code: vectorIconsSource },
       description: {
         story:
           'Icon renderers that honour `color` show the active state twice: tinted `primaryText` on the pill, and `textSecondary` elsewhere.',
       },
     },
   },
-  render: () => (
-    <Frame>
-      <BottomTabBar items={GLYPH_TABS} activeKey="search" onSelect={fn()} />
-    </Frame>
-  ),
+  render: () => <BottomTabBarVectorIcons />,
 };
 
 export const KeyboardFocus: Story = {
   name: 'Keyboard focus',
   parameters: {
     docs: {
+      source: { code: keyboardFocusSource },
       description: {
         story:
           'Press Tab to move between tabs: the focused tab gets the themed ring from `components.focusRing`. Clicking a tab moves focus without drawing it.',
       },
     },
   },
-  render: () => (
-    <Frame>
-      <BottomTabBar items={GLYPH_TABS} activeKey="search" onSelect={fn()} />
-    </Frame>
-  ),
+  render: () => <BottomTabBarKeyboardFocus />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const search = canvas.getByRole('tab', { name: 'Search' });

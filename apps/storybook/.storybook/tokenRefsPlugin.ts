@@ -1,7 +1,10 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import * as path from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
-import { extractRawRefs, type RawTokenRef } from '../docs/components/search/tokens/tokenReferences';
+import {
+  extractRawRefs,
+  type RawTokenRef,
+} from '../docs/components/search/tokens/tokenReferences.ts';
 
 export const TOKEN_REFS_MODULE = 'virtual:nui-token-refs';
 const RESOLVED_ID = `\0${TOKEN_REFS_MODULE}`;
@@ -15,25 +18,54 @@ function filesIn(directory: string, pattern: RegExp): string[] {
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-function refsByFile(files: readonly string[]): Record<string, readonly RawTokenRef[]> {
+function refsByFile(files: ReadonlyArray<string>): Record<string, ReadonlyArray<RawTokenRef>> {
   return Object.fromEntries(
     files.map((file) => [file, extractRawRefs(readFileSync(file, 'utf8'))] as const),
   );
 }
 
-/* Folders below the library root whose files feed the reference list. */
 const SCANNED_FOLDERS = ['components', 'primitives'];
 
+const EXAMPLES_FOLDER = path.join('stories', 'examples');
+
 function scannedRoots(libraryRoot: string): string[] {
-  return ['src', 'stories'].flatMap((base) =>
-    SCANNED_FOLDERS.map((folder) => path.join(libraryRoot, base, folder) + path.sep),
+  const folders = ['src', 'stories'].flatMap((base) =>
+    SCANNED_FOLDERS.map((folder) => path.join(base, folder)),
+  );
+
+  return [...folders, EXAMPLES_FOLDER].map((folder) => path.join(libraryRoot, folder) + path.sep);
+}
+
+/** `iconSlot.stories.tsx` renders the modules in `stories/examples/IconSlot`. */
+function examplesOf(libraryRoot: string, storyFile: string): string[] {
+  const name = path.basename(storyFile).replace(STORY_FILE, '');
+  const folder = path.join(
+    libraryRoot,
+    EXAMPLES_FOLDER,
+    name.charAt(0).toUpperCase() + name.slice(1),
+  );
+
+  return existsSync(folder) ? filesIn(folder, SOURCE_FILE) : [];
+}
+
+function refsByStory(
+  libraryRoot: string,
+  stories: ReadonlyArray<string>,
+): Record<string, ReadonlyArray<RawTokenRef>> {
+  return Object.fromEntries(
+    stories.map((story) => {
+      const sources = [story, ...examplesOf(libraryRoot, story)].map((file) =>
+        readFileSync(file, 'utf8'),
+      );
+
+      return [story, extractRawRefs(sources.join('\n'))] as const;
+    }),
   );
 }
 
 /*
- * addWatchFile only covers files that existed at the last load; a new or
- * deleted component must also rebuild the list, so the dev server reloads
- * the virtual module whenever such a file appears or disappears.
+ * `addWatchFile` only covers files that existed at the last load, so a new or
+ * deleted component has to rebuild the list as well.
  */
 function reloadOnAddOrRemove(server: ViteDevServer, libraryRoot: string): void {
   const roots = scannedRoots(libraryRoot);
@@ -51,15 +83,7 @@ function reloadOnAddOrRemove(server: ViteDevServer, libraryRoot: string): void {
   server.watcher.on('unlink', reload);
 }
 
-/**
- * Serves `virtual:nui-token-refs`: the token references of every library
- * component, primitive and component story, computed in Node at build time.
- * The Search page used to inline the raw sources (~140 KB gzip) and scan them
- * in the browser; now it downloads only this small reference list.
- */
 export function tokenRefsPlugin(libraryRoot: string): Plugin {
-  const folders = SCANNED_FOLDERS;
-
   return {
     name: 'nui-token-refs',
     configureServer(server) {
@@ -73,17 +97,20 @@ export function tokenRefsPlugin(libraryRoot: string): Plugin {
         return undefined;
       }
 
-      const components = folders.flatMap((folder) =>
+      const components = SCANNED_FOLDERS.flatMap((folder) =>
         filesIn(path.join(libraryRoot, 'src', folder), SOURCE_FILE),
       );
-      const stories = folders.flatMap((folder) =>
+      const stories = SCANNED_FOLDERS.flatMap((folder) =>
         filesIn(path.join(libraryRoot, 'stories', folder), STORY_FILE),
       );
+      const examples = stories.flatMap((story) => examplesOf(libraryRoot, story));
 
-      /* Dev server: editing a scanned file rebuilds the list on the next load. */
-      [...components, ...stories].forEach((file) => this.addWatchFile(file));
+      [...components, ...stories, ...examples].forEach((file) => this.addWatchFile(file));
 
-      const sources = { components: refsByFile(components), stories: refsByFile(stories) };
+      const sources = {
+        components: refsByFile(components),
+        stories: refsByStory(libraryRoot, stories),
+      };
 
       return `export const USAGE_SOURCES = ${JSON.stringify(sources)};`;
     },

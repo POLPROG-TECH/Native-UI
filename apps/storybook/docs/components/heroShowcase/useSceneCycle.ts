@@ -2,26 +2,20 @@ import { useCallback, useEffect, useState, type RefObject } from 'react';
 import { sameScene, type ShowcaseScene } from './showcaseConfig';
 
 export interface SceneCycleOptions {
-  /** At least one scene: the first one is shown before the cycle starts. */
   scenes: readonly [ShowcaseScene, ...ShowcaseScene[]];
   durationMs: number;
-  /** Autoplay starts off when the user prefers reduced motion. */
   autoplay: boolean;
-  /** Hovering or focusing inside this element holds the current scene. */
   holdRef: RefObject<HTMLElement | null>;
 }
 
 export interface SceneCycle {
   scene: ShowcaseScene;
-  /** Scene shown before the latest change, kept while the reveal plays. */
   previous: ShowcaseScene | null;
-  /** Bumps on every change; keys the reveal layer so its animation restarts. */
   revision: number;
   /** Playlist position, or -1 once the visitor customised the theme in-app. */
   index: number;
   playing: boolean;
   select: (index: number) => void;
-  /** Applies a change made inside the demo app and stops autoplay. */
   customize: (patch: Partial<ShowcaseScene>) => void;
   togglePlaying: () => void;
   settle: () => void;
@@ -34,7 +28,6 @@ interface CycleState {
   index: number;
 }
 
-/** True while the pointer or keyboard focus is inside the element. */
 function useHeld(ref: RefObject<HTMLElement | null>): boolean {
   const [held, setHeld] = useState(false);
 
@@ -69,7 +62,6 @@ function useHeld(ref: RefObject<HTMLElement | null>): boolean {
   return held;
 }
 
-/** True while the element is on screen and the tab is visible. */
 function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
   const [intersecting, setIntersecting] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
@@ -86,7 +78,7 @@ function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
         setIntersecting(entry.isIntersecting);
       }
     });
-    const onVisibility = () => setPageVisible(document.visibilityState === 'visible');
+    const onVisibility = () => setPageVisible(!document.hidden);
 
     observer.observe(element);
     document.addEventListener('visibilitychange', onVisibility);
@@ -108,11 +100,6 @@ function advance(state: CycleState, scene: ShowcaseScene, index: number): CycleS
   return { scene, previous: state.scene, revision: state.revision + 1, index };
 }
 
-/**
- * Rotates through scenes on a timer. The timer only runs while nobody is
- * interacting with the device and it is visible, so a scene never changes
- * under the user's pointer and no frames are spent off screen.
- */
 export function useSceneCycle({
   scenes,
   durationMs,

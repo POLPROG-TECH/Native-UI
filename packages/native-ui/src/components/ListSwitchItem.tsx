@@ -18,6 +18,8 @@ export interface ListSwitchItemProps {
   value: boolean;
   /** Called when the switch is toggled */
   onValueChange: (value: boolean) => void;
+  /** Dims the row and blocks the switch. @default false */
+  disabled?: boolean;
   /** When true, omits the bottom margin on the self-contained card (last row in a section). */
   omitSpacing?: boolean;
   /** When `true` and rendered inside a grouped `ListSection`, suppresses the hairline divider after this row. */
@@ -43,6 +45,7 @@ export function ListSwitchItem({ label, value, onValueChange, ...rowProps }: Lis
         <ListRowSwitch
           value={value}
           onValueChange={onValueChange}
+          disabled={rowProps.disabled}
           accessibilityLabel={[label, rowProps.subtitle].filter(Boolean).join(', ')}
         />
       }

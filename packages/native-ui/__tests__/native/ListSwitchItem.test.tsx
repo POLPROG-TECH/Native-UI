@@ -1,4 +1,5 @@
 import { ListSwitchItem } from '../../src/components/ListSwitchItem';
+import { SettingsSwitchRow } from '../../src/components/SettingsRow';
 import { fireEvent, renderWithTheme, screen } from './test-utils';
 
 describe('ListSwitchItem (real React Native renderer)', () => {
@@ -31,6 +32,22 @@ describe('ListSwitchItem (real React Native renderer)', () => {
         await fireEvent(screen.getByRole('switch', { name: 'Notifications' }), 'valueChange', true);
 
         expect(onValueChange).toHaveBeenCalledWith(true);
+      });
+    });
+  });
+
+  describe('GIVEN a disabled ListSwitchItem and SettingsSwitchRow', () => {
+    describe('WHEN a screen reader reaches their switches', () => {
+      it('THEN both are announced as unavailable', async () => {
+        await renderWithTheme(
+          <>
+            <ListSwitchItem label="Backup" value onValueChange={() => {}} disabled />
+            <SettingsSwitchRow label="Sync" value={false} onValueChange={() => {}} disabled />
+          </>,
+        );
+
+        expect(screen.getByRole('switch', { name: 'Backup' })).toBeDisabled();
+        expect(screen.getByRole('switch', { name: 'Sync' })).toBeDisabled();
       });
     });
   });

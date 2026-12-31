@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Box } from '../../src/primitives/Box';
-import { ListItem } from '../../src/components/ListItem';
-import { ListSection } from '../../src/components/ListSection';
 import { SectionLabel } from '../../src/primitives/SectionLabel';
-import { VStack } from '../../src/primitives/Stack';
 import type { SectionLabelProps } from '../../src/primitives/SectionLabel';
+import { SectionLabelPlayground } from '../examples/SectionLabel/Playground';
+import { SectionLabelTransforms } from '../examples/SectionLabel/Transforms';
+import { SectionLabelWithinSettingsGroup } from '../examples/SectionLabel/WithinSettingsGroup';
+import playgroundSource from '../examples/SectionLabel/Playground.tsx?raw';
+import transformsSource from '../examples/SectionLabel/Transforms.tsx?raw';
+import withinSettingsGroupSource from '../examples/SectionLabel/WithinSettingsGroup.tsx?raw';
 
 const meta: Meta<SectionLabelProps> = {
   title: 'Primitives/SectionLabel',
@@ -19,13 +21,11 @@ const meta: Meta<SectionLabelProps> = {
           '- Renders with `accessibilityRole="header"` for screen readers.',
           '- Color defaults to `theme.colors.textTertiary`; override via `color`.',
           '',
-          'Pair with `ListSection` for the canonical pattern:',
+          'Place it above a `ListSection`.',
+          '',
+          '### Import',
           '```tsx',
-          '<SectionLabel>Account</SectionLabel>',
-          '<ListSection>',
-          '  <ListItem title="Email" subtitle="me@acme.com" />',
-          '  <ListItem title="Password" />',
-          '</ListSection>',
+          "import { SectionLabel } from '@polprog/native-ui';",
           '```',
         ].join('\n'),
       },
@@ -46,34 +46,17 @@ type Story = StoryObj<SectionLabelProps>;
 
 export const Playground: Story = {
   args: { children: 'Account', transform: 'uppercase' },
+  render: (args) => <SectionLabelPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const Transforms: Story = {
-  render: () => (
-    <VStack gap="sm">
-      <SectionLabel transform="uppercase">uppercase (default)</SectionLabel>
-      <SectionLabel transform="capitalize">capitalize each word</SectionLabel>
-      <SectionLabel transform="lowercase">LOWERCASE</SectionLabel>
-      <SectionLabel transform="none">Leave As Written</SectionLabel>
-    </VStack>
-  ),
+  render: () => <SectionLabelTransforms />,
+  parameters: { docs: { source: { code: transformsSource } } },
 };
 
 export const WithinSettingsGroup: Story = {
   name: 'Within a Settings Group',
-  render: () => (
-    <Box bg="background" p="md">
-      <SectionLabel>Account</SectionLabel>
-      <ListSection>
-        <ListItem title="Email" subtitle="me@example.com" />
-        <ListItem title="Password" subtitle="Last changed 3 months ago" />
-        <ListItem title="Two-factor auth" subtitle="Enabled" />
-      </ListSection>
-      <SectionLabel>Notifications</SectionLabel>
-      <ListSection>
-        <ListItem title="Push" subtitle="On" />
-        <ListItem title="Email digest" subtitle="Weekly" />
-      </ListSection>
-    </Box>
-  ),
+  render: () => <SectionLabelWithinSettingsGroup />,
+  parameters: { docs: { source: { code: withinSettingsGroupSource } } },
 };

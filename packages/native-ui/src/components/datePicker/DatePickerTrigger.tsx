@@ -1,9 +1,14 @@
 import type React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useFocusRing } from '../../hooks/useFocusRing';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
-import { buildTriggerRowStyle, datePickerStyles, uniformHitSlop } from './datePickerStyles';
+import { fieldButtonAccessibility, type DescribedControlProps } from '../field/fieldAccessibility';
+import {
+  buildTriggerFrameStyle,
+  buildTriggerPressStyle,
+  datePickerStyles,
+} from './datePickerStyles';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 
 export interface TriggerRowProps {
@@ -12,43 +17,49 @@ export interface TriggerRowProps {
   isPlaceholder: boolean;
   borderColor: string;
   disabled: boolean;
-  label?: string;
+  accessibleName?: string;
+  description: DescribedControlProps;
   onPress: () => void;
   clearButton: React.ReactNode;
   testID?: string;
 }
 
-/** Pressable field that shows the formatted value (or placeholder) and opens the picker. */
+/**
+ * The clear button sits beside the pressable area, because VoiceOver cannot
+ * reach a button within a button.
+ */
 export function TriggerRow(props: TriggerRowProps) {
-  const { text, isPlaceholder, disabled } = props;
+  const { text, isPlaceholder, disabled, clearButton } = props;
   const theme = useTheme();
   const textColor = isPlaceholder ? theme.colors.textTertiary : theme.colors.textPrimary;
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <Pressable
-      testID={props.testID}
-      style={[buildTriggerRowStyle(theme, props.borderColor), focusRingStyle]}
-      onPress={props.onPress}
-      {...focusProps}
-      disabled={disabled}
-      hitSlop={uniformHitSlop(theme.components.datePicker.triggerHitSlop)}
-      accessibilityLabel={props.label}
-      {...accessibilityStateProps('button', { disabled })}
-    >
-      {props.icon}
-      <Text style={[theme.typography.body, datePickerStyles.fill, { color: textColor }]}>
-        {text}
-      </Text>
-      {props.clearButton}
-    </Pressable>
+    <View style={buildTriggerFrameStyle(theme, props.borderColor, Boolean(clearButton))}>
+      <Pressable
+        testID={props.testID}
+        style={[buildTriggerPressStyle(theme, Boolean(clearButton)), focusRingStyle]}
+        onPress={props.onPress}
+        {...focusProps}
+        disabled={disabled}
+        hitSlop={theme.components.datePicker.triggerHitSlop}
+        {...fieldButtonAccessibility(props.accessibleName, text)}
+        {...props.description}
+        {...accessibilityStateProps('button', { disabled })}
+      >
+        {props.icon}
+        <Text style={[theme.typography.body, datePickerStyles.fill, { color: textColor }]}>
+          {text}
+        </Text>
+      </Pressable>
+      {clearButton}
+    </View>
   );
 }
 
 export interface ClearButtonProps {
   onPress: () => void;
   accessibilityLabel: string;
-  /** The icon receives `{testID}-icon`. */
   testID?: string;
 }
 
@@ -62,7 +73,7 @@ export function ClearButton({ onPress, accessibilityLabel, testID }: ClearButton
       testID={testID}
       onPress={onPress}
       {...focusProps}
-      hitSlop={uniformHitSlop(tokens.clearHitSlop)}
+      hitSlop={tokens.clearHitSlop}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       style={[datePickerStyles.center, { padding: tokens.clearPadding }, focusRingStyle]}

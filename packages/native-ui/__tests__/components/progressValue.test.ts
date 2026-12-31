@@ -14,6 +14,16 @@ describe('clampProgress', () => {
   });
 });
 
+describe('clampProgress without a known total', () => {
+  describe('GIVEN 0 finished of 0 items', () => {
+    describe('WHEN the fraction is clamped', () => {
+      it('THEN it counts as no progress', () => {
+        expect(clampProgress(0 / 0)).toBe(0);
+      });
+    });
+  });
+});
+
 describe('progressPercent', () => {
   describe('GIVEN a fractional progress', () => {
     describe('WHEN it is converted', () => {

@@ -1,16 +1,9 @@
 #!/usr/bin/env node
-/**
- * Publish smoke-test: runs `npm pack --dry-run --json` in the current
- * working directory and verifies that required files are present, that every
- * target of the `exports` map is published and consistent (see
- * `shared/exportsMap.mjs`), and that the tarball stays under a sanity-check
- * size budget. Exits non-zero on any violation so CI can gate releases.
- *
- * Run from packages/native-ui/ after `npm run build`.
- */
+/** Checks what `npm publish` would send. Run it after `npm run build`. */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { findExportProblems } from './shared/exportsMap.mjs';
+import { findAbsolutePaths } from './shared/sourceMapPaths.mjs';
 
 const REQUIRED_FILES = ['package.json', 'README.md', 'LICENSE'];
 const BYTES_PER_KB = 1024;
@@ -28,6 +21,8 @@ function fail(title, lines) {
 
 const toKb = (bytes) => (bytes / BYTES_PER_KB).toFixed(1);
 
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
 const raw = execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8' });
 const manifest = JSON.parse(raw)[0];
 const files = manifest.files.map((file) => file.path);
@@ -37,13 +32,20 @@ if (missing.length > 0) {
   fail('Tarball is missing required files:', missing);
 }
 
-const exportProblems = findExportProblems(
-  JSON.parse(readFileSync('package.json', 'utf8')).exports,
-  files,
-);
+const exportProblems = findExportProblems(readJson('package.json').exports, files);
 
 if (exportProblems.length > 0) {
   fail('The exports map does not match the tarball:', exportProblems);
+}
+
+const machinePaths = files
+  .filter((file) => file.endsWith('.map'))
+  .flatMap((file) =>
+    findAbsolutePaths(readJson(file)).map((absolutePath) => `${file}: ${absolutePath}`),
+  );
+
+if (machinePaths.length > 0) {
+  fail('Source maps name paths of the machine that built them:', machinePaths);
 }
 
 if (manifest.size > MAX_PACKED_BYTES) {

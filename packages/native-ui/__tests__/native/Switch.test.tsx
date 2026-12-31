@@ -2,10 +2,6 @@ import { Switch } from '../../src/components/Switch';
 import { fireEvent, renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('Switch (real React Native renderer)', () => {
-  /*
-   * The label texts are hidden from assistive tech because the row announces
-   * them as its name, so the text queries opt in to hidden elements.
-   */
   describe('GIVEN a Switch with a "Notifications" label', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
       it('THEN the label is shown and names the switch', async () => {
@@ -98,6 +94,18 @@ describe('Switch (real React Native renderer)', () => {
 
         expect(control).not.toBeChecked();
         expect(onValueChange).toHaveBeenCalledWith(true);
+      });
+    });
+  });
+
+  describe('GIVEN a Switch without visible text and with an accessibilityLabel', () => {
+    describe('WHEN a screen reader reaches it', () => {
+      it('THEN the control is announced by that name', async () => {
+        await renderWithTheme(
+          <Switch value onValueChange={() => {}} accessibilityLabel="Bluetooth" />,
+        );
+
+        expect(screen.getByRole('switch', { name: 'Bluetooth' })).toBeChecked();
       });
     });
   });

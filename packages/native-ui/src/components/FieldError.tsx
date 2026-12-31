@@ -3,16 +3,19 @@ import { useTheme } from '../theme';
 
 export interface FieldErrorProps {
   error: string;
+  /** Lets another element refer to this text, e.g. `aria-errormessage` on web. */
+  nativeID?: string;
   style?: StyleProp<TextStyle>;
   testID?: string;
 }
 
 /** Shared error message rendered below form fields (Input, TextArea, Select). */
-export function FieldError({ error, style, testID }: FieldErrorProps) {
+export function FieldError({ error, nativeID, style, testID }: FieldErrorProps) {
   const theme = useTheme();
 
   return (
     <Text
+      nativeID={nativeID}
       testID={testID}
       style={[
         theme.typography.caption,

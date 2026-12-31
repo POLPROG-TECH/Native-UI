@@ -54,6 +54,16 @@ describe('buildStats', () => {
       });
     });
   });
+
+  describe('GIVEN the inventory scan found nothing where it used to find presets', () => {
+    describe('WHEN the stats are built', () => {
+      it('THEN it throws instead of publishing a zero', () => {
+        const broken = { ...measured, inventory: { ...inventory, presets: 0 } };
+
+        assert.throws(() => buildStats(broken), /presets: unexpected value 0/);
+      });
+    });
+  });
 });
 
 describe('findStatsProblems', () => {

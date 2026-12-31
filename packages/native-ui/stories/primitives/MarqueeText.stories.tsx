@@ -1,11 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { MarqueeText } from '../../src/primitives/MarqueeText';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
-import { useTheme } from '../../src/theme/ThemeProvider';
 import type { MarqueeTextProps } from '../../src/primitives/MarqueeText';
+import { MarqueeTextPlayground } from '../examples/MarqueeText/Playground';
+import { MarqueeTextFitsVsOverflows } from '../examples/MarqueeText/FitsVsOverflows';
+import { MarqueeTextSpeedVariants } from '../examples/MarqueeText/SpeedVariants';
+import playgroundSource from '../examples/MarqueeText/Playground.tsx?raw';
+import fitsVsOverflowsSource from '../examples/MarqueeText/FitsVsOverflows.tsx?raw';
+import speedVariantsSource from '../examples/MarqueeText/SpeedVariants.tsx?raw';
 
 const meta: Meta<MarqueeTextProps> = {
   title: 'Primitives/MarqueeText',
@@ -44,36 +45,6 @@ const meta: Meta<MarqueeTextProps> = {
 export default meta;
 type Story = StoryObj<MarqueeTextProps>;
 
-const Frame = ({ children, width = 200 }: { children: React.ReactNode; width?: number }) => {
-  const theme = useTheme();
-
-  return (
-    <View
-      style={{
-        width,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        backgroundColor: theme.colors.surface,
-      }}
-    >
-      {children}
-    </View>
-  );
-};
-
-const MarqueeInFrame = ({ args }: { args: MarqueeTextProps }) => {
-  const theme = useTheme();
-
-  return (
-    <Frame>
-      <MarqueeText {...args} style={{ fontSize: 15, color: theme.colors.textPrimary }} />
-    </Frame>
-  );
-};
-
 export const Playground: Story = {
   args: {
     text: 'This is a fairly long title that will scroll horizontally inside the fixed-width frame',
@@ -81,54 +52,18 @@ export const Playground: Story = {
     pauseDuration: 2000,
     gap: 40,
   },
-  render: (args) => <MarqueeInFrame args={args} />,
+  render: (args) => <MarqueeTextPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const FitsVsOverflows: Story = {
   name: 'Fits vs Overflows',
-  render: () => (
-    <VStack gap="md">
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Fits - stays static
-        </Text>
-        <Frame>
-          <MarqueeText text="Short title" style={{ fontSize: 15 }} />
-        </Frame>
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="caption" color="textTertiary">
-          Overflows - scrolls automatically
-        </Text>
-        <Frame>
-          <MarqueeText
-            text="This title definitely does not fit inside the container and will start scrolling"
-            style={{ fontSize: 15 }}
-          />
-        </Frame>
-      </VStack>
-    </VStack>
-  ),
+  render: () => <MarqueeTextFitsVsOverflows />,
+  parameters: { docs: { source: { code: fitsVsOverflowsSource } } },
 };
 
 export const SpeedVariants: Story = {
   name: 'Speed Variants',
-  render: () => (
-    <VStack gap="md">
-      {[20, 40, 80].map((speed) => (
-        <VStack key={speed} gap="xs">
-          <Text variant="caption" color="textTertiary">
-            speed: {speed} px/s
-          </Text>
-          <Frame width={240}>
-            <MarqueeText
-              text="The quick brown fox jumps over the lazy dog many, many times"
-              speed={speed}
-              style={{ fontSize: 15 }}
-            />
-          </Frame>
-        </VStack>
-      ))}
-    </VStack>
-  ),
+  render: () => <MarqueeTextSpeedVariants />,
+  parameters: { docs: { source: { code: speedVariantsSource } } },
 };

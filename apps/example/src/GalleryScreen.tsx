@@ -1,19 +1,21 @@
 import { ScreenContainer, Section, VStack } from '@polprog/native-ui';
-import { ScrollView } from 'react-native';
+import type { Product } from './products';
+import { FormScrollView } from './shared/FormScrollView';
 import { ActionsSection } from './sections/ActionsSection';
 import { FeedbackSection } from './sections/FeedbackSection';
 import { InputsSection } from './sections/InputsSection';
 import { NavigationSection } from './sections/NavigationSection';
+import { ProductsSection } from './sections/ProductsSection';
 import { ThemeProbe } from './sections/ThemeProbe';
 
-export function GalleryScreen() {
+export interface GalleryScreenProps {
+  onOpenProduct: (product: Product) => void;
+}
+
+export function GalleryScreen({ onOpenProduct }: GalleryScreenProps) {
   return (
     <ScreenContainer edges={['top', 'bottom']} padded={false} testID="gallery">
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        testID="gallery-scroll"
-      >
+      <FormScrollView testID="gallery-scroll">
         <VStack gap="lg">
           <Section title="Native UI">
             <ThemeProbe />
@@ -22,8 +24,9 @@ export function GalleryScreen() {
           <NavigationSection />
           <InputsSection />
           <ActionsSection />
+          <ProductsSection onOpen={onOpenProduct} />
         </VStack>
-      </ScrollView>
+      </FormScrollView>
     </ScreenContainer>
   );
 }

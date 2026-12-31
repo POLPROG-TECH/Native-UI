@@ -2,7 +2,9 @@ import type { DimensionValue } from 'react-native';
 import type { ComponentTokenContext } from './merge';
 
 /** How BottomSheet.Footer lays out its actions. */
-export type SheetFooterLayout = 'row' | 'fill' | 'stacked';
+export const SHEET_FOOTER_LAYOUT = { row: 'row', fill: 'fill', stacked: 'stacked' } as const;
+
+export type SheetFooterLayout = (typeof SHEET_FOOTER_LAYOUT)[keyof typeof SHEET_FOOTER_LAYOUT];
 
 export interface BottomSheetTokens {
   /** Top corner radius. */
@@ -74,6 +76,10 @@ export interface SelectTokens {
   optionMinHeight: number;
   /** Size of an option's leading icon and of the selected checkmark. */
   optionIconSize: number;
+  /** Space between the search field and the list. */
+  searchPaddingBottom: number;
+  /** Space around the loading, empty and error messages of the list. */
+  messagePaddingVertical: number;
 }
 
 export interface ToastTokens {
@@ -113,7 +119,9 @@ export interface ToastTokens {
   appearance: ToastAppearance;
 }
 
-export type ToastAppearance = 'inverse' | 'surface';
+export const TOAST_APPEARANCE = { inverse: 'inverse', surface: 'surface' } as const;
+
+export type ToastAppearance = (typeof TOAST_APPEARANCE)[keyof typeof TOAST_APPEARANCE];
 
 export interface OverlayTokens {
   bottomSheet: BottomSheetTokens;
@@ -122,7 +130,6 @@ export interface OverlayTokens {
   toast: ToastTokens;
 }
 
-/* Unchanged from earlier releases so existing apps keep their timing. */
 const DEFAULT_TOAST_DURATION_MS = 3000;
 const SCREEN_READER_DURATION_MULTIPLIER = 2;
 
@@ -148,7 +155,7 @@ export function buildOverlayTokens({
       footerGap: spacing.smPlus,
       footerPaddingTop: spacing.smPlus,
       footerPaddingBottom: spacing.sm,
-      footerLayout: 'row',
+      footerLayout: SHEET_FOOTER_LAYOUT.row,
       enterDurationMs: duration.normal,
       exitDurationMs: duration.fast,
       dismissDistance: 80,
@@ -181,6 +188,8 @@ export function buildOverlayTokens({
       optionGap: 10,
       optionMinHeight: 48,
       optionIconSize: spacing.md,
+      searchPaddingBottom: spacing.smPlus,
+      messagePaddingVertical: spacing.mdPlus,
     },
     toast: {
       offset: 80,
@@ -200,7 +209,7 @@ export function buildOverlayTokens({
       iconSize: spacing.mdPlus,
       actionHitSlop: spacing.sm,
       zIndex: 9999,
-      appearance: 'inverse',
+      appearance: TOAST_APPEARANCE.inverse,
     },
   };
 }

@@ -1,13 +1,16 @@
 import {
-  resolveColorScheme,
-  getContrastText,
   colors,
+  contrastRatio,
+  defaultColorPalette,
+  getContrastText,
+  resolveColorScheme,
+  SEMANTIC_COLOR,
   THEME_PRESETS,
 } from '../../src/tokens/colors';
-import type { ColorScheme, ThemePreset, ResolveColorOptions } from '../../src/tokens/colors';
-import { defined } from '../shared/defined';
+import type { ColorScheme, FontColor, ResolveColorOptions } from '../../src/tokens/colors';
+import { FONT_COLOR } from '../../src/tokens/palettes/types';
 
-const defaultOptions: ResolveColorOptions = {
+const DEFAULT_OPTIONS: ResolveColorOptions = {
   isDark: false,
   preset: 'default',
   fontColor: 'default',
@@ -15,187 +18,204 @@ const defaultOptions: ResolveColorOptions = {
   customAccent: null,
 };
 
+const MODES = [
+  { mode: 'light', isDark: false },
+  { mode: 'dark', isDark: true },
+] as const;
+
+const COLOR_VALUE = /^(#[\da-f]{6}|rgba\([\d., ]+\))$/i;
+
+function resolve(options: Partial<ResolveColorOptions> = {}) {
+  return resolveColorScheme({ ...DEFAULT_OPTIONS, ...options });
+}
+
+function lightness(color: string): number {
+  return contrastRatio(color, '#000000');
+}
+
+function warmth(color: string): number {
+  return parseInt(color.slice(1, 3), 16) - parseInt(color.slice(5, 7), 16);
+}
+
+function textContrast({ textPrimary, background }: ColorScheme): number {
+  return contrastRatio(textPrimary, background);
+}
+
 describe('resolveColorScheme', () => {
-  describe('GIVEN the default light color options', () => {
+  describe('GIVEN each preset of the default palette', () => {
+    describe('WHEN it is resolved for light mode', () => {
+      it.each(THEME_PRESETS)(
+        'THEN pages and accents have its colors, and cards the white of the palette ($id)',
+        ({ id, light }) => {
+          expect(resolve({ preset: id })).toMatchObject({
+            background: light.bg,
+            surface: defaultColorPalette.lightSurface,
+            surfaceElevated: defaultColorPalette.lightSurfaceElevated,
+            surfaceSecondary: light.secondary,
+            primary: light.accent,
+            primaryLight: light.accentLight,
+            primaryDark: light.accentDark,
+          });
+        },
+      );
+    });
+
+    describe('WHEN it is resolved for dark mode', () => {
+      it.each(THEME_PRESETS)(
+        'THEN pages, cards and accents all have its colors ($id)',
+        ({ id, dark }) => {
+          expect(resolve({ preset: id, isDark: true })).toMatchObject({
+            background: dark.bg,
+            surface: dark.secondary,
+            surfaceElevated: dark.elevated,
+            surfaceSecondary: dark.tertiary,
+            primary: dark.accent,
+            primaryLight: dark.accentLight,
+            primaryDark: dark.accentDark,
+          });
+        },
+      );
+    });
+  });
+
+  describe('GIVEN the two modes of a preset', () => {
+    describe('WHEN their pages are compared', () => {
+      it.each(THEME_PRESETS)('THEN the one of dark mode is darker ($id)', ({ id }) => {
+        const light = resolve({ preset: id });
+        const dark = resolve({ preset: id, isDark: true });
+
+        expect(lightness(dark.background)).toBeLessThan(lightness(light.background));
+      });
+    });
+  });
+
+  describe.each(MODES)('GIVEN the default options in $mode mode', ({ mode, isDark }) => {
     describe('WHEN the color scheme is resolved', () => {
-      it('THEN the scheme exposes background, textPrimary, primary and 10 chart colors', () => {
-        const options = defaultOptions;
-
-        const scheme = resolveColorScheme(options);
-
-        expect(scheme.background).toBeDefined();
-        expect(scheme.textPrimary).toBeDefined();
-        expect(scheme.primary).toBeDefined();
-        expect(scheme.chart).toHaveLength(10);
-      });
-    });
-  });
-
-  describe('GIVEN default options switched to dark mode', () => {
-    describe('WHEN the color scheme is resolved', () => {
-      it('THEN the dark scheme exposes background, textPrimary, primary and 10 chart colors', () => {
-        const options = { ...defaultOptions, isDark: true };
-
-        const scheme = resolveColorScheme(options);
-
-        expect(scheme.background).toBeDefined();
-        expect(scheme.textPrimary).toBeDefined();
-        expect(scheme.primary).toBeDefined();
-        expect(scheme.chart).toHaveLength(10);
-      });
-    });
-  });
-
-  describe('GIVEN matching option sets for light and dark modes', () => {
-    describe('WHEN both schemes are resolved and their backgrounds are compared', () => {
-      it('THEN the light and dark background colors differ', () => {
-        const lightOptions = defaultOptions;
-        const darkOptions = { ...defaultOptions, isDark: true };
-
-        const light = resolveColorScheme(lightOptions);
-        const dark = resolveColorScheme(darkOptions);
-
-        expect(light.background).not.toBe(dark.background);
-      });
-    });
-  });
-
-  describe('GIVEN the full list of required ColorScheme keys', () => {
-    describe('WHEN the default color scheme is resolved', () => {
-      it('THEN every required key is present on the resolved scheme', () => {
-        const requiredKeys: (keyof ColorScheme)[] = [
-          'background',
-          'surface',
-          'surfaceElevated',
-          'surfaceSecondary',
-          'textPrimary',
-          'textSecondary',
-          'textTertiary',
-          'textInverse',
-          'primary',
-          'primaryLight',
-          'primaryDark',
-          'success',
-          'successLight',
-          'warning',
-          'warningLight',
-          'error',
-          'errorLight',
-          'info',
-          'border',
-          'borderLight',
-          'divider',
-          'shadow',
-          'overlay',
-          'chart',
-        ];
-
-        const scheme = resolveColorScheme(defaultOptions);
-
-        requiredKeys.forEach((key) => {
-          expect(scheme).toHaveProperty(key);
+      it('THEN feedback, borders and charts have the colors of that mode', () => {
+        expect(resolve({ isDark })).toMatchObject({
+          ...defaultColorPalette.semantic[mode],
+          ...defaultColorPalette.neutrals[mode],
+          chart: defaultColorPalette.chart[mode],
         });
+      });
+
+      it('THEN the accent and the four kinds of feedback can be told apart', () => {
+        const scheme = resolve({ isDark });
+        const fills = Object.values(SEMANTIC_COLOR).map((name) => scheme[name]);
+
+        expect(new Set(fills).size).toBe(5);
+      });
+
+      it('THEN ten series of a chart can be told apart', () => {
+        expect(new Set(resolve({ isDark }).chart).size).toBe(10);
+      });
+
+      it('THEN every value is a color that can be drawn', () => {
+        const unusable = Object.values(resolve({ isDark }))
+          .flat()
+          .filter((color) => !COLOR_VALUE.test(color));
+
+        expect(unusable).toEqual([]);
+      });
+    });
+
+    describe('WHEN the user asks for more contrast', () => {
+      it('THEN text and feedback have the high-contrast colors of that mode', () => {
+        const { highContrastText, highContrastSemantic } = defaultColorPalette;
+
+        expect(resolve({ isDark, highContrast: true })).toMatchObject({
+          textPrimary: highContrastText[mode].textPrimary,
+          ...highContrastSemantic[mode],
+        });
+      });
+
+      it('THEN the text stands out more from the page', () => {
+        const normal = textContrast(resolve({ isDark }));
+
+        expect(textContrast(resolve({ isDark, highContrast: true }))).toBeGreaterThan(normal);
+      });
+    });
+
+    describe('WHEN the font color is chosen', () => {
+      it.each(Object.values(FONT_COLOR))('THEN the text has that color (%s)', (fontColor) => {
+        const { textPrimary } = defaultColorPalette.fontColors[fontColor][mode];
+
+        expect(resolve({ isDark, fontColor }).textPrimary).toBe(textPrimary);
+      });
+
+      it('THEN warm text is redder and cool text bluer than the default one', () => {
+        const warmthOf = (fontColor: FontColor) =>
+          warmth(resolve({ isDark, fontColor }).textPrimary);
+
+        expect(warmthOf('warm')).toBeGreaterThan(warmthOf('default'));
+        expect(warmthOf('cool')).toBeLessThan(warmthOf('default'));
       });
     });
   });
 
   describe('GIVEN options containing a custom accent hex color', () => {
+    const customAccent = '#FF5733';
+
     describe('WHEN the color scheme is resolved', () => {
-      it('THEN the primary color equals the provided accent', () => {
-        const options = { ...defaultOptions, customAccent: '#FF5733' };
+      it.each(MODES)('THEN the primary color equals the provided accent ($mode)', ({ isDark }) => {
+        expect(resolve({ isDark, customAccent }).primary).toBe(customAccent);
+      });
+    });
 
-        const scheme = resolveColorScheme(options);
+    describe('WHEN its two shades are derived for light mode', () => {
+      it('THEN the tint is lighter and the strong shade darker than the accent', () => {
+        const { primaryLight, primaryDark } = resolve({ customAccent });
 
-        expect(scheme.primary).toBe('#FF5733');
+        expect(lightness(primaryLight)).toBeGreaterThan(lightness(customAccent));
+        expect(lightness(primaryDark)).toBeLessThan(lightness(customAccent));
+      });
+    });
+
+    describe('WHEN its two shades are derived for dark mode', () => {
+      it('THEN the tint is darker and the strong shade lighter than the accent', () => {
+        const { primaryLight, primaryDark } = resolve({ isDark: true, customAccent });
+
+        expect(lightness(primaryLight)).toBeLessThan(lightness(customAccent));
+        expect(lightness(primaryDark)).toBeGreaterThan(lightness(customAccent));
       });
     });
   });
+});
 
-  describe('GIVEN the full list of theme preset identifiers', () => {
-    describe('WHEN each preset is resolved in both light and dark modes', () => {
-      it('THEN resolving any preset does not throw', () => {
-        const presetIds: ThemePreset[] = [
-          'default',
-          'midnight',
-          'ocean',
-          'forest',
-          'sunset',
-          'rose',
-          'amoled',
-        ];
-
-        const resolveAll = () => {
-          presetIds.forEach((preset) => {
-            resolveColorScheme({ ...defaultOptions, preset });
-            resolveColorScheme({ ...defaultOptions, preset, isDark: true });
-          });
+describe('resolveColorScheme with a palette of the app', () => {
+  describe('GIVEN neutrals that were copied from a whole color scheme', () => {
+    describe('WHEN the scheme is resolved with another accent', () => {
+      it('THEN only the neutrals come from the copy', () => {
+        const palette = {
+          ...defaultColorPalette,
+          neutrals: {
+            ...defaultColorPalette.neutrals,
+            light: { ...colors.light, divider: '#dddddd' },
+          },
         };
+        const options = { ...DEFAULT_OPTIONS, customAccent: '#0055FF' };
 
-        expect(resolveAll).not.toThrow();
-      });
-    });
-  });
-
-  describe('GIVEN a normal scheme and a high-contrast scheme built from the same options', () => {
-    describe('WHEN the scheme is resolved with highContrast enabled', () => {
-      it('THEN the high-contrast textPrimary differs from the normal one', () => {
-        const normal = resolveColorScheme(defaultOptions);
-
-        const highContrast = resolveColorScheme({ ...defaultOptions, highContrast: true });
-
-        expect(highContrast.textPrimary).not.toBe(normal.textPrimary);
-      });
-    });
-  });
-
-  describe('GIVEN the default font color scheme used as baseline', () => {
-    describe('WHEN warm and cool font color variants are resolved', () => {
-      it('THEN both warm and cool textPrimary colors differ from the default', () => {
-        const defaultColors = resolveColorScheme(defaultOptions);
-
-        const warm = resolveColorScheme({ ...defaultOptions, fontColor: 'warm' });
-        const cool = resolveColorScheme({ ...defaultOptions, fontColor: 'cool' });
-
-        expect(warm.textPrimary).not.toBe(defaultColors.textPrimary);
-        expect(cool.textPrimary).not.toBe(defaultColors.textPrimary);
+        expect(resolveColorScheme(options, palette)).toEqual({
+          ...resolveColorScheme(options),
+          divider: '#dddddd',
+        });
       });
     });
   });
 });
 
 describe('getContrastText', () => {
-  describe('GIVEN two light background hex values', () => {
-    describe('WHEN getContrastText is called for each', () => {
-      it('THEN both return the dark contrast text color', () => {
-        const whiteResult = getContrastText('#FFFFFF');
-        const nearWhiteResult = getContrastText('#FAFAFA');
-
-        expect(whiteResult).toBe('#0C0C0F');
-        expect(nearWhiteResult).toBe('#0C0C0F');
-      });
-    });
-  });
-
-  describe('GIVEN two dark background hex values', () => {
-    describe('WHEN getContrastText is called for each', () => {
-      it('THEN both return the light contrast text color', () => {
-        const blackResult = getContrastText('#000000');
-        const nearBlackResult = getContrastText('#0C0C0F');
-
-        expect(blackResult).toBe('#F5F5F7');
-        expect(nearBlackResult).toBe('#F5F5F7');
-      });
-    });
-  });
-
-  describe('GIVEN invalid hex strings', () => {
-    describe('WHEN getContrastText is called for each', () => {
-      it('THEN the fallback light contrast color is returned', () => {
-        const nonHex = getContrastText('not-a-color');
-        const badHex = getContrastText('#GGG');
-
-        expect(nonHex).toBe('#F5F5F7');
-        expect(badHex).toBe('#F5F5F7');
+  describe('GIVEN a background for text', () => {
+    describe('WHEN getContrastText is called for it', () => {
+      it.each([
+        { kind: 'white', background: '#FFFFFF', ink: '#0C0C0F' },
+        { kind: 'nearly white', background: '#FAFAFA', ink: '#0C0C0F' },
+        { kind: 'black', background: '#000000', ink: '#F5F5F7' },
+        { kind: 'nearly black', background: '#0C0C0F', ink: '#F5F5F7' },
+        { kind: 'not a color', background: 'not-a-color', ink: '#F5F5F7' },
+        { kind: 'a broken hex value', background: '#GGG', ink: '#F5F5F7' },
+      ])('THEN the ink on $background is $ink ($kind)', ({ background, ink }) => {
+        expect(getContrastText(background)).toBe(ink);
       });
     });
   });
@@ -203,60 +223,27 @@ describe('getContrastText', () => {
 
 describe('colors (static fallback)', () => {
   describe('GIVEN the static colors export', () => {
-    describe('WHEN its light and dark entries are inspected', () => {
-      it('THEN both schemes and their backgrounds are defined', () => {
-        const { light, dark } = colors;
-
-        expect(light).toBeDefined();
-        expect(dark).toBeDefined();
-        expect(light.background).toBeDefined();
-        expect(dark.background).toBeDefined();
-      });
-    });
-
-    describe('WHEN comparing light and dark backgrounds', () => {
-      it('THEN the two backgrounds are not equal', () => {
-        const lightBg = colors.light.background;
-        const darkBg = colors.dark.background;
-
-        expect(lightBg).not.toBe(darkBg);
+    describe('WHEN it is used without a provider', () => {
+      it.each(MODES)('THEN it has the default colors of $mode mode', ({ mode, isDark }) => {
+        expect(colors[mode]).toEqual(resolve({ isDark }));
       });
     });
   });
 });
 
 describe('THEME_PRESETS', () => {
-  describe('GIVEN the exported THEME_PRESETS array', () => {
-    describe('WHEN its length is measured', () => {
-      it('THEN it contains seven entries', () => {
-        const count = THEME_PRESETS.length;
-
-        expect(count).toBe(7);
-      });
-    });
-
-    describe('WHEN each preset is inspected', () => {
-      it('THEN every preset exposes the required structure', () => {
-        const checkPreset = (preset: (typeof THEME_PRESETS)[number]) => {
-          expect(preset).toHaveProperty('id');
-          expect(preset).toHaveProperty('accent');
-          expect(preset).toHaveProperty('dark');
-          expect(preset).toHaveProperty('light');
-          expect(preset.dark).toHaveProperty('bg');
-          expect(preset.dark).toHaveProperty('accent');
-          expect(preset.light).toHaveProperty('bg');
-          expect(preset.light).toHaveProperty('accent');
-        };
-
-        THEME_PRESETS.forEach(checkPreset);
-      });
-    });
-
-    describe('WHEN the first preset is read', () => {
-      it('THEN its id is "default"', () => {
-        const firstId = defined(THEME_PRESETS[0], 'first preset').id;
-
-        expect(firstId).toBe('default');
+  describe('GIVEN the ids that apps store in the settings of their users', () => {
+    describe('WHEN the presets are listed', () => {
+      it('THEN each of them is still there, the default first', () => {
+        expect(THEME_PRESETS.map(({ id }) => id)).toEqual([
+          'default',
+          'midnight',
+          'ocean',
+          'forest',
+          'sunset',
+          'rose',
+          'amoled',
+        ]);
       });
     });
   });

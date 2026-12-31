@@ -1,65 +1,75 @@
 import { screen } from '@testing-library/react';
-import { Text } from 'react-native';
-import { EmptyState } from '../../src/components/EmptyState';
-import { renderWithTheme } from '../test-utils';
+import { Platform, Text } from 'react-native';
+import { EmptyState, type EmptyStateProps } from '../../src/components/EmptyState';
+import { captureTheme, px, renderWithTheme, typeface } from '../test-utils';
+
+function renderEmptyState(props: Partial<EmptyStateProps> = {}) {
+  renderWithTheme(<EmptyState title="No mail" testID="empty" {...props} />);
+
+  return screen.getByTestId('empty');
+}
 
 describe('EmptyState', () => {
-  describe('GIVEN the EmptyState export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof EmptyState;
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-        expect(actualType).toBe('function');
+  describe('GIVEN an EmptyState with an icon, a message and an action', () => {
+    describe('WHEN the component is rendered inside a theme provider', () => {
+      it('THEN they stand above and below the title', () => {
+        const container = renderEmptyState({
+          icon: '📭',
+          message: 'You are all caught up!',
+          action: <Text>Refresh</Text>,
+        });
+
+        expect(container).toHaveTextContent('📭No mailYou are all caught up!Refresh');
+      });
+
+      it('THEN the title is a heading and the message is quieter', () => {
+        const { colors, components, typography } = captureTheme();
+        const preset = components.emptyState[components.emptyState.defaultSize];
+
+        renderEmptyState({ message: 'You are all caught up!' });
+
+        const title = screen.getByRole('header');
+        expect(title).toHaveTextContent('No mail');
+        expect(title).toHaveStyle({
+          ...typeface(typography[preset.titleVariant]),
+          color: colors.textPrimary,
+        });
+        expect(screen.getByText('You are all caught up!')).toHaveStyle({
+          ...typeface(typography[preset.messageVariant]),
+          color: colors.textSecondary,
+          marginTop: px(preset.messageMarginTop),
+        });
+      });
+
+      it('THEN screen readers skip the icon, whatever it is made of', () => {
+        renderEmptyState({ icon: <Text>ICON</Text> });
+
+        expect(screen.getByText('ICON').parentElement).toHaveAttribute('aria-hidden', 'true');
       });
     });
   });
 
   describe('GIVEN an EmptyState with just a title', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title text is present in the document', () => {
-        renderWithTheme(<EmptyState title="Nothing here" />);
+      it('THEN it keeps no space for the other parts', () => {
+        const container = renderEmptyState();
 
-        expect(screen.getByText('Nothing here')).toBeInTheDocument();
+        expect(container.children).toHaveLength(1);
+        expect(container.firstChild).toBe(screen.getByRole('header'));
       });
     });
   });
 
-  describe('GIVEN an EmptyState with an "📭" icon', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the icon glyph is present', () => {
-        renderWithTheme(<EmptyState icon="📭" title="No mail" />);
+  describe('GIVEN an EmptyState in a browser', () => {
+    describe('WHEN the landmarks of the page are listed', () => {
+      it('THEN it does not add one without a name', () => {
+        jest.replaceProperty(Platform, 'OS', 'web');
 
-        expect(screen.getByText('📭')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN an EmptyState with a message', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the message text is present', () => {
-        renderWithTheme(<EmptyState title="Caught up" message="You are all caught up!" />);
-
-        expect(screen.getByText('You are all caught up!')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN an EmptyState with a custom action element', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the action element is present', () => {
-        renderWithTheme(<EmptyState title="Empty" action={<Text>Refresh</Text>} />);
-
-        expect(screen.getByText('Refresh')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN an EmptyState without an icon', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the rendered DOM does not contain any common test-emoji glyph', () => {
-        const { container } = renderWithTheme(<EmptyState title="Empty" />);
-
-        expect(container.textContent).toBe('Empty');
+        expect(renderEmptyState()).not.toHaveAttribute('role');
       });
     });
   });

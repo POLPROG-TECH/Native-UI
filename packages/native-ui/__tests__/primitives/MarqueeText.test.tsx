@@ -1,34 +1,45 @@
-import { screen } from '@testing-library/react';
+import { act, renderHook, screen } from '@testing-library/react';
+import { I18nManager } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import { MarqueeText } from '../../src/primitives/MarqueeText';
+import { useMarquee, type MarqueeOptions } from '../../src/primitives/marquee/useMarquee';
+import { NativeUIProvider } from '../../src/theme';
+import { createLayoutEvent } from '../shared/events';
 import { captureTheme, renderWithTheme } from '../test-utils';
 
+const CONTAINER_WIDTH = 100;
+const TEXT_WIDTH = 200;
+
+function runMarquee(options: MarqueeOptions = {}) {
+  const withTiming = jest.spyOn(Reanimated, 'withTiming').mockClear();
+  const withDelay = jest.spyOn(Reanimated, 'withDelay').mockClear();
+  const { result } = renderHook(() => useMarquee(options), {
+    wrapper: ({ children }) => (
+      <NativeUIProvider config={{ colorMode: 'light' }}>{children}</NativeUIProvider>
+    ),
+  });
+  act(() => result.current.onContainerLayout(createLayoutEvent(CONTAINER_WIDTH)));
+  act(() => result.current.onMeasureLayout(createLayoutEvent(TEXT_WIDTH)));
+
+  return {
+    moveBy: withTiming.mock.calls.map(([offset]) => offset),
+    durations: withTiming.mock.calls.map(([, config]) => config?.duration),
+    pauses: withDelay.mock.calls.map(([pause]) => pause),
+  };
+}
+
+function visibleText(text: string) {
+  return screen.getByText(text, { ignore: '[aria-hidden="true"] *' });
+}
+
 describe('MarqueeText', () => {
-  describe('GIVEN the MarqueeText export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof MarqueeText;
-
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a MarqueeText with a short label', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the text is present in the document', () => {
-        renderWithTheme(<MarqueeText text="Hello world" />);
-
-        expect(screen.getAllByText('Hello world').length).toBeGreaterThan(0);
-      });
-    });
-  });
-
   describe('GIVEN a MarqueeText without an explicit accessibilityLabel', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN the text itself is used as the aria label', () => {
-        renderWithTheme(<MarqueeText text="Accessible text" />);
+      it('THEN the text is visible and is also the accessible name', () => {
+        renderWithTheme(<MarqueeText text="Now playing" />);
 
-        expect(screen.getByLabelText('Accessible text')).toBeInTheDocument();
+        expect(visibleText('Now playing')).toBeInTheDocument();
+        expect(screen.getByLabelText('Now playing')).toBeInTheDocument();
       });
     });
   });
@@ -39,25 +50,7 @@ describe('MarqueeText', () => {
         renderWithTheme(<MarqueeText text="Verbose version" accessibilityLabel="Short label" />);
 
         expect(screen.getByLabelText('Short label')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a MarqueeText configured with every tuning prop', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN no error is thrown', () => {
-        const render = () =>
-          renderWithTheme(
-            <MarqueeText
-              text="Scrolling"
-              speed={60}
-              pauseDuration={500}
-              gap={80}
-              overflowTolerance={4}
-            />,
-          );
-
-        expect(render).not.toThrow();
+        expect(screen.queryByLabelText('Verbose version')).not.toBeInTheDocument();
       });
     });
   });
@@ -69,10 +62,8 @@ describe('MarqueeText', () => {
         const { textPrimary } = captureTheme(dark).colors;
 
         renderWithTheme(<MarqueeText text="Readable" />, { config: dark });
-        const rendered = screen.getAllByText('Readable');
 
-        /* The last match is the visible text; the first is the hidden measure layer. */
-        expect(rendered[rendered.length - 1]).toHaveStyle({ color: textPrimary });
+        expect(visibleText('Readable')).toHaveStyle({ color: textPrimary });
       });
     });
   });
@@ -83,9 +74,53 @@ describe('MarqueeText', () => {
         const brand = '#ff0000';
 
         renderWithTheme(<MarqueeText text="Branded" style={{ color: brand }} />);
-        const rendered = screen.getAllByText('Branded');
 
-        expect(rendered[rendered.length - 1]).toHaveStyle({ color: brand });
+        expect(visibleText('Branded')).toHaveStyle({ color: brand });
+      });
+    });
+  });
+
+  describe('GIVEN a text wider than its container', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+      I18nManager.isRTL = false;
+    });
+
+    describe('WHEN the loop is built from the theme', () => {
+      it('THEN it scrolls the hidden part plus the gap and back, with a pause before each way', () => {
+        const { gap, speed, pauseDurationMs } = captureTheme().components.marqueeText;
+        const distance = TEXT_WIDTH - CONTAINER_WIDTH + gap;
+        const duration = (distance / speed) * 1000;
+
+        expect(runMarquee()).toEqual({
+          moveBy: [-distance, 0],
+          durations: [duration, duration],
+          pauses: [pauseDurationMs, pauseDurationMs],
+        });
+      });
+    });
+
+    describe('WHEN the loop is tuned by the caller', () => {
+      it('THEN gap, speed and pause come from the options', () => {
+        const loop = runMarquee({ gap: 20, speed: 60, pauseDuration: 500 });
+
+        expect(loop).toEqual({
+          moveBy: [-120, 0],
+          durations: [2000, 2000],
+          pauses: [500, 500],
+        });
+      });
+
+      it('THEN an overflow inside the tolerance does not scroll', () => {
+        expect(runMarquee({ overflowTolerance: TEXT_WIDTH - CONTAINER_WIDTH }).moveBy).toEqual([]);
+      });
+    });
+
+    describe('WHEN the layout is right to left', () => {
+      it('THEN the text moves right, toward its hidden end', () => {
+        I18nManager.isRTL = true;
+
+        expect(runMarquee({ gap: 40 }).moveBy).toEqual([140, 0]);
       });
     });
   });

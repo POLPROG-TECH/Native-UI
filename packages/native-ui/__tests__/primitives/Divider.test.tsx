@@ -1,46 +1,38 @@
 import { screen } from '@testing-library/react';
 import { Divider } from '../../src/primitives/Divider';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, px, renderWithTheme } from '../test-utils';
 
 describe('Divider', () => {
-  describe('GIVEN the Divider export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Divider;
+  describe('GIVEN a Divider without props', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is a line in the divider color, as thick as the token says', () => {
+        const { colors, components } = captureTheme();
 
-        expect(actualType).toBe('function');
+        renderWithTheme(<Divider testID="line" />);
+
+        expect(screen.getByTestId('line')).toHaveStyle({
+          backgroundColor: colors.divider,
+          height: px(components.divider.thickness),
+          marginLeft: '0px',
+          marginRight: '0px',
+        });
       });
-    });
-  });
 
-  describe('GIVEN a Divider without any custom props', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN it renders a single DOM node', () => {
-        const { container } = renderWithTheme(<Divider />);
+      it('THEN it is hidden from screen readers, because it only decorates', () => {
+        renderWithTheme(<Divider testID="line" />);
 
-        expect(container.childNodes.length).toBe(1);
-      });
-    });
-  });
-
-  describe('GIVEN a Divider with a custom inset of 24', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the computed inline margin styles reflect that inset', () => {
-        const { container } = renderWithTheme(<Divider inset={24} />);
-        const node = container.firstChild as HTMLElement;
-
-        expect(node.style.marginLeft).toBe('24px');
-        expect(node.style.marginRight).toBe('24px');
-      });
-    });
-  });
-
-  describe('GIVEN a Divider rendered on its own', () => {
-    describe('WHEN the component is mounted', () => {
-      it('THEN no `separator` role is exposed - the component is purely decorative', () => {
-        renderWithTheme(<Divider />);
-
+        expect(screen.getByTestId('line')).toHaveAttribute('aria-hidden', 'true');
         expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a Divider with an inset of 24', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN both ends stay 24 points away from the edges', () => {
+        renderWithTheme(<Divider testID="line" inset={24} />);
+
+        expect(screen.getByTestId('line')).toHaveStyle({ marginLeft: '24px', marginRight: '24px' });
       });
     });
   });

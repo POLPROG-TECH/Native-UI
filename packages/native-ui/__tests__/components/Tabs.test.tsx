@@ -11,10 +11,6 @@ const TABS = [
   { value: 'archived', label: 'Archived', disabled: true },
 ] as const;
 
-/*
- * Selection logic, haptics and tokens. The tab roles and the selected state
- * as a screen reader sees them are proven in `__tests__/native/Tabs.test.tsx`.
- */
 describe('Tabs', () => {
   describe('GIVEN tabs with "open" selected', () => {
     describe('WHEN another tab is pressed', () => {

@@ -1,7 +1,5 @@
 import type { ComponentTokenContext } from './merge';
 
-/** List rows, headers and grouped sections. Aggregated by `layout.ts`. */
-
 export interface ListItemTokens {
   /** Minimum row height (touch target). */
   minHeight: number;
@@ -85,7 +83,6 @@ export interface ListTokens {
   settingsRow: SettingsRowTokens;
 }
 
-/* Unchanged from earlier releases so existing settings screens keep their look. */
 const DEFAULT_SETTINGS_ICON_COLORS: Readonly<Record<string, string>> = {
   '📁': '#3B82F6',
   '💰': '#10B981',
@@ -107,7 +104,6 @@ const DEFAULT_SETTINGS_ICON_COLORS: Readonly<Record<string, string>> = {
   '📅': '#F59E0B',
 };
 const SETTINGS_FALLBACK_ICON_COLOR = '#64748B';
-/* ~9% alpha: the historical `'18'` hex suffix (0x18 / 255). */
 const SETTINGS_ICON_TINT_ALPHA = 0.094;
 
 export function buildListTokens({ spacing, borderRadius }: ComponentTokenContext): ListTokens {

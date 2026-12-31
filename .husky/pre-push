@@ -1,6 +1,4 @@
-# Fast subset of .github/workflows/ci.yml, so most failures show up before the push.
-# Left to CI because they are slow or need a browser or the network: the Storybook
-# build, the Storybook browser tests, the minimum-peer install and the dependency audit.
+# A fast subset of ci.yml.
 
 set -e
 

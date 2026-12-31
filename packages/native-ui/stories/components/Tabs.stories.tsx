@@ -1,21 +1,15 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from 'storybook/test';
 import { Tabs, type TabsProps } from '../../src/components/Tabs';
-import { VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { TabsPlayground } from '../examples/Tabs/Playground';
+import { TabsScrollable } from '../examples/Tabs/Scrollable';
+import { TabsWithDisabledTab } from '../examples/Tabs/WithDisabledTab';
+import playgroundSource from '../examples/Tabs/Playground.tsx?raw';
+import scrollableSource from '../examples/Tabs/Scrollable.tsx?raw';
+import withDisabledTabSource from '../examples/Tabs/WithDisabledTab.tsx?raw';
 
-type OrderTab = 'open' | 'done' | 'archived';
-
-const ORDER_TABS: TabsProps<OrderTab>['tabs'] = [
-  { value: 'open', label: 'Open' },
-  { value: 'done', label: 'Completed' },
-  { value: 'archived', label: 'Archived' },
-];
-
-const meta: Meta<TabsProps<OrderTab>> = {
+const meta: Meta<TabsProps<string>> = {
   title: 'Components/Tabs',
-  tags: ['new'],
   component: Tabs,
   parameters: {
     docs: {
@@ -51,29 +45,11 @@ const meta: Meta<TabsProps<OrderTab>> = {
 };
 
 export default meta;
-type Story = StoryObj<TabsProps<OrderTab>>;
-
-function Controlled(props: Partial<TabsProps<OrderTab>>) {
-  const [tab, setTab] = useState<OrderTab>('open');
-
-  return (
-    <VStack gap="md">
-      <Tabs
-        accessibilityLabel="Orders"
-        tabs={ORDER_TABS}
-        value={tab}
-        onChange={setTab}
-        {...props}
-      />
-      <Text variant="caption" color="textTertiary">
-        Showing: {tab}
-      </Text>
-    </VStack>
-  );
-}
+type Story = StoryObj<TabsProps<string>>;
 
 export const Playground: Story = {
-  render: () => <Controlled />,
+  render: () => <TabsPlayground />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -91,24 +67,12 @@ export const Playground: Story = {
   },
 };
 
-const MANY_TABS: TabsProps<OrderTab>['tabs'] = [
-  { value: 'open', label: 'Open orders' },
-  { value: 'done', label: 'Completed orders' },
-  { value: 'archived', label: 'Archived orders' },
-];
-
 export const Scrollable: Story = {
-  render: () => <Controlled tabs={MANY_TABS} scrollable />,
+  render: () => <TabsScrollable />,
+  parameters: { docs: { source: { code: scrollableSource } } },
 };
 
 export const WithDisabledTab: Story = {
-  render: () => (
-    <Controlled
-      tabs={[
-        { value: 'open', label: 'Open' },
-        { value: 'done', label: 'Completed' },
-        { value: 'archived', label: 'Archived', disabled: true },
-      ]}
-    />
-  ),
+  render: () => <TabsWithDisabledTab />,
+  parameters: { docs: { source: { code: withDisabledTabSource } } },
 };

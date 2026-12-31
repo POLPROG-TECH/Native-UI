@@ -1,29 +1,22 @@
+import { Platform } from 'react-native';
 import { screen, fireEvent } from '@testing-library/react';
 import { Switch } from '../../src/components/Switch';
-import { renderWithTheme } from '../test-utils';
+import { configureHaptics } from '../../src/utils/haptics';
+import { createHapticsMock, renderWithTheme } from '../test-utils';
 
-/*
- * Press logic only. Accessibility (role, name, checked and disabled state)
- * is proven by the real renderer in `__tests__/native/Switch.test.tsx`.
- */
 describe('Switch', () => {
-  describe('GIVEN the Switch export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a React.memo exotic component', () => {
-        expect(Switch).toHaveProperty('$$typeof', Symbol.for('react.memo'));
-      });
-    });
-  });
-
   describe('GIVEN a Switch with value={false} and a mocked onValueChange', () => {
     describe('WHEN the switch element is clicked', () => {
-      it('THEN onValueChange is invoked with true', () => {
+      it('THEN onValueChange is invoked with true after a light haptic tick', () => {
+        const haptics = createHapticsMock();
+        configureHaptics(haptics);
         const onValueChange = jest.fn();
         renderWithTheme(<Switch value={false} onValueChange={onValueChange} label="S" />);
 
         fireEvent.click(screen.getByRole('switch'));
 
         expect(onValueChange).toHaveBeenCalledWith(true);
+        expect(haptics.light).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -37,6 +30,50 @@ describe('Switch', () => {
         fireEvent.click(screen.getByRole('switch'));
 
         expect(onValueChange).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a labelled Switch in a browser', () => {
+    const originalOs = Platform.OS;
+
+    afterEach(() => {
+      Platform.OS = originalOs;
+    });
+
+    describe('WHEN the control itself is clicked, so the click also reaches the row', () => {
+      it('THEN the change is reported once', () => {
+        Platform.OS = 'web';
+        const onValueChange = jest.fn();
+        renderWithTheme(<Switch value={false} onValueChange={onValueChange} label="Wi-Fi" />);
+
+        fireEvent.click(screen.getByRole('switch', { name: 'Wi-Fi' }));
+
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(true);
+      });
+    });
+
+    describe('WHEN the row is clicked beside the control', () => {
+      it('THEN the change is reported once', () => {
+        Platform.OS = 'web';
+        const onValueChange = jest.fn();
+        renderWithTheme(<Switch value onValueChange={onValueChange} label="Wi-Fi" testID="wifi" />);
+
+        fireEvent.click(screen.getByTestId('wifi'));
+
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(false);
+      });
+    });
+
+    describe('WHEN its switches are counted', () => {
+      it('THEN the checkbox is the only one and the row is not a second tab stop', () => {
+        Platform.OS = 'web';
+        renderWithTheme(<Switch value onValueChange={() => {}} label="Wi-Fi" testID="wifi" />);
+
+        expect(screen.getAllByRole('switch')).toHaveLength(1);
+        expect(screen.getByTestId('wifi')).toHaveAttribute('tabindex', '-1');
       });
     });
   });

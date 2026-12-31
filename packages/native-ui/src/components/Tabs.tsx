@@ -1,9 +1,15 @@
-import type React from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
 import type { HapticsInterface } from '../utils/haptics';
 import { useSegmentSelection } from './segmentedControl/useSegmentSelection';
+import { ScrollableTabRow } from './tabs/ScrollableTabRow';
 import { TabButton, type TabItem } from './tabs/TabButton';
 
 export type { TabItem } from './tabs/TabButton';
@@ -14,7 +20,8 @@ export interface TabsProps<T extends string> {
   onChange: (value: T) => void;
   /**
    * Tabs keep their natural width and the row scrolls horizontally. Use it
-   * when the labels do not fit side by side.
+   * when the labels do not fit side by side. The row scrolls on its own to
+   * keep the selected tab visible.
    * @default false (equal-width tabs)
    */
   scrollable?: boolean;
@@ -52,7 +59,7 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
   const { tabs, value, scrollable = false, disabled = false, haptic = 'light' } = props;
   const theme = useTheme();
   const select = useSegmentSelection(value, haptic, props.onChange);
-  const buttons = tabs.map((tab) => (
+  const renderTab = (tab: TabItem<T>, onLayout?: (event: LayoutChangeEvent) => void) => (
     <TabButton
       key={tab.value}
       tab={tab}
@@ -60,8 +67,9 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
       disabled={disabled || tab.disabled === true}
       stretch={!scrollable}
       onSelect={select}
+      onLayout={onLayout}
     />
-  ));
+  );
 
   return (
     <View
@@ -70,7 +78,11 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
       accessibilityLabel={props.accessibilityLabel}
       style={[styles.row, rowBorder(theme), props.style]}
     >
-      {scrollable ? <ScrollableRow>{buttons}</ScrollableRow> : buttons}
+      {scrollable ? (
+        <ScrollableTabRow tabs={tabs} selected={value} renderTab={renderTab} />
+      ) : (
+        tabs.map((tab) => renderTab(tab))
+      )}
     </View>
   );
 }
@@ -80,14 +92,6 @@ function rowBorder(theme: Theme): ViewStyle {
     borderBottomWidth: theme.components.tabs.borderWidth,
     borderBottomColor: theme.colors.divider,
   };
-}
-
-function ScrollableRow({ children }: { children: React.ReactNode }) {
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-      {children}
-    </ScrollView>
-  );
 }
 
 const styles = StyleSheet.create({

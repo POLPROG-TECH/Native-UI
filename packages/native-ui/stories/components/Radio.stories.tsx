@@ -1,11 +1,15 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Card } from '../../src/components/Card';
 import { Radio } from '../../src/components/Radio';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { RadioProps } from '../../src/components/Radio';
+import { RadioPlayground } from '../examples/Radio/Playground';
+import { RadioStates } from '../examples/Radio/States';
+import { RadioGroupExample } from '../examples/Radio/RadioGroup';
+import { RadioWithoutLabel } from '../examples/Radio/WithoutLabel';
+import playgroundSource from '../examples/Radio/Playground.tsx?raw';
+import statesSource from '../examples/Radio/States.tsx?raw';
+import radioGroupSource from '../examples/Radio/RadioGroup.tsx?raw';
+import withoutLabelSource from '../examples/Radio/WithoutLabel.tsx?raw';
 
 const meta: Meta<RadioProps> = {
   title: 'Components/Radio',
@@ -18,12 +22,13 @@ const meta: Meta<RadioProps> = {
           '',
           '### Accessibility',
           '- `accessibilityRole="radio"`',
-          '- `accessibilityState.selected` and `accessibilityState.disabled`',
+          '- Reports the selected and the disabled state',
+          '- Put related radios in a view with `accessibilityRole="radiogroup"`',
           '',
           '### Design tokens',
           '- Selected: `colors.primary` fill',
-          '- Unselected: `colors.border` ring',
-          '- Size: 22px circle',
+          '- Unselected: `colors.controlBorder` ring',
+          '- Size: 20px circle in a 44px high row',
           '',
           '### Note',
           'Radio is a controlled component - manage selected state in the parent. Use multiple Radio components in a group.',
@@ -49,61 +54,23 @@ type Story = StoryObj<RadioProps>;
 
 export const Playground: Story = {
   args: { selected: false, label: 'Option A', disabled: false, onPress: fn() },
+  render: (args) => <RadioPlayground key={String(args.selected)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const States: Story = {
-  render: () => (
-    <VStack gap="md">
-      <Radio selected={false} label="Unselected" onPress={fn()} />
-      <Radio selected={true} label="Selected" onPress={fn()} />
-      <Radio selected={false} label="Disabled (unselected)" disabled onPress={fn()} />
-      <Radio selected={true} label="Disabled (selected)" disabled onPress={fn()} />
-    </VStack>
-  ),
-};
-
-const RadioGroupExample = () => {
-  const [selected, setSelected] = useState('monthly');
-  const options = [
-    { value: 'monthly', label: 'Monthly - €9.99/mo' },
-    { value: 'yearly', label: 'Yearly - €99.99/yr (save 17%)' },
-    { value: 'lifetime', label: 'Lifetime - €199.99' },
-  ];
-
-  return (
-    <Card style={{ maxWidth: 360 }}>
-      <VStack gap="sm">
-        <Text variant="h3">Billing Period</Text>
-        {options.map((opt) => (
-          <Radio
-            key={opt.value}
-            selected={selected === opt.value}
-            label={opt.label}
-            onPress={() => {
-              setSelected(opt.value);
-              fn()(opt.value);
-            }}
-          />
-        ))}
-      </VStack>
-    </Card>
-  );
+  render: () => <RadioStates />,
+  parameters: { docs: { source: { code: statesSource } } },
 };
 
 export const RadioGroup: Story = {
   name: 'Radio Group (Interactive)',
   render: () => <RadioGroupExample />,
+  parameters: { docs: { source: { code: radioGroupSource } } },
 };
 
 export const WithoutLabel: Story = {
   name: 'Without Label (indicator only)',
-  render: () => (
-    <VStack gap="md">
-      <Text variant="caption" color="textTertiary">
-        Used as trailing element in ListItem
-      </Text>
-      <Radio selected={false} onPress={fn()} accessibilityLabel="Option A" />
-      <Radio selected={true} onPress={fn()} accessibilityLabel="Option B" />
-    </VStack>
-  ),
+  render: () => <RadioWithoutLabel />,
+  parameters: { docs: { source: { code: withoutLabelSource } } },
 };

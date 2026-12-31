@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, type PressableProps, type ViewStyle } from 'react-native';
+import type { PressableProps, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
+import { isWeb } from '../utils/platform';
 import { lastInputWasKeyboard, trackInputModality } from './inputModality';
 
 type FocusHandler = PressableProps['onFocus'];
@@ -15,7 +16,6 @@ export interface FocusRingResult {
   isFocusVisible: boolean;
 }
 
-/** Web draws its own ring for keyboard focus; hide it so only ours shows. */
 const WEB_NO_OUTLINE: ViewStyle = { outlineWidth: 0 };
 
 /**
@@ -63,5 +63,5 @@ function buildRingStyle(theme: Theme): ViewStyle {
 }
 
 function idleRingStyle(): ViewStyle | undefined {
-  return Platform.OS === 'web' ? WEB_NO_OUTLINE : undefined;
+  return isWeb() ? WEB_NO_OUTLINE : undefined;
 }

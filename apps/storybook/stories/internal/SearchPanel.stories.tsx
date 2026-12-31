@@ -3,29 +3,24 @@ import type { StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { SearchPanel, type SearchPanelProps } from '../../docs/components/search/panel/SearchPanel';
 import { SEARCH_COPY } from '../../docs/components/search/searchCopy';
+import { LOAD_STATUS } from '../../docs/components/search/searchTypes';
 import { getDocsGlobals, setDocsGlobals } from '../../shared/docsGlobals';
+import { DOCS_LANGUAGE } from '../../shared/languages';
 import { FIXTURE_INDEX, FIXTURE_TOKENS, FIXTURE_USAGE } from './searchFixtures';
 
-/* The theme runs never pin Polish, so the shared checks read the English copy. */
 const COPY = SEARCH_COPY.en;
 const POLISH = SEARCH_COPY.pl;
 
-/** The `step` helper and canvas Storybook passes to play functions. */
 type PlayContext = Parameters<NonNullable<StoryObj<SearchPanelProps>['play']>>[0];
 
 /* Typed up front so CSF Factories sees every required prop as provided by the meta. */
 const BASE_ARGS: SearchPanelProps = {
   tokens: FIXTURE_TOKENS,
-  index: { status: 'ready', data: FIXTURE_INDEX },
-  usage: { status: 'ready', data: FIXTURE_USAGE },
+  index: { status: LOAD_STATUS.ready, data: FIXTURE_INDEX },
+  usage: { status: LOAD_STATUS.ready, data: FIXTURE_USAGE },
   onEngage: () => undefined,
 };
 
-/**
- * Interaction checks for the docs Search page UI, run against fixed data so
- * they do not depend on the live theme or Storybook index. Hidden from the
- * sidebar; run by `npm test` like every other story.
- */
 const meta = preview.meta({
   title: 'Internal/Search panel',
   component: SearchPanel,
@@ -159,7 +154,7 @@ export const Interactions = meta.story({
 });
 
 export const IndexUnavailable = meta.story({
-  args: { index: { status: 'error' }, usage: { status: 'idle' } },
+  args: { index: { status: LOAD_STATUS.error }, usage: { status: LOAD_STATUS.idle } },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 
@@ -178,15 +173,14 @@ export const IndexUnavailable = meta.story({
 });
 
 /**
- * The panel renders in an MDX page, outside story decorators, so it reads the
- * language from the docs globals store. The story sets that store directly
- * (and restores it), which is what the preview does when Locale changes.
+ * The panel reads the language from the docs store, because MDX pages render
+ * outside of story decorators.
  */
 export const PolishCopy = meta.story({
   beforeEach: () => {
     const previous = getDocsGlobals();
 
-    setDocsGlobals({ ...previous, locale: 'pl' });
+    setDocsGlobals({ ...previous, locale: DOCS_LANGUAGE.pl });
 
     return () => setDocsGlobals(previous);
   },

@@ -1,8 +1,9 @@
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
+import { FONT_WEIGHT } from '../../tokens/fonts';
 import { getContrastText } from '../../tokens/colors';
+import type { AvatarSource } from './useAvatarSource';
 
-/** Shared frame of both avatar kinds: a `dim`-sized circle filled with `background`. */
 interface AvatarFrameProps {
   dim: number;
   background: string;
@@ -22,11 +23,13 @@ function circleStyle(dim: number, background: string): ViewStyle {
 }
 
 interface AvatarImageProps extends AvatarFrameProps {
-  source: { uri: string } | number;
+  source: AvatarSource;
+  onError: () => void;
 }
 
 export function AvatarImage({
   source,
+  onError,
   dim,
   background,
   style,
@@ -39,7 +42,10 @@ export function AvatarImage({
     <View testID={testID} style={[circleStyle(dim, background), style]}>
       <Image
         source={source}
+        onError={onError}
         style={styles.image}
+        accessible={accessibilityLabel !== undefined}
+        accessibilityRole="image"
         accessibilityLabel={accessibilityLabel ?? theme.labels.avatar}
       />
     </View>
@@ -51,7 +57,6 @@ interface AvatarInitialsProps extends AvatarFrameProps {
   fontSize: number;
 }
 
-/** Initials centered on the fill, in whichever text color contrasts with it. */
 export function AvatarInitials({
   initials,
   fontSize,
@@ -62,16 +67,18 @@ export function AvatarInitials({
   testID,
 }: AvatarInitialsProps) {
   const { colors } = useTheme();
-  /* The default accent fill has a designed ink; custom fills get the best one. */
   const ink = background === colors.primary ? colors.onPrimary : getContrastText(background);
 
   return (
     <View
       testID={testID}
       style={[circleStyle(dim, background), styles.initialsContainer, style]}
+      accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel ?? initials}
     >
-      <Text style={{ color: ink, fontSize, fontWeight: '600', lineHeight: dim }}>{initials}</Text>
+      <Text style={{ color: ink, fontSize, fontWeight: FONT_WEIGHT.semiBold, lineHeight: dim }}>
+        {initials}
+      </Text>
     </View>
   );
 }

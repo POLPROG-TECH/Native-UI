@@ -1,9 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { StatTile } from '../../src/components/StatTile';
 import type { StatTileProps } from '../../src/components/StatTile';
-import { Box } from '../../src/primitives/Box';
-import { HStack, VStack } from '../../src/primitives/Stack';
-import { Text } from '../../src/primitives/Text';
+import { StatTilePlayground } from '../examples/StatTile/Playground';
+import { StatTileAllTones } from '../examples/StatTile/AllTones';
+import { StatTileAllSizes } from '../examples/StatTile/AllSizes';
+import { StatTileResultGrid } from '../examples/StatTile/ResultGrid';
+import { StatTileAlignment } from '../examples/StatTile/Alignment';
+import { StatTileLongValueNoMono } from '../examples/StatTile/LongValueNoMono';
+import playgroundSource from '../examples/StatTile/Playground.tsx?raw';
+import allTonesSource from '../examples/StatTile/AllTones.tsx?raw';
+import allSizesSource from '../examples/StatTile/AllSizes.tsx?raw';
+import resultGridSource from '../examples/StatTile/ResultGrid.tsx?raw';
+import alignmentSource from '../examples/StatTile/Alignment.tsx?raw';
+import longValueNoMonoSource from '../examples/StatTile/LongValueNoMono.tsx?raw';
 
 const meta: Meta<StatTileProps> = {
   title: 'Components/StatTile',
@@ -62,109 +71,52 @@ export const Playground: Story = {
     align: 'center',
     mono: true,
   },
+  render: (args) => <StatTilePlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const AllTones: Story = {
   name: 'All tones',
-  render: () => (
-    <HStack gap="md" wrap>
-      {(['neutral', 'primary', 'success', 'warning', 'error'] as const).map((tone) => (
-        <Box key={tone} p="md" bg="surface" radius="md" style={{ minWidth: 120 }}>
-          <StatTile label={tone.toUpperCase()} value="358" caption={tone} tone={tone} />
-        </Box>
-      ))}
-    </HStack>
-  ),
+  render: () => <StatTileAllTones />,
+  parameters: { docs: { source: { code: allTonesSource } } },
 };
 
 export const AllSizes: Story = {
   name: 'All sizes',
-  render: () => (
-    <VStack gap="lg">
-      {(['sm', 'md', 'lg'] as const).map((size) => (
-        <VStack key={size} gap="sm">
-          <Text variant="label" color="textSecondary">
-            size="{size}"
-          </Text>
-          <HStack gap="md">
-            <Box p="md" bg="surface" radius="md">
-              <StatTile label="TIME" value="01:24" size={size} />
-            </Box>
-            <Box p="md" bg="surface" radius="md">
-              <StatTile label="MOVES" value="82" size={size} />
-            </Box>
-            <Box p="md" bg="surface" radius="md">
-              <StatTile label="SCORE" value="358" size={size} />
-            </Box>
-          </HStack>
-        </VStack>
-      ))}
-    </VStack>
-  ),
+  render: () => <StatTileAllSizes />,
+  parameters: { docs: { source: { code: allSizesSource } } },
 };
 
 export const ResultGrid: Story = {
   name: 'Result-screen grid',
   parameters: {
     docs: {
+      source: { code: resultGridSource },
       description: {
         story:
           'Typical composition at the end of a puzzle / workout: three tiles side-by-side with matching tones. Highlight the "new record" with `tone="success"` and a caption.',
       },
     },
   },
-  render: () => (
-    <Box p="xl" bg="surface" radius="xl" elevation="md" style={{ maxWidth: 420 }}>
-      <VStack gap="lg">
-        <Text variant="h2">Puzzle solved!</Text>
-        <HStack gap="md">
-          <Box p="md" bg="surfaceSecondary" radius="md" style={{ flex: 1 }}>
-            <StatTile label="TIME" value="01:24" caption="best: 02:13" tone="success" />
-          </Box>
-          <Box p="md" bg="surfaceSecondary" radius="md" style={{ flex: 1 }}>
-            <StatTile label="MOVES" value="82" tone="neutral" />
-          </Box>
-          <Box p="md" bg="surfaceSecondary" radius="md" style={{ flex: 1 }}>
-            <StatTile label="SCORE" value="358" caption="+25 today" tone="primary" />
-          </Box>
-        </HStack>
-      </VStack>
-    </Box>
-  ),
+  render: () => <StatTileResultGrid />,
 };
 
 export const Alignment: Story = {
   name: 'Left vs centre alignment',
-  render: () => (
-    <HStack gap="md">
-      <Box p="md" bg="surface" radius="md" style={{ width: 160 }}>
-        <StatTile label="TOTAL SOLVES" value="127" caption="this month" align="left" />
-      </Box>
-      <Box p="md" bg="surface" radius="md" style={{ width: 160 }}>
-        <StatTile label="TOTAL SOLVES" value="127" caption="this month" align="center" />
-      </Box>
-    </HStack>
-  ),
+  render: () => <StatTileAlignment />,
+  parameters: { docs: { source: { code: alignmentSource } } },
 };
 
 export const LongValueNoMono: Story = {
   name: 'Long value, proportional figures',
   parameters: {
     docs: {
+      source: { code: longValueNoMonoSource },
       description: {
         story:
           'Turn `mono` off for non-numeric values where tabular figures hurt readability (e.g. ISO timestamps, locale strings).',
       },
     },
   },
-  render: () => (
-    <HStack gap="md">
-      <Box p="md" bg="surface" radius="md">
-        <StatTile label="LAST SOLVE" value="2 h ago" mono={false} />
-      </Box>
-      <Box p="md" bg="surface" radius="md">
-        <StatTile label="STREAK" value="14 days" mono={false} tone="primary" />
-      </Box>
-    </HStack>
-  ),
+  render: () => <StatTileLongValueNoMono />,
 };

@@ -1,60 +1,5 @@
-import type { IconSlot } from '../../primitives/iconSlot';
 import { devWarn } from '../../utils/devWarn';
-
-export type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
-export type ToastPosition = 'top' | 'bottom';
-
-export interface ToastConfig {
-  /** The text displayed inside the toast. */
-  message: string;
-  /** Label for an optional action button shown on the right side. */
-  actionLabel?: string;
-  /** Callback fired when the action button is pressed. */
-  onAction?: () => void;
-  /**
-   * Auto-dismiss duration in milliseconds. Pass `0` (or any non-positive
-   * value) to keep the toast sticky until `hide()` is called, the action
-   * button is pressed, or another toast replaces it.
-   * @default `Toast.defaultDuration`, else theme.components.toast.durationMs (3000)
-   */
-  duration?: number;
-  /**
-   * Accent color for the left border and action label. Overrides the color
-   * derived from `variant`.
-   */
-  accent?: string;
-  /**
-   * Semantic variant. Applies a themed accent color (and, if `icon` is not
-   * provided, a default icon).
-   * @default 'default'
-   */
-  variant?: ToastVariant;
-  /**
-   * Optional leading icon rendered before the message. Takes precedence over
-   * the variant glyph; `null` hides it. Prefer a render function, which
-   * receives the toast's accent color and `theme.components.toast.iconSize`:
-   * `icon={({ color, size }) => <SystemIcon name="info" color={color} size={size} />}`.
-   * Nodes (e.g. a brand logo) render as-is; emoji strings are kept for
-   * backwards compatibility.
-   */
-  icon?: IconSlot;
-  /**
-   * Placement of the toast on screen.
-   * @default 'bottom'
-   */
-  position?: ToastPosition;
-  /**
-   * Announce the message to VoiceOver when the toast appears (iOS; Android
-   * uses a live region). Set `false` for toasts that only echo something the
-   * user just heard.
-   * @default true
-   */
-  announce?: boolean;
-}
-
-export interface ActiveToast extends ToastConfig {
-  readonly id: number;
-}
+import type { ActiveToast, ToastConfig } from './types';
 
 type Listener = () => void;
 
@@ -70,9 +15,8 @@ interface ToastStore {
 }
 
 /**
- * Holds the single active toast and notifies subscribers on change. Methods
- * are arrow properties so they stay bound when `useSyncExternalStore`
- * receives `subscribe` and `getSnapshot` detached from the store.
+ * Arrow properties stay bound when `useSyncExternalStore` receives them
+ * detached from the store.
  */
 class ToastQueue implements ToastStore {
   private active: ActiveToast | null = null;
@@ -123,15 +67,16 @@ class ToastQueue implements ToastStore {
   };
 
   /**
-   * Only the *last* root unmounting clears the active toast, so StrictMode
-   * double-mounts and HMR remounts do not kill an in-flight toast.
+   * Waits for the end of the turn: StrictMode, Fast Refresh and a root that
+   * moves in the tree unmount and mount again at once, which must not lose the
+   * toast.
    */
   private unregisterRoot = (): void => {
     this.rootCount = Math.max(0, this.rootCount - 1);
 
     if (this.rootCount === 0) {
-      this.active = null;
       this.listeners.clear();
+      this.clearWithoutRoot(this.active);
 
       return;
     }
@@ -139,10 +84,17 @@ class ToastQueue implements ToastStore {
     this.notify();
   };
 
+  private clearWithoutRoot(orphan: ActiveToast | null): void {
+    void Promise.resolve().then(() => {
+      if (this.rootCount === 0 && this.active === orphan) {
+        this.active = null;
+      }
+    });
+  }
+
   private notify(): void {
     this.listeners.forEach((listener) => listener());
   }
 }
 
-/** The app-wide toast queue shared by `<Toast />`, `useToast` and `toast`. */
 export const toastStore: ToastStore = new ToastQueue();

@@ -1,4 +1,5 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import firstScreen from '../../../packages/native-ui/stories/examples/GettingStarted/App.tsx?raw';
 import { HeroShowcase } from './components/heroShowcase/HeroShowcase';
 import { ShowcaseProvider } from './components/heroShowcase/ShowcaseProvider';
 import { ScreenAnatomy } from './components/heroShowcase/anatomy/ScreenAnatomy';
@@ -163,7 +164,7 @@ import { CoverageLines, DocumentedExports, StatCount, TestsPassed } from './comp
     border-radius: 6px;
     font-size: 0.88em;
     color: #fff !important;
-    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-family: var(--docs-mono);
     border: 1px solid rgba(255,255,255,0.2);
   }
   .nui-pills {
@@ -310,24 +311,15 @@ import { CoverageLines, DocumentedExports, StatCount, TestsPassed } from './comp
     white-space: nowrap;
   }
   .nui-table tr:first-child td { border-top: none; }
+  .sbdocs-content .nui-table tr:nth-of-type(2n) { background: var(--nui-surface-alt); }
 
-  /* ── Code block ── */
-  .nui-pre {
-    background: #0F172A;
-    border-radius: 16px;
-    padding: 24px 28px;
-    overflow-x: auto;
-    border: 1px solid #1E293B;
-  }
-  .nui-pre code {
-    display: block;
-    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-    font-size: 13px;
-    line-height: 1.7;
-    color: #E2E8F0 !important;
-    white-space: pre;
-    background: transparent;
-    padding: 0;
+  /* ── Quick start ── */
+  .nui-quickstart .docblock-source { margin: 0; border-color: #1E293B; border-radius: 16px; background: #0F172A; overflow: hidden; }
+  .nui-note { margin-top: 14px; color: var(--nui-body) !important; }
+  .nui-note a { color: var(--nui-accent); font-weight: 600; }
+  @media (max-width: 540px) {
+    .nui-hero { padding: 32px 22px 28px; }
+    .nui-hero-copy h1 { font-size: 34px; }
   }
 
   /* ── CTA ── */
@@ -400,7 +392,6 @@ import { CoverageLines, DocumentedExports, StatCount, TestsPassed } from './comp
 
 <div className="nui-page">
 
-{/* ━━ Hero ━━ */}
 <ShowcaseProvider>
 <div className="nui-hero">
 <div className="nui-hero-grid">
@@ -416,8 +407,8 @@ import { CoverageLines, DocumentedExports, StatCount, TestsPassed } from './comp
     <div className="nui-logo-text">native<span>-</span>ui</div>
   </div>
   <h1>
-    <Translated lang="en">A React Native design system<br/>that feels 1 : 1 with native.</Translated>
-    <Translated lang="pl">System projektowy React Native,<br/>który działa 1 : 1 jak natywny.</Translated>
+    <Translated lang="en">A React Native design system<br/>that feels 1{'\u00a0'}:{'\u00a0'}1 with native.</Translated>
+    <Translated lang="pl">System projektowy React Native,<br/>który działa 1{'\u00a0'}:{'\u00a0'}1 jak natywny.</Translated>
   </h1>
   <div className="nui-hero-desc" style={{ color: '#ffffff', fontSize: '18px', lineHeight: '1.6', maxWidth: '600px', marginBottom: '28px', position: 'relative', zIndex: 1 }}>
 <Translated lang="en">
@@ -450,7 +441,6 @@ szybciej budują ekrany nieodróżnialne od ręcznie pisanych natywnych aplikacj
 
 <ProductionApps />
 
-{/* ━━ Stats ━━ */}
 <div className="nui-stats">
   <div className="nui-stat-card"><span className="nui-stat-num"><StatCount of="components" /></span><span className="nui-stat-label"><Translated lang="en">Components</Translated><Translated lang="pl">Komponenty</Translated></span></div>
   <div className="nui-stat-card"><span className="nui-stat-num"><StatCount of="typeVariants" /></span><span className="nui-stat-label"><Translated lang="en">Type variants</Translated><Translated lang="pl">Warianty typografii</Translated></span></div>
@@ -458,15 +448,14 @@ szybciej budują ekrany nieodróżnialne od ręcznie pisanych natywnych aplikacj
   <div className="nui-stat-card"><span className="nui-stat-num"><TestsPassed /></span><span className="nui-stat-label"><Translated lang="en">Tests passing</Translated><Translated lang="pl">Zaliczone testy</Translated></span></div>
 </div>
 
-{/* ━━ Features ━━ */}
 <div className="nui-sec"><Translated lang="en">What's in the box</Translated><Translated lang="pl">Co jest w pakiecie</Translated></div>
 
 <div className="nui-features">
   <div className="nui-feat">
     <div className="nui-feat-ico" style={{ background: '#EEF2FF' }}>🎨</div>
     <h3><Translated lang="en">Design Tokens</Translated><Translated lang="pl">Tokeny projektowe</Translated></h3>
-    <p><Translated lang="en">Colors, typography (iOS-native 17-variant scale), spacing, radii, elevation, motion - centralized, type-safe, tree-shakeable.</Translated>
-      <Translated lang="pl">Kolory, typografia (natywna dla iOS skala 17 wariantów), odstępy, promienie, cienie, animacje - w jednym miejscu, z pełnym typowaniem i z obsługą tree-shakingu.</Translated></p>
+    <p><Translated lang="en">Colors, typography (<StatCount of="typeVariants" /> variants), spacing, radii, elevation, motion - centralized, type-safe, tree-shakeable.</Translated>
+      <Translated lang="pl">Kolory, typografia (warianty: <StatCount of="typeVariants" />), odstępy, promienie, cienie, animacje - w jednym miejscu, z pełnym typowaniem i z obsługą tree-shakingu.</Translated></p>
   </div>
   <div className="nui-feat">
     <div className="nui-feat-ico" style={{ background: '#FEF3C7' }}>🧱</div>
@@ -483,8 +472,8 @@ szybciej budują ekrany nieodróżnialne od ręcznie pisanych natywnych aplikacj
   <div className="nui-feat">
     <div className="nui-feat-ico" style={{ background: '#D1FAE5' }}>♿</div>
     <h3><Translated lang="en">Accessibility</Translated><Translated lang="pl">Dostępność</Translated></h3>
-    <p><Translated lang="en">Proper roles, labels, states, and 44 × 44 minimum hit targets. Full screen-reader and keyboard support.</Translated>
-      <Translated lang="pl">Poprawne role, etykiety i stany oraz obszary dotyku o wymiarach co najmniej 44 × 44. Pełna obsługa czytników ekranu i klawiatury.</Translated></p>
+    <p><Translated lang="en">Roles, names and states for screen readers, a visible keyboard focus ring and text that meets WCAG AA contrast.</Translated>
+      <Translated lang="pl">Role, nazwy i stany dla czytników ekranu, widoczna obwódka fokusu klawiatury i tekst o kontraście zgodnym z WCAG AA.</Translated></p>
   </div>
   <div className="nui-feat">
     <div className="nui-feat-ico" style={{ background: '#F3E8FF' }}>🎭</div>
@@ -500,7 +489,6 @@ szybciej budują ekrany nieodróżnialne od ręcznie pisanych natywnych aplikacj
   </div>
 </div>
 
-{/* ━━ Principles ━━ */}
 <div className="nui-sec"><Translated lang="en">Design principles</Translated><Translated lang="pl">Zasady projektowe</Translated></div>
 
 <table className="nui-table">
@@ -528,47 +516,17 @@ szybciej budują ekrany nieodróżnialne od ręcznie pisanych natywnych aplikacj
   </tbody>
 </table>
 
-{/* ━━ Quick start ━━ */}
 <div className="nui-sec"><Translated lang="en">Quick start</Translated><Translated lang="pl">Szybki start</Translated></div>
 
 <Translated lang="en">
-<div className="nui-pre" tabIndex={0} role="region" aria-label="Quick start code"><code>{`// 1. Install
-npm install @polprog/native-ui
-
-// 2. Wrap your app once
-import { NativeUIProvider, Button, Card, Text } from '@polprog/native-ui';
-
-export default function App() {
-  return (
-    <NativeUIProvider config={{ colorMode: 'system', preset: 'default' }}>
-      <Card>
-        <Text variant="h2">Welcome</Text>
-        <Button title="Get started" onPress={() => {}} />
-      </Card>
-    </NativeUIProvider>
-  );
-}`}</code></div>
+<div className="nui-quickstart sb-unstyled"><Source code={firstScreen} language="tsx" dark /></div>
+<p className="nui-note">Install the package and its peer dependencies first. The steps are in <a href="./?path=/docs/getting-started--docs">Getting Started</a>.</p>
 </Translated>
 <Translated lang="pl">
-<div className="nui-pre" tabIndex={0} role="region" aria-label="Kod szybkiego startu"><code>{`// 1. Instalacja
-npm install @polprog/native-ui
-
-// 2. Opakuj aplikację jeden raz
-import { NativeUIProvider, Button, Card, Text } from '@polprog/native-ui';
-
-export default function App() {
-  return (
-    <NativeUIProvider config={{ colorMode: 'system', preset: 'default' }}>
-      <Card>
-        <Text variant="h2">Welcome</Text>
-        <Button title="Get started" onPress={() => {}} />
-      </Card>
-    </NativeUIProvider>
-  );
-}`}</code></div>
+<div className="nui-quickstart sb-unstyled"><Source code={firstScreen} language="tsx" dark /></div>
+<p className="nui-note">Najpierw zainstaluj pakiet i jego zależności peer. Kroki opisuje <a href="./?path=/docs/getting-started--docs">Getting Started</a>.</p>
 </Translated>
 
-{/* ━━ CTA ━━ */}
 <div className="nui-cta-grid">
   <div className="nui-cta-box nui-cta-light">
     <div>
@@ -583,6 +541,8 @@ export default function App() {
         <Translated lang="pl"><strong>Primitives</strong> - niskopoziomowe komponenty układu i tekstu</Translated></li>
       <li><Translated lang="en"><strong>Components</strong> - full library with interactive controls</Translated>
         <Translated lang="pl"><strong>Components</strong> - pełna biblioteka z interaktywnymi kontrolkami</Translated></li>
+      <li><Translated lang="en"><strong>Modules</strong> - optional features with their own import, such as forms</Translated>
+        <Translated lang="pl"><strong>Modules</strong> - opcjonalne funkcje z własnym importem, np. formularze</Translated></li>
       <li><Translated lang="en"><strong>Patterns</strong> - real-world compositions &amp; recipes</Translated>
         <Translated lang="pl"><strong>Patterns</strong> - kompozycje i przepisy z prawdziwych aplikacji</Translated></li>
     </ul>

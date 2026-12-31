@@ -1,228 +1,237 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { Button } from '../../src/components/Button';
-import { renderWithTheme } from '../test-utils';
+import { BUTTON_SIZE, BUTTON_VARIANT, type ButtonVariant } from '../../src/components/button/types';
+import type { ColorScheme } from '../../src/tokens/colors';
+import { FONT_WEIGHT } from '../../src/tokens/fonts';
+import {
+  captureTheme,
+  clickTwice,
+  css,
+  px,
+  renderWithTheme,
+  TRANSPARENT,
+  typeface,
+} from '../test-utils';
+
+const noop = () => {};
+
+const VARIANT_COLORS: Record<ButtonVariant, (colors: ColorScheme) => [string, string]> = {
+  primary: (colors) => [colors.primary, colors.onPrimary],
+  secondary: (colors) => [colors.primaryLight, colors.primaryText],
+  outline: (colors) => [TRANSPARENT, colors.textPrimary],
+  ghost: (colors) => [TRANSPARENT, colors.primaryText],
+  danger: (colors) => [colors.error, colors.onError],
+};
 
 describe('Button', () => {
-  describe('GIVEN the Button export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a React.memo exotic component', () => {
-        expect(Button).toHaveProperty('$$typeof', Symbol.for('react.memo'));
+  describe('GIVEN a Button with only a title', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is a button that shows its title and is named by it', () => {
+        renderWithTheme(<Button title="Save Changes" onPress={noop} />);
+
+        expect(screen.getByRole('button', { name: 'Save Changes' })).toHaveTextContent(
+          'Save Changes',
+        );
       });
     });
   });
 
-  describe('GIVEN a Button configured with a "Test" title and a noop onPress', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title text appears in the document', () => {
-        renderWithTheme(<Button title="Test" onPress={() => {}} />);
+  describe('GIVEN each Button variant', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(Object.values(BUTTON_VARIANT))(
+        'THEN its fill and its label have the colors of that variant (%s)',
+        (variant) => {
+          const [fill, ink] = VARIANT_COLORS[variant](captureTheme().colors);
 
-        expect(screen.getByText('Test')).toBeInTheDocument();
+          renderWithTheme(<Button title="Pay" variant={variant} onPress={noop} />);
+
+          expect(screen.getByRole('button')).toHaveStyle({ backgroundColor: fill });
+          expect(screen.getByText('Pay')).toHaveStyle({ color: ink });
+        },
+      );
+
+      it('THEN only outline has a border, which tells it from ghost', () => {
+        const { border } = captureTheme().colors;
+        const { outlineBorderWidth } = captureTheme().components.button;
+
+        renderWithTheme(
+          <>
+            <Button title="Outline" variant="outline" onPress={noop} />
+            <Button title="Ghost" variant="ghost" onPress={noop} />
+          </>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Outline' })).toHaveStyle(
+          css({ borderColor: border, borderWidth: px(outlineBorderWidth) }),
+        );
+        expect(screen.getByRole('button', { name: 'Ghost' }).style.borderWidth).toBe('');
+      });
+    });
+
+    describe('WHEN the variant is left out', () => {
+      it('THEN it is the primary one', () => {
+        const { primary } = captureTheme().colors;
+
+        renderWithTheme(<Button title="Pay" onPress={noop} />);
+
+        expect(screen.getByRole('button')).toHaveStyle({ backgroundColor: primary });
       });
     });
   });
 
-  describe('GIVEN a Button configured with the "Submit" title', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the "Submit" text is present in the document', () => {
-        renderWithTheme(<Button title="Submit" onPress={() => {}} />);
+  describe('GIVEN each Button size', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(Object.values(BUTTON_SIZE))(
+        'THEN its height and padding come from the token of that size (%s)',
+        (size) => {
+          const tokens = captureTheme().components.button[size];
 
-        expect(screen.getByText('Submit')).toBeInTheDocument();
-      });
-    });
-  });
+          renderWithTheme(<Button title="Pay" size={size} onPress={noop} />);
 
-  describe('GIVEN the full list of Button variants', () => {
-    describe('WHEN each variant is rendered with its name as the title', () => {
-      it('THEN every variant renders its title without crashing', () => {
-        const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
-
-        const renderAll = () => {
-          variants.forEach((variant) => {
-            const { unmount } = renderWithTheme(
-              <Button title={variant} variant={variant} onPress={() => {}} />,
-            );
-            expect(screen.getByText(variant)).toBeInTheDocument();
-            unmount();
+          expect(screen.getByRole('button')).toHaveStyle({
+            minHeight: px(tokens.minHeight),
+            paddingTop: px(tokens.paddingVertical),
+            paddingLeft: px(tokens.paddingHorizontal),
           });
-        };
+        },
+      );
 
-        expect(renderAll).not.toThrow();
+      it.each([
+        { size: BUTTON_SIZE.sm, variant: 'labelSmall' },
+        { size: BUTTON_SIZE.md, variant: 'label' },
+        { size: BUTTON_SIZE.lg, variant: 'bodyLarge' },
+      ] as const)('THEN its label grows with it ($size is $variant)', ({ size, variant }) => {
+        const { typography } = captureTheme();
+
+        renderWithTheme(<Button title="Pay" size={size} onPress={noop} />);
+
+        expect(screen.getByText('Pay')).toHaveStyle({
+          ...typeface(typography[variant]),
+          fontWeight: FONT_WEIGHT.semiBold,
+        });
       });
     });
-  });
 
-  describe('GIVEN the full list of Button sizes', () => {
-    describe('WHEN each size is rendered with a matching title', () => {
-      it('THEN every size renders its title without crashing', () => {
-        const sizes = ['sm', 'md', 'lg'] as const;
+    describe('WHEN the size is left out', () => {
+      it('THEN it is the medium one', () => {
+        const { minHeight } = captureTheme().components.button.md;
 
-        const renderAll = () => {
-          sizes.forEach((size) => {
-            const { unmount } = renderWithTheme(
-              <Button title={`Size ${size}`} size={size} onPress={() => {}} />,
-            );
-            expect(screen.getByText(`Size ${size}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
+        renderWithTheme(<Button title="Pay" onPress={noop} />);
 
-        expect(renderAll).not.toThrow();
+        expect(screen.getByRole('button')).toHaveStyle({ minHeight: px(minHeight) });
       });
     });
   });
 
   describe('GIVEN a Button configured with loading enabled', () => {
     describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title stays mounted for a stable width but is invisible, and a progressbar is shown', () => {
-        renderWithTheme(<Button title="Loading" onPress={() => {}} loading />);
+      it('THEN the title stays mounted for a stable width but is invisible, and a spinner is drawn over it', () => {
+        renderWithTheme(<Button title="Loading" onPress={noop} loading />);
 
         expect(screen.getByText('Loading').parentElement).toHaveStyle({ opacity: 0 });
-        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar', { hidden: true })).toBeInTheDocument();
+      });
+
+      it('THEN the button itself reports that it is busy, and the spinner is not a second control', () => {
+        renderWithTheme(<Button title="Loading" onPress={noop} loading />);
+
+        expect(screen.getByRole('button', { name: 'Loading' })).toHaveAttribute(
+          'aria-busy',
+          'true',
+        );
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
       });
     });
   });
 
-  describe('GIVEN a Button configured with a title and noop onPress', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN it exposes the button accessibility role', () => {
-        renderWithTheme(<Button title="Test" onPress={() => {}} />);
-
-        expect(screen.getByRole('button')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a Button configured with a "Save Changes" title', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the aria-label matches the title text', () => {
-        renderWithTheme(<Button title="Save Changes" onPress={() => {}} />);
-
-        expect(screen.getByLabelText('Save Changes')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a Button configured with disabled={true}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN aria-disabled is set to "true"', () => {
-        renderWithTheme(<Button title="Test" onPress={() => {}} disabled />);
-
+  describe('GIVEN a Button that cannot be used', () => {
+    describe('WHEN it is clicked', () => {
+      it.each([
+        { reason: 'disabled', props: { disabled: true } },
+        { reason: 'loading', props: { loading: true } },
+      ])('THEN it is announced as disabled and onPress stays silent ($reason)', ({ props }) => {
+        const onPress = jest.fn();
+        renderWithTheme(<Button title="Pay" onPress={onPress} {...props} />);
         const button = screen.getByRole('button');
+
+        fireEvent.click(button);
+
         expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(onPress).not.toHaveBeenCalled();
       });
     });
   });
 
-  describe('GIVEN a Button configured with loading={true}', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN aria-disabled is set to "true" on the loading button', () => {
-        renderWithTheme(<Button title="Test" onPress={() => {}} loading />);
+  describe('GIVEN a Button in a wide container', () => {
+    describe('WHEN fullWidth is set', () => {
+      it('THEN it fills the container, while a plain one keeps the width of its content', () => {
+        renderWithTheme(
+          <>
+            <Button title="Wide" onPress={noop} fullWidth />
+            <Button title="Plain" onPress={noop} />
+          </>,
+        );
 
-        const button = screen.getByRole('button');
-        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByRole('button', { name: 'Wide' })).toHaveStyle({ width: '100%' });
+        expect(screen.getByRole('button', { name: 'Plain' }).style.width).toBe('');
       });
     });
   });
 
-  describe('GIVEN a Button configured with the fullWidth prop', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN the title text appears in the document', () => {
-        renderWithTheme(<Button title="Full" onPress={() => {}} fullWidth />);
+  describe('GIVEN a Button with elements around its title', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN an icon comes before the title', () => {
+        renderWithTheme(<Button title="Rate" onPress={noop} icon={<span>★</span>} />);
 
-        expect(screen.getByText('Full')).toBeInTheDocument();
+        expect(screen.getByRole('button')).toHaveTextContent('★Rate');
       });
-    });
-  });
 
-  describe('GIVEN a Button configured with a span icon and a "With Icon" title', () => {
-    describe('WHEN the component is rendered inside a theme provider', () => {
-      it('THEN both the icon and the title text are present in the document', () => {
-        const icon = <span data-testid="icon">★</span>;
-
-        renderWithTheme(<Button title="With Icon" onPress={() => {}} icon={icon} />);
-
-        expect(screen.getByTestId('icon')).toBeInTheDocument();
-        expect(screen.getByText('With Icon')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a Button with both `renderLeft` and `renderRight` render props', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN both custom slots and the title are present', () => {
+      it('THEN renderLeft takes the place of the icon and renderRight comes last', () => {
         renderWithTheme(
           <Button
             title="Go"
-            onPress={() => {}}
-            renderLeft={() => <span data-testid="left">L</span>}
-            renderRight={() => <span data-testid="right">R</span>}
+            onPress={noop}
+            icon={<span>★</span>}
+            renderLeft={() => <span>L</span>}
+            renderRight={() => <span>R</span>}
           />,
         );
 
-        expect(screen.getByTestId('left')).toBeInTheDocument();
-        expect(screen.getByTestId('right')).toBeInTheDocument();
-        expect(screen.getByText('Go')).toBeInTheDocument();
+        expect(screen.getByRole('button').textContent).toBe('LGoR');
       });
     });
   });
 
-  describe('GIVEN a Button configured with a semantic glow accent', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN rendering does not throw', () => {
-        const renderGlow = () =>
-          renderWithTheme(<Button title="Shiny" onPress={() => {}} glow="primary" />);
+  describe('GIVEN a Button that is pressed twice', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
 
-        expect(renderGlow).not.toThrow();
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const countPresses = (pauseMs: number) => {
+      const onPress = jest.fn();
+      renderWithTheme(<Button title="Pay" onPress={onPress} />);
+      clickTwice(screen.getByRole('button'), pauseMs);
+
+      return onPress.mock.calls.length;
+    };
+
+    describe('WHEN the second press comes within the time of the token', () => {
+      it('THEN it is ignored as an accidental double tap', () => {
+        const { debounceMs } = captureTheme().components.button;
+
+        expect(countPresses(debounceMs - 1)).toBe(1);
       });
     });
-  });
 
-  describe('GIVEN a Button with an explicit hex glow color', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the title text still appears and no error occurs', () => {
-        renderWithTheme(<Button title="Glow" onPress={() => {}} glow="#ff00ff" />);
+    describe('WHEN the second press comes later', () => {
+      it('THEN both count', () => {
+        const { debounceMs } = captureTheme().components.button;
 
-        expect(screen.getByText('Glow')).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('GIVEN a Button with an onPress spy', () => {
-    describe('WHEN the button is clicked', () => {
-      it('THEN onPress is fired exactly once', () => {
-        const onPress = jest.fn();
-
-        renderWithTheme(<Button title="Click" onPress={onPress} />);
-        fireEvent.click(screen.getByRole('button'));
-
-        expect(onPress).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('GIVEN a Button with onPress spy under fake timers', () => {
-    describe('WHEN the button is clicked twice in rapid succession', () => {
-      it('THEN only the first click is forwarded to onPress', () => {
-        jest.useFakeTimers();
-        try {
-          const onPress = jest.fn();
-          renderWithTheme(<Button title="Click" onPress={onPress} />);
-          const button = screen.getByRole('button');
-
-          fireEvent.click(button);
-          fireEvent.click(button);
-
-          expect(onPress).toHaveBeenCalledTimes(1);
-
-          /* AND after the re-press window elapses the next click is accepted */
-          act(() => {
-            jest.advanceTimersByTime(401);
-          });
-          fireEvent.click(button);
-          expect(onPress).toHaveBeenCalledTimes(2);
-        } finally {
-          jest.useRealTimers();
-        }
+        expect(countPresses(debounceMs)).toBe(2);
       });
     });
   });

@@ -12,7 +12,7 @@ function UsageChip({
   onInspect,
 }: {
   usage: ComponentUsage;
-  onInspect: (elements: readonly Element[]) => void;
+  onInspect: (elements: ReadonlyArray<Element>) => void;
 }) {
   const show = () => onInspect(usage.elements);
   const hide = () => onInspect([]);
@@ -44,11 +44,6 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-/**
- * "Screen anatomy" panel under the hero: which native-ui components the
- * device's current screen is made of, as counts and as a tree, read live
- * from the device and synced both ways with its inspector.
- */
 export function ScreenAnatomy() {
   const titleId = useId();
   const { app, cycle, inspector, liveLayerRef } = useShowcase();

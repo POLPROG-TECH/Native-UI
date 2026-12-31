@@ -1,104 +1,64 @@
 import { useCallback } from 'react';
-import { Platform } from 'react-native';
-import type { DatePickerMode } from './types';
+import { useLatestRef } from '../../hooks/useLatestRef';
+import { cancelAndroidDialog, confirmAndroidDialog, type AndroidDialogDeps } from './androidDialog';
 import { formatValue } from './datePickerUtils';
-import {
-  dispatchAndroidPickerChange,
-  getNativePicker,
-  type DatetimeFlowState,
-  type PickerEvent,
-  type PickerVisibility,
-} from './datePickerNative';
+import type { PickerListeners } from './NativePicker';
 
-type PickerChangeHandler = (event: PickerEvent, selectedDate?: Date) => void;
-
-export interface DatePickerHandlerDeps {
-  mode: DatePickerMode;
+export interface DatePickerHandlerDeps extends AndroidDialogDeps {
   disabled: boolean;
-  picker: PickerVisibility;
-  flow: DatetimeFlowState;
-  onChange: (value: string) => void;
   onClear?: () => void;
 }
 
 export interface DatePickerHandlers {
-  /** Android dialogs, including the two-step `datetime` flow. */
-  androidChange: PickerChangeHandler;
-  /** Inline picker: Android dialog routing, or the iOS compact picker. */
-  nativeChange: PickerChangeHandler;
-  /** iOS picker opened from the placeholder trigger; closes after a pick. */
-  placeholderChange: PickerChangeHandler;
+  androidDialog: PickerListeners;
+  compactPicker: PickerListeners;
+  openedPicker: PickerListeners;
   open: () => void;
   clear: () => void;
 }
 
 /**
- * The flow is passed field by field so the callback only changes when the
- * flow state does, not on every render of the hook that owns it.
+ * The Android dialog starts over whenever one of its listeners changes, so
+ * these stay the same for the life of the field.
  */
-function useAndroidChange({ mode, picker, flow, onChange }: DatePickerHandlerDeps) {
-  const { isDateStep, isTimeStep, pendingDate, reset, advanceToTimeStep } = flow;
-
-  return useCallback<PickerChangeHandler>(
-    (event, selectedDate) =>
-      dispatchAndroidPickerChange(event, selectedDate, {
-        mode,
-        datetimeFlow: { isDateStep, isTimeStep, pendingDate, reset, advanceToTimeStep },
-        onChange,
-        closePicker: picker.close,
-      }),
-    [mode, isDateStep, isTimeStep, pendingDate, reset, advanceToTimeStep, onChange, picker.close],
+function useAndroidDialog(deps: AndroidDialogDeps): PickerListeners {
+  const depsRef = useLatestRef(deps);
+  const onPick = useCallback(
+    (date: Date) => confirmAndroidDialog(date, depsRef.current),
+    [depsRef],
   );
+  const onDismiss = useCallback(() => cancelAndroidDialog(depsRef.current), [depsRef]);
+
+  return { onPick, onDismiss };
 }
 
-function useIOSPlaceholderChange({ mode, picker, onChange }: DatePickerHandlerDeps) {
-  const close = picker.close;
+function useIOSPickers({ mode, picker, onChange }: DatePickerHandlerDeps) {
+  const { close } = picker;
 
-  return useCallback<PickerChangeHandler>(
-    (event, selectedDate) => {
-      if (event.type === 'dismissed') {
-        close();
+  const pick = useCallback((date: Date) => onChange(formatValue(date, mode)), [onChange, mode]);
 
-        return;
-      }
-
-      if (!selectedDate) {
-        return;
-      }
-
-      onChange(formatValue(selectedDate, mode));
+  const pickAndClose = useCallback(
+    (date: Date) => {
+      pick(date);
       close();
     },
-    [onChange, mode, close],
+    [pick, close],
   );
+
+  return {
+    compactPicker: { onPick: pick },
+    openedPicker: { onPick: pickAndClose, onDismiss: close },
+  };
 }
 
-function useNativeChange(deps: DatePickerHandlerDeps, androidChange: PickerChangeHandler) {
-  const { mode, onChange } = deps;
-
-  return useCallback<PickerChangeHandler>(
-    (event, selectedDate) => {
-      if (Platform.OS === 'android') {
-        androidChange(event, selectedDate);
-
-        return;
-      }
-
-      if (selectedDate) {
-        onChange(formatValue(selectedDate, mode));
-      }
-    },
-    [androidChange, onChange, mode],
-  );
-}
-
-/** Opening is a no-op while disabled or without the optional native picker. */
-function useTriggerActions({ disabled, picker, flow, onChange, onClear }: DatePickerHandlerDeps) {
+function useTriggerActions(deps: DatePickerHandlerDeps) {
+  const { disabled, picker, flow, onChange, onClear } = deps;
   const { reset } = flow;
   const openPicker = picker.open;
 
   const open = useCallback(() => {
-    if (disabled || !getNativePicker()) {
+    /* A button that gets disabled under the finger still reports the press. */
+    if (disabled) {
       return;
     }
 
@@ -120,10 +80,9 @@ function useTriggerActions({ disabled, picker, flow, onChange, onClear }: DatePi
 }
 
 export function useDatePickerHandlers(deps: DatePickerHandlerDeps): DatePickerHandlers {
-  const androidChange = useAndroidChange(deps);
-  const nativeChange = useNativeChange(deps, androidChange);
-  const placeholderChange = useIOSPlaceholderChange(deps);
-  const { open, clear } = useTriggerActions(deps);
+  const androidDialog = useAndroidDialog(deps);
+  const iosPickers = useIOSPickers(deps);
+  const triggerActions = useTriggerActions(deps);
 
-  return { androidChange, nativeChange, placeholderChange, open, clear };
+  return { androidDialog, ...iosPickers, ...triggerActions };
 }

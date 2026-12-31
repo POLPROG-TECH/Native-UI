@@ -1,9 +1,8 @@
 import { parseValue } from './datePickerUtils';
+import { DATE_PICKER_MODE } from './types';
 
 export interface DateRangeBounds {
-  /** Latest selectable start: the end date, clamped to the global maximum. */
   startMax?: Date;
-  /** Earliest selectable end: the start date, clamped to the global minimum. */
   endMin?: Date;
 }
 
@@ -12,7 +11,7 @@ function parseDateSafe(str: string): Date | undefined {
     return undefined;
   }
 
-  const date = parseValue(str, 'date');
+  const date = parseValue(str, DATE_PICKER_MODE.date);
 
   return isNaN(date.getTime()) ? undefined : date;
 }
@@ -41,11 +40,6 @@ function earlierDate(a: Date | undefined, b: Date | undefined): Date | undefined
   return a < b ? a : b;
 }
 
-/**
- * Cross-constraints of a date range: each endpoint bounds the other, so the
- * user cannot pick an end before the start, and neither escapes the global
- * `minimumDate` / `maximumDate`.
- */
 export function resolveRangeBounds(
   range: { start: string; end: string },
   minimumDate?: Date,

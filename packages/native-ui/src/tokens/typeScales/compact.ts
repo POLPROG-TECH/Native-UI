@@ -1,5 +1,5 @@
 import type { TextStyle } from 'react-native';
-import { familyForWeight, type FontFamilies } from '../fonts';
+import { fontFaces, type FontFamilies } from '../fonts';
 import { applyDisplayFamily } from './displayFamily';
 import type { Typography } from './types';
 
@@ -25,137 +25,119 @@ import type { Typography } from './types';
  * - mono 18/24 700 · monoLarge 32/38 700 · monoSmall 13/18 600
  */
 export function compactTypography(families: FontFamilies): Typography {
-  const ff = (w: '400' | '500' | '600' | '700') => familyForWeight(families, w);
-  const tab: TextStyle['fontVariant'] = ['tabular-nums'];
+  const face = fontFaces(families);
+  const tabular: TextStyle['fontVariant'] = ['tabular-nums'];
 
   const scale: Typography = {
     displayLarge: {
-      fontFamily: ff('700'),
+      ...face.bold,
       fontSize: 48,
       lineHeight: 56,
-      fontWeight: '700',
       letterSpacing: 0.37,
     },
     displayMedium: {
-      fontFamily: ff('700'),
+      ...face.bold,
       fontSize: 32,
       lineHeight: 38,
-      fontWeight: '700',
       letterSpacing: 0.36,
     },
     h1: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 32,
       lineHeight: 38,
-      fontWeight: '600',
       letterSpacing: 0.36,
     },
     h2: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 26,
       lineHeight: 32,
-      fontWeight: '600',
       letterSpacing: 0.35,
     },
     h3: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 21,
       lineHeight: 28,
-      fontWeight: '600',
       letterSpacing: 0.38,
     },
     heading: {
-      fontFamily: ff('700'),
+      ...face.bold,
       fontSize: 24,
       lineHeight: 30,
-      fontWeight: '700',
       letterSpacing: 0.35,
     },
     title: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 18,
       lineHeight: 24,
-      fontWeight: '600',
       letterSpacing: -0.43,
     },
     bodyLarge: {
-      fontFamily: ff('500'),
+      ...face.medium,
       fontSize: 17,
       lineHeight: 22,
-      fontWeight: '500',
       letterSpacing: -0.43,
     },
     body: {
-      fontFamily: ff('400'),
+      ...face.regular,
       fontSize: 15,
       lineHeight: 22,
-      fontWeight: '400',
       letterSpacing: -0.24,
     },
     bodyMedium: {
-      fontFamily: ff('400'),
+      ...face.regular,
       fontSize: 14,
       lineHeight: 20,
-      fontWeight: '400',
       letterSpacing: -0.16,
     },
     bodySmall: {
-      fontFamily: ff('400'),
+      ...face.regular,
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: '400',
       letterSpacing: 0,
     },
     label: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: '600',
       letterSpacing: -0.08,
     },
     labelSmall: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: '600',
       letterSpacing: 0,
     },
     caption: {
-      fontFamily: ff('400'),
+      ...face.regular,
       fontSize: 11,
       lineHeight: 14,
-      fontWeight: '400',
       letterSpacing: 0,
     },
     overline: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 10,
       lineHeight: 12,
-      fontWeight: '600',
       letterSpacing: 0.66,
     },
     mono: {
-      fontFamily: ff('700'),
+      ...face.bold,
       fontSize: 18,
       lineHeight: 24,
-      fontWeight: '700',
-      fontVariant: tab,
+      fontVariant: tabular,
       letterSpacing: 0,
     },
     monoLarge: {
-      fontFamily: ff('700'),
+      ...face.bold,
       fontSize: 32,
       lineHeight: 38,
-      fontWeight: '700',
       letterSpacing: 0.36,
-      fontVariant: tab,
+      fontVariant: tabular,
     },
     monoSmall: {
-      fontFamily: ff('600'),
+      ...face.semiBold,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: '600',
-      fontVariant: tab,
+      fontVariant: tabular,
       letterSpacing: -0.08,
     },
   };

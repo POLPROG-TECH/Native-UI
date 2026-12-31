@@ -18,7 +18,6 @@ export const spacing = {
   '3xl': 56,
 } as const;
 
-/** Border radius - rounded, modern */
 export const borderRadius = {
   xs: 6,
   sm: 10,
@@ -42,11 +41,7 @@ export const hitSlop = {
   android: { top: 10, bottom: 10, left: 10, right: 10 },
 } as const;
 
-/** Elevation token keys, from flat (`none`) to most pronounced (`xl`). */
-export type Elevation = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-
-/** Elevation / shadow presets - subtle, platform-specific */
-export const elevation: ElevationScale = {
+const shadowPresets = {
   none: {
     shadowColor: 'transparent',
     shadowOffset: { width: 0, height: 0 },
@@ -104,7 +99,12 @@ export const elevation: ElevationScale = {
     android: { elevation: 6 },
     default: {},
   }),
-};
+} satisfies Record<string, ViewStyle>;
+
+/** Elevation token keys, from flat (`none`) to most pronounced (`xl`). */
+export type Elevation = keyof typeof shadowPresets;
+
+export const elevation: ElevationScale = shadowPresets;
 
 /** Color-parameterized glow shadow (accent glow effect) */
 export function glowShadow(color: string) {
@@ -120,7 +120,6 @@ export function glowShadow(color: string) {
   });
 }
 
-/** Animation / motion timing tokens */
 export const duration = {
   instant: 100,
   fast: 200,
@@ -128,7 +127,6 @@ export const duration = {
   slow: 500,
 } as const;
 
-/** Z-index layering tokens */
 export const zIndex = {
   base: 0,
   card: 1,
@@ -138,7 +136,6 @@ export const zIndex = {
   toast: 200,
 } as const;
 
-/** Opacity tokens for interactive states */
 export const opacity = {
   disabled: 0.5,
   pressed: 0.8,
@@ -147,7 +144,6 @@ export const opacity = {
   overlayDark: 0.7,
 } as const;
 
-/** Border width tokens */
 export const borderWidth = {
   none: 0,
   hairline: StyleSheet.hairlineWidth,

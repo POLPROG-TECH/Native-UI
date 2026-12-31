@@ -1,5 +1,7 @@
-import { screen, act } from '@testing-library/react';
+import { Activity, useLayoutEffect, useState } from 'react';
+import { act, render, screen } from '@testing-library/react';
 import { Countdown } from '../../src/components/Countdown';
+import { NativeUIProvider } from '../../src/theme';
 import { renderWithTheme } from '../test-utils';
 
 describe('Countdown', () => {
@@ -10,16 +12,6 @@ describe('Countdown', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-  });
-
-  describe('GIVEN the Countdown export from the components module', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Countdown;
-
-        expect(actualType).toBe('function');
-      });
-    });
   });
 
   describe('GIVEN a deadline 90 seconds in the future', () => {
@@ -146,25 +138,251 @@ describe('Countdown', () => {
     });
   });
 
-  describe('GIVEN a 2-second deadline and a spy-able setInterval / clearInterval', () => {
+  describe('GIVEN a running countdown with a 2-second deadline', () => {
     describe('WHEN the deadline is crossed', () => {
-      it('THEN no new pending 1s tick timers remain (interval self-cleared on expiry)', () => {
-        const target = Date.now() + 2000;
-        const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        renderWithTheme(<Countdown to={target} tickMs={1000} />);
+      it('THEN no timer is left running', () => {
+        renderWithTheme(<Countdown to={Date.now() + 2000} tickMs={1000} />);
+        const running = jest.getTimerCount();
 
         act(() => {
           jest.advanceTimersByTime(2500);
         });
-        const clearedByTick = clearIntervalSpy.mock.calls.length;
 
-        /* AND more time passes */
+        expect(running).toBe(1);
+        expect(jest.getTimerCount()).toBe(0);
+      });
+    });
+  });
+
+  describe('GIVEN a countdown that refreshes every 30 seconds', () => {
+    const screenWith = (to: number) => (
+      <NativeUIProvider config={{ colorMode: 'light' }}>
+        <Countdown to={to} tickMs={30_000} />
+      </NativeUIProvider>
+    );
+
+    describe('WHEN its parent renders again between two refreshes', () => {
+      it('THEN the label waits for the next refresh', () => {
+        const deadline = Date.now() + 90_000;
+        const { rerender } = render(screenWith(deadline));
+
+        jest.setSystemTime(Date.now() + 10_000);
+        rerender(screenWith(deadline));
+
+        expect(screen.getByText('1m 30s')).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN it gets another target between two refreshes', () => {
+      it('THEN the new target is counted from the present', () => {
+        const { rerender } = render(screenWith(Date.now() + 90_000));
+
+        jest.setSystemTime(Date.now() + 10_000);
+        rerender(screenWith(Date.now() + 60_000));
+
+        expect(screen.getByText('1m 00s')).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the deadline falls between two refreshes', () => {
+      it('THEN onExpire fires at the deadline, not at the next refresh', () => {
+        const onExpire = jest.fn();
+        renderWithTheme(<Countdown to={Date.now() + 40_000} tickMs={30_000} onExpire={onExpire} />);
+
         act(() => {
-          jest.advanceTimersByTime(5000);
+          jest.advanceTimersByTime(39_999);
+        });
+        const callsBefore = onExpire.mock.calls.length;
+        act(() => {
+          jest.advanceTimersByTime(1);
         });
 
-        expect(clearedByTick).toBeGreaterThanOrEqual(1);
-        clearIntervalSpy.mockRestore();
+        expect(callsBefore).toBe(0);
+        expect(onExpire).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
+  describe.each([
+    ['between two seconds', 5500],
+    ['on a whole second', 5000],
+  ])('GIVEN a countdown that starts %s', (_name, msLeft) => {
+    describe('WHEN some of its timers fire late and others exactly on time', () => {
+      it('THEN every second shows once', () => {
+        const LATENESS_MS = [5, 0, 5, 0];
+        const { container } = renderWithTheme(<Countdown to={Date.now() + msLeft} />);
+
+        const shown = LATENESS_MS.map((late) => {
+          jest.setSystemTime(Date.now() + late);
+          act(() => {
+            jest.advanceTimersToNextTimer();
+          });
+
+          return container.textContent;
+        });
+
+        expect(shown).toEqual(['0m 04s', '0m 03s', '0m 02s', '0m 01s']);
+      });
+    });
+  });
+
+  describe('GIVEN a countdown on a page that React keeps hidden', () => {
+    const MINUTE_MS = 60_000;
+    const page = (mode: 'visible' | 'hidden', to: number, onExpire?: () => void) => (
+      <NativeUIProvider config={{ colorMode: 'light' }}>
+        <Activity mode={mode}>
+          <Countdown to={to} expiredLabel="Closed" onExpire={onExpire} />
+        </Activity>
+      </NativeUIProvider>
+    );
+
+    describe('WHEN the page comes back before the deadline', () => {
+      it('THEN the label is right at once, not after the next tick', () => {
+        const deadline = Date.now() + 10 * MINUTE_MS;
+        const { rerender } = render(page('visible', deadline));
+        rerender(page('hidden', deadline));
+
+        jest.setSystemTime(Date.now() + 4 * MINUTE_MS);
+        rerender(page('visible', deadline));
+
+        expect(screen.getByText('6m 00s')).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the page comes back after the deadline', () => {
+      it('THEN the countdown expires at once', () => {
+        const onExpire = jest.fn();
+        const deadline = Date.now() + MINUTE_MS;
+        const { rerender } = render(page('visible', deadline, onExpire));
+        rerender(page('hidden', deadline, onExpire));
+
+        jest.setSystemTime(Date.now() + 2 * MINUTE_MS);
+        rerender(page('visible', deadline, onExpire));
+
+        expect(screen.getByText('Closed')).toBeInTheDocument();
+        expect(onExpire).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
+  describe('GIVEN a countdown that refreshes every minute', () => {
+    describe('WHEN it starts to refresh every second', () => {
+      it('THEN the label is right at once, not after the first second', () => {
+        const deadline = Date.now() + 90_000;
+        const screenWith = (tickMs: number) => (
+          <NativeUIProvider config={{ colorMode: 'light' }}>
+            <Countdown to={deadline} tickMs={tickMs} />
+          </NativeUIProvider>
+        );
+        const { rerender } = render(screenWith(60_000));
+
+        jest.setSystemTime(Date.now() + 20_000);
+        rerender(screenWith(1000));
+
+        expect(screen.getByText('1m 10s')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a deadline a few milliseconds away', () => {
+    describe('WHEN it passes after the first render but before the timer starts', () => {
+      it('THEN the countdown still expires', () => {
+        const onExpire = jest.fn();
+
+        function SlowSibling() {
+          useLayoutEffect(() => {
+            jest.setSystemTime(Date.now() + 10);
+          }, []);
+
+          return null;
+        }
+
+        renderWithTheme(
+          <>
+            <SlowSibling />
+            <Countdown to={Date.now() + 5} expiredLabel="Closed" onExpire={onExpire} />
+          </>,
+        );
+        act(() => {
+          jest.runOnlyPendingTimers();
+        });
+
+        expect(screen.getByText('Closed')).toBeInTheDocument();
+        expect(onExpire).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
+  describe('GIVEN a target that is not a date', () => {
+    describe.each([['not a date'], [Number.NaN], [new Date(Number.NaN)]])(
+      'WHEN %p is passed',
+      (to) => {
+        it('THEN the expired state shows, nothing ticks and onExpire stays silent', () => {
+          const onExpire = jest.fn();
+
+          renderWithTheme(<Countdown to={to} expiredLabel="Closed" onExpire={onExpire} />);
+
+          expect(screen.getByText('Closed')).toBeInTheDocument();
+          expect(jest.getTimerCount()).toBe(0);
+          expect(onExpire).not.toHaveBeenCalled();
+        });
+      },
+    );
+  });
+
+  describe('GIVEN an expired countdown', () => {
+    describe('WHEN it gets another target that has also passed', () => {
+      it('THEN onExpire stays silent, because nothing ran out', () => {
+        const onExpire = jest.fn();
+        const { rerender } = renderWithTheme(
+          <Countdown to={Date.now() - 2000} onExpire={onExpire} />,
+        );
+
+        rerender(
+          <NativeUIProvider config={{ colorMode: 'light' }}>
+            <Countdown to={Date.now() - 1000} onExpire={onExpire} />
+          </NativeUIProvider>,
+        );
+
+        expect(onExpire).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN its target is worked out in render and onExpire renders again', () => {
+      it('THEN onExpire still fires once', () => {
+        /* A loop has to end for the test to fail instead of hanging. */
+        const RENDER_LIMIT = 20;
+        let now = Date.now();
+        const clock = jest.spyOn(Date, 'now').mockImplementation(() => (now += 1));
+        const onExpire = jest.fn();
+
+        function Screen() {
+          const [, setRenders] = useState(0);
+
+          const handleExpire = () => {
+            onExpire();
+            setRenders((count) => Math.min(count + 1, RENDER_LIMIT));
+          };
+
+          return <Countdown to={Date.now() - 5} onExpire={handleExpire} />;
+        }
+
+        renderWithTheme(<Screen />);
+        clock.mockRestore();
+
+        expect(onExpire).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('WHEN React StrictMode runs its effects twice', () => {
+      it('THEN onExpire fires once', () => {
+        const onExpire = jest.fn();
+
+        renderWithTheme(<Countdown to={Date.now() - 2000} onExpire={onExpire} />, {
+          reactStrictMode: true,
+        });
+
+        expect(onExpire).toHaveBeenCalledTimes(1);
       });
     });
   });

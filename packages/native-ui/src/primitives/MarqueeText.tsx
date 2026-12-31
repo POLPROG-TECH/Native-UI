@@ -47,7 +47,6 @@ export function MarqueeText(props: MarqueeTextProps) {
   const { text } = props;
   const { colors } = useTheme();
   const marquee = useMarquee(props);
-  /* Theme ink first, so dark mode stays readable; the caller's style still wins. */
   const style = [{ color: colors.textPrimary }, props.style];
 
   return (
@@ -55,6 +54,7 @@ export function MarqueeText(props: MarqueeTextProps) {
       style={[{ overflow: 'hidden' }, props.containerStyle]}
       onLayout={marquee.onContainerLayout}
       testID={props.testID}
+      accessible
       accessibilityLabel={props.accessibilityLabel ?? text}
       accessibilityRole="text"
     >

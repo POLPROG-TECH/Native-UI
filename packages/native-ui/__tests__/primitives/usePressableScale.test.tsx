@@ -1,50 +1,87 @@
 import React from 'react';
-import { renderHook } from '@testing-library/react';
-import { withSpring } from 'react-native-reanimated';
-import { usePressableScale } from '../../src/primitives/PressableScale';
+import { act, renderHook } from '@testing-library/react';
+import {
+  usePressableScale,
+  type UsePressableScaleOptions,
+} from '../../src/primitives/PressableScale';
 import { NativeUIProvider } from '../../src/theme';
+import type { NativeUIConfig } from '../../src/theme/types';
+import { animatedStyleMock, captureTheme, evaluateAnimatedStyles } from '../test-utils';
 
-function wrapper({ children }: { children: React.ReactNode }) {
-  return <NativeUIProvider config={{ colorMode: 'light' }}>{children}</NativeUIProvider>;
+interface HookSetup {
+  scaleTo?: number;
+  options?: UsePressableScaleOptions;
+  reduceAnimations?: boolean;
 }
 
+function pressedAndReleasedStyles({ scaleTo, options, reduceAnimations }: HookSetup) {
+  const config: NativeUIConfig = { colorMode: 'light', reduceAnimations };
+  const { result, rerender } = renderHook(() => usePressableScale(scaleTo, options), {
+    wrapper: ({ children }: { children: React.ReactNode }) => (
+      <NativeUIProvider config={config}>{children}</NativeUIProvider>
+    ),
+  });
+  const styleAfter = (change: () => void) => {
+    act(change);
+    rerender();
+
+    return result.current.animatedStyle;
+  };
+
+  return {
+    pressed: styleAfter(() => result.current.handlers.onPressIn()),
+    released: styleAfter(() => result.current.handlers.onPressOut()),
+  };
+}
+
+const scaled = (scale: number) => ({ transform: [{ scale }] });
+
 describe('usePressableScale', () => {
-  describe('GIVEN the hook mounted inside a theme provider with a custom scale factor', () => {
-    describe('WHEN the hook is rendered with 0.95 as scale factor', () => {
-      it('THEN both onPressIn and onPressOut handlers are exposed as functions', () => {
-        const { result } = renderHook(() => usePressableScale(0.95), { wrapper });
+  beforeEach(() => {
+    evaluateAnimatedStyles();
+  });
 
-        expect(result.current.handlers.onPressIn).toBeInstanceOf(Function);
-        expect(result.current.handlers.onPressOut).toBeInstanceOf(Function);
+  afterEach(() => {
+    animatedStyleMock().mockImplementation(() => ({}));
+  });
+
+  describe('GIVEN a custom scale factor', () => {
+    describe('WHEN the press starts and ends', () => {
+      it('THEN the style shrinks to that factor and grows back to full size', () => {
+        const { pressed, released } = pressedAndReleasedStyles({ scaleTo: 0.9 });
+
+        expect(pressed).toEqual(scaled(0.9));
+        expect(released).toEqual(scaled(1));
       });
     });
   });
 
-  describe('GIVEN a mounted hook using its default scale', () => {
-    describe('WHEN onPressIn and onPressOut are invoked directly', () => {
-      it('THEN neither handler throws', () => {
-        const { result } = renderHook(() => usePressableScale(), { wrapper });
+  describe('GIVEN no scale factor', () => {
+    describe('WHEN the press starts', () => {
+      it('THEN the style shrinks to the factor of the theme', () => {
+        const { scaleTo } = captureTheme().components.pressable;
 
-        const invokeHandlers = () => {
-          result.current.handlers.onPressIn();
-          result.current.handlers.onPressOut();
-        };
-
-        expect(invokeHandlers).not.toThrow();
+        expect(pressedAndReleasedStyles({}).pressed).toEqual(scaled(scaleTo));
       });
     });
   });
 
-  describe('GIVEN a mounted hook with a custom scale', () => {
-    describe('WHEN the press-in handler runs', () => {
-      it('THEN a spring toward that scale is started', () => {
-        const spring = jest.mocked(withSpring);
-        spring.mockClear();
-        const { result } = renderHook(() => usePressableScale(0.9), { wrapper });
+  describe('GIVEN a theme that reduces animations', () => {
+    describe('WHEN the press starts', () => {
+      it('THEN the style has no scale at all', () => {
+        const { pressed } = pressedAndReleasedStyles({ scaleTo: 0.9, reduceAnimations: true });
 
-        result.current.handlers.onPressIn();
+        expect(pressed).toEqual({});
+      });
 
-        expect(spring).toHaveBeenCalledWith(0.9, expect.objectContaining({ damping: 15 }));
+      it('THEN a caller that opts out still gets the pressed scale', () => {
+        const { pressed } = pressedAndReleasedStyles({
+          scaleTo: 0.9,
+          options: { respectReduceAnimations: false },
+          reduceAnimations: true,
+        });
+
+        expect(pressed).toEqual(scaled(0.9));
       });
     });
   });

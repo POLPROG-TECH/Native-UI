@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Translated } from './components/i18n/Translated';
 
-<Meta title="Migration" />
+<Meta id="migration" title="Guides/Migration" />
 
 <Translated lang="en">
 
@@ -49,7 +49,7 @@ Benefits:
 
 ### Before (app-specific)
 
-```tsx
+```tsx fragment
 // shared/theme/ThemeContext.tsx
 export const ThemeProvider = ({ children }) => {
   const [mode, setMode] = useState('light');
@@ -63,56 +63,59 @@ export const useTheme = () => useContext(ThemeContext);
 ### After (thin wrapper over `NativeUIProvider`)
 
 ```tsx
-// shared/theme/ThemeContext.tsx - stays as the app's seam
-import { NativeUIProvider, useTheme as useNativeTheme } from '@polprog/native-ui';
+// shared/theme/ThemeContext.tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, type NativeUIConfig } from '@polprog/native-ui';
 
-export function ThemeProvider({ children }: PropsWithChildren) {
-  const config = useAppStore((s) => ({
-    colorMode: s.colorMode,
-    preset: s.themePreset,
-    fontSize: s.fontSize,
-    highContrast: s.highContrast,
-    reduceAnimations: s.reduceAnimations,
-  }));
+export { useTheme } from '@polprog/native-ui';
 
-  return <NativeUIProvider config={config}>{children}</NativeUIProvider>;
+interface ThemeProviderProps {
+  /** Appearance settings from your store. */
+  settings: Pick<
+    NativeUIConfig,
+    'colorMode' | 'preset' | 'fontSize' | 'highContrast' | 'reduceAnimations'
+  >;
+  children: ReactNode;
 }
 
-export const useTheme = useNativeTheme;  // identical shape
+export function ThemeProvider({ settings, children }: ThemeProviderProps) {
+  return <NativeUIProvider config={settings}>{children}</NativeUIProvider>;
+}
 ```
 
 > **Why keep the wrapper?** So future library-level changes (e.g. the
 > library renames `colorMode` -> `appearance`) become a one-file change
 > in the app instead of a repo-wide find/replace.
 
-`useTheme()` returns the same shape (`colors`, `typography`, `spacing`,
-`borderRadius`, `elevation`, ...) so every screen works unchanged.
+`useTheme()` returns `colors`, `typography`, `spacing`, `borderRadius`,
+`elevation` and more. If your theme used other names, map them in this file, so
+the screens stay unchanged.
 
 ---
 
 ## 3. Component mapping
 
-Direct-replacement candidates - the library API is a superset of the
-app-specific one, so existing call sites compile and behave identically.
+Candidates for a direct replacement. TypeScript shows which call sites need a
+renamed prop.
 
-| App component | native-ui replacement | Additional props |
+| App component | native-ui replacement | Props worth knowing |
 |---|---|---|
-| `Button` | `Button` | `icon`, `fullWidth`, `size` of `sm` / `md` / `lg` |
-| `Card` | `Card` | `padded`, `elevation`, `pressable` |
-| `Input` | `Input` | `required`, `helperText`, full `TextInputProps` passthrough |
-| `EmptyState` | `EmptyState` | `renderIcon`, `action` slot |
-| `ScreenContainer` | `ScreenContainer` | `edges`, `scrollable`, `maxWidth` |
-| `Chip` / `ChipGroup` | `Chip` / `ChipGroup` | `variant`, `selected`, `onClose` |
-| `ProgressBar` | `ProgressBar` | `indeterminate`, `height` |
-| `Skeleton` | `Skeleton` | `Skeleton.Card` preset |
+| `Button` | `Button` | `variant`, `size`, `icon`, `loading`, `fullWidth`, `haptic` |
+| `Card` | `Card` | `padded`, `size`, `elevation`, `onPress` |
+| `Input` | `Input` | `label`, `error`, `required`, every `TextInputProps` |
+| `EmptyState` | `EmptyState` | `icon`, `size`, `action` |
+| `ScreenContainer` | `ScreenContainer` | `edges`, `padded` |
+| `Chip` / `ChipGroup` | `Chip` / `ChipGroup` | `selected`, `variant`, `shape`, `icon` |
+| `ProgressBar` | `ProgressBar` | `value`, `color`, `height` |
+| `Skeleton` | `Skeleton` | `SkeletonCard` preset |
 | `SearchBar` | `SearchBar` | `debounceMs` (default 300) |
-| `Divider` | `Divider` | `inset`, `vertical` |
-| `Section` | `Section` | `footer`, `insetDividers` |
-| `Badge` | `Badge` | `dot` mode, `variant` |
-| `PressableScale` | `PressableScale` | Respects `reduceAnimations` automatically |
-| `Toast` | `Toast` + `useToast` | Imperative API unchanged |
-| `LoadingScreen` | `Spinner` | Renamed; same visual |
-| `RadioIndicator` | `Radio` | Renamed; semantic `accessibilityRole="radio"` added |
+| `Divider` | `Divider` | `inset` |
+| `Section` | `Section` | `title`, `action` |
+| `Badge` | `Badge` | `count`, `max`, `variant`. A dot without `count` |
+| `PressableScale` | `PressableScale` | `scaleTo`. Follows `reduceAnimations` |
+| `Toast` | `Toast` + `useToast` | `show({ message, variant })`. Render `<Toast />` once near the root |
+| `LoadingScreen` | `Spinner` | `label`, `size` |
+| `RadioIndicator` | `Radio` | `selected`, `label`, `onPress` |
 
 ---
 
@@ -124,8 +127,8 @@ list semantics. The library splits them: `ListItem` is the primitive,
 
 ### Before
 
-```tsx
-import { SettingsRow, SettingsSection, SettingsHeader } from '@shared/ui';
+```tsx fragment
+import { SettingsRow, SettingsSection } from '@shared/ui';
 
 <SettingsSection title="Preferences">
   <SettingsRow icon="🌙" label="Dark Mode" rightElement={<Switch />} />
@@ -137,35 +140,49 @@ import { SettingsRow, SettingsSection, SettingsHeader } from '@shared/ui';
 ### After (option A - stays on the emoji preset)
 
 ```tsx
-import { SettingsRow, SettingsSwitchRow, ListSection } from '@polprog/native-ui';
+import { useState } from 'react';
+import { ListSection, SettingsRow, SettingsSwitchRow } from '@polprog/native-ui';
 
-<ListSection title="Preferences">
-  <SettingsSwitchRow icon="🌙" label="Dark Mode" value={isDark} onValueChange={toggle} />
-  <SettingsRow icon="🔔" label="Notifications" onPress={goToNotifs} />
-  <SettingsRow icon="🗑️" label="Delete Account" destructive isLast />
-</ListSection>
+interface PreferencesProps {
+  onOpenNotifications: () => void;
+  onDeleteAccount: () => void;
+}
+
+export function Preferences({ onOpenNotifications, onDeleteAccount }: PreferencesProps) {
+  const [isDark, setIsDark] = useState(false);
+
+  return (
+    <ListSection title="Preferences">
+      <SettingsSwitchRow icon="🌙" label="Dark Mode" value={isDark} onValueChange={setIsDark} />
+      <SettingsRow icon="🔔" label="Notifications" onPress={onOpenNotifications} />
+      <SettingsRow icon="🗑️" label="Delete Account" destructive isLast onPress={onDeleteAccount} />
+    </ListSection>
+  );
+}
 ```
 
 ### After (option B - drop to `ListItem` for full control)
 
 ```tsx
-import { ListSection, ListItem, ListSwitchItem } from '@polprog/native-ui';
+import { useState } from 'react';
+import { ListItem, ListSection, ListSwitchItem } from '@polprog/native-ui';
 
-<ListSection title="Preferences">
-  <ListSwitchItem
-    icon={<EmojiIcon>🌙</EmojiIcon>}
-    label="Dark Mode"
-    value={isDark}
-    onValueChange={toggle}
-  />
-  <ListItem icon={<EmojiIcon>🔔</EmojiIcon>} title="Notifications" onPress={goToNotifs} />
-  <ListItem
-    icon={<EmojiIcon>🗑️</EmojiIcon>}
-    title="Delete Account"
-    destructive
-    hideDivider
-  />
-</ListSection>
+interface PreferencesProps {
+  onOpenNotifications: () => void;
+  onDeleteAccount: () => void;
+}
+
+export function Preferences({ onOpenNotifications, onDeleteAccount }: PreferencesProps) {
+  const [isDark, setIsDark] = useState(false);
+
+  return (
+    <ListSection title="Preferences">
+      <ListSwitchItem icon="🌙" label="Dark Mode" value={isDark} onValueChange={setIsDark} />
+      <ListItem icon="🔔" title="Notifications" onPress={onOpenNotifications} />
+      <ListItem icon="🗑️" title="Delete Account" destructive hideDivider onPress={onDeleteAccount} />
+    </ListSection>
+  );
+}
 ```
 
 ### Prop mapping (SettingsRow -> ListItem)
@@ -175,7 +192,7 @@ import { ListSection, ListItem, ListSwitchItem } from '@polprog/native-ui';
 | `label` | `title` | Renamed for consistency with `ListItem` |
 | `isLast` | `hideDivider` | More explicit about what it does |
 | `rightElement` | `trailing` | Accepts any `ReactNode` |
-| `icon` (emoji string) | `icon` (`ReactNode`) | Upgraded to node so you can use `<Icon />` |
+| `icon` (emoji string) | `icon` | A render function `({ color, size }) => node`, a node or a string |
 | `showChevron` | auto-detected | Shown when `onPress` is provided and no `trailing` |
 
 ---
@@ -186,9 +203,9 @@ The library uses generic naming instead of domain-specific variants:
 
 | App variant | Library variant | Description |
 |---|---|---|
-| `amount` | `mono` | Tabular-number display (20 px, bold, `fontVariant: ['tabular-nums']`) |
-| `amountLarge` | `monoLarge` | Large tabular display (32 px) |
-| `amountSmall` | `monoSmall` | Small tabular display (15 px) |
+| `amount` | `mono` | Numbers of equal width, 18 px (20 px in `regular`) |
+| `amountLarge` | `monoLarge` | 32 px (28 px in `regular`) |
+| `amountSmall` | `monoSmall` | 13 px (15 px in `regular`) |
 
 > **Removed in 2.0.** The old names (`amount`, `amountLarge`,
 > `amountSmall`) are no longer exported; use the `mono*` variants.
@@ -199,7 +216,7 @@ The library uses generic naming instead of domain-specific variants:
 
 ### Before (per-component call sites)
 
-```tsx
+```tsx fragment
 import haptics from 'react-native-haptic-feedback';
 
 <Pressable onPress={() => { haptics.trigger('impactMedium'); submit(); }}>
@@ -208,8 +225,10 @@ import haptics from 'react-native-haptic-feedback';
 ### After (wired once, consumed implicitly)
 
 ```tsx
-// App.tsx - do this once at app boot
+// App.tsx
+import haptics from 'react-native-haptic-feedback';
 import { configureHaptics } from '@polprog/native-ui';
+
 configureHaptics({
   light: () => haptics.trigger('impactLight'),
   medium: () => haptics.trigger('impactMedium'),
@@ -217,13 +236,19 @@ configureHaptics({
   warning: () => haptics.trigger('notificationWarning'),
   error: () => haptics.trigger('notificationError'),
 });
-
-// Screen.tsx - no more explicit haptics
-<Button title="Save" onPress={submit} />
 ```
 
-All library pressables now call the right haptic automatically (light
-on `ghost`, medium on `primary`, success on `Toast.success`, etc.).
+```tsx
+// Screen.tsx
+import { Button } from '@polprog/native-ui';
+
+export function SaveButton({ onSave }: { onSave: () => void }) {
+  return <Button title="Save" haptic="success" onPress={onSave} />;
+}
+```
+
+`Button` plays `medium` unless you pass `haptic`. Other pressable components
+play `light`. Without `configureHaptics` nothing vibrates.
 
 ---
 
@@ -232,10 +257,8 @@ on `ghost`, medium on `primary`, success on `Toast.success`, etc.).
 These components contain domain-specific logic and should **not** be
 extracted to the shared library:
 
-- **`ErrorBoundary`** - app-specific error reporting (Sentry, Datadog).
-- **`DatePickerInput`** - depends on
-  `@react-native-community/datetimepicker` + i18n currency / date
-  formatting.
+- **Error reporting** - the library has an `ErrorBoundary`, but the reporter you
+  pass to `onError` is yours.
 - **`BrandIcon` / `BrandWordmark`** - app-specific SVG branding.
 - **App-specific screen templates** (Dashboard, Onboarding, Paywall).
 
@@ -266,7 +289,7 @@ second app using it as-is, it belongs to the app.
 - [ ] `shared/ui/<X>.tsx` is now a re-export barrel (or deleted if inlined).
 - [ ] Any deprecated props are mapped through a runtime warning, not hard-removed.
 - [ ] Snapshot tests updated (visual output identical at known breakpoints).
-- [ ] VoiceOver / TalkBack sweep passes - run the **Accessibility** doc checklist.
+- [ ] VoiceOver / TalkBack sweep passes - run the [Accessibility](./?path=/docs/accessibility--docs) doc checklist.
 - [ ] Reduce-motion setting respected - verify `PressableScale` skips animation.
 - [ ] Feature flag gate removed once stable in prod for 48 h.
 
@@ -274,9 +297,9 @@ second app using it as-is, it belongs to the app.
 
 ## What to read next
 
-- **Theming** - how the new provider composes app state + OS prefs.
-- **Accessibility** - what the migration buys you for free.
-- **Patterns / AppShell** - the canonical layout you should converge on.
+- [Theming](./?path=/docs/theming--docs) - how the new provider composes app state + OS prefs.
+- [Accessibility](./?path=/docs/accessibility--docs) - what the migration buys you for free.
+- [Patterns / AppShell](./?path=/docs/patterns-appshell--docs) - the canonical layout you should converge on.
 
 </Translated>
 
@@ -325,7 +348,7 @@ Korzyści:
 
 ### Przed (rozwiązanie specyficzne dla aplikacji)
 
-```tsx
+```tsx fragment
 // shared/theme/ThemeContext.tsx
 export const ThemeProvider = ({ children }) => {
   const [mode, setMode] = useState('light');
@@ -339,57 +362,59 @@ export const useTheme = () => useContext(ThemeContext);
 ### Po (cienki wrapper na `NativeUIProvider`)
 
 ```tsx
-// shared/theme/ThemeContext.tsx - pozostaje punktem styku aplikacji
-import { NativeUIProvider, useTheme as useNativeTheme } from '@polprog/native-ui';
+// shared/theme/ThemeContext.tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, type NativeUIConfig } from '@polprog/native-ui';
 
-export function ThemeProvider({ children }: PropsWithChildren) {
-  const config = useAppStore((s) => ({
-    colorMode: s.colorMode,
-    preset: s.themePreset,
-    fontSize: s.fontSize,
-    highContrast: s.highContrast,
-    reduceAnimations: s.reduceAnimations,
-  }));
+export { useTheme } from '@polprog/native-ui';
 
-  return <NativeUIProvider config={config}>{children}</NativeUIProvider>;
+interface ThemeProviderProps {
+  /** Appearance settings from your store. */
+  settings: Pick<
+    NativeUIConfig,
+    'colorMode' | 'preset' | 'fontSize' | 'highContrast' | 'reduceAnimations'
+  >;
+  children: ReactNode;
 }
 
-export const useTheme = useNativeTheme;  // identyczny kształt
+export function ThemeProvider({ settings, children }: ThemeProviderProps) {
+  return <NativeUIProvider config={settings}>{children}</NativeUIProvider>;
+}
 ```
 
 > **Po co zostawiać wrapper?** Żeby przyszłe zmiany w bibliotece (np. gdy
 > biblioteka zmieni nazwę `colorMode` -> `appearance`) wymagały zmiany
 > jednego pliku w aplikacji, a nie „znajdź i zamień” w całym repozytorium.
 
-`useTheme()` zwraca ten sam kształt (`colors`, `typography`, `spacing`,
-`borderRadius`, `elevation`, ...), więc każdy ekran działa bez zmian.
+`useTheme()` zwraca `colors`, `typography`, `spacing`, `borderRadius`,
+`elevation` i inne. Jeśli Twój motyw używał innych nazw, zmapuj je w tym pliku,
+dzięki czemu ekrany pozostaną bez zmian.
 
 ---
 
 ## 3. Mapowanie komponentów
 
-Kandydaci do bezpośredniej zamiany - API biblioteki jest nadzbiorem API
-specyficznego dla aplikacji, więc istniejące wywołania kompilują się i
-działają identycznie.
+Kandydaci do bezpośredniej zamiany. TypeScript pokaże wywołania, w których
+trzeba zmienić nazwę propa.
 
-| Komponent aplikacji | Zamiennik w native-ui | Dodatkowe propsy |
+| Komponent aplikacji | Zamiennik w native-ui | Warte uwagi propsy |
 |---|---|---|
-| `Button` | `Button` | `icon`, `fullWidth`, `size` o wartościach `sm` / `md` / `lg` |
-| `Card` | `Card` | `padded`, `elevation`, `pressable` |
-| `Input` | `Input` | `required`, `helperText`, pełne przekazywanie `TextInputProps` |
-| `EmptyState` | `EmptyState` | `renderIcon`, slot `action` |
-| `ScreenContainer` | `ScreenContainer` | `edges`, `scrollable`, `maxWidth` |
-| `Chip` / `ChipGroup` | `Chip` / `ChipGroup` | `variant`, `selected`, `onClose` |
-| `ProgressBar` | `ProgressBar` | `indeterminate`, `height` |
-| `Skeleton` | `Skeleton` | preset `Skeleton.Card` |
+| `Button` | `Button` | `variant`, `size`, `icon`, `loading`, `fullWidth`, `haptic` |
+| `Card` | `Card` | `padded`, `size`, `elevation`, `onPress` |
+| `Input` | `Input` | `label`, `error`, `required`, wszystkie `TextInputProps` |
+| `EmptyState` | `EmptyState` | `icon`, `size`, `action` |
+| `ScreenContainer` | `ScreenContainer` | `edges`, `padded` |
+| `Chip` / `ChipGroup` | `Chip` / `ChipGroup` | `selected`, `variant`, `shape`, `icon` |
+| `ProgressBar` | `ProgressBar` | `value`, `color`, `height` |
+| `Skeleton` | `Skeleton` | preset `SkeletonCard` |
 | `SearchBar` | `SearchBar` | `debounceMs` (domyślnie 300) |
-| `Divider` | `Divider` | `inset`, `vertical` |
-| `Section` | `Section` | `footer`, `insetDividers` |
-| `Badge` | `Badge` | tryb `dot`, `variant` |
-| `PressableScale` | `PressableScale` | Automatycznie respektuje `reduceAnimations` |
-| `Toast` | `Toast` + `useToast` | Imperatywne API bez zmian |
-| `LoadingScreen` | `Spinner` | Zmieniona nazwa; ten sam wygląd |
-| `RadioIndicator` | `Radio` | Zmieniona nazwa; dodane semantyczne `accessibilityRole="radio"` |
+| `Divider` | `Divider` | `inset` |
+| `Section` | `Section` | `title`, `action` |
+| `Badge` | `Badge` | `count`, `max`, `variant`. Bez `count` jest kropką |
+| `PressableScale` | `PressableScale` | `scaleTo`. Stosuje się do `reduceAnimations` |
+| `Toast` | `Toast` + `useToast` | `show({ message, variant })`. `<Toast />` renderuj raz, blisko korzenia |
+| `LoadingScreen` | `Spinner` | `label`, `size` |
+| `RadioIndicator` | `Radio` | `selected`, `label`, `onPress` |
 
 ---
 
@@ -401,8 +426,8 @@ semantyką listy. Biblioteka je rozdziela: `ListItem` to prymityw, a
 
 ### Przed
 
-```tsx
-import { SettingsRow, SettingsSection, SettingsHeader } from '@shared/ui';
+```tsx fragment
+import { SettingsRow, SettingsSection } from '@shared/ui';
 
 <SettingsSection title="Preferences">
   <SettingsRow icon="🌙" label="Dark Mode" rightElement={<Switch />} />
@@ -414,35 +439,49 @@ import { SettingsRow, SettingsSection, SettingsHeader } from '@shared/ui';
 ### Po (opcja A - zostajesz przy presecie z emoji)
 
 ```tsx
-import { SettingsRow, SettingsSwitchRow, ListSection } from '@polprog/native-ui';
+import { useState } from 'react';
+import { ListSection, SettingsRow, SettingsSwitchRow } from '@polprog/native-ui';
 
-<ListSection title="Preferences">
-  <SettingsSwitchRow icon="🌙" label="Dark Mode" value={isDark} onValueChange={toggle} />
-  <SettingsRow icon="🔔" label="Notifications" onPress={goToNotifs} />
-  <SettingsRow icon="🗑️" label="Delete Account" destructive isLast />
-</ListSection>
+interface PreferencesProps {
+  onOpenNotifications: () => void;
+  onDeleteAccount: () => void;
+}
+
+export function Preferences({ onOpenNotifications, onDeleteAccount }: PreferencesProps) {
+  const [isDark, setIsDark] = useState(false);
+
+  return (
+    <ListSection title="Preferences">
+      <SettingsSwitchRow icon="🌙" label="Dark Mode" value={isDark} onValueChange={setIsDark} />
+      <SettingsRow icon="🔔" label="Notifications" onPress={onOpenNotifications} />
+      <SettingsRow icon="🗑️" label="Delete Account" destructive isLast onPress={onDeleteAccount} />
+    </ListSection>
+  );
+}
 ```
 
 ### Po (opcja B - przejście na `ListItem` dla pełnej kontroli)
 
 ```tsx
-import { ListSection, ListItem, ListSwitchItem } from '@polprog/native-ui';
+import { useState } from 'react';
+import { ListItem, ListSection, ListSwitchItem } from '@polprog/native-ui';
 
-<ListSection title="Preferences">
-  <ListSwitchItem
-    icon={<EmojiIcon>🌙</EmojiIcon>}
-    label="Dark Mode"
-    value={isDark}
-    onValueChange={toggle}
-  />
-  <ListItem icon={<EmojiIcon>🔔</EmojiIcon>} title="Notifications" onPress={goToNotifs} />
-  <ListItem
-    icon={<EmojiIcon>🗑️</EmojiIcon>}
-    title="Delete Account"
-    destructive
-    hideDivider
-  />
-</ListSection>
+interface PreferencesProps {
+  onOpenNotifications: () => void;
+  onDeleteAccount: () => void;
+}
+
+export function Preferences({ onOpenNotifications, onDeleteAccount }: PreferencesProps) {
+  const [isDark, setIsDark] = useState(false);
+
+  return (
+    <ListSection title="Preferences">
+      <ListSwitchItem icon="🌙" label="Dark Mode" value={isDark} onValueChange={setIsDark} />
+      <ListItem icon="🔔" title="Notifications" onPress={onOpenNotifications} />
+      <ListItem icon="🗑️" title="Delete Account" destructive hideDivider onPress={onDeleteAccount} />
+    </ListSection>
+  );
+}
 ```
 
 ### Mapowanie propsów (SettingsRow -> ListItem)
@@ -452,7 +491,7 @@ import { ListSection, ListItem, ListSwitchItem } from '@polprog/native-ui';
 | `label` | `title` | Zmiana nazwy dla spójności z `ListItem` |
 | `isLast` | `hideDivider` | Jaśniej mówi, co robi |
 | `rightElement` | `trailing` | Przyjmuje dowolny `ReactNode` |
-| `icon` (string z emoji) | `icon` (`ReactNode`) | Teraz węzeł, więc możesz użyć `<Icon />` |
+| `icon` (string z emoji) | `icon` | Funkcja `({ color, size }) => node`, węzeł albo string |
 | `showChevron` | wykrywany automatycznie | Widoczny, gdy podano `onPress` i nie ma `trailing` |
 
 ---
@@ -463,9 +502,9 @@ Biblioteka używa ogólnych nazw zamiast wariantów związanych z domeną:
 
 | Wariant aplikacji | Wariant biblioteki | Opis |
 |---|---|---|
-| `amount` | `mono` | Wyświetlanie cyfr tabelarycznych (20 px, pogrubione, `fontVariant: ['tabular-nums']`) |
-| `amountLarge` | `monoLarge` | Duże cyfry tabelaryczne (32 px) |
-| `amountSmall` | `monoSmall` | Małe cyfry tabelaryczne (15 px) |
+| `amount` | `mono` | Cyfry równej szerokości, 18 px (20 px w `regular`) |
+| `amountLarge` | `monoLarge` | 32 px (28 px w `regular`) |
+| `amountSmall` | `monoSmall` | 13 px (15 px w `regular`) |
 
 > **Usunięte w 2.0.** Stare nazwy (`amount`, `amountLarge`,
 > `amountSmall`) nie są już eksportowane; używaj wariantów `mono*`.
@@ -476,7 +515,7 @@ Biblioteka używa ogólnych nazw zamiast wariantów związanych z domeną:
 
 ### Przed (wywołania w każdym komponencie)
 
-```tsx
+```tsx fragment
 import haptics from 'react-native-haptic-feedback';
 
 <Pressable onPress={() => { haptics.trigger('impactMedium'); submit(); }}>
@@ -485,8 +524,10 @@ import haptics from 'react-native-haptic-feedback';
 ### Po (podłączone raz, używane niejawnie)
 
 ```tsx
-// App.tsx - zrób to raz przy starcie aplikacji
+// App.tsx
+import haptics from 'react-native-haptic-feedback';
 import { configureHaptics } from '@polprog/native-ui';
+
 configureHaptics({
   light: () => haptics.trigger('impactLight'),
   medium: () => haptics.trigger('impactMedium'),
@@ -494,14 +535,19 @@ configureHaptics({
   warning: () => haptics.trigger('notificationWarning'),
   error: () => haptics.trigger('notificationError'),
 });
-
-// Screen.tsx - koniec z jawnym wywoływaniem haptyki
-<Button title="Save" onPress={submit} />
 ```
 
-Wszystkie klikalne elementy biblioteki same wywołują właściwą haptykę
-(light przy `ghost`, medium przy `primary`, success przy `Toast.success`
-itd.).
+```tsx
+// Screen.tsx
+import { Button } from '@polprog/native-ui';
+
+export function SaveButton({ onSave }: { onSave: () => void }) {
+  return <Button title="Save" haptic="success" onPress={onSave} />;
+}
+```
+
+`Button` wywołuje `medium`, chyba że podasz `haptic`. Pozostałe klikalne
+komponenty wywołują `light`. Bez `configureHaptics` nic nie wibruje.
 
 ---
 
@@ -510,11 +556,8 @@ itd.).
 Te komponenty zawierają logikę domenową i **nie** powinny trafić do
 wspólnej biblioteki:
 
-- **`ErrorBoundary`** - raportowanie błędów specyficzne dla aplikacji
-  (Sentry, Datadog).
-- **`DatePickerInput`** - zależy od
-  `@react-native-community/datetimepicker` i formatowania walut / dat
-  przez i18n.
+- **Raportowanie błędów** - biblioteka ma `ErrorBoundary`, ale funkcja
+  przekazana do `onError` należy do aplikacji.
 - **`BrandIcon` / `BrandWordmark`** - branding SVG specyficzny dla
   aplikacji.
 - **Szablony ekranów specyficzne dla aplikacji** (Dashboard, Onboarding,
@@ -548,7 +591,7 @@ biblioteką” a „kodem aplikacji” jest jasna: jeśli nie wyobrażasz sobie,
 - [ ] `shared/ui/<X>.tsx` jest teraz barrelem z re-eksportem (albo został usunięty, jeśli wstawiono go bezpośrednio).
 - [ ] Przestarzałe propsy są mapowane z ostrzeżeniem w runtime, a nie usuwane na twardo.
 - [ ] Zaktualizowane testy snapshotów (identyczny wygląd przy znanych breakpointach).
-- [ ] Przegląd z VoiceOver / TalkBack przechodzi - przejdź listę kontrolną z dokumentu **Accessibility**.
+- [ ] Przegląd z VoiceOver / TalkBack przechodzi - przejdź listę kontrolną z dokumentu [Accessibility](./?path=/docs/accessibility--docs).
 - [ ] Ustawienie ograniczenia ruchu jest respektowane - sprawdź, czy `PressableScale` pomija animację.
 - [ ] Bramka feature flagi usunięta po 48 h stabilnego działania na produkcji.
 
@@ -556,9 +599,9 @@ biblioteką” a „kodem aplikacji” jest jasna: jeśli nie wyobrażasz sobie,
 
 ## Co czytać dalej
 
-- **Theming** - jak nowy provider łączy stan aplikacji z preferencjami
+- [Theming](./?path=/docs/theming--docs) - jak nowy provider łączy stan aplikacji z preferencjami
   systemu.
-- **Accessibility** - co migracja daje Ci od razu.
-- **Patterns / AppShell** - kanoniczny układ, do którego warto dążyć.
+- [Accessibility](./?path=/docs/accessibility--docs) - co migracja daje Ci od razu.
+- [Patterns / AppShell](./?path=/docs/patterns-appshell--docs) - kanoniczny układ, do którego warto dążyć.
 
 </Translated>

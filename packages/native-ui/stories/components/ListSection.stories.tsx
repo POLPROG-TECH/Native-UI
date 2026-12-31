@@ -1,10 +1,12 @@
-import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react';
-import { ListItem } from '../../src/components/ListItem';
 import { ListSection } from '../../src/components/ListSection';
-import { ListSwitchItem } from '../../src/components/ListSwitchItem';
-import { VStack } from '../../src/primitives/Stack';
 import type { ListSectionProps } from '../../src/components/ListSection';
+import { ListSectionPlayground } from '../examples/ListSection/Playground';
+import { ListSectionWithFooter } from '../examples/ListSection/WithFooter';
+import { ListSectionSettingsScreen } from '../examples/ListSection/SettingsScreen';
+import playgroundSource from '../examples/ListSection/Playground.tsx?raw';
+import withFooterSource from '../examples/ListSection/WithFooter.tsx?raw';
+import settingsScreenSource from '../examples/ListSection/SettingsScreen.tsx?raw';
 
 const meta: Meta<ListSectionProps> = {
   title: 'Components/ListSection',
@@ -39,46 +41,18 @@ type Story = StoryObj<ListSectionProps>;
 
 export const Playground: Story = {
   args: { title: 'General' },
-  render: (args) => (
-    <ListSection {...args} style={{ maxWidth: 400 }}>
-      <ListItem title="Language" value="English" onPress={fn()} />
-      <ListItem title="Currency" value="EUR" onPress={fn()} />
-      <ListItem title="Region" value="Europe" onPress={fn()} hideDivider />
-    </ListSection>
-  ),
+  render: (args) => <ListSectionPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
 };
 
 export const WithFooter: Story = {
   name: 'With Footer',
-  render: () => (
-    <ListSection
-      title="Data"
-      footer="Exported data will be saved as CSV to your device."
-      style={{ maxWidth: 400 }}
-    >
-      <ListItem title="Export Data" onPress={fn()} />
-      <ListItem title="Import Data" onPress={fn()} hideDivider />
-    </ListSection>
-  ),
+  render: () => <ListSectionWithFooter />,
+  parameters: { docs: { source: { code: withFooterSource } } },
 };
 
 export const SettingsScreen: Story = {
   name: 'Full Settings Screen',
-  render: () => (
-    <VStack gap="lg" style={{ maxWidth: 400 }}>
-      <ListSection title="Appearance">
-        <ListItem title="Theme" value="System" onPress={fn()} />
-        <ListItem title="Color Preset" value="Default" onPress={fn()} />
-        <ListSwitchItem label="High Contrast" value={false} onValueChange={fn()} hideDivider />
-      </ListSection>
-      <ListSection title="Notifications">
-        <ListSwitchItem label="Push Notifications" value={true} onValueChange={fn()} />
-        <ListSwitchItem label="Email Digest" value={false} onValueChange={fn()} hideDivider />
-      </ListSection>
-      <ListSection title="Danger Zone" footer="This action cannot be undone.">
-        <ListItem title="Reset All Data" destructive onPress={fn()} />
-        <ListItem title="Delete Account" destructive onPress={fn()} hideDivider />
-      </ListSection>
-    </VStack>
-  ),
+  render: () => <ListSectionSettingsScreen />,
+  parameters: { docs: { source: { code: settingsScreenSource } } },
 };

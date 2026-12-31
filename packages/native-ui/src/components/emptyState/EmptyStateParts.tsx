@@ -1,19 +1,17 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { useTheme } from '../../theme';
 import type { EmptyStateSizeTokens } from '../../tokens/components';
 import type { TypographyVariant } from '../../tokens/typography';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import { HEADING_LEVEL, headingProps } from '../../utils/headingProps';
 
 interface EmptyStateIconProps {
   icon: IconSlot | undefined;
   preset: EmptyStateSizeTokens;
 }
 
-/**
- * Decorative leading visual, hidden from screen readers because the title
- * already carries the meaning. Rendered in `textSecondary` at the preset's
- * icon size (emoji strings use it as their font size).
- */
 export function EmptyStateIcon({ icon, preset }: EmptyStateIconProps) {
   const theme = useTheme();
 
@@ -22,11 +20,7 @@ export function EmptyStateIcon({ icon, preset }: EmptyStateIconProps) {
   }
 
   return (
-    <View
-      style={{ marginBottom: preset.iconMarginBottom }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={{ marginBottom: preset.iconMarginBottom }} {...hiddenFromAccessibility}>
       {renderIconSlot(icon, { color: theme.colors.textSecondary, size: preset.iconSize })}
     </View>
   );
@@ -34,7 +28,6 @@ export function EmptyStateIcon({ icon, preset }: EmptyStateIconProps) {
 
 interface EmptyStateTextProps {
   text: string;
-  /** Overrides the preset's typography for this line. */
   variant: TypographyVariant | undefined;
   preset: EmptyStateSizeTokens;
 }
@@ -49,7 +42,7 @@ export function EmptyStateTitle({ text, variant, preset }: EmptyStateTextProps) 
         styles.centered,
         { color: theme.colors.textPrimary },
       ]}
-      accessibilityRole="header"
+      {...headingProps(HEADING_LEVEL.section)}
     >
       {text}
     </Text>
@@ -72,8 +65,21 @@ export function EmptyStateMessage({ text, variant, preset }: EmptyStateTextProps
   );
 }
 
+interface EmptyStateActionProps {
+  preset: EmptyStateSizeTokens;
+  children: ReactNode;
+}
+
+export function EmptyStateAction({ preset, children }: EmptyStateActionProps) {
+  return <View style={[styles.action, { marginTop: preset.actionMarginTop }]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
   centered: {
+    maxWidth: '100%',
     textAlign: 'center',
+  },
+  action: {
+    maxWidth: '100%',
   },
 });

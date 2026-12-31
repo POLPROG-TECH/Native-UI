@@ -1,10 +1,12 @@
+import { FadeInDown, FadeInUp, FadeOutDown, FadeOutUp } from 'react-native-reanimated';
 import {
   buildToastSurfaceStyle,
   resolveAccent,
   resolveEdgeStyle,
   resolveToastColors,
+  resolveToastMotion,
 } from '../../src/components/toast/toastAppearance';
-import type { ToastVariant } from '../../src/components/toast/toastStore';
+import type { ToastVariant } from '../../src/components/toast/types';
 import { captureTheme } from '../test-utils';
 
 const NO_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -41,7 +43,9 @@ describe('toastAppearance', () => {
         const theme = captureTheme();
         const { minEdgeInset } = theme.components.toast;
 
-        expect(resolveEdgeStyle('top', NO_INSETS, theme, 8)).toEqual({ top: minEdgeInset + 8 });
+        expect(resolveEdgeStyle(theme, { position: 'top', insets: NO_INSETS, offset: 8 })).toEqual({
+          top: minEdgeInset + 8,
+        });
       });
     });
   });
@@ -52,7 +56,40 @@ describe('toastAppearance', () => {
         const theme = captureTheme();
         const bottom = theme.components.toast.minEdgeInset + 18;
 
-        expect(resolveEdgeStyle('bottom', { ...NO_INSETS, bottom }, theme, 0)).toEqual({ bottom });
+        expect(
+          resolveEdgeStyle(theme, {
+            position: 'bottom',
+            insets: { ...NO_INSETS, bottom },
+            offset: 0,
+          }),
+        ).toEqual({ bottom });
+      });
+    });
+  });
+
+  describe('GIVEN a toast at an edge of the screen', () => {
+    describe('WHEN its motion is resolved', () => {
+      it.each([
+        { position: 'top', entering: FadeInUp, exiting: FadeOutUp },
+        { position: 'bottom', entering: FadeInDown, exiting: FadeOutDown },
+      ] as const)(
+        'THEN it comes from that edge and leaves the same way ($position)',
+        ({ position, entering, exiting }) => {
+          const { enterDurationMs, exitDurationMs } = captureTheme().components.toast;
+
+          expect(resolveToastMotion(position, captureTheme())).toEqual({ entering, exiting });
+          expect(entering.duration).toHaveBeenLastCalledWith(enterDurationMs);
+          expect(exiting.duration).toHaveBeenLastCalledWith(exitDurationMs);
+        },
+      );
+    });
+
+    describe('WHEN the user asked for less motion', () => {
+      it('THEN it appears and leaves at once', () => {
+        resolveToastMotion('top', captureTheme({ reduceAnimations: true }));
+
+        expect(FadeInUp.duration).toHaveBeenLastCalledWith(0);
+        expect(FadeOutUp.duration).toHaveBeenLastCalledWith(0);
       });
     });
   });
@@ -86,7 +123,7 @@ describe('toastAppearance', () => {
           surface: theme.colors.surfaceElevated,
           text: theme.colors.textPrimary,
         });
-        expect(style.borderLeftColor).toBe(theme.colors.success);
+        expect(style.borderStartColor).toBe(theme.colors.success);
         expect(style.backgroundColor).toBe(theme.colors.surfaceElevated);
       });
     });

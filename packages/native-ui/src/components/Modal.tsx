@@ -1,14 +1,9 @@
-import React from 'react';
-import {
-  StyleSheet,
-  View,
-  Modal as RNModal,
-  KeyboardAvoidingView,
-  Platform,
-  type ViewStyle,
-  type StyleProp,
-} from 'react-native';
+import type React from 'react';
+import type { FunctionComponent } from 'react';
+import { StyleSheet, View, type ViewStyle, type StyleProp } from 'react-native';
 import { useTheme } from '../theme';
+import { KeyboardArea } from './dialog/KeyboardArea';
+import { NamedModal, useDialogHeaderID } from './dialog/NamedModal';
 import { ModalBackdrop, ModalTitle, buildDialogStyle } from './modal/ModalDialogParts';
 
 export interface ModalHeaderProps {
@@ -41,7 +36,9 @@ export interface ModalProps {
   /** Footer element (e.g. action buttons) rendered below the body with right-aligned layout. */
   footer?: React.ReactNode;
   /**
-   * Whether the modal can be dismissed by tapping the backdrop.
+   * Whether a tap on the backdrop and the VoiceOver escape gesture call `onClose`.
+   * The Back button on Android and Escape on web always call it. Ignore the call
+   * in `onClose` when only a button may close the dialog.
    * @default true
    */
   dismissable?: boolean;
@@ -51,7 +48,7 @@ export interface ModalProps {
    */
   closeAccessibilityLabel?: string;
   /**
-   * Lift the dialog above the software keyboard on iOS.
+   * Lift the dialog above the software keyboard.
    * @default true
    */
   avoidKeyboard?: boolean;
@@ -64,7 +61,7 @@ export interface ModalProps {
 
 /**
  * Centered dialog modal with a translucent backdrop, optional title, and footer.
- * Uses `KeyboardAvoidingView` on iOS to stay visible when the keyboard is open.
+ * Stays above the software keyboard while it is open.
  *
  * Supports both the monolithic API and a compound component pattern:
  *
@@ -89,12 +86,8 @@ function ModalComponent(props: ModalProps) {
   const theme = useTheme();
 
   return (
-    <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined}
-        enabled={avoidKeyboard}
-        style={styles.wrapper}
-      >
+    <NamedModal name={title} visible={visible} fade onClose={onClose}>
+      <KeyboardArea enabled={avoidKeyboard} style={styles.wrapper}>
         <ModalBackdrop
           onDismiss={dismissable ? onClose : undefined}
           accessibilityLabel={props.closeAccessibilityLabel ?? theme.labels.close}
@@ -103,27 +96,27 @@ function ModalComponent(props: ModalProps) {
           testID={props.testID}
           style={[buildDialogStyle(theme, props.backgroundColor), theme.elevation.xl, props.style]}
           accessibilityViewIsModal={true}
-          /*
-           * The backdrop sits outside this modal view, so VoiceOver cannot
-           * focus it; the two-finger "escape" gesture closes instead.
-           */
           onAccessibilityEscape={dismissable ? onClose : undefined}
         >
-          {title && <ModalTitle title={title} />}
+          {title ? <ModalTitle title={title} /> : null}
           {props.children}
-          {footer && <ModalFooter>{footer}</ModalFooter>}
+          {footer ? <ModalFooter>{footer}</ModalFooter> : null}
         </View>
-      </KeyboardAvoidingView>
-    </RNModal>
+      </KeyboardArea>
+    </NamedModal>
   );
 }
 
-/** Header section for Modal compound pattern. */
 function ModalHeader({ children, style, testID }: ModalHeaderProps) {
   const { modal } = useTheme().components;
+  const headerID = useDialogHeaderID();
 
   return (
-    <View testID={testID} style={[{ marginBottom: modal.headerMarginBottom }, style]}>
+    <View
+      testID={testID}
+      nativeID={headerID}
+      style={[{ marginBottom: modal.headerMarginBottom }, style]}
+    >
       {children}
     </View>
   );
@@ -131,7 +124,6 @@ function ModalHeader({ children, style, testID }: ModalHeaderProps) {
 
 ModalHeader.displayName = 'Modal.Header';
 
-/** Body / content section for Modal compound pattern. */
 function ModalBody({ children, style, testID }: ModalBodyProps) {
   const { modal } = useTheme().components;
 
@@ -144,7 +136,6 @@ function ModalBody({ children, style, testID }: ModalBodyProps) {
 
 ModalBody.displayName = 'Modal.Body';
 
-/** Footer / action section for Modal compound pattern. */
 function ModalFooter({ children, style, testID }: ModalFooterProps) {
   const { modal } = useTheme().components;
 
@@ -160,11 +151,13 @@ function ModalFooter({ children, style, testID }: ModalFooterProps) {
 
 ModalFooter.displayName = 'Modal.Footer';
 
-export const Modal = Object.assign(ModalComponent, {
-  Header: ModalHeader,
-  Body: ModalBody,
-  Footer: ModalFooter,
-});
+const parts: {
+  Header: FunctionComponent<ModalHeaderProps>;
+  Body: FunctionComponent<ModalBodyProps>;
+  Footer: FunctionComponent<ModalFooterProps>;
+} = { Header: ModalHeader, Body: ModalBody, Footer: ModalFooter };
+
+export const Modal = Object.assign(ModalComponent, parts);
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -174,6 +167,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
   },
 });

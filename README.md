@@ -40,30 +40,61 @@ so that any app built on top gets a native look and feel out of the box.
 
 | Area           | What you get                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tokens**     | Colours (light + dark + high-contrast), typography scale (SF Pro / Roboto), spacing (4-pt grid), radius, shadow, motion, haptics                                                                                                                                                                                                                                                                                                                                                                               |
+| **Tokens**     | Colours (light + dark + high-contrast), two type densities, spacing, radius, elevation, motion, per-component tokens                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Primitives** | `Box`, `VStack`, `HStack`, `Text`, `Heading`, `Divider`, `PressableScale`                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Components** | Actions (Button, IconButton, ActionTile), form controls (Input, TextArea, Select, Checkbox, Radio, Switch, Chip, SearchBar, SegmentedControl, Slider, Stepper, PinInput, date pickers), feedback (Banner, Toast, Tooltip, Spinner, Skeleton, ProgressBar, EmptyState), overlays (Modal, BottomSheet, ActionSheet, InputPrompt), navigation and layout (HeaderBar, BottomTabBar, Tabs, Accordion, lists, sections). The full list is in the [package README](packages/native-ui/README.md#component-reference). |
-| **Theming**    | `NativeUIProvider`, colour presets, system dark mode, font-scale tiers, runtime config                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Platforms**  | iOS and Android (React Native 0.84+). All components render and behave natively on both.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Modules**    | Optional, with an import of their own: forms (`@polprog/native-ui/forms`) with validation, Zod and React Hook Form                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Theming**    | `NativeUIProvider`, colour presets, system dark mode, font-size tiers, translations (EN, PL, ES, DE, AR), runtime config                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Platforms**  | iOS and Android (React Native 0.84+). Web through `react-native-web` is used for the Storybook preview.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Output**     | ESM + CJS + `.d.ts`, tree-shakeable, zero runtime dependencies beyond peers                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## Quick Start
 
+React Native CLI (React Native 0.87 or later):
+
 ```bash
-npm install @polprog/native-ui react-native-reanimated react-native-safe-area-context
+npm install @polprog/native-ui react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
+Then add `react-native-worklets/plugin` as the last Babel plugin, run
+`pod install` and rebuild the app. With Expo it is one command,
+`npx expo install` with the same four packages. The
+[package README](packages/native-ui/README.md#installation) has every step,
+the versions for React Native 0.84 to 0.86 and the font setup.
+
+`App.tsx`:
+
 ```tsx
-import { NativeUIProvider, Button, VStack, Text } from '@polprog/native-ui';
+import { useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  Button,
+  Card,
+  Heading,
+  NativeUIProvider,
+  ScreenContainer,
+  systemFontFamilies,
+  Text,
+  VStack,
+} from '@polprog/native-ui';
 
 export default function App() {
+  const [taps, setTaps] = useState(0);
+
   return (
-    <NativeUIProvider config={{ colorMode: 'system', preset: 'default' }}>
-      <VStack spacing="md" padding="lg">
-        <Text variant="largeTitle">Hello, native-ui</Text>
-        <Button onPress={() => {}}>Get started</Button>
-      </VStack>
-    </NativeUIProvider>
+    <SafeAreaProvider>
+      <NativeUIProvider config={{ fontFamilies: systemFontFamilies }}>
+        <ScreenContainer edges={['top', 'bottom']}>
+          <Card>
+            <VStack gap="lg">
+              <Heading level={1}>Welcome</Heading>
+              <Text>Taps: {taps}</Text>
+              <Button title="Tap me" onPress={() => setTaps(taps + 1)} />
+            </VStack>
+          </Card>
+        </ScreenContainer>
+      </NativeUIProvider>
+    </SafeAreaProvider>
   );
 }
 ```
@@ -76,32 +107,45 @@ snippets in [**Storybook**](https://polprog-tech.github.io/Native-UI).
 ## Theming
 
 Every component reads from a single theme object resolved by `NativeUIProvider`.
-Config is fully optional - defaults match the native platform on iOS 17 / Android 14.
+The config is optional:
 
 ```tsx
-<NativeUIProvider
-  config={{
-    colorMode: 'system', // 'light' | 'dark' | 'system'
-    preset: 'default', // 'default' | 'ocean' | 'forest' | 'sunset' | ...
-    fontScale: 'regular', // 'small' | 'regular' | 'large' | 'xlarge'
-    highContrast: false,
-  }}
->
-  <App />
-</NativeUIProvider>
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  theme: 'default', // Aurora, or 'bloom'
+  colorMode: 'system', // 'light' | 'dark' | 'system'
+  preset: 'ocean', // accent colors of the chosen theme
+  fontSize: 'medium', // 'default' | 'medium' | 'large'
+  highContrast: false,
+};
 ```
 
-Access the theme anywhere with hooks:
+Read the theme in your own components:
 
 ```tsx
-const { colors, spacing, typography } = useTheme();
-const semantic = useSemantic(); // { background, surface, primary, ... }
+import { View } from 'react-native';
+import { useTheme } from '@polprog/native-ui';
+
+export function Swatch() {
+  const { borderRadius, colors, spacing } = useTheme();
+
+  return (
+    <View
+      style={{
+        backgroundColor: colors.primary,
+        borderRadius: borderRadius.md,
+        height: spacing.xl,
+      }}
+    />
+  );
+}
 ```
 
 ## Storybook
 
 Storybook hosts the full component gallery, interactive controls, and design
-token documentation. It auto-deploys to GitHub Pages on every push to `master`.
+token documentation. It auto-deploys to GitHub Pages on every push to `main`.
 
 Live: **<https://polprog-tech.github.io/Native-UI>**
 
@@ -118,10 +162,10 @@ npm run storybook
 Libraries/Native-UI/
 ├── packages/
 │   └── native-ui/              The published library (@polprog/native-ui)
-│       ├── src/                Tokens, primitives, components, theme
+│       ├── src/                Tokens, primitives, components, theme, modules
 │       ├── __tests__/          Jest + @testing-library/react-native
 │       ├── stories/            Storybook stories (source of truth for docs)
-│       └── docs/               ARCHITECTURE.md, RFC_TEMPLATE.md
+│       └── docs/               ARCHITECTURE.md
 ├── apps/
 │   ├── storybook/              Storybook host app (deploys to GitHub Pages)
 │   └── example/                Expo app for checks on iOS and Android
@@ -147,9 +191,11 @@ npm run ios       --workspace=@polprog/example           # Example app on an iOS
 Releases are automated via [Changesets](https://github.com/changesets/changesets):
 
 ```bash
-npx changeset            # Describe the change (patch / minor / major)
-git commit && git push   # Open PR. On merge, release.yml publishes to npm with provenance.
+npx changeset   # Describe the change (patch / minor / major) and commit the file with it
 ```
+
+After the pull request is merged, `release.yml` opens a version pull request.
+Merging that one publishes to npm with provenance.
 
 ## License
 

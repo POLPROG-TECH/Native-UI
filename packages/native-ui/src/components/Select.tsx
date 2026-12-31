@@ -1,16 +1,16 @@
 import type React from 'react';
-import { useMemo } from 'react';
+import { useMemo, type FunctionComponent } from 'react';
 import { Pressable, type ViewStyle, type StyleProp } from 'react-native';
 import { useTheme } from '../theme';
-import { FieldFrame } from './field/FieldFrame';
-import { SelectTriggerButton } from './select/SelectTriggerButton';
+import { SelectField, sheetTestID } from './select/SelectField';
 import { SelectOptionSheet } from './select/SelectOptionSheet';
 import { useSelectState } from './select/useSelectState';
 import { buildSelectRowStyles, selectStyles } from './select/selectStyles';
-import { useSelectFocusRing } from './select/useSelectFocusRing';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../hooks/usePlacedFocusRing';
 import type { SelectProps } from './select/types';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
-export type { SelectOption, SelectProps } from './select/types';
+export { SELECT_STATUS } from './select/types';
+export type { SelectOption, SelectProps, SelectSearchProps, SelectStatus } from './select/types';
 
 export interface SelectTriggerProps {
   children: React.ReactNode;
@@ -23,55 +23,37 @@ export interface SelectTriggerProps {
 export interface SelectOptionItemProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** @default false */
   selected?: boolean;
+  /** Dims the row and blocks the press. @default false */
+  disabled?: boolean;
   onPress?: () => void;
   testID?: string;
 }
 
 function SelectComponent<T extends string = string>(props: SelectProps<T>) {
-  const { label, error, required, disabled = false, containerStyle, testID } = props;
-  const theme = useTheme();
-  const state = useSelectState({ ...props, disabled });
+  const state = useSelectState(props);
 
   return (
-    <FieldFrame
-      label={label}
-      required={required}
-      error={error}
-      style={[{ marginBottom: theme.components.select.containerMarginBottom }, containerStyle]}
-      testID={testID}
-      overlay={
-        <SelectOptionSheet
-          {...props}
-          state={state}
-          testID={testID ? `${testID}-sheet` : undefined}
-        />
-      }
-    >
-      <SelectTriggerButton
-        state={state}
-        label={label}
-        placeholder={props.placeholder}
-        error={error}
-        disabled={disabled}
-      />
-    </FieldFrame>
+    <SelectField field={props} sheet={state} valueText={state.selectedOption?.label}>
+      <SelectOptionSheet {...props} state={state} testID={sheetTestID(props.testID)} />
+    </SelectField>
   );
 }
 
-/** Standalone trigger element for Select compound pattern. */
-function SelectTrigger({ children, style, onPress, disabled, testID }: SelectTriggerProps) {
+function SelectTrigger({ children, style, onPress, disabled = false, testID }: SelectTriggerProps) {
   const { select } = useTheme().components;
   const rowStyles = useMemo(() => buildSelectRowStyles(select), [select]);
-  const { focusProps, focusRingStyle } = useSelectFocusRing('outside');
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.outside);
 
   return (
     <Pressable
       testID={testID}
-      onPress={disabled ? undefined : onPress}
+      onPress={onPress}
+      disabled={disabled}
       {...focusProps}
       style={[selectStyles.trigger, rowStyles.trigger, style, focusRingStyle]}
-      {...accessibilityStateProps('button', { disabled: !!disabled })}
+      {...accessibilityStateProps('button', { disabled })}
     >
       {children}
     </Pressable>
@@ -80,26 +62,39 @@ function SelectTrigger({ children, style, onPress, disabled, testID }: SelectTri
 
 SelectTrigger.displayName = 'Select.Trigger';
 
-/** Standalone option row for Select compound pattern. */
-function SelectOptionItem({ children, style, selected, onPress, testID }: SelectOptionItemProps) {
-  const { select } = useTheme().components;
+function SelectOptionItem(props: SelectOptionItemProps) {
+  const { selected = false, disabled = false } = props;
+  const { components, opacity } = useTheme();
+  const { select } = components;
   const rowStyles = useMemo(() => buildSelectRowStyles(select), [select]);
-  const { focusProps, focusRingStyle } = useSelectFocusRing('inset');
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
 
   return (
     <Pressable
-      testID={testID}
-      onPress={onPress}
+      testID={props.testID}
+      onPress={props.onPress}
+      disabled={disabled}
       {...focusProps}
-      style={[selectStyles.option, rowStyles.option, style, focusRingStyle]}
-      {...accessibilityStateProps('radio', { selected: !!selected })}
+      style={[
+        selectStyles.option,
+        rowStyles.option,
+        disabled && { opacity: opacity.disabled },
+        props.style,
+        focusRingStyle,
+      ]}
+      {...accessibilityStateProps('radio', { selected, disabled })}
     >
-      {children}
+      {props.children}
     </Pressable>
   );
 }
 
 SelectOptionItem.displayName = 'Select.Option';
+
+const parts: {
+  Trigger: FunctionComponent<SelectTriggerProps>;
+  Option: FunctionComponent<SelectOptionItemProps>;
+} = { Trigger: SelectTrigger, Option: SelectOptionItem };
 
 /**
  * Modal-based select/picker. Opens a scrollable option list in a `BottomSheet`
@@ -123,7 +118,4 @@ SelectOptionItem.displayName = 'Select.Option';
  * <Select.Option selected={v === 'a'} onPress={() => pick('a')}><Text>A</Text></Select.Option>
  * ```
  */
-export const Select = Object.assign(SelectComponent, {
-  Trigger: SelectTrigger,
-  Option: SelectOptionItem,
-});
+export const Select = Object.assign(SelectComponent, parts);

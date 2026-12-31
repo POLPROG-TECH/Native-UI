@@ -1,64 +1,83 @@
 import { screen } from '@testing-library/react';
-
+import { Platform } from 'react-native';
 import { Heading } from '../../src/primitives/Heading';
-import { renderWithTheme } from '../test-utils';
+import { captureTheme, renderWithTheme, typeface } from '../test-utils';
+
+const LEVELS = [
+  { level: 'display', variant: 'displayLarge', announced: '1' },
+  { level: 'displayMedium', variant: 'displayMedium', announced: '1' },
+  { level: 1, variant: 'h1', announced: '1' },
+  { level: 2, variant: 'h2', announced: '2' },
+  { level: 3, variant: 'h3', announced: '3' },
+] as const;
 
 describe('Heading', () => {
-  describe('GIVEN the Heading export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof Heading;
+  describe('GIVEN a Heading with only its text', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is announced as a heading and looks like a level 1 title', () => {
+        const theme = captureTheme();
 
-        expect(actualType).toBe('function');
-      });
-    });
-  });
-
-  describe('GIVEN a Heading with body text as children', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the text appears in the document', () => {
         renderWithTheme(<Heading>Page Title</Heading>);
 
-        expect(screen.getByText('Page Title')).toBeInTheDocument();
+        const heading = screen.getByRole('header');
+        expect(heading).toHaveTextContent('Page Title');
+        expect(heading).toHaveStyle({
+          ...typeface(theme.typography.h1),
+          color: theme.colors.textPrimary,
+        });
       });
     });
   });
 
-  describe('GIVEN a Heading with any text', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN a node with the header accessibility role is present', () => {
-        renderWithTheme(<Heading>Page Title</Heading>);
+  describe('GIVEN each heading level', () => {
+    describe('WHEN it is rendered', () => {
+      it.each(LEVELS)(
+        'THEN level $level is set in the $variant type style',
+        ({ level, variant }) => {
+          const theme = captureTheme();
 
-        expect(screen.getByRole('header')).toBeInTheDocument();
-      });
+          renderWithTheme(<Heading level={level}>Title</Heading>);
+
+          expect(screen.getByRole('header')).toHaveStyle(typeface(theme.typography[variant]));
+        },
+      );
     });
   });
 
-  describe('GIVEN the full set of supported Heading levels', () => {
-    describe('WHEN each level is rendered in isolation', () => {
-      it('THEN every level renders its content without throwing', () => {
-        const levels = [1, 2, 3, 'display', 'displayMedium'] as const;
+  describe('GIVEN headings of different levels in a browser', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
 
-        const renderAll = () => {
-          levels.forEach((level) => {
-            const { unmount } = renderWithTheme(<Heading level={level}>H {String(level)}</Heading>);
-            expect(screen.getByText(`H ${String(level)}`)).toBeInTheDocument();
-            unmount();
-          });
-        };
+    describe('WHEN they are rendered', () => {
+      it.each(LEVELS)(
+        'THEN level $level is announced as level $announced',
+        ({ level, announced }) => {
+          jest.replaceProperty(Platform, 'OS', 'web');
 
-        expect(renderAll).not.toThrow();
-      });
+          renderWithTheme(<Heading level={level}>Title</Heading>);
+
+          expect(screen.getByRole('header')).toHaveAttribute('aria-level', announced);
+        },
+      );
     });
   });
 
-  describe('GIVEN a Heading configured with align="center"', () => {
-    describe('WHEN the component is rendered', () => {
-      it('THEN the inline style carries the alignment', () => {
-        renderWithTheme(<Heading align="center">Centered</Heading>);
-        const heading = screen.getByText('Centered');
+  describe('GIVEN a Heading with an accent color and align="center"', () => {
+    describe('WHEN it is rendered', () => {
+      it('THEN it is centered and uses the readable shade of that accent', () => {
+        const { colors } = captureTheme();
 
-        expect(heading.style.textAlign).toBe('center');
+        renderWithTheme(
+          <Heading color="error" align="center">
+            Payment failed
+          </Heading>,
+        );
+
+        expect(screen.getByRole('header')).toHaveStyle({
+          color: colors.errorText,
+          textAlign: 'center',
+        });
       });
     });
   });

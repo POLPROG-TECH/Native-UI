@@ -1,4 +1,5 @@
 import type { TextStyle } from 'react-native';
+import type { FontFace } from '../fonts';
 
 /**
  * Typography scale tuned to the iOS 17 system text styles, with equivalent
@@ -24,11 +25,9 @@ import type { TextStyle } from 'react-native';
  *   overline         Caption 2 (uppercase)       11 / 13 / 600
  *   mono...          Tabular figure variants
  */
-export interface TypographyStyle {
-  fontFamily: string;
+export interface TypographyStyle extends FontFace {
   fontSize: number;
   lineHeight: number;
-  fontWeight: '400' | '500' | '600' | '700';
   letterSpacing?: number;
   fontVariant?: TextStyle['fontVariant'];
 }

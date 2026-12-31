@@ -23,7 +23,7 @@ describe('datePickerUtils', () => {
           const result = parseValue('2025-03-15', 'date');
 
           expect(result.getFullYear()).toBe(2025);
-          expect(result.getMonth()).toBe(2); /* 0-indexed */
+          expect(result.getMonth()).toBe(2);
           expect(result.getDate()).toBe(15);
         });
       });
@@ -46,7 +46,7 @@ describe('datePickerUtils', () => {
           const result = parseValue('2025-06-20T08:45', 'datetime');
 
           expect(result.getFullYear()).toBe(2025);
-          expect(result.getMonth()).toBe(5); /* June = 5 */
+          expect(result.getMonth()).toBe(5);
           expect(result.getDate()).toBe(20);
           expect(result.getHours()).toBe(8);
           expect(result.getMinutes()).toBe(45);
@@ -56,12 +56,14 @@ describe('datePickerUtils', () => {
 
     describe('GIVEN an unparseable string in datetime mode', () => {
       describe('WHEN parseValue is called', () => {
-        it('THEN it falls back to the current date', () => {
-          const result = parseValue('not-a-date', 'datetime');
+        it.each(['not-a-date', '2025-06-20', '2025-Jun-20T08:45', '2025-06-20T8am'])(
+          'THEN it falls back to the current date (%s)',
+          (value) => {
+            const result = parseValue(value, 'datetime');
 
-          expect(result).toBeInstanceOf(Date);
-          expect(Math.abs(result.getTime() - Date.now())).toBeLessThan(1000);
-        });
+            expect(Math.abs(result.getTime() - Date.now())).toBeLessThan(1000);
+          },
+        );
       });
     });
 
@@ -71,8 +73,8 @@ describe('datePickerUtils', () => {
           const result = parseValue('2025-06', 'date');
 
           expect(result.getFullYear()).toBe(2025);
-          expect(result.getMonth()).toBe(5); /* June */
-          expect(result.getDate()).toBe(1); /* default day */
+          expect(result.getMonth()).toBe(5);
+          expect(result.getDate()).toBe(1);
         });
       });
     });

@@ -1,10 +1,17 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect, fn, waitFor } from 'storybook/test';
 import { SearchBar } from '../../src/components/SearchBar';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { SearchBarProps } from '../../src/components/SearchBar';
+import { SearchBarPlayground } from '../examples/SearchBar/Playground';
+import { SearchBarClearInteraction } from '../examples/SearchBar/ClearInteraction';
+import { SearchBarWithPlaceholder } from '../examples/SearchBar/WithPlaceholder';
+import { SearchBarCustomDebounce } from '../examples/SearchBar/CustomDebounce';
+import { SearchBarPrefilledSearch } from '../examples/SearchBar/PrefilledSearch';
+import playgroundSource from '../examples/SearchBar/Playground.tsx?raw';
+import clearInteractionSource from '../examples/SearchBar/ClearInteraction.tsx?raw';
+import withPlaceholderSource from '../examples/SearchBar/WithPlaceholder.tsx?raw';
+import customDebounceSource from '../examples/SearchBar/CustomDebounce.tsx?raw';
+import prefilledSearchSource from '../examples/SearchBar/PrefilledSearch.tsx?raw';
 
 const meta: Meta<SearchBarProps> = {
   title: 'Components/SearchBar',
@@ -17,15 +24,15 @@ const meta: Meta<SearchBarProps> = {
           '',
           '### Features',
           '- Built-in debounce (default 300ms)',
-          '- Clear button (✕) appears when text is entered',
+          '- A clear button appears when text is entered',
           '- Search icon prefix',
           '',
           '### Accessibility',
-          '- `accessibilityRole="search"` (via semantic wrapper)',
+          '- Named by `accessibilityLabel`, or by the placeholder without it',
           '',
           '### Design tokens',
           '- Background: `colors.surfaceSecondary`',
-          '- Border radius: `borderRadius.sm`',
+          '- Border radius: `borderRadius.lg`',
           '',
           '### Import',
           '```tsx',
@@ -45,38 +52,16 @@ const meta: Meta<SearchBarProps> = {
 export default meta;
 type Story = StoryObj<SearchBarProps>;
 
-const InteractiveSearch = (props: Partial<SearchBarProps> & { spy?: (t: string) => void } = {}) => {
-  const { spy, ...rest } = props;
-  const [value, setValue] = useState('');
-
-  return (
-    <VStack gap="sm" style={{ maxWidth: 400 }}>
-      <SearchBar
-        value={value}
-        onChangeText={(text) => {
-          setValue(text);
-          spy?.(text);
-        }}
-        placeholder="Search entries..."
-        {...rest}
-      />
-      <Text variant="caption" color="textTertiary">
-        Current value: "{value}"
-      </Text>
-    </VStack>
-  );
-};
-
 export const Playground: Story = {
   args: { onChangeText: fn() },
-  render: (args) => <InteractiveSearch spy={args.onChangeText} />,
+  render: (args) => <SearchBarPlayground {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByPlaceholderText('Search entries...');
     await expect(input).toBeInTheDocument();
     await userEvent.type(input, 'office');
     await expect(input).toHaveValue('office');
-    /* Debounced `onChangeText` must eventually be called with the final value. */
     await waitFor(
       async () => {
         const calls = (args.onChangeText as ReturnType<typeof fn>).mock.calls;
@@ -91,7 +76,8 @@ export const Playground: Story = {
 export const ClearInteraction: Story = {
   name: 'Interaction · Type then clear',
   args: { onChangeText: fn() },
-  render: (args) => <InteractiveSearch spy={args.onChangeText} />,
+  render: (args) => <SearchBarClearInteraction {...args} />,
+  parameters: { docs: { source: { code: clearInteractionSource } } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByPlaceholderText('Search entries...') as HTMLInputElement;
@@ -111,48 +97,18 @@ export const ClearInteraction: Story = {
 
 export const WithPlaceholder: Story = {
   name: 'Custom Placeholder',
-  render: () => <InteractiveSearch placeholder="Search projects, budgets, entries..." />,
+  render: () => <SearchBarWithPlaceholder />,
+  parameters: { docs: { source: { code: withPlaceholderSource } } },
 };
 
 export const CustomDebounce: Story = {
   name: 'Custom Debounce',
-  render: () => (
-    <VStack gap="lg">
-      <VStack gap="xs">
-        <Text variant="labelSmall" color="textTertiary">
-          No debounce (0ms)
-        </Text>
-        <InteractiveSearch debounceMs={0} placeholder="Instant search..." />
-      </VStack>
-      <VStack gap="xs">
-        <Text variant="labelSmall" color="textTertiary">
-          Slow debounce (800ms)
-        </Text>
-        <InteractiveSearch debounceMs={800} placeholder="Slow search..." />
-      </VStack>
-    </VStack>
-  ),
+  render: () => <SearchBarCustomDebounce />,
+  parameters: { docs: { source: { code: customDebounceSource } } },
 };
 
 export const PrefilledSearch: Story = {
   name: 'Pre-filled Value',
-  render: () => {
-    const [value, setValue] = useState('office supplies');
-
-    return (
-      <VStack gap="sm" style={{ maxWidth: 400 }}>
-        <SearchBar
-          value={value}
-          onChangeText={(text) => {
-            setValue(text);
-            fn()(text);
-          }}
-          placeholder="Search..."
-        />
-        <Text variant="caption" color="textTertiary">
-          Shows clear button when text is present
-        </Text>
-      </VStack>
-    );
-  },
+  render: () => <SearchBarPrefilledSearch />,
+  parameters: { docs: { source: { code: prefilledSearchSource } } },
 };

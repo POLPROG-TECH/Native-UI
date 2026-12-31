@@ -1,12 +1,12 @@
 import { useId, type ReactNode } from 'react';
 import { useSearchCopy } from '../searchCopy';
-import type { ResultGroup } from '../searchTypes';
+import { RESULT_KIND, type ResultGroup } from '../searchTypes';
 import { ComponentRow, TokenRow } from './ResultRows';
 
 type Announce = (message: string) => void;
 
 function rowsOf(group: ResultGroup, onAnnounce: Announce): ReactNode {
-  if (group.kind === 'component') {
+  if (group.kind === RESULT_KIND.component) {
     return group.hits.map((hit) => <ComponentRow key={hit.doc.id} hit={hit} />);
   }
 
@@ -36,7 +36,7 @@ export function ResultGroups({
   groups,
   onAnnounce,
 }: {
-  groups: readonly ResultGroup[];
+  groups: ReadonlyArray<ResultGroup>;
   onAnnounce: Announce;
 }) {
   return (

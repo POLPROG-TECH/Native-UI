@@ -2,8 +2,6 @@ import type { ComponentTokenContext } from './merge';
 import type { TypographyVariant } from '../typography';
 import type { Elevation } from '../spacing';
 
-/** Buttons, headers, empty states and composite action components. */
-
 export interface ButtonSizeTokens {
   paddingVertical: number;
   paddingHorizontal: number;
@@ -25,7 +23,9 @@ export interface ButtonTokens {
   maxLabelLines: number;
 }
 
-export type HeaderTitleAlign = 'center' | 'left';
+export const HEADER_TITLE_ALIGN = { center: 'center', left: 'left' } as const;
+
+export type HeaderTitleAlign = (typeof HEADER_TITLE_ALIGN)[keyof typeof HEADER_TITLE_ALIGN];
 
 export interface HeaderBarTokens {
   /** Edge of the back button and of the placeholder that balances it. */
@@ -39,7 +39,9 @@ export interface HeaderBarTokens {
   largeTitleVariant: TypographyVariant;
 }
 
-export type EmptyStateSize = 'sm' | 'md' | 'lg';
+export const EMPTY_STATE_SIZE = { sm: 'sm', md: 'md', lg: 'lg' } as const;
+
+export type EmptyStateSize = (typeof EMPTY_STATE_SIZE)[keyof typeof EMPTY_STATE_SIZE];
 
 export interface EmptyStateSizeTokens {
   iconSize: number;
@@ -128,7 +130,7 @@ export function buildActionTokens({ spacing, borderRadius }: ComponentTokenConte
       backIconSize: spacing.mdPlus,
       titleGap: spacing.sm,
       marginBottom: spacing.sm,
-      titleAlign: 'center',
+      titleAlign: HEADER_TITLE_ALIGN.center,
       regularTitleVariant: 'title',
       largeTitleVariant: 'heading',
     },
@@ -163,7 +165,7 @@ export function buildActionTokens({ spacing, borderRadius }: ComponentTokenConte
         messageMarginTop: spacing.smPlus,
         actionMarginTop: spacing.lg,
       },
-      defaultSize: 'md',
+      defaultSize: EMPTY_STATE_SIZE.md,
     },
     segmentedControl: {
       trackPadding: 3,

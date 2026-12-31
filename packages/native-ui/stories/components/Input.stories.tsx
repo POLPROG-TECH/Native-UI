@@ -1,11 +1,23 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { within, userEvent, expect, fn } from 'storybook/test';
-import { Box } from '../../src/primitives/Box';
 import { Input } from '../../src/components/Input';
-import { Text } from '../../src/primitives/Text';
-import { VStack } from '../../src/primitives/Stack';
 import type { InputProps } from '../../src/components/Input';
+import { InputPlayground } from '../examples/Input/Playground';
+import { InputWithLabel } from '../examples/Input/WithLabel';
+import { InputRequired } from '../examples/Input/Required';
+import { InputErrorState } from '../examples/Input/ErrorState';
+import { InputDisabled } from '../examples/Input/Disabled';
+import { InputKeyboardTypes } from '../examples/Input/KeyboardTypes';
+import { InputControlled } from '../examples/Input/Controlled';
+import { InputFormLayout } from '../examples/Input/FormLayout';
+import playgroundSource from '../examples/Input/Playground.tsx?raw';
+import withLabelSource from '../examples/Input/WithLabel.tsx?raw';
+import requiredSource from '../examples/Input/Required.tsx?raw';
+import errorStateSource from '../examples/Input/ErrorState.tsx?raw';
+import disabledSource from '../examples/Input/Disabled.tsx?raw';
+import keyboardTypesSource from '../examples/Input/KeyboardTypes.tsx?raw';
+import controlledSource from '../examples/Input/Controlled.tsx?raw';
+import formLayoutSource from '../examples/Input/FormLayout.tsx?raw';
 
 const meta: Meta<InputProps> = {
   title: 'Components/Input',
@@ -28,9 +40,9 @@ const meta: Meta<InputProps> = {
           '- Inherits all TextInput accessibility props',
           '',
           '### Design tokens',
-          '- Border radius: `borderRadius.sm` (10px)',
-          '- Padding: `spacing.md` (12px) vertical, `spacing.lg` (16px) horizontal',
-          '- Typography: `body` (15px)',
+          '- Border radius: `borderRadius.lg` (18px)',
+          '- Padding: 10px vertical, `spacing.md` (16px) horizontal',
+          '- Typography: `body`',
           '- Error text: `bodySmall` in `colors.error`',
           '',
           '### Import',
@@ -71,6 +83,8 @@ export const Playground: Story = {
     editable: true,
     onChangeText: fn(),
   },
+  render: (args) => <InputPlayground key={String(args.value)} {...args} />,
+  parameters: { docs: { source: { code: playgroundSource } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByPlaceholderText('you@example.com');
@@ -83,141 +97,42 @@ export const Playground: Story = {
 
 export const WithLabel: Story = {
   name: 'With Label',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input label="Full Name" placeholder="John Doe" onChangeText={fn()} />
-      <Input
-        label="Email"
-        placeholder="john@example.com"
-        keyboardType="email-address"
-        onChangeText={fn()}
-      />
-      <Input label="Password" placeholder="Enter password" secureTextEntry onChangeText={fn()} />
-    </VStack>
-  ),
+  render: () => <InputWithLabel />,
+  parameters: { docs: { source: { code: withLabelSource } } },
 };
 
 export const Required: Story = {
   name: 'Required Field',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input label="Project Name" placeholder="My Project" required onChangeText={fn()} />
-      <Text variant="caption" color="textTertiary">
-        Required fields show * next to the label
-      </Text>
-    </VStack>
-  ),
+  render: () => <InputRequired />,
+  parameters: { docs: { source: { code: requiredSource } } },
 };
 
 export const ErrorState: Story = {
   name: 'Error State',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input
-        label="Email"
-        value="not-an-email"
-        error="Please enter a valid email address"
-        onChangeText={fn()}
-      />
-      <Input label="Amount" value="" error="Amount is required" required onChangeText={fn()} />
-    </VStack>
-  ),
+  render: () => <InputErrorState />,
+  parameters: { docs: { source: { code: errorStateSource } } },
 };
 
 export const Disabled: Story = {
   name: 'Disabled',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input label="Username" value="johndoe" editable={false} />
-      <Text variant="caption" color="textTertiary">
-        Disabled inputs have reduced opacity and cannot be edited
-      </Text>
-    </VStack>
-  ),
+  render: () => <InputDisabled />,
+  parameters: { docs: { source: { code: disabledSource } } },
 };
 
 export const KeyboardTypes: Story = {
   name: 'Keyboard Types',
-  render: () => (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input label="Default" placeholder="Any text" keyboardType="default" onChangeText={fn()} />
-      <Input
-        label="Email"
-        placeholder="email@example.com"
-        keyboardType="email-address"
-        onChangeText={fn()}
-      />
-      <Input label="Numeric" placeholder="12345" keyboardType="numeric" onChangeText={fn()} />
-      <Input label="Decimal" placeholder="0.00" keyboardType="decimal-pad" onChangeText={fn()} />
-      <Input
-        label="Phone"
-        placeholder="+48 123 456 789"
-        keyboardType="phone-pad"
-        onChangeText={fn()}
-      />
-    </VStack>
-  ),
-};
-
-const ControlledExample = () => {
-  const [value, setValue] = useState('');
-  const [error, setError] = useState('');
-
-  const handleChange = (text: string) => {
-    setValue(text);
-
-    if (text.length > 0 && text.length < 3) {
-      setError('Must be at least 3 characters');
-    } else {
-      setError('');
-    }
-  };
-
-  return (
-    <VStack gap="md" style={{ maxWidth: 360 }}>
-      <Input
-        label="Username"
-        placeholder="At least 3 characters"
-        value={value}
-        onChangeText={handleChange}
-        error={error}
-        required
-      />
-      <Text variant="caption" color="textTertiary">
-        Characters: {value.length}
-      </Text>
-    </VStack>
-  );
+  render: () => <InputKeyboardTypes />,
+  parameters: { docs: { source: { code: keyboardTypesSource } } },
 };
 
 export const Controlled: Story = {
   name: 'Controlled with Validation',
-  render: () => <ControlledExample />,
+  render: () => <InputControlled />,
+  parameters: { docs: { source: { code: controlledSource } } },
 };
 
 export const FormLayout: Story = {
   name: 'Form Layout',
-  render: () => (
-    <Box p="lg" bg="surface" radius="lg" elevation="sm" style={{ maxWidth: 400 }}>
-      <VStack gap="md">
-        <Text variant="h2">Contact Information</Text>
-        <Input label="First Name" placeholder="John" required onChangeText={fn()} />
-        <Input label="Last Name" placeholder="Doe" required onChangeText={fn()} />
-        <Input
-          label="Email"
-          placeholder="john@example.com"
-          keyboardType="email-address"
-          required
-          onChangeText={fn()}
-        />
-        <Input
-          label="Phone"
-          placeholder="+48 123 456 789"
-          keyboardType="phone-pad"
-          onChangeText={fn()}
-        />
-        <Input label="Notes" placeholder="Optional notes..." onChangeText={fn()} />
-      </VStack>
-    </Box>
-  ),
+  render: () => <InputFormLayout />,
+  parameters: { docs: { source: { code: formLayoutSource } } },
 };

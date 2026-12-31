@@ -17,6 +17,7 @@ import type {
 import type { ThemePreset, BloomPreset, FontColor } from '../tokens/colors';
 import type { FontSize } from '../tokens/typography';
 import type { SemanticTokens } from '../tokens/semantic';
+import type { ColorMode } from './colorMode';
 import type { ThemeVariant, ThemeVariantName } from './variants';
 import type { NativeUILabels } from './labels';
 import type { ComponentTokens, ComponentTokenOverrides } from '../tokens/components';
@@ -59,7 +60,7 @@ export interface NativeUIConfig {
    */
   theme?: ThemeVariantName | ThemeVariant;
   /** Color mode: 'light', 'dark', or 'system' (default: 'system') */
-  colorMode?: 'light' | 'dark' | 'system';
+  colorMode?: ColorMode;
   /**
    * Accent preset. Aurora ships `'default' | 'midnight' | 'ocean' | 'forest' |
    * 'sunset' | 'rose' | 'amoled'`; Bloom ships `'violet' | 'grape' | 'coral' |
@@ -82,15 +83,16 @@ export interface NativeUIConfig {
    */
   minTextContrast?: number;
   /**
-   * Font family overrides. Defaults to the platform system font.
-   * Consumers that ship Space Grotesk can pass
-   * `spaceGroteskFontFamilies` from `@polprog/native-ui`.
+   * Font names per weight. Defaults to the fonts of the active variant: Space
+   * Grotesk for Aurora, Outfit with Plus Jakarta Sans for Bloom. The app loads
+   * the files; a family that is not loaded falls back to the system font. Pass
+   * `systemFontFamilies` to use the system font on purpose.
    */
   fontFamilies?: Partial<FontFamilies>;
   /**
    * Typography scale override. Accepts either:
-   * - a `TypographyDensity` preset (`'regular'` - iOS-native, default;
-   *   `'compact'` - editorial 15-pt body + larger displays),
+   * - a `TypographyDensity` preset (`'compact'` - 15-pt body with larger
+   *   displays, the default of both variants; `'regular'` - iOS text styles),
    * - a full pre-built `Typography` object (e.g. `compactTypography(families)`),
    * - or a builder function `(families) => Typography` that receives the
    *   resolved font families so callers can derive a scale from them.
@@ -115,7 +117,11 @@ export interface NativeUIConfig {
    * ```
    */
   labels?: Partial<NativeUILabels>;
-  /** BCP 47 locale for date formatting, e.g. `'pl-PL'`. (default: `'en-US'`) */
+  /**
+   * BCP 47 locale for date and number formatting, e.g. `'pl-PL'`. Languages
+   * with joined letters (Arabic, Persian, Urdu) also get a type scale without
+   * letter spacing. (default: `'en-US'`)
+   */
   locale?: string;
   /** Overrides for individual spacing steps, merged over the default scale. */
   spacing?: Partial<SpacingScale>;

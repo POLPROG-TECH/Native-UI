@@ -7,11 +7,17 @@ interface ListItemLabelProps {
   title: string;
   subtitle?: string;
   destructive: boolean;
+  hasValue: boolean;
   styles: ListItemStyles;
 }
 
-/** Title and optional subtitle stack that takes the row's remaining width. */
-export function ListItemLabel({ title, subtitle, destructive, styles }: ListItemLabelProps) {
+export function ListItemLabel({
+  title,
+  subtitle,
+  destructive,
+  hasValue,
+  styles,
+}: ListItemLabelProps) {
   const theme = useTheme();
   const tokens = theme.components.listItem;
   const secondaryTextStyle = useSecondaryTextStyle();
@@ -21,18 +27,18 @@ export function ListItemLabel({ title, subtitle, destructive, styles }: ListItem
   );
 
   return (
-    <View style={listItemLayout.labelContainer}>
+    <View style={[listItemLayout.labelContainer, hasValue && listItemLayout.labelBesideValue]}>
       <Text style={[theme.typography.body, titleStyle]} numberOfLines={tokens.titleMaxLines}>
         {title}
       </Text>
-      {subtitle && (
+      {subtitle ? (
         <Text
           style={[theme.typography.bodySmall, secondaryTextStyle, styles.subtitle]}
           numberOfLines={tokens.subtitleMaxLines}
         >
           {subtitle}
         </Text>
-      )}
+      ) : null}
     </View>
   );
 }

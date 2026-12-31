@@ -5,14 +5,16 @@ import {
   isDeviceProfileId,
   type DeviceProfile,
 } from '../../../shared/device/profiles';
-import type { DeviceGlobal } from '../../globals/definitions';
+import type { DeviceChoice } from '../../globals/definitions';
 
-type SafeAreaStyle = CSSProperties & Record<'--device-safe-top' | '--device-safe-bottom', string>;
+type SafeAreaStyle = CSSProperties & {
+  '--device-safe-top': string;
+  '--device-safe-bottom': string;
+};
 
 /*
- * Insets go to the themed canvas (preview.css), not to this wrapper: padding
- * here would show the bare screen above the story and push it past the
- * bottom edge.
+ * The insets go to the themed canvas (preview.css): padding here would show the
+ * bare screen above the story.
  */
 function safeAreaStyle(profile: DeviceProfile): SafeAreaStyle {
   return {
@@ -21,13 +23,7 @@ function safeAreaStyle(profile: DeviceProfile): SafeAreaStyle {
   };
 }
 
-/**
- * Wraps a story in the selected device frame. The story lays out at the
- * device's logical width (real phone proportions) and scrolls inside the
- * screen; safe-area insets keep content clear of the camera and the home
- * indicator, like `ScreenContainer` would on a device.
- */
-export function DeviceStage({ device, children }: { device: DeviceGlobal; children: ReactNode }) {
+export function DeviceStage({ device, children }: { device: DeviceChoice; children: ReactNode }) {
   if (!isDeviceProfileId(device)) {
     return <>{children}</>;
   }

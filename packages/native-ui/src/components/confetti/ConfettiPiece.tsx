@@ -1,11 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import type { ConfettiTokens } from '../../tokens/components';
 
@@ -15,95 +14,101 @@ export interface ConfettiPieceProps {
   index: number;
   screenW: number;
   screenH: number;
-  colors: readonly string[];
+  colors: ReadonlyArray<string>;
   tokens: ConfettiTokens;
 }
 
-interface PieceMotion {
-  x: SharedValue<number>;
-  y: SharedValue<number>;
-  rotate: SharedValue<number>;
-  opacity: SharedValue<number>;
+interface PiecePose {
+  x: number;
+  y: number;
+  rotateDeg: number;
 }
 
 interface PieceFlight {
-  drift: number;
-  delay: number;
-  screenH: number;
-  tokens: ConfettiTokens;
+  size: number;
+  start: PiecePose;
+  end: PiecePose;
+  delayMs: number;
+  fallMs: number;
+  driftMs: number;
+  spinMs: number;
+  fadeDelayMs: number;
+  fadeMs: number;
 }
 
-/** Fall with gravity-like easing while drifting sideways, spinning, then fading out. */
-function launchPiece(
-  { x, y, rotate, opacity }: PieceMotion,
-  { drift, delay, screenH, tokens }: PieceFlight,
-) {
-  y.value = withDelay(
-    delay,
-    withTiming(screenH + tokens.exitOffset, {
-      duration: tokens.fallDurationMs + Math.random() * tokens.fallDurationJitterMs,
-      easing: Easing.in(Easing.quad),
-    }),
-  );
-  x.value = withDelay(
-    delay,
-    withTiming(x.value + drift, {
-      duration: tokens.fallDurationMs + Math.random() * tokens.fallDurationJitterMs,
-    }),
-  );
-  rotate.value = withDelay(
-    delay,
-    withTiming(rotate.value + tokens.minSpinDeg + Math.random() * tokens.spinJitterDeg, {
-      duration: tokens.spinDurationMs,
-    }),
-  );
-  opacity.value = withDelay(
-    delay + tokens.fadeDelayMs,
-    withTiming(0, { duration: tokens.fadeDurationMs }),
-  );
+function randomUpTo(limit: number): number {
+  return Math.random() * limit;
 }
 
-/** Every `circleEvery`-th piece is a circle; the rest are rounded rectangles. */
-function pieceShape(index: number, colors: readonly string[], tokens: ConfettiTokens) {
-  const size = tokens.pieceMinSize + Math.random() * tokens.pieceSizeRange;
+function randomAround(spread: number): number {
+  return randomUpTo(spread) - spread / 2;
+}
+
+function planFlight({ screenW, screenH, tokens }: ConfettiPieceProps): PieceFlight {
+  const delayMs = randomUpTo(tokens.maxDelayMs);
+  const start: PiecePose = {
+    x: randomUpTo(screenW),
+    y: -tokens.spawnOffset - randomUpTo(tokens.spawnSpread),
+    rotateDeg: randomUpTo(FULL_TURN_DEG),
+  };
+
+  return {
+    size: tokens.pieceMinSize + randomUpTo(tokens.pieceSizeRange),
+    start,
+    end: {
+      x: start.x + randomAround(screenW * tokens.driftRatio),
+      y: screenH + tokens.exitOffset,
+      rotateDeg: start.rotateDeg + tokens.minSpinDeg + randomUpTo(tokens.spinJitterDeg),
+    },
+    delayMs,
+    fallMs: tokens.fallDurationMs + randomUpTo(tokens.fallDurationJitterMs),
+    driftMs: tokens.fallDurationMs + randomUpTo(tokens.fallDurationJitterMs),
+    spinMs: tokens.spinDurationMs,
+    fadeDelayMs: delayMs + tokens.fadeDelayMs,
+    fadeMs: tokens.fadeDurationMs,
+  };
+}
+
+function useFlightStyle(flight: PieceFlight) {
+  const { start } = flight;
+  const x = useSharedValue(start.x);
+  const y = useSharedValue(start.y);
+  const rotateDeg = useSharedValue(start.rotateDeg);
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    const { end, delayMs } = flight;
+    const fall = { duration: flight.fallMs, easing: Easing.in(Easing.quad) };
+
+    y.set(withDelay(delayMs, withTiming(end.y, fall)));
+    x.set(withDelay(delayMs, withTiming(end.x, { duration: flight.driftMs })));
+    rotateDeg.set(withDelay(delayMs, withTiming(end.rotateDeg, { duration: flight.spinMs })));
+    opacity.set(withDelay(flight.fadeDelayMs, withTiming(0, { duration: flight.fadeMs })));
+  }, [x, y, rotateDeg, opacity, flight]);
+
+  return useAnimatedStyle(() => ({
+    left: x.get(),
+    top: y.get(),
+    transform: [{ rotate: `${rotateDeg.get()}deg` }],
+    opacity: opacity.get(),
+  }));
+}
+
+function pieceShape({ index, colors, tokens }: ConfettiPieceProps, size: number) {
   const isCircle = index % tokens.circleEvery === 0;
 
   return {
+    position: 'absolute',
     width: size,
     height: isCircle ? size : size * tokens.rectHeightRatio,
     borderRadius: isCircle ? size / 2 : tokens.rectRadius,
     backgroundColor: colors[index % colors.length],
-  };
-}
-
-/** Randomized spawn point, shape and flight for one piece, launched once on mount. */
-function useConfettiPieceStyle({ index, screenW, screenH, colors, tokens }: ConfettiPieceProps) {
-  const x = useSharedValue(Math.random() * screenW);
-  const y = useSharedValue(-tokens.spawnOffset - Math.random() * tokens.spawnSpread);
-  const rotate = useSharedValue(Math.random() * FULL_TURN_DEG);
-  const opacity = useSharedValue(1);
-  const shape = pieceShape(index, colors, tokens);
-  /* Centred on zero so pieces drift both left and right. */
-  const drift = (Math.random() - 0.5) * screenW * tokens.driftRatio;
-  const delay = Math.random() * tokens.maxDelayMs;
-
-  useEffect(() => {
-    launchPiece({ x, y, rotate, opacity }, { drift, delay, screenH, tokens });
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, []);
-
-  return useAnimatedStyle(() => ({
-    position: 'absolute',
-    left: x.value,
-    top: y.value,
-    ...shape,
-    transform: [{ rotate: `${rotate.value}deg` }],
-    opacity: opacity.value,
-  }));
+  } as const;
 }
 
 export function ConfettiPiece(props: ConfettiPieceProps) {
-  const style = useConfettiPieceStyle(props);
+  const [flight] = useState(() => planFlight(props));
+  const flightStyle = useFlightStyle(flight);
 
-  return <Animated.View style={style} />;
+  return <Animated.View style={[pieceShape(props, flight.size), flightStyle]} />;
 }

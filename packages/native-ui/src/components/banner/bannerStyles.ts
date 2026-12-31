@@ -22,12 +22,10 @@ export function bannerGlyph(variant: BannerVariant): SystemIconName {
   return VARIANT_GLYPH[variant];
 }
 
-/** Icon color: the variant's readable text shade, so it meets contrast on the surface. */
 export function bannerInk(theme: Theme, variant: BannerVariant): string {
   return theme.colors[`${variant}Text`];
 }
 
-/** Card with a variant-colored edge on the leading side (mirrors in RTL). */
 export function buildBannerStyle(
   theme: Theme,
   variant: BannerVariant,
@@ -58,7 +56,6 @@ export function buildTitleStyle(theme: Theme): TextStyle {
   };
 }
 
-/** A message under a title is secondary; a message on its own carries the banner. */
 export function buildMessageStyle(theme: Theme, hasTitle: boolean): TextStyle {
   return {
     ...theme.typography[theme.components.banner.messageVariant],

@@ -1,34 +1,14 @@
-/*
- * Layout and content host components of the jsdom react-native mock. Each
- * maps to the closest HTML element so Testing Library queries work.
- */
 const React = require('react');
 const { flattenAndTranslate } = require('./styles');
 const { domProps, stateAria } = require('./accessibility');
+const { forwardNode } = require('./refs');
 
-/*
- * Host views in React Native can be measured. The DOM node gets the same
- * `measureInWindow`, answering from its bounding box (all zeros in jsdom
- * unless a suite stubs `getBoundingClientRect`).
- */
 function addMeasure(node) {
   node.measureInWindow = (callback) => {
     const box = node.getBoundingClientRect();
 
     callback(box.left, box.top, box.width, box.height);
   };
-}
-
-function forwardNode(ref, node) {
-  if (typeof ref === 'function') {
-    ref(node);
-
-    return;
-  }
-
-  if (ref) {
-    ref.current = node;
-  }
 }
 
 function withMeasure(ref) {
@@ -119,7 +99,6 @@ const Image = React.forwardRef(function Image(
   });
 });
 
-/** Plain styled container, shared by ScrollView and KeyboardAvoidingView. */
 function createContainer(displayName) {
   const Container = React.forwardRef(function Container(
     { children, style, behavior: _b, ...props },

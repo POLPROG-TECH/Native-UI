@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Platform, Alert } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react';
 
@@ -5,25 +6,31 @@ import { InputPrompt } from '../../src/components/InputPrompt';
 import { renderWithTheme } from '../test-utils';
 
 function setPlatform(os: 'ios' | 'android') {
-  Object.defineProperty(Platform, 'OS', { value: os, configurable: true, writable: true });
+  jest.replaceProperty(Platform, 'OS', os);
+}
+
+const TOGGLE = 'Toggle';
+
+function ReopenablePrompt({ onSubmit }: { onSubmit: (value: string) => void }) {
+  const [visible, setVisible] = useState(true);
+
+  return (
+    <>
+      <button onClick={() => setVisible(!visible)}>{TOGGLE}</button>
+      <InputPrompt
+        visible={visible}
+        title="Rename"
+        submitLabel="Save"
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />
+    </>
+  );
 }
 
 describe('InputPrompt', () => {
-  const originalOS = Platform.OS;
-
   afterEach(() => {
-    setPlatform(originalOS as 'ios' | 'android');
     jest.restoreAllMocks();
-  });
-
-  describe('GIVEN the InputPrompt export', () => {
-    describe('WHEN its runtime type is inspected', () => {
-      it('THEN it is a function component', () => {
-        const actualType = typeof InputPrompt;
-
-        expect(actualType).toBe('function');
-      });
-    });
   });
 
   describe('GIVEN the Android platform and a hidden prompt', () => {
@@ -42,7 +49,7 @@ describe('InputPrompt', () => {
 
   describe('GIVEN a visible prompt on Android with a title + message', () => {
     describe('WHEN the component is rendered', () => {
-      it('THEN all key labels are present', () => {
+      it('THEN it asks the question and offers the two answers', () => {
         setPlatform('android');
 
         renderWithTheme(
@@ -55,10 +62,12 @@ describe('InputPrompt', () => {
           />,
         );
 
-        expect(screen.getByText('Rename')).toBeInTheDocument();
+        const answers = screen.getAllByRole('button').map((button) => button.textContent);
+
+        expect(screen.getByRole('header')).toHaveTextContent('Rename');
         expect(screen.getByText('Enter a new value.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'OK' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox')).toHaveAccessibleName('Enter a new value.');
+        expect(answers).toEqual(['Cancel', 'OK']);
       });
     });
   });
@@ -111,6 +120,37 @@ describe('InputPrompt', () => {
 
         expect(alertSpy).toHaveBeenCalledTimes(1);
         expect(screen.queryByText('iOS Title')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN text typed into the Android prompt', () => {
+    describe('WHEN the app hides the prompt on its own and opens it again', () => {
+      it('THEN the field starts empty', () => {
+        setPlatform('android');
+        renderWithTheme(<ReopenablePrompt onSubmit={() => {}} />);
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Draft' } });
+
+        fireEvent.click(screen.getByText(TOGGLE));
+        fireEvent.click(screen.getByText(TOGGLE));
+
+        expect(screen.getByRole('textbox')).toHaveValue('');
+      });
+    });
+
+    describe('WHEN the submit action is tapped twice before the prompt closes', () => {
+      it('THEN the text is submitted once', () => {
+        setPlatform('android');
+        const onSubmit = jest.fn();
+        renderWithTheme(<ReopenablePrompt onSubmit={onSubmit} />);
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Draft' } });
+        const submit = screen.getByRole('button', { name: 'Save' });
+
+        fireEvent.click(submit);
+        fireEvent.click(submit);
+
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        expect(onSubmit).toHaveBeenCalledWith('Draft');
       });
     });
   });

@@ -1,5 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { Text } from 'react-native';
+import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 
 /** Color and size a component hands to its icon so the icon follows the theme. */
 export interface IconRenderProps {
@@ -30,8 +31,7 @@ export function renderIconSlot(
     return (
       <Text
         style={{ fontSize: props.size, lineHeight: Math.round(props.size * EMOJI_LINE_RATIO) }}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
+        {...hiddenFromAccessibility}
       >
         {slot}
       </Text>
