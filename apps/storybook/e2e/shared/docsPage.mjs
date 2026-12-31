@@ -3,6 +3,9 @@ const CLIPBOARD_PERMISSIONS = ['clipboard-read', 'clipboard-write'];
 export const COPY_CODE = 'Copy code';
 const SHOW_CODE = 'Show code';
 
+/** Storybook shows the empty block first and fills it a moment later. */
+const ANY_TEXT = /\S/;
+
 /** A browser context of its own, so tests never share a clipboard permission. */
 export async function openDocs(browser, baseUrl, docsId) {
   const context = await browser.newContext();
@@ -41,7 +44,7 @@ export function exampleOn(page, storyId) {
         await toggle.click();
       }
 
-      return anchor.locator('.sbdocs-preview pre').innerText();
+      return anchor.locator('.sbdocs-preview pre').filter({ hasText: ANY_TEXT }).innerText();
     },
     async copy() {
       await anchor.getByRole('button', { name: COPY_CODE }).click();

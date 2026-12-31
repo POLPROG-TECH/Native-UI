@@ -63,10 +63,11 @@ updates:
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: '@react-native/*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Expo SDK 58 does not compile with Worklets 0.15, which Reanimated 4.9 needs.
       - dependency-name: 'react-native-reanimated'
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-native-worklets'
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'expo'
         update-types: ['version-update:semver-major']
       - dependency-name: 'storybook'

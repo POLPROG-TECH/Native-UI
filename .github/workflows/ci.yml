@@ -249,7 +249,7 @@ jobs:
         with:
           name: coverage
           path: packages/native-ui/coverage
-      - uses: chromaui/action@v18
+      - uses: chromaui/action@v19
         if: env.CHROMATIC_PROJECT_TOKEN != ''
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
@@ -258,3 +258,4 @@ jobs:
           buildScriptName: build-storybook
           workingDir: .
           exitZeroOnChanges: false
+          onlyChanged: false

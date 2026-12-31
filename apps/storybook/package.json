@@ -53,13 +53,13 @@
     "storybook": "^10.6.11",
     "storybook-addon-tag-badges": "^3.1.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource/outfit": "^5.3.1",
-    "@fontsource/plus-jakarta-sans": "^5.3.1",
-    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/outfit": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.1",
+    "@fontsource/space-grotesk": "^6.0.1",
     "@polprog/native-ui": "*"
   }
 }

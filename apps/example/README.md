@@ -32,7 +32,8 @@ and `plist` for `simple-plist` (GHSA-rwwr-mcmf-whxp). Drop an override once Expo
 depends on a fixed version itself.
 
 React Native stays on the version of the Expo SDK, here and in the library. The
-Android project that SDK 58 generates does not compile with React Native 0.89.
+Android project that SDK 58 generates does not compile with React Native 0.89,
+nor with Worklets 0.15, so Reanimated stays on 4.8 until the next Expo SDK.
 
 On macOS, CocoaPods needs a UTF-8 locale (`export LANG=en_US.UTF-8`).
 
