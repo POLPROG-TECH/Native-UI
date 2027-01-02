@@ -22,7 +22,7 @@ export function ListRowSwitch(props: ListRowSwitchProps) {
       {...switchControlSemantics({ name, value, disabled })}
       trackColor={{
         false: theme.colors.controlTrack,
-        true: theme.colors.primary,
+        true: theme.colors.primaryControl,
       }}
       thumbColor={theme.colors.controlThumb}
       ios_backgroundColor={theme.colors.controlTrack}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { within, userEvent, expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { BottomTabBar } from '../../src/components/BottomTabBar';
 import type { BottomTabBarProps } from '../../src/components/BottomTabBar';
 import { BottomTabBarPlayground } from '../examples/BottomTabBar/Playground';
@@ -14,9 +14,11 @@ import safeAreaComparisonSource from '../examples/BottomTabBar/SafeAreaCompariso
 import threeTabsMinimalSource from '../examples/BottomTabBar/ThreeTabsMinimal.tsx?raw';
 import vectorIconsSource from '../examples/BottomTabBar/VectorIcons.tsx?raw';
 import keyboardFocusSource from '../examples/BottomTabBar/KeyboardFocus.tsx?raw';
+import { firstPaint } from './firstPaint';
 
 const meta: Meta<BottomTabBarProps> = {
-  title: 'Components/BottomTabBar',
+  id: 'components-bottomtabbar',
+  title: 'Components/Navigation/BottomTabBar',
   component: BottomTabBar,
   parameters: {
     canvasPadding: 0,
@@ -44,11 +46,6 @@ const meta: Meta<BottomTabBarProps> = {
           '- The bar is a `tablist`; each item is a `Pressable` with `accessibilityRole="tab"` and optional `accessibilityLabel` fallback to `label`',
           '- Selected tab exposes `accessibilityState={{ selected: true }}`',
           '- Keyboard focus (Tab key on web, D-pad, hardware keyboards) draws the themed focus ring; pointer focus does not',
-          '',
-          '### Import',
-          '```tsx',
-          "import { BottomTabBar } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -146,6 +143,7 @@ export const KeyboardFocus: Story = {
     const search = canvas.getByRole('tab', { name: 'Search' });
     const create = canvas.getByRole('tab', { name: 'Create' });
 
+    await firstPaint();
     await userEvent.tab();
     await expect(search).toHaveFocus();
     await expect(getComputedStyle(search).outlineStyle).toBe('solid');

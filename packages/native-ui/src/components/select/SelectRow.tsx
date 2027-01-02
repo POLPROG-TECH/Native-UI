@@ -1,12 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import {
-  Pressable,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { Text, View, type LayoutChangeEvent, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
 import { CheckboxBox } from '../checkbox/CheckboxBox';
@@ -16,6 +9,7 @@ import { buildSelectRowStyles, selectStyles } from './selectStyles';
 import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import { FadePressable } from '../press/FadePressable';
 
 export interface SelectRowAppearance {
   primaryColor: string;
@@ -68,7 +62,7 @@ export const SelectRow = React.memo(function SelectRow(props: SelectRowProps) {
   const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
 
   return (
-    <Pressable
+    <FadePressable
       onPress={handlePress}
       onLayout={onMeasure ? handleLayout : undefined}
       disabled={isDisabled}
@@ -84,7 +78,7 @@ export const SelectRow = React.memo(function SelectRow(props: SelectRowProps) {
       accessibilityLabel={props.label}
     >
       <SelectRowContent {...props} />
-    </Pressable>
+    </FadePressable>
   );
 });
 

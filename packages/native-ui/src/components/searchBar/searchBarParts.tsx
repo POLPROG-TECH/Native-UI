@@ -62,6 +62,7 @@ export function SearchClearButton({
       testID={testID}
       style={[...style, focusRingStyle]}
       onPress={onPress}
+      activeOpacity={theme.opacity.pressed}
       {...focusProps}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? theme.labels.clearSearch}

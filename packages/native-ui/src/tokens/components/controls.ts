@@ -1,8 +1,14 @@
 import type { DimensionValue } from 'react-native';
 import type { ComponentTokenContext } from './merge';
+import { TRACK_LOOK, type TrackLook } from './track';
+import { motionClock, SLIDE_DURATION_MS } from '../motion';
+import type { Elevation } from '../spacing';
+import { isIOS } from '../../utils/platform';
 
 const MIN_TOUCH_TARGET = 44;
 const SELECTION_BORDER_WIDTH = 1.5;
+const MARK_DURATION_MS = 240;
+const MARK_START_SCALE = 0.4;
 const FIELD_BORDER_WIDTH = 1;
 /** Bottom margin every form field leaves below itself. */
 export interface FieldSpacingTokens {
@@ -36,6 +42,10 @@ export interface CheckboxTokens {
   /** Gap between the box and its label. */
   gap: number;
   minHeight: number;
+  /** How long the fill takes to open. The check is drawn a moment later. */
+  markDurationMs: number;
+  /** Size the fill grows from. */
+  markStartScale: number;
 }
 
 export interface RadioTokens {
@@ -46,12 +56,37 @@ export interface RadioTokens {
   borderWidth: number;
   gap: number;
   minHeight: number;
+  /** How long the fill takes to open. The dot pops up a moment later. */
+  markDurationMs: number;
+  /** Size the fill grows from. */
+  markStartScale: number;
 }
+
+/** Which control `Switch` draws. */
+export const SWITCH_APPEARANCE = {
+  /** The one of the system. */
+  platform: 'platform',
+  /** The one of the library: the same on every platform, in the colors of the theme. */
+  themed: 'themed',
+} as const;
+
+export type SwitchAppearance = (typeof SWITCH_APPEARANCE)[keyof typeof SWITCH_APPEARANCE];
 
 export interface SwitchTokens {
   minHeight: number;
   gap: number;
   subtitleMarginTop: number;
+  /** @default 'platform' on iOS, 'themed' on Android and web */
+  appearance: SwitchAppearance;
+  /** The sizes, the elevation and the time below belong to the themed switch. */
+  trackWidth: number;
+  trackHeight: number;
+  thumbSize: number;
+  thumbElevation: Elevation;
+  /** How much wider the thumb gets while a finger holds it. */
+  heldThumbStretch: number;
+  /** How long the thumb takes to reach the other side. */
+  slideDurationMs: number;
 }
 
 export interface ChipSizeTokens {
@@ -97,6 +132,8 @@ export interface FieldLabelTokens {
 
 export interface FieldErrorTokens {
   marginTop: number;
+  /** How far above its place the message starts when it appears. */
+  enterShift: number;
 }
 
 export interface FieldHintTokens {
@@ -181,19 +218,38 @@ export interface SpinnerTokens {
 }
 
 export interface ProgressBarTokens {
+  track: TrackLook;
   /** Track height used when `height` is not passed. */
   height: number;
+  /** How long the fill takes to reach a new value. */
+  durationMs: number;
 }
+
+export const SKELETON_ANIMATION = {
+  /** A band of light passes over the block. */
+  sweep: 'sweep',
+  /** The whole block fades up and down. */
+  pulse: 'pulse',
+} as const;
+
+export type SkeletonAnimation = (typeof SKELETON_ANIMATION)[keyof typeof SKELETON_ANIMATION];
 
 export interface SkeletonTokens {
   /** Corner radius used when `borderRadius` is not passed. */
   radius: number;
-  /** Shimmer opacity range; the pulse runs from `opacityFrom` to `opacityTo`. */
+  animation: SkeletonAnimation;
+  /** Color of the passing light. @default white, faint in dark mode */
+  sweepColor: string | undefined;
+  /** Half of the width of the passing light. */
+  sweepRadius: number;
+  /** One pass of the light, with the pause after it. */
+  sweepDurationMs: number;
+  /** Opacity range of the pulse. A block with a passing light keeps `opacityTo`. */
   opacityFrom: number;
   opacityTo: number;
   /** Static opacity shown while `reduceAnimations` is on. */
   reducedOpacity: number;
-  /** Duration of one shimmer half cycle. */
+  /** Duration of one half of the pulse. */
   pulseDurationMs: number;
 }
 
@@ -239,7 +295,9 @@ export interface ControlTokens {
 export function buildControlTokens({
   spacing,
   borderRadius,
+  motion,
 }: ComponentTokenContext): ControlTokens {
+  const time = motionClock(motion);
   const textField: TextFieldTokens = {
     containerMarginBottom: spacing.md,
     borderWidth: FIELD_BORDER_WIDTH,
@@ -264,6 +322,8 @@ export function buildControlTokens({
       borderWidth: SELECTION_BORDER_WIDTH,
       gap: spacing.smPlus,
       minHeight: MIN_TOUCH_TARGET,
+      markDurationMs: time(MARK_DURATION_MS),
+      markStartScale: MARK_START_SCALE,
     },
     radio: {
       size: spacing.mdPlus,
@@ -271,11 +331,20 @@ export function buildControlTokens({
       borderWidth: SELECTION_BORDER_WIDTH,
       gap: spacing.smPlus,
       minHeight: MIN_TOUCH_TARGET,
+      markDurationMs: time(MARK_DURATION_MS),
+      markStartScale: MARK_START_SCALE,
     },
     switch: {
       minHeight: MIN_TOUCH_TARGET,
       gap: spacing.smPlus,
       subtitleMarginTop: spacing['2xs'],
+      appearance: isIOS() ? SWITCH_APPEARANCE.platform : SWITCH_APPEARANCE.themed,
+      trackWidth: 50,
+      trackHeight: 30,
+      thumbSize: 24,
+      thumbElevation: 'sm',
+      heldThumbStretch: 6,
+      slideDurationMs: time(SLIDE_DURATION_MS),
     },
     chip: {
       sm: { paddingVertical: spacing['2xs'], paddingHorizontal: spacing.smPlus, minHeight: 28 },
@@ -293,7 +362,7 @@ export function buildControlTokens({
       fallbackLineHeight: 22,
     },
     fieldLabel: { marginBottom: 6, letterSpacing: 0.6 },
-    fieldError: { marginTop: spacing.xs },
+    fieldError: { marginTop: spacing.xs, enterShift: spacing.xs },
     fieldHint: { marginTop: spacing.xs },
     searchBar: {
       debounceMs: 300,
@@ -346,9 +415,13 @@ export function buildControlTokens({
       xl: { size: 64, fontSize: 24 },
     },
     spinner: { labelMarginTop: spacing.smPlus },
-    progressBar: { height: spacing.sm },
+    progressBar: { track: TRACK_LOOK.strong, height: spacing.sm, durationMs: time(400) },
     skeleton: {
       radius: borderRadius.md,
+      animation: SKELETON_ANIMATION.sweep,
+      sweepColor: undefined,
+      sweepRadius: 48,
+      sweepDurationMs: 1600,
       opacityFrom: 0.3,
       opacityTo: 0.7,
       reducedOpacity: 0.5,

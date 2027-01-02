@@ -5,7 +5,8 @@ import { KeyboardLiftedFooterFormScreen } from '../examples/KeyboardLiftedFooter
 import formScreenSource from '../examples/KeyboardLiftedFooter/FormScreen.tsx?raw';
 
 const meta: Meta<KeyboardLiftedFooterProps> = {
-  title: 'Components/KeyboardLiftedFooter',
+  id: 'components-keyboardliftedfooter',
+  title: 'Components/Layout/KeyboardLiftedFooter',
   tags: ['native-only'],
   component: KeyboardLiftedFooter,
   parameters: {
@@ -15,11 +16,6 @@ const meta: Meta<KeyboardLiftedFooterProps> = {
           'Bottom action bar for form screens that lifts itself above the software keyboard where the window does not resize for it (Android edge-to-edge).',
           '',
           'On iOS a surrounding `KeyboardAvoidingView` already moves the screen, so the footer is inert there by default (`enabled` defaults to Android only). On web the keyboard events never fire and the footer renders in normal flow.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { KeyboardLiftedFooter } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

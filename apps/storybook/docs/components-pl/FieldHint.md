@@ -1,0 +1,1 @@
+Tekst pomocy pod polem formularza. `Input`, `TextArea`, `Select`, `MultiSelect`, `NumberInput` i pola dat pokazują go same z propa `hint`, a dla innych kontrolek robi to `Field`. Osobno użyj go tylko wtedy, gdy składasz pole z części.

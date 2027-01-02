@@ -1,42 +1,64 @@
 import { devWarn } from '../../utils/devWarn';
-import type { ActiveToast, ToastConfig } from './types';
+import type { ActiveToast, ToastConfig, ToastId } from './types';
 
 type Listener = () => void;
+type ToastList = ReadonlyArray<ActiveToast>;
 
 interface ToastStore {
-  show: (config: ToastConfig) => void;
+  /** An id no other toast has. */
+  createId: () => ToastId;
+  show: (config: ToastConfig) => ToastId;
+  dismiss: (id: ToastId) => void;
   hide: () => void;
+  /** Drops a toast that finished its way out. */
+  remove: (id: ToastId) => void;
   subscribe: (listener: Listener) => () => void;
-  getSnapshot: () => ActiveToast | null;
+  /** Oldest first. */
+  getSnapshot: () => ToastList;
   /** @internal Increments the mounted-root counter and returns a cleanup. */
   registerRoot: () => () => void;
   /** @internal Used only by tests / Fast Refresh. */
   _resetForTest: () => void;
 }
 
+const NO_TOASTS: ToastList = [];
+
 /**
  * Arrow properties stay bound when `useSyncExternalStore` receives them
  * detached from the store.
  */
 class ToastQueue implements ToastStore {
-  private active: ActiveToast | null = null;
+  private toasts = NO_TOASTS;
   private nextId = 0;
   private rootCount = 0;
   private readonly listeners = new Set<Listener>();
 
-  show = (config: ToastConfig): void => {
+  createId = (): ToastId => {
     this.nextId += 1;
-    this.active = { ...config, id: this.nextId };
-    this.notify();
+
+    return `toast-${this.nextId}`;
   };
 
-  hide = (): void => {
-    if (this.active === null) {
-      return;
-    }
+  show = (config: ToastConfig): ToastId => {
+    const id = config.id ?? this.createId();
+    const shown = { ...config, id, hasOwnId: config.id !== undefined, isLeaving: false };
+    const isKnown = this.toasts.some((toast) => toast.id === id);
 
-    this.active = null;
-    this.notify();
+    this.replace(
+      isKnown
+        ? this.toasts.map((toast) => (toast.id === id ? shown : toast))
+        : [...this.toasts, shown],
+    );
+
+    return id;
+  };
+
+  dismiss = (id: ToastId): void => this.leave((toast) => toast.id === id);
+
+  hide = (): void => this.leave(() => true);
+
+  remove = (id: ToastId): void => {
+    this.replace(this.toasts.filter((toast) => toast.id !== id || !toast.isLeaving));
   };
 
   subscribe = (listener: Listener): (() => void) => {
@@ -47,7 +69,7 @@ class ToastQueue implements ToastStore {
     };
   };
 
-  getSnapshot = (): ActiveToast | null => this.active;
+  getSnapshot = (): ToastList => this.toasts;
 
   registerRoot = (): (() => void) => {
     this.rootCount += 1;
@@ -60,23 +82,43 @@ class ToastQueue implements ToastStore {
   };
 
   _resetForTest = (): void => {
-    this.active = null;
+    this.toasts = NO_TOASTS;
     this.nextId = 0;
     this.rootCount = 0;
     this.listeners.clear();
   };
 
+  /** Without a root nothing is on screen, so nothing has to find its way out. */
+  private leave(matches: (toast: ActiveToast) => boolean): void {
+    const isGoing = (toast: ActiveToast) => !toast.isLeaving && matches(toast);
+
+    if (!this.toasts.some(isGoing)) {
+      return;
+    }
+
+    this.replace(
+      this.rootCount === 0
+        ? this.toasts.filter((toast) => !isGoing(toast))
+        : this.toasts.map((toast) => (isGoing(toast) ? { ...toast, isLeaving: true } : toast)),
+    );
+  }
+
+  private replace(toasts: ToastList): void {
+    this.toasts = toasts;
+    this.notify();
+  }
+
   /**
    * Waits for the end of the turn: StrictMode, Fast Refresh and a root that
    * moves in the tree unmount and mount again at once, which must not lose the
-   * toast.
+   * toasts.
    */
   private unregisterRoot = (): void => {
     this.rootCount = Math.max(0, this.rootCount - 1);
 
     if (this.rootCount === 0) {
       this.listeners.clear();
-      this.clearWithoutRoot(this.active);
+      this.clearWithoutRoot(this.toasts);
 
       return;
     }
@@ -84,10 +126,10 @@ class ToastQueue implements ToastStore {
     this.notify();
   };
 
-  private clearWithoutRoot(orphan: ActiveToast | null): void {
+  private clearWithoutRoot(orphans: ToastList): void {
     void Promise.resolve().then(() => {
-      if (this.rootCount === 0 && this.active === orphan) {
-        this.active = null;
+      if (this.rootCount === 0 && this.toasts === orphans) {
+        this.toasts = NO_TOASTS;
       }
     });
   }

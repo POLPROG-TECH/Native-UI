@@ -14,7 +14,8 @@ import customDebounceSource from '../examples/SearchBar/CustomDebounce.tsx?raw';
 import prefilledSearchSource from '../examples/SearchBar/PrefilledSearch.tsx?raw';
 
 const meta: Meta<SearchBarProps> = {
-  title: 'Components/SearchBar',
+  id: 'components-searchbar',
+  title: 'Components/Text fields/SearchBar',
   component: SearchBar,
   parameters: {
     docs: {
@@ -33,11 +34,6 @@ const meta: Meta<SearchBarProps> = {
           '### Design tokens',
           '- Background: `colors.surfaceSecondary`',
           '- Border radius: `borderRadius.lg`',
-          '',
-          '### Import',
-          '```tsx',
-          "import { SearchBar } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

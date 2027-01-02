@@ -17,9 +17,11 @@ import resetKeysSource from '../examples/ErrorBoundary/ResetKeys.tsx?raw';
 import hOCPatternSource from '../examples/ErrorBoundary/HOCPattern.tsx?raw';
 
 const meta: Meta<ErrorBoundaryProps> = {
-  title: 'Components/ErrorBoundary',
+  id: 'components-errorboundary',
+  title: 'Components/Feedback/ErrorBoundary',
   component: ErrorBoundary,
   parameters: {
+    publicApi: { imports: ['ErrorBoundary', 'withErrorBoundary'] },
     docs: {
       description: {
         component: [
@@ -30,11 +32,6 @@ const meta: Meta<ErrorBoundaryProps> = {
           '- `fallback` - static fallback node. Takes precedence when provided.',
           '- `renderFallback(error, reset, info)` - render-prop fallback for full control.',
           '- `resetKeys` - re-run the subtree when any value in the array changes (same contract as `react-error-boundary`).',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ErrorBoundary, withErrorBoundary } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

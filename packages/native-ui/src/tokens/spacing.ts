@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
+import { platformShadow, type ShadowSpec } from './shadows';
 
 /**
  * Spacing scale - 4-pt base grid, aligned to native iOS / Material conventions.
@@ -41,6 +42,10 @@ export const hitSlop = {
   android: { top: 10, bottom: 10, left: 10, right: 10 },
 } as const;
 
+function blackShadow(spec: Omit<ShadowSpec, 'color'>): ViewStyle {
+  return platformShadow({ color: '#000000', ...spec });
+}
+
 const shadowPresets = {
   none: {
     shadowColor: 'transparent',
@@ -49,56 +54,11 @@ const shadowPresets = {
     shadowRadius: 0,
     elevation: 0,
   },
-  xs: Platform.select({
-    ios: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.02,
-      shadowRadius: 2,
-    },
-    android: { elevation: 1 },
-    default: {},
-  }),
-  sm: Platform.select({
-    ios: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.04,
-      shadowRadius: 3,
-    },
-    android: { elevation: 1 },
-    default: {},
-  }),
-  md: Platform.select({
-    ios: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-    },
-    android: { elevation: 2 },
-    default: {},
-  }),
-  lg: Platform.select({
-    ios: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.1,
-      shadowRadius: 16,
-    },
-    android: { elevation: 4 },
-    default: {},
-  }),
-  xl: Platform.select({
-    ios: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.12,
-      shadowRadius: 24,
-    },
-    android: { elevation: 6 },
-    default: {},
-  }),
+  xs: blackShadow({ y: 1, radius: 2, opacity: 0.02, androidElevation: 1 }),
+  sm: blackShadow({ y: 1, radius: 3, opacity: 0.04, androidElevation: 1 }),
+  md: blackShadow({ y: 2, radius: 8, opacity: 0.06, androidElevation: 2 }),
+  lg: blackShadow({ y: 4, radius: 16, opacity: 0.1, androidElevation: 4 }),
+  xl: blackShadow({ y: 8, radius: 24, opacity: 0.12, androidElevation: 6 }),
 } satisfies Record<string, ViewStyle>;
 
 /** Elevation token keys, from flat (`none`) to most pronounced (`xl`). */
@@ -107,17 +67,8 @@ export type Elevation = keyof typeof shadowPresets;
 export const elevation: ElevationScale = shadowPresets;
 
 /** Color-parameterized glow shadow (accent glow effect) */
-export function glowShadow(color: string) {
-  return Platform.select({
-    ios: {
-      shadowColor: color,
-      shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.3,
-      shadowRadius: 12,
-    },
-    android: { elevation: 4 },
-    default: {},
-  });
+export function glowShadow(color: string): ViewStyle {
+  return platformShadow({ color, y: 0, radius: 12, opacity: 0.3, androidElevation: 4 });
 }
 
 export const duration = {
@@ -126,6 +77,8 @@ export const duration = {
   normal: 300,
   slow: 500,
 } as const;
+
+export type DurationScale = Record<keyof typeof duration, number>;
 
 export const zIndex = {
   base: 0,
@@ -156,6 +109,12 @@ export const easing = {
   standard: [0.4, 0.0, 0.2, 1] as const,
   decelerate: [0.0, 0.0, 0.2, 1] as const,
   accelerate: [0.4, 0.0, 1, 1] as const,
+  /** Fast start and soft landing: whatever enters, leaves or answers a touch. */
+  out: [0.23, 1, 0.32, 1] as const,
+  /** Whatever moves from one place on the screen to another. */
+  inOut: [0.77, 0, 0.175, 1] as const,
+  /** Bottom sheets. */
+  sheet: [0.32, 0.72, 0, 1] as const,
 } as const;
 
 export type Spacing = keyof typeof spacing;

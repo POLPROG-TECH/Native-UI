@@ -38,7 +38,7 @@ function writeChannel(value: number): string {
     .padStart(2, '0');
 }
 
-function hexToRgb(hex: string): [number, number, number] {
+export function hexToRgb(hex: string): [number, number, number] {
   const n = normaliseHex(hex);
 
   if (!n) {
@@ -52,7 +52,7 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-function rgbToHex(r: number, g: number, b: number): string {
+export function rgbToHex(r: number, g: number, b: number): string {
   return `#${writeChannel(r)}${writeChannel(g)}${writeChannel(b)}`;
 }
 
@@ -113,7 +113,7 @@ function relativeLuminance(hex: string): number {
   );
 }
 
-function linearChannel(channel: number): number {
+export function linearChannel(channel: number): number {
   const value = channel / CHANNEL_MAX;
 
   if (value <= SRGB_CURVE.linearLimit) {
@@ -177,7 +177,12 @@ export function resolveOnColor(
 
 const READABLE_MIX_STEPS = 20;
 
-function mixHex(from: string, to: string, amount: number): string {
+/** `from` with a share of `to` in it. Anything but a hex color stays as it is. */
+export function mixHex(from: string, to: string, amount: number): string {
+  if (!isValidHex(from) || !isValidHex(to)) {
+    return from;
+  }
+
   const [r1, g1, b1] = hexToRgb(from);
   const [r2, g2, b2] = hexToRgb(to);
 

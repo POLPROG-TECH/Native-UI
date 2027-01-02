@@ -4,6 +4,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { PressableScale, type PressableScaleProps } from '../../src/primitives/PressableScale';
 import { withSpring } from 'react-native-reanimated';
 import type { NativeUIConfig } from '../../src/theme/types';
+import { MOTION_PRESET, type MotionPreset } from '../../src/tokens/motion';
 import { captureTheme, renderWithTheme } from '../test-utils';
 
 type ScaleOptions = Omit<PressableScaleProps, 'children'>;
@@ -82,9 +83,28 @@ describe('PressableScale spring', () => {
       it('THEN it springs to 0.97 and back to 1 with the default spring config', () => {
         pressInAndOut(renderScale());
 
-        const spring = { damping: 15, stiffness: 400 };
+        const { springDamping, springStiffness } = captureTheme().components.pressable;
+        const spring = { mass: 1, damping: springDamping, stiffness: springStiffness };
         expect(withSpringMock).toHaveBeenNthCalledWith(1, 0.97, spring);
         expect(withSpringMock).toHaveBeenNthCalledWith(2, 1, spring);
+      });
+    });
+  });
+
+  describe('GIVEN the motion presets', () => {
+    const dampingRatio = (motion: MotionPreset) => {
+      const { springDamping, springStiffness } = captureTheme({ motion }).components.pressable;
+
+      return springDamping / (2 * Math.sqrt(springStiffness));
+    };
+
+    describe('WHEN the damping of the spring is compared to the critical one', () => {
+      it('THEN a calm button lands softly and a lively one bounces the most', () => {
+        expect(dampingRatio(MOTION_PRESET.calm)).toBeCloseTo(1);
+        expect(dampingRatio(MOTION_PRESET.balanced)).toBeLessThan(1);
+        expect(dampingRatio(MOTION_PRESET.lively)).toBeLessThan(
+          dampingRatio(MOTION_PRESET.balanced),
+        );
       });
     });
   });
@@ -96,7 +116,7 @@ describe('PressableScale spring', () => {
 
         pressInAndOut(renderScale({}, { components: { pressable } }));
 
-        const spring = { damping: 20, stiffness: 300 };
+        const spring = { mass: 1, damping: 20, stiffness: 300 };
         expect(withSpringMock).toHaveBeenNthCalledWith(1, 0.9, spring);
         expect(withSpringMock).toHaveBeenNthCalledWith(2, 1, spring);
       });
@@ -113,7 +133,7 @@ describe('PressableScale spring', () => {
 
         fireEvent.mouseDown(button);
 
-        expect(withSpringMock).toHaveBeenCalledWith(0.8, { damping: 15, stiffness: 400 });
+        expect(withSpringMock).toHaveBeenCalledWith(0.8, expect.anything());
       });
     });
   });

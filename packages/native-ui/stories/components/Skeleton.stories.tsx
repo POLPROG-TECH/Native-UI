@@ -15,7 +15,8 @@ import dashboardSkeletonSource from '../examples/Skeleton/DashboardSkeleton.tsx?
 import skeletonCardPresetSource from '../examples/Skeleton/SkeletonCardPreset.tsx?raw';
 
 const meta: Meta<SkeletonProps> = {
-  title: 'Components/Skeleton',
+  id: 'components-skeleton',
+  title: 'Components/Feedback/Skeleton',
   component: Skeleton,
   parameters: {
     docs: {
@@ -31,11 +32,6 @@ const meta: Meta<SkeletonProps> = {
           '- Replace text, images, or cards while loading',
           '- Match the approximate size of the real content',
           '- Combine multiple skeletons to represent a full UI layout',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Skeleton } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

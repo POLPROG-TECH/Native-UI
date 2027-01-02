@@ -1,5 +1,6 @@
 import {
   createContext,
+  memo,
   useContext,
   useId,
   useLayoutEffect,
@@ -9,7 +10,10 @@ import {
 } from 'react';
 import { Modal, type ModalProps } from 'react-native';
 import { useTheme } from '../../theme';
-import { isWeb } from '../../utils/platform';
+import { usePresence } from '../../hooks/usePresence';
+import { isIOS, isWeb } from '../../utils/platform';
+import { DialogWindow } from './DialogWindow';
+import { DialogOpenContext } from './useDialogOpen';
 
 interface DialogHeader {
   id: string;
@@ -47,28 +51,74 @@ function dialogNameProps(name: string | undefined, headerID: string | undefined)
   return name ? { 'aria-label': name } : { 'aria-labelledby': headerID };
 }
 
+/**
+ * iOS shows one native dialog at a time and never retries, so one that is still
+ * on its way out would swallow the next. There a dialog closes at once.
+ */
+function useDialogPresence(visible: boolean, exitMs: number): boolean {
+  return usePresence(visible, isIOS() ? 0 : exitMs);
+}
+
+interface HeldContentProps {
+  isOpen: boolean;
+  children: ReactNode;
+}
+
+/** Apps often clear the content together with `visible`, which must not show on the way out. */
+const HeldContent = memo(
+  ({ children }: HeldContentProps) => children,
+  (_previous, { isOpen }) => !isOpen,
+);
+
+HeldContent.displayName = 'HeldContent';
+
 export interface NamedModalProps extends Pick<ModalProps, 'visible' | 'onShow'> {
   name: string | undefined;
+  /** `nativeID` of the element that names the dialog when it has neither a name nor a header. */
+  labelledBy?: string;
   fade?: boolean;
+  /** How long the content needs to leave the screen by itself. @default 0 */
+  exitMs?: number;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function NamedModal({ name, fade = false, onClose, children, ...rest }: NamedModalProps) {
+/** On iOS the window brings its fade along; elsewhere the content fades by itself. */
+function useDialogWindow({ visible = true, fade = false, exitMs = 0 }: NamedModalProps) {
+  const { reduceAnimations, components } = useTheme();
+  const fadesItself = fade && !isIOS();
+  const hasNativeFade = fade && !fadesItself && !reduceAnimations;
+  const isMounted = useDialogPresence(
+    visible,
+    fadesItself ? components.modal.exitDurationMs : exitMs,
+  );
+
+  return { isMounted, fadesItself, animationType: hasNativeFade ? 'fade' : 'none' } as const;
+}
+
+export function NamedModal(props: NamedModalProps) {
+  const { visible = true, onClose, children } = props;
   const id = useId();
   const [hasHeader, setPresent] = useState(false);
   const header = useMemo(() => ({ id, setPresent }), [id]);
-  const { reduceAnimations } = useTheme();
+  const { isMounted, fadesItself, animationType } = useDialogWindow(props);
 
   return (
     <Modal
-      {...rest}
-      animationType={fade && !reduceAnimations ? 'fade' : 'none'}
+      visible={isMounted}
+      onShow={props.onShow}
+      animationType={animationType}
       transparent
-      onRequestClose={onClose}
-      {...dialogNameProps(name, hasHeader ? id : undefined)}
+      onRequestClose={visible ? onClose : undefined}
+      {...dialogNameProps(props.name, hasHeader ? id : props.labelledBy)}
     >
-      <DialogHeaderContext.Provider value={header}>{children}</DialogHeaderContext.Provider>
+      <DialogOpenContext.Provider value={visible}>
+        <DialogHeaderContext.Provider value={header}>
+          <HeldContent isOpen={visible}>
+            <DialogWindow fades={fadesItself}>{children}</DialogWindow>
+          </HeldContent>
+        </DialogHeaderContext.Provider>
+      </DialogOpenContext.Provider>
     </Modal>
   );
 }

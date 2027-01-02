@@ -80,6 +80,23 @@ describe('MarqueeText', () => {
     });
   });
 
+  describe('GIVEN a width that the browser rounded down to whole points', () => {
+    describe('WHEN the text scrolls', () => {
+      it('THEN it gets more room than that, so its last letters are not cut', () => {
+        const { result } = renderHook(() => useMarquee({}), {
+          wrapper: ({ children }) => <NativeUIProvider>{children}</NativeUIProvider>,
+        });
+
+        act(() => result.current.onContainerLayout(createLayoutEvent(CONTAINER_WIDTH)));
+        act(() => result.current.onMeasureLayout(createLayoutEvent(TEXT_WIDTH)));
+
+        const roomy = TEXT_WIDTH + 1;
+
+        expect(result.current.scrollStyle).toContainEqual({ width: roomy, maxWidth: roomy });
+      });
+    });
+  });
+
   describe('GIVEN a text wider than its container', () => {
     afterEach(() => {
       jest.restoreAllMocks();

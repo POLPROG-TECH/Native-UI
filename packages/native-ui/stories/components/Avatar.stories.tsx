@@ -13,7 +13,8 @@ import avatarGroupSource from '../examples/Avatar/AvatarGroup.tsx?raw';
 import withImageSource from '../examples/Avatar/WithImage.tsx?raw';
 
 const meta: Meta<AvatarProps> = {
-  title: 'Components/Avatar',
+  id: 'components-avatar',
+  title: 'Components/Display/Avatar',
   component: Avatar,
   parameters: {
     docs: {
@@ -33,11 +34,6 @@ const meta: Meta<AvatarProps> = {
           '- Shows image when `source` is provided',
           '- Falls back to initials with colored background',
           '- Text color automatically contrasts against `color` prop',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Avatar } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

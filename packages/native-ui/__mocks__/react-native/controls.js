@@ -1,6 +1,7 @@
 const React = require('react');
 const { flattenAndTranslate } = require('./styles');
 const { domProps, stateAria, isHiddenFromAccessibility } = require('./accessibility');
+const { forwardNode, keepLayoutHandler } = require('./refs');
 
 const TextInput = React.forwardRef(function TextInput(
   {
@@ -66,6 +67,7 @@ const Pressable = React.forwardRef(function Pressable(
     accessibilityState,
     accessibilityLabel,
     disabled,
+    onLayout,
     ...props
   },
   ref,
@@ -73,8 +75,14 @@ const Pressable = React.forwardRef(function Pressable(
   return React.createElement(
     'div',
     {
-      ref,
-      style: typeof style === 'function' ? style({ pressed: false }) : flattenAndTranslate(style),
+      ref: (node) => {
+        if (node) {
+          keepLayoutHandler(node, onLayout);
+        }
+
+        forwardNode(ref, node);
+      },
+      style: flattenAndTranslate(typeof style === 'function' ? style({ pressed: false }) : style),
       onClick: disabled ? undefined : onPress,
       onMouseDown: disabled ? undefined : onPressIn,
       onMouseUp: disabled ? undefined : onPressOut,

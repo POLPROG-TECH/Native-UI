@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { withTiming } from 'react-native-reanimated';
+import { withSpring } from 'react-native-reanimated';
 import { PaginationDots, type PaginationDotsProps } from '../../src/primitives/PaginationDots';
 import { NativeUIProvider } from '../../src/theme';
+import { springOf } from '../../src/tokens/motion';
 import {
   animatedStyleMock,
   captureTheme,
@@ -23,7 +24,7 @@ function changePage(before: PaginationDotsProps, after: PaginationDotsProps) {
     </NativeUIProvider>
   );
   const { rerender } = render(row(before));
-  jest.mocked(withTiming).mockClear();
+  jest.mocked(withSpring).mockClear();
 
   rerender(row(after));
 }
@@ -123,9 +124,12 @@ describe('PaginationDots', () => {
 
         changePage({ count: 2, current: 0 }, { count: 2, current: 1 });
 
-        expect(jest.mocked(withTiming).mock.calls).toEqual([
-          [0, { duration }],
-          [1, { duration }],
+        const { stiffness } = springOf(duration, 0);
+        const spring = expect.objectContaining({ stiffness });
+
+        expect(jest.mocked(withSpring).mock.calls).toEqual([
+          [0, spring],
+          [1, spring],
         ]);
       });
 
@@ -135,7 +139,7 @@ describe('PaginationDots', () => {
           { count: 2, current: 1, animated: false },
         );
 
-        expect(withTiming).not.toHaveBeenCalled();
+        expect(withSpring).not.toHaveBeenCalled();
       });
     });
   });

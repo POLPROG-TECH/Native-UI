@@ -44,7 +44,6 @@
     "@vitest/browser-playwright": "^5.1.2",
     "chromatic": "^18.15.1",
     "msw": "^3.0.11",
-    "msw-storybook-addon": "3.0.3",
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -52,6 +51,7 @@
     "remark-gfm": "^4.0.1",
     "storybook": "^10.6.11",
     "storybook-addon-tag-badges": "^3.1.0",
+    "toqr": "^0.1.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

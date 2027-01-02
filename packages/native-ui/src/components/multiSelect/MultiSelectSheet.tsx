@@ -10,6 +10,7 @@ import type { SelectOption } from '../select/types';
 import { useSelectionDraft, type SelectionDraft } from './useSelectionDraft';
 
 type MultiSelectSheetProps<T extends string> = MultiSelectProps<T> & {
+  visible: boolean;
   selected: ReadonlyArray<SelectOption<T>>;
   onClose: () => void;
 };
@@ -85,7 +86,7 @@ export function MultiSelectSheet<T extends string>(props: MultiSelectSheetProps<
 
   return (
     <OptionSheet
-      visible
+      visible={props.visible}
       onClose={onClose}
       title={props.label}
       headerAction={<ClearButton draft={draft} />}

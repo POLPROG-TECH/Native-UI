@@ -1,10 +1,16 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useFocusRing } from '../../hooks/useFocusRing';
+import { useTransition } from '../../hooks/useTransition';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { SystemIcon } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
+import { MOTION_KIND } from '../../tokens/motion';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { FadePressable } from '../press/FadePressable';
+
+const HALF_TURN = 180;
 
 export interface AccordionHeaderProps {
   title: string;
@@ -51,14 +57,35 @@ function headerStyle(theme: Theme, disabled: boolean) {
   ];
 }
 
+function TurningChevron({ expanded }: Pick<AccordionHeaderProps, 'expanded'>) {
+  const { colors, components } = useTheme();
+  const turn = useTransition(expanded ? 1 : 0, {
+    durationMs: components.accordion.expandDurationMs,
+    spring: MOTION_KIND.touch,
+  });
+  const turnStyle = useAnimatedStyle(
+    () => ({ transform: [{ rotate: `${turn.get() * HALF_TURN}deg` }] }),
+    [turn],
+  );
+
+  return (
+    <Animated.View style={turnStyle}>
+      <SystemIcon
+        name="chevronDown"
+        color={colors.textSecondary}
+        size={components.accordion.chevronSize}
+      />
+    </Animated.View>
+  );
+}
+
 export function AccordionHeader(props: AccordionHeaderProps) {
   const { expanded, disabled } = props;
   const theme = useTheme();
   const { focusProps, focusRingStyle } = useFocusRing();
-  const iconColor = theme.colors.textSecondary;
 
   return (
-    <Pressable
+    <FadePressable
       testID={props.testID}
       onPress={props.onToggle}
       {...focusProps}
@@ -68,14 +95,10 @@ export function AccordionHeader(props: AccordionHeaderProps) {
       {...accessibilityStateProps('button', { expanded, disabled })}
       style={[headerStyle(theme, disabled), focusRingStyle]}
     >
-      {renderIconSlot(props.icon, { color: iconColor, size: theme.iconSize.md })}
+      {renderIconSlot(props.icon, { color: theme.colors.textSecondary, size: theme.iconSize.md })}
       <AccordionTitles title={props.title} subtitle={props.subtitle} />
-      <SystemIcon
-        name={expanded ? 'chevronUp' : 'chevronDown'}
-        color={iconColor}
-        size={theme.components.accordion.chevronSize}
-      />
-    </Pressable>
+      <TurningChevron expanded={expanded} />
+    </FadePressable>
   );
 }
 

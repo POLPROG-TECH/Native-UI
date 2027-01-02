@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useMemo, type FunctionComponent } from 'react';
-import { Pressable, type ViewStyle, type StyleProp } from 'react-native';
+import type { ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme';
 import { SelectField, sheetTestID } from './select/SelectField';
 import { SelectOptionSheet } from './select/SelectOptionSheet';
@@ -9,6 +9,7 @@ import { buildSelectRowStyles, selectStyles } from './select/selectStyles';
 import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../hooks/usePlacedFocusRing';
 import type { SelectProps } from './select/types';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
+import { FadePressable } from './press/FadePressable';
 export { SELECT_STATUS } from './select/types';
 export type { SelectOption, SelectProps, SelectSearchProps, SelectStatus } from './select/types';
 
@@ -47,7 +48,7 @@ function SelectTrigger({ children, style, onPress, disabled = false, testID }: S
   const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.outside);
 
   return (
-    <Pressable
+    <FadePressable
       testID={testID}
       onPress={onPress}
       disabled={disabled}
@@ -56,7 +57,7 @@ function SelectTrigger({ children, style, onPress, disabled = false, testID }: S
       {...accessibilityStateProps('button', { disabled })}
     >
       {children}
-    </Pressable>
+    </FadePressable>
   );
 }
 
@@ -70,7 +71,7 @@ function SelectOptionItem(props: SelectOptionItemProps) {
   const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
 
   return (
-    <Pressable
+    <FadePressable
       testID={props.testID}
       onPress={props.onPress}
       disabled={disabled}
@@ -85,7 +86,7 @@ function SelectOptionItem(props: SelectOptionItemProps) {
       {...accessibilityStateProps('radio', { selected, disabled })}
     >
       {props.children}
-    </Pressable>
+    </FadePressable>
   );
 }
 

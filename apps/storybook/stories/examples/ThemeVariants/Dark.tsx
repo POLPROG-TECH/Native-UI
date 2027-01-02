@@ -85,6 +85,9 @@ export function ThemeVariantsDark() {
       <NativeUIProvider config={{ theme: 'bloom', colorMode: 'dark' }}>
         <VariantPanel caption="Bloom · violet" />
       </NativeUIProvider>
+      <NativeUIProvider config={{ theme: 'lumen', colorMode: 'dark' }}>
+        <VariantPanel caption="Lumen · cobalt" />
+      </NativeUIProvider>
     </View>
   );
 }

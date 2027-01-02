@@ -1,11 +1,24 @@
-import { useCallback } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { useScreenReaderEnabled } from '../hooks/useScreenReaderEnabled';
 import { useTheme } from '../theme';
-import { ToastCard } from './toast/ToastCard';
-import { useToastLifecycle } from './toast/toastLifecycle';
+import { isWeb } from '../utils/platform';
+import { toastApi } from './toast/toastApi';
+import type { DismissRules } from './toast/toastLifecycle';
+import { ToastStack } from './toast/ToastStack';
 import { toastStore } from './toast/toastStore';
-import { TOAST_POSITION, type ToastConfig, type ToastPosition } from './toast/types';
+import { TOAST_POSITION, type ToastApi, type ToastPosition } from './toast/types';
 
-export type { ToastVariant, ToastPosition, ToastConfig } from './toast/types';
+export type {
+  ToastApi,
+  ToastConfig,
+  ToastId,
+  ToastOptions,
+  ToastPosition,
+  ToastPromiseMessages,
+  ToastVariant,
+} from './toast/types';
+
+const POSITIONS = Object.values(TOAST_POSITION);
 
 export interface ToastProps {
   /**
@@ -24,26 +37,62 @@ export interface ToastProps {
    * @default theme.components.toast.durationMs (3000)
    */
   defaultDuration?: number;
+  /**
+   * Toasts shown at the same time. An older one waits out of sight and comes
+   * back if it still has time left, so with `1` only the newest one is visible.
+   * @default theme.components.toast.maxVisible (3)
+   */
+  maxVisible?: number;
+  /**
+   * Shows every toast in full instead of a stack that opens on a tap, under the
+   * mouse or with keyboard focus. Always on while VoiceOver or TalkBack runs.
+   * @default false
+   */
+  expanded?: boolean;
+  /**
+   * Whether a swipe towards the edge of the screen dismisses a toast.
+   * @default true
+   */
+  swipeToDismiss?: boolean;
 }
 
 /**
- * Imperative hook for showing and hiding toasts from any component.
+ * Imperative hook for showing and dismissing toasts from any component.
  *
  * @example
  * ```tsx
- * const { show, hide } = useToast();
- * show({ message: 'Item saved', duration: 2000 });
+ * const { show, success } = useToast();
+ * success('Item saved');
+ * show({ message: 'Item deleted', actionLabel: 'Undo', onAction: restore });
  * ```
  */
-export function useToast(): { show: (config: ToastConfig) => void; hide: () => void } {
-  const show = useCallback((config: ToastConfig) => toastStore.show(config), []);
-  const hide = useCallback(() => toastStore.hide(), []);
+export function useToast(): ToastApi {
+  return toastApi;
+}
 
-  return { show, hide };
+/** React Native Web reports a screen reader for everyone, because a browser cannot tell. */
+function useNativeScreenReader(): boolean {
+  const isEnabled = useScreenReaderEnabled();
+
+  return isEnabled && !isWeb();
+}
+
+function useDismissRules(defaultDuration: number | undefined): DismissRules {
+  const tokens = useTheme().components.toast;
+
+  return {
+    defaultDuration: defaultDuration ?? tokens.durationMs,
+    tokens,
+    isScreenReaderEnabled: useNativeScreenReader(),
+  };
 }
 
 /**
  * Toast notification overlay. Place once near the root of your app.
+ *
+ * New toasts stack in front of older ones. A swipe towards the edge dismisses
+ * a toast, a short flick is enough. The time stands still while the user holds,
+ * hovers or focuses a toast and while the app is in the background.
  *
  * Screen readers: the message is announced (live region on Android,
  * `announceForAccessibility` on iOS), the action button stays separately
@@ -54,32 +103,43 @@ export function useToast(): { show: (config: ToastConfig) => void; hide: () => v
  * // In your root layout:
  * <Toast />
  *
- * // In any component:
- * const { show } = useToast();
- * show({ message: 'Saved!', variant: 'success', duration: 2000 });
+ * // Anywhere, also outside of React:
+ * toast.success('Saved');
+ * toast.promise(upload(), { loading: 'Uploading', success: 'Uploaded', error: 'Try again' });
  * ```
  */
-export function Toast({
-  offset,
-  defaultPosition = TOAST_POSITION.bottom,
-  defaultDuration,
-}: ToastProps = {}) {
-  const active = useToastLifecycle(defaultDuration);
-  const tokens = useTheme().components.toast;
-
-  if (active === null) {
-    return null;
-  }
-
-  /* Keyed by id, so a replacing toast plays its enter animation. */
-  return (
-    <ToastCard
-      key={active.id}
-      toast={active}
-      position={active.position ?? defaultPosition}
-      offset={offset ?? tokens.offset}
-    />
+export function Toast(props: ToastProps = {}) {
+  const {
+    defaultPosition = TOAST_POSITION.bottom,
+    expanded = false,
+    swipeToDismiss = true,
+  } = props;
+  const toasts = useSyncExternalStore(
+    toastStore.subscribe,
+    toastStore.getSnapshot,
+    toastStore.getSnapshot,
   );
+  const tokens = useTheme().components.toast;
+  const rules = useDismissRules(props.defaultDuration);
+
+  useEffect(() => toastStore.registerRoot(), []);
+
+  return POSITIONS.map((position) => {
+    const placed = toasts.filter((toast) => (toast.position ?? defaultPosition) === position);
+
+    return placed.length === 0 ? null : (
+      <ToastStack
+        key={position}
+        toasts={placed}
+        position={position}
+        offset={props.offset ?? tokens.offset}
+        maxVisible={props.maxVisible ?? tokens.maxVisible}
+        expanded={expanded}
+        swipeToDismiss={swipeToDismiss}
+        rules={rules}
+      />
+    );
+  });
 }
 
 /**
@@ -89,13 +149,6 @@ export function Toast({
  *
  * @example
  * import { toast } from '@polprog/native-ui';
- * toast.show({ message: 'Saved', variant: 'success' });
+ * toast.success('Saved');
  */
-export const toast = {
-  show(config: ToastConfig) {
-    toastStore.show(config);
-  },
-  hide() {
-    toastStore.hide();
-  },
-};
+export const toast: ToastApi = toastApi;

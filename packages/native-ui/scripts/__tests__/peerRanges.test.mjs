@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { minimumPeerSpecs, minimumVersion } from '../shared/peerRanges.mjs';
+
+const PACKAGE_JSON = join(import.meta.dirname, '../../package.json');
+const VERSION = /@[\d.]+$/;
 
 describe('minimumVersion', () => {
   describe('GIVEN a plain lower bound', () => {
@@ -23,22 +28,20 @@ describe('minimumVersion', () => {
 });
 
 describe('minimumPeerSpecs', () => {
-  describe('GIVEN required and optional peers', () => {
+  describe('GIVEN the peers of the package, some of them optional', () => {
     describe('WHEN the install specs are built', () => {
-      it('THEN only required peers are listed at their minimum version', () => {
-        const specs = minimumPeerSpecs(
-          { react: '>=19.2.3', 'react-native': '>=0.84.0', picker: '>=9.0.0' },
-          { picker: { optional: true }, react: { optional: false } },
-        );
+      it('THEN every peer is listed at its minimum version', () => {
+        const { peerDependencies } = JSON.parse(readFileSync(PACKAGE_JSON, 'utf8'));
+        const names = minimumPeerSpecs(peerDependencies).map((spec) => spec.replace(VERSION, ''));
 
-        assert.deepEqual(specs, ['react@19.2.3', 'react-native@0.84.0']);
+        assert.deepEqual(names, Object.keys(peerDependencies));
       });
     });
   });
 
-  describe('GIVEN peers without any meta', () => {
+  describe('GIVEN one peer', () => {
     describe('WHEN the install specs are built', () => {
-      it('THEN every peer is treated as required', () => {
+      it('THEN its name and minimum version are joined the way npm reads them', () => {
         assert.deepEqual(minimumPeerSpecs({ react: '>=19.2.3' }), ['react@19.2.3']);
       });
     });

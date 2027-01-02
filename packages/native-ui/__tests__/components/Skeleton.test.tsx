@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import { I18nManager } from 'react-native';
 import { withRepeat, withTiming } from 'react-native-reanimated';
 import {
   Skeleton,
@@ -6,6 +7,7 @@ import {
   type SkeletonProps,
 } from '../../src/components/Skeleton';
 import { NativeUIProvider } from '../../src/theme';
+import { SKELETON_ANIMATION } from '../../src/tokens/components/controls';
 import type { NativeUIConfig } from '../../src/theme/types';
 import {
   animatedStyleMock,
@@ -16,6 +18,8 @@ import {
 } from '../test-utils';
 
 const BLOCK = 'block';
+
+const PULSE = { components: { skeleton: { animation: SKELETON_ANIMATION.pulse } } } as const;
 
 function renderPulsingBlock(config: NativeUIConfig) {
   const block = <Skeleton width={120} height={16} testID={BLOCK} />;
@@ -33,7 +37,9 @@ function renderPulsingBlock(config: NativeUIConfig) {
 function renderBars(props: SkeletonCardProps) {
   renderWithTheme(<Skeleton.Card {...props} />);
 
-  return Array.from(screen.getByRole('progressbar').querySelectorAll('div'));
+  return Array.from(screen.getByRole('progressbar').children).filter(
+    (bar): bar is HTMLElement => bar instanceof HTMLElement,
+  );
 }
 
 describe('Skeleton', () => {
@@ -62,6 +68,21 @@ describe('Skeleton', () => {
     });
   });
 
+  describe('GIVEN a phone that runs from right to left', () => {
+    afterEach(() => {
+      I18nManager.isRTL = false;
+    });
+
+    describe('WHEN a placeholder is drawn', () => {
+      it('THEN its light starts at the left edge, where its way is counted from', () => {
+        I18nManager.isRTL = true;
+        renderWithTheme(<Skeleton width={120} height={16} testID={BLOCK} />);
+
+        expect(screen.getByTestId(BLOCK).firstElementChild).toHaveStyle({ direction: 'ltr' });
+      });
+    });
+  });
+
   describe('GIVEN a mounted Skeleton', () => {
     beforeEach(() => {
       evaluateAnimatedStyles();
@@ -73,11 +94,11 @@ describe('Skeleton', () => {
       animatedStyleMock().mockImplementation(() => ({}));
     });
 
-    describe('WHEN the theme allows animations', () => {
+    describe('WHEN the theme asks for a pulse', () => {
       it('THEN it pulses back and forth between the two opacities without an end', () => {
         const { opacityTo, pulseDurationMs } = captureTheme().components.skeleton;
 
-        const block = renderPulsingBlock({ colorMode: 'light' });
+        const block = renderPulsingBlock({ colorMode: 'light', ...PULSE });
 
         expect(block).toHaveStyle({ opacity: opacityTo });
         expect(withTiming).toHaveBeenCalledWith(

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { I18nManager, type LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import {
   Easing,
   useAnimatedStyle,
@@ -10,7 +10,11 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '../../theme';
+import { isRightToLeft } from '../../utils/rightToLeft';
 import { planMarqueeScroll, shouldMarqueeScroll, type MarqueeScrollPlan } from '../marqueeMotion';
+
+/** A browser reports whole points, so the text can be up to half a point wider than it says. */
+const ROUNDING_SPARE = 1;
 
 export interface MarqueeOptions {
   speed?: number;
@@ -45,7 +49,7 @@ function useMarqueeMeasurements() {
 function buildMarqueeLoop(plan: MarqueeScrollPlan, pauseDuration: number) {
   const scrollTo = (offset: number) =>
     withTiming(offset, { duration: plan.durationMs, easing: Easing.linear });
-  const end = I18nManager.isRTL ? plan.distance : -plan.distance;
+  const end = isRightToLeft() ? plan.distance : -plan.distance;
 
   return withRepeat(
     withSequence(withDelay(pauseDuration, scrollTo(end)), withDelay(pauseDuration, scrollTo(0))),
@@ -66,9 +70,12 @@ function useMarqueeScroll({ enabled, overflow, gap, speed, pauseDuration }: Marq
     translateX.set(buildMarqueeLoop(planMarqueeScroll(overflow, gap, speed), pauseDuration));
   }, [enabled, overflow, speed, pauseDuration, gap, translateX]);
 
-  return useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.get() }],
-  }));
+  return useAnimatedStyle(
+    () => ({
+      transform: [{ translateX: translateX.get() }],
+    }),
+    [translateX],
+  );
 }
 
 export function useMarquee(options: MarqueeOptions) {
@@ -87,5 +94,12 @@ export function useMarquee(options: MarqueeOptions) {
     pauseDuration: options.pauseDuration ?? tokens.pauseDurationMs,
   });
 
-  return { ...measurements, shouldScroll, animatedStyle };
+  /* React Native Web caps a one-line text at its container and cuts it there. */
+  const fullWidth = textWidth + ROUNDING_SPARE;
+
+  return {
+    ...measurements,
+    shouldScroll,
+    scrollStyle: [animatedStyle, { width: fullWidth, maxWidth: fullWidth }],
+  };
 }

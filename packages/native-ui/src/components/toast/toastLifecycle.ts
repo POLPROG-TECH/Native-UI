@@ -1,16 +1,11 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled';
-import { useTheme } from '../../theme';
+import { useEffect, useState } from 'react';
 import type { ToastTokens } from '../../tokens/components';
 import { announceOnIOS } from '../../utils/announce';
+import { PausableTimer } from '../../utils/PausableTimer';
 import { toastStore } from './toastStore';
 import type { ActiveToast } from './types';
 
-function useActiveToast(): ActiveToast | null {
-  return useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getSnapshot);
-}
-
-interface DismissRules {
+export interface DismissRules {
   defaultDuration: number;
   tokens: ToastTokens;
   isScreenReaderEnabled: boolean;
@@ -39,41 +34,81 @@ export function resolveDismissDelay(active: ActiveToast, rules: DismissRules): n
   return duration * tokens.screenReaderDurationMultiplier;
 }
 
-function useAutoDismiss(active: ActiveToast | null, delay: number | null): void {
+function useAutoDismiss(toast: ActiveToast, delay: number | null, isPaused: boolean): void {
+  const [timer] = useState(() => new PausableTimer());
+
   useEffect(() => {
-    if (active === null || delay === null) {
+    if (toast.isLeaving || delay === null) {
+      return undefined;
+    }
+
+    timer.start(() => toastStore.dismiss(toast.id), delay);
+
+    return timer.stop;
+  }, [timer, toast, delay]);
+
+  /* Runs after the effect above, so a toast that changes while the timer waits keeps waiting. */
+  useEffect(() => {
+    if (isPaused) {
+      timer.pause();
+
       return;
     }
 
-    const timer = setTimeout(toastStore.hide, delay);
+    timer.resume();
+  }, [timer, toast, delay, isPaused]);
+}
+
+/** Nothing else would ever take away a toast that has no end and no name. */
+function useGiveWay(toast: ActiveToast, isEndless: boolean, hasNewer: boolean): void {
+  const givesWay = isEndless && hasNewer && !toast.hasOwnId && !toast.isLeaving;
+
+  useEffect(() => {
+    if (givesWay) {
+      toastStore.dismiss(toast.id);
+    }
+  }, [givesWay, toast.id]);
+}
+
+function useRemoval({ id, isLeaving }: ActiveToast, exitMs: number): void {
+  useEffect(() => {
+    if (!isLeaving) {
+      return undefined;
+    }
+
+    if (exitMs <= 0) {
+      toastStore.remove(id);
+
+      return undefined;
+    }
+
+    const timer = setTimeout(() => toastStore.remove(id), exitMs);
 
     return () => clearTimeout(timer);
-  }, [active, delay]);
+  }, [id, isLeaving, exitMs]);
 }
 
-function useAnnouncement(active: ActiveToast | null): void {
+function useAnnouncement({ message, description, announce }: ActiveToast): void {
   useEffect(() => {
-    if (active === null || active.announce === false) {
-      return;
+    if (announce !== false) {
+      announceOnIOS([message, description].filter(Boolean).join('. '));
     }
-
-    announceOnIOS(active.message);
-  }, [active]);
+  }, [message, description, announce]);
 }
 
-export function useToastLifecycle(defaultDuration: number | undefined): ActiveToast | null {
-  const active = useActiveToast();
-  const tokens = useTheme().components.toast;
-  const rules: DismissRules = {
-    defaultDuration: defaultDuration ?? tokens.durationMs,
-    tokens,
-    isScreenReaderEnabled: useScreenReaderEnabled(),
-  };
-  const delay = active && resolveDismissDelay(active, rules);
+export interface ToastLifecycle {
+  rules: DismissRules;
+  isPaused: boolean;
+  /** Whether a newer toast stands in front of this one. */
+  hasNewer: boolean;
+  exitMs: number;
+}
 
-  useAutoDismiss(active, delay);
-  useAnnouncement(active);
-  useEffect(() => toastStore.registerRoot(), []);
+export function useToastLifecycle(toast: ActiveToast, lifecycle: ToastLifecycle): void {
+  const delay = resolveDismissDelay(toast, lifecycle.rules);
 
-  return active;
+  useAutoDismiss(toast, delay, lifecycle.isPaused);
+  useGiveWay(toast, delay === null, lifecycle.hasNewer);
+  useRemoval(toast, lifecycle.exitMs);
+  useAnnouncement(toast);
 }

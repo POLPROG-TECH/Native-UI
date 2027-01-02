@@ -1,5 +1,6 @@
 import { Banner } from '../../src/components/Banner';
 import { BANNER_VARIANTS } from '../../src/components';
+import { mixHex } from '../../src/tokens/colorUtils';
 import { captureTheme, renderWithTheme, screen, userEvent } from './test-utils';
 
 describe('Banner (real React Native renderer)', () => {
@@ -42,12 +43,19 @@ describe('Banner (real React Native renderer)', () => {
   describe('GIVEN each value of BANNER_VARIANTS', () => {
     describe('WHEN a banner uses it', () => {
       it.each(Object.values(BANNER_VARIANTS))(
-        'THEN %s draws its own color on the leading edge',
+        'THEN %s tints the surface and its edge with its own color',
         async (variant) => {
-          const { colors } = await captureTheme();
+          const { colors, components } = await captureTheme();
           await renderWithTheme(<Banner variant={variant} message="Saved." testID="banner" />);
 
-          expect(screen.getByTestId('banner')).toHaveStyle({ borderStartColor: colors[variant] });
+          expect(screen.getByTestId('banner')).toHaveStyle({
+            backgroundColor: mixHex(colors.surface, colors[variant], components.banner.tintOpacity),
+            borderColor: mixHex(
+              colors.border,
+              colors[variant],
+              components.banner.borderTintOpacity,
+            ),
+          });
         },
       );
     });

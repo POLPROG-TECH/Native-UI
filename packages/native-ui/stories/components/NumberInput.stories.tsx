@@ -9,10 +9,12 @@ import localesSource from '../examples/NumberInput/Locales.tsx?raw';
 import moneySource from '../examples/NumberInput/Money.tsx?raw';
 
 const meta: Meta<NumberInputProps> = {
-  title: 'Components/NumberInput',
+  id: 'components-numberinput',
+  title: 'Components/Text fields/NumberInput',
   tags: ['new'],
   component: NumberInput,
   parameters: {
+    publicApi: { imports: ['NumberInput', 'INVALID_NUMBER', 'type NumberInputValue'] },
     docs: {
       description: {
         component: [
@@ -33,12 +35,6 @@ const meta: Meta<NumberInputProps> = {
           '',
           '### In a product',
           '[Expenses](?path=/story/product-examples-expenses--expenses) keeps an exact total.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { NumberInput, INVALID_NUMBER } from '@polprog/native-ui';",
-          "import type { NumberInputValue } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

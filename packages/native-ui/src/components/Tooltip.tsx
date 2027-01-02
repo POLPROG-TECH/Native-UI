@@ -1,5 +1,6 @@
 import type React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { usePresence } from '../hooks/usePresence';
 import { useTheme } from '../theme';
 import { TooltipBubble } from './tooltip/TooltipBubble';
 import { TOOLTIP_PLACEMENT, type TooltipPlacement } from './tooltip/tooltipPosition';
@@ -18,7 +19,7 @@ export interface TooltipProps {
   visible?: boolean;
   /** @default false */
   disabled?: boolean;
-  /** Held touch time before the bubble shows. @default theme.duration.slow */
+  /** Held touch time before the bubble shows. @default theme.components.tooltip.longPressDelayMs */
   longPressDelayMs?: number;
   style?: StyleProp<ViewStyle>;
   /** Test ID of the wrapper; the bubble receives `{testID}-bubble`. */
@@ -42,33 +43,32 @@ export interface TooltipProps {
  * ```
  */
 export function Tooltip(props: TooltipProps) {
-  const { content, placement = TOOLTIP_PLACEMENT.top, disabled = false, testID } = props;
-  const theme = useTheme();
+  const { placement = TOOLTIP_PLACEMENT.top, disabled = false, testID } = props;
+  const { components } = useTheme();
+  const tokens = components.tooltip;
   const visibility = useTooltipVisibility({
-    longPressDelayMs: props.longPressDelayMs ?? theme.duration.slow,
-    visibleDurationMs: theme.components.tooltip.visibleDurationMs,
+    longPressDelayMs: props.longPressDelayMs ?? components.tooltip.longPressDelayMs,
+    hoverDelayMs: tokens.hoverDelayMs,
+    groupWindowMs: tokens.groupWindowMs,
+    visibleDurationMs: tokens.visibleDurationMs,
     disabled,
   });
   const visible = props.visible ?? visibility.visible;
   const { triggerRef, onBubbleLayout, position } = useTooltipPosition(placement, visible);
+  const isMounted = usePresence(visible, tokens.exitDurationMs);
+  const bubbleID = testID ? `${testID}-bubble` : undefined;
+  const { isInstant } = visibility;
+  const bubble = { isVisible: visible, isInstant, placement, position, testID: bubbleID };
 
   return (
     <View
+      {...visibility.handlers}
       ref={triggerRef}
       testID={testID}
       style={[styles.wrapper, props.style]}
-      {...visibility.handlers}
     >
       {props.children}
-      {visible ? (
-        <TooltipBubble
-          content={content}
-          placement={placement}
-          position={position}
-          onLayout={onBubbleLayout}
-          testID={testID ? `${testID}-bubble` : undefined}
-        />
-      ) : null}
+      {isMounted && <TooltipBubble {...bubble} content={props.content} onLayout={onBubbleLayout} />}
     </View>
   );
 }

@@ -1,6 +1,9 @@
 import { Meta, Source } from '@storybook/addon-docs/blocks';
 import expenseFields from '../../../example/src/products/expenses/ExpenseFields.tsx?raw';
 import skillSearch from '../../../example/src/products/profile/useSkillSearch.ts?raw';
+import onboarding from '../../../example/src/products/onboarding/OnboardingProduct.tsx?raw';
+import conversation from '../../../example/src/products/chat/ChatProduct.tsx?raw';
+import reviewSheet from '../../../example/src/products/payment/ReviewSheet.tsx?raw';
 import storageSettings from '../../../example/src/products/settings/StorageSettings.tsx?raw';
 import verification from '../../../example/src/products/verification/useVerification.ts?raw';
 import { Translated } from '../components/i18n/Translated';
@@ -11,11 +14,112 @@ import { Translated } from '../components/i18n/Translated';
 
 # Product examples
 
-Four small screens built only from the public API, the way an app would build
+Seven small screens built only from the public API, the way an app would build
 them. The same code runs here and in the example app on iOS and Android
 ([source](https://github.com/POLPROG-TECH/Native-UI/tree/main/apps/example/src/products)).
 Servers, people and codes are simulated: nothing leaves the page, and **Reset**
 brings the first data back.
+
+## Payment
+
+An amount on a keypad, a check and a receipt.
+[Open the example](?path=/story/product-examples-payment--payment).
+
+- Digits grow in their place, and an amount above the balance says so at once.
+- A payment on its way cannot be sent twice or dismissed.
+
+The sheet to check it:
+
+</Translated>
+
+<Translated lang="pl">
+
+# Przykłady produktowe
+
+Siedem małych ekranów zbudowanych wyłącznie z publicznego API, tak jak w zwykłej
+aplikacji. Ten sam kod działa tutaj i w aplikacji przykładowej na iOS i Androidzie
+([kod źródłowy](https://github.com/POLPROG-TECH/Native-UI/tree/main/apps/example/src/products)).
+Serwery, osoby i kody są przykładowe: nic nie opuszcza tej strony, a przycisk
+**Reset** przywraca dane początkowe.
+
+## Płatność
+
+Kwota na klawiaturze, sprawdzenie i potwierdzenie.
+[Otwórz przykład](?path=/story/product-examples-payment--payment).
+
+- Cyfry wyrastają na swoim miejscu, a kwota powyżej salda od razu to mówi.
+- Trwającej płatności nie da się wysłać drugi raz ani zamknąć.
+
+Panel do sprawdzenia:
+
+</Translated>
+
+<Source code={reviewSheet} language="tsx" />
+
+<Translated lang="en">
+
+## Chat
+
+A conversation that answers.
+[Open the example](?path=/story/product-examples-chat--chat).
+
+- A new message makes room for itself, and three dots show that an answer comes.
+- A long press or a right click on a message opens a menu: reply, like, delete.
+  A deleted message can be brought back.
+
+The list of messages:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Czat
+
+Rozmowa, która odpowiada.
+[Otwórz przykład](?path=/story/product-examples-chat--chat).
+
+- Nowa wiadomość robi sobie miejsce, a trzy kropki zapowiadają odpowiedź.
+- Przytrzymanie albo prawy przycisk myszy na wiadomości otwiera menu: odpowiedz,
+  polub, usuń. Usuniętą wiadomość można przywrócić.
+
+Lista wiadomości:
+
+</Translated>
+
+<Source code={conversation} language="tsx" />
+
+<Translated lang="en">
+
+## Onboarding
+
+Four pages, from a welcome to the first look of the app.
+[Open the example](?path=/story/product-examples-onboarding--onboarding).
+
+- One brand color changes the whole screen with `brandTheme`, readable in both modes.
+- Pages come from the side the user goes to.
+
+The screen:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Wprowadzenie
+
+Cztery strony, od powitania do wyboru wyglądu aplikacji.
+[Otwórz przykład](?path=/story/product-examples-onboarding--onboarding).
+
+- Jeden kolor marki zmienia cały ekran dzięki `brandTheme` i jest czytelny w obu
+  trybach.
+- Strony wchodzą z tej strony, w którą idzie użytkownik.
+
+Ekran:
+
+</Translated>
+
+<Source code={onboarding} language="tsx" />
+
+<Translated lang="en">
 
 ## Expenses
 
@@ -31,14 +135,6 @@ The fields of the editor:
 </Translated>
 
 <Translated lang="pl">
-
-# Przykłady produktowe
-
-Cztery małe ekrany zbudowane wyłącznie z publicznego API, tak jak w zwykłej
-aplikacji. Ten sam kod działa tutaj i w aplikacji przykładowej na iOS i Androidzie
-([kod źródłowy](https://github.com/POLPROG-TECH/Native-UI/tree/main/apps/example/src/products)).
-Serwery, osoby i kody są przykładowe: nic nie opuszcza tej strony, a przycisk
-**Reset** przywraca dane początkowe.
 
 ## Wydatki
 

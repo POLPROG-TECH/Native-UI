@@ -1,0 +1,168 @@
+.nui-before-after {
+  padding: 12px 0 24px;
+  color: var(--docs-ink);
+  font-family: var(--docs-sans);
+}
+
+.nui-before-after *,
+.nui-before-after *::before,
+.nui-before-after *::after {
+  box-sizing: border-box;
+}
+
+.nui-clip-controls {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--docs-border);
+  border-radius: 999px;
+  background: var(--docs-card);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.32);
+}
+
+.nui-clip-controls button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--docs-ink);
+  font: 600 13px/20px var(--docs-sans);
+  cursor: pointer;
+}
+
+.nui-clip-controls button:hover {
+  background: var(--docs-surface);
+}
+
+.nui-clip-controls button:focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: 2px;
+}
+
+.nui-clip-play {
+  min-width: 96px;
+}
+
+.nui-clip-rates {
+  display: flex;
+  gap: 2px;
+  padding-left: 4px;
+  border-left: 1px solid var(--docs-border);
+}
+
+.nui-clip-rates button {
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nui-clip-controls button[aria-pressed='true'] {
+  background: var(--docs-ink);
+  color: var(--docs-card);
+}
+
+.nui-clip-lead {
+  padding-top: 20px;
+}
+
+.nui-clip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 32px 24px;
+  padding-top: 32px;
+}
+
+/* Two classes to win over the docs page, which styles plain tags. */
+.nui-before-after .nui-clip {
+  min-width: 0;
+  margin: 0;
+}
+
+.nui-clip-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--docs-border);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.nui-clip-stage video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The line between the two versions belongs to the page, so it follows its theme. */
+.nui-clip-stage::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--docs-border);
+  content: '';
+}
+
+.nui-before-after .nui-clip-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 2px 0;
+}
+
+.nui-before-after .nui-clip-head a {
+  flex: none;
+  color: var(--docs-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 21px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nui-before-after .nui-clip-name {
+  margin: 0;
+  color: var(--docs-body);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.nui-clip-name strong {
+  margin-right: 4px;
+  color: var(--docs-ink);
+}
+
+.nui-before-after .nui-clip-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 10px 2px 0;
+}
+
+.nui-before-after .nui-clip-sides dt {
+  margin: 0;
+  padding: 0;
+  color: var(--docs-body);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.nui-before-after .nui-clip-sides [data-side='now'] dt {
+  color: var(--docs-do);
+}
+
+.nui-before-after .nui-clip-sides dd {
+  margin: 2px 0 0;
+  padding: 0;
+  color: var(--docs-body);
+  font-size: 13px;
+  line-height: 20px;
+}

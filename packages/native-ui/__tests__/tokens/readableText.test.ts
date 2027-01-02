@@ -6,6 +6,7 @@ import {
   type FontColor,
 } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
+import { lumenColorPalette } from '../../src/tokens/lumenPalette';
 import { contrastRatio, ensureReadable, WCAG_AA_TEXT_CONTRAST } from '../../src/tokens/colorUtils';
 import { NON_TEXT_CONTRAST, readableGlyph } from '../../src/tokens/controlColors';
 
@@ -124,7 +125,7 @@ describe('ensureReadable', () => {
 });
 
 describe('readable text tokens', () => {
-  describe.each([defaultColorPalette, bloomColorPalette])(
+  describe.each([defaultColorPalette, bloomColorPalette, lumenColorPalette])(
     'GIVEN every preset, mode and font color of the $id palette',
     (palette) => {
       describe('WHEN text and accent-text colors are measured on every surface', () => {

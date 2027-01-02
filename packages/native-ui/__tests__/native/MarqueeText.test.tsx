@@ -30,8 +30,8 @@ describe('MarqueeText (real React Native renderer)', () => {
 
   describe('GIVEN a marquee in a container of 100 points', () => {
     describe('WHEN the text is 200 points wide', () => {
-      it('THEN the visible text keeps its full width, so it can scroll into view', async () => {
-        expect(await layOutMarquee(200)).toHaveStyle({ width: 200 });
+      it('THEN the visible text has its full width and a point to spare, so nothing is cut', async () => {
+        expect(await layOutMarquee(200)).toHaveStyle({ width: 201, maxWidth: 201 });
       });
 
       it('THEN it stays still when the caller tolerates that much overflow', async () => {

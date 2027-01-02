@@ -1,7 +1,10 @@
-import { StyleSheet, View } from 'react-native';
-import { SystemIcon } from '../../primitives/SystemIcon';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { DrawnCheck } from '../../primitives/systemIcon/DrawnCheck';
 import { useTheme } from '../../theme';
+import type { Theme } from '../../theme/types';
 import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import { useMarkMotion } from '../selection/useMarkMotion';
 import type { CheckboxSize } from './types';
 
 export interface CheckboxBoxProps {
@@ -10,48 +13,63 @@ export interface CheckboxBoxProps {
   testID?: string;
 }
 
+function outlineStyle(theme: Theme, size: CheckboxSize): ViewStyle {
+  const tokens = theme.components.checkbox;
+
+  return {
+    width: tokens[size].size,
+    height: tokens[size].size,
+    borderRadius: tokens[size].radius,
+    borderWidth: tokens.borderWidth,
+    borderColor: theme.colors.controlBorder,
+  };
+}
+
+/** Lies over the outline, so no ring of it shows around the fill. */
+function fillLook(theme: Theme, size: CheckboxSize): ViewStyle {
+  const { borderWidth, [size]: box } = theme.components.checkbox;
+
+  return {
+    inset: -borderWidth,
+    borderRadius: box.radius,
+    backgroundColor: theme.colors.primary,
+  };
+}
+
 export function CheckboxBox({ checked, size, testID }: CheckboxBoxProps) {
   const theme = useTheme();
   const tokens = theme.components.checkbox;
-  const sizeTokens = tokens[size];
+  const { fillStyle, mark } = useMarkMotion(checked, tokens);
+  const partID = (part: string) => (testID && checked ? `${testID}-${part}` : undefined);
 
   return (
     <View
       testID={testID ? `${testID}-box` : undefined}
       {...hiddenFromAccessibility}
-      style={[
-        styles.box,
-        {
-          width: sizeTokens.size,
-          height: sizeTokens.size,
-          borderRadius: sizeTokens.radius,
-          borderColor: checked ? theme.colors.primary : theme.colors.controlBorder,
-          backgroundColor: checked ? theme.colors.primary : 'transparent',
-          borderWidth: checked ? 0 : tokens.borderWidth,
-        },
-      ]}
+      style={outlineStyle(theme, size)}
     >
-      {checked && <CheckMark size={sizeTokens.iconSize} testID={testID} />}
+      <Animated.View
+        testID={partID('fill')}
+        style={[styles.fill, fillLook(theme, size), !checked && styles.empty, fillStyle]}
+      >
+        <DrawnCheck
+          progress={mark}
+          size={tokens[size].iconSize}
+          color={theme.colors.onPrimary}
+          testID={partID('check')}
+        />
+      </Animated.View>
     </View>
   );
 }
 
-function CheckMark({ size, testID }: { size: number; testID?: string }) {
-  const theme = useTheme();
-
-  return (
-    <SystemIcon
-      name="check"
-      size={size}
-      color={theme.colors.onPrimary}
-      testID={testID ? `${testID}-check` : undefined}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  box: {
+  fill: {
+    position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  empty: {
+    opacity: 0,
   },
 });

@@ -1,12 +1,13 @@
-import { FadeInDown, FadeInUp, FadeOutDown, FadeOutUp } from 'react-native-reanimated';
 import {
   buildToastSurfaceStyle,
   resolveAccent,
   resolveEdgeStyle,
   resolveToastColors,
-  resolveToastMotion,
+  resolveToastInks,
 } from '../../src/components/toast/toastAppearance';
 import type { ToastVariant } from '../../src/components/toast/types';
+import type { ThemeVariantName } from '../../src/theme/variants';
+import { contrastRatio, mixHex, withAlpha } from '../../src/tokens/colorUtils';
 import { captureTheme } from '../test-utils';
 
 const NO_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -67,29 +68,18 @@ describe('toastAppearance', () => {
     });
   });
 
-  describe('GIVEN a toast at an edge of the screen', () => {
-    describe('WHEN its motion is resolved', () => {
-      it.each([
-        { position: 'top', entering: FadeInUp, exiting: FadeOutUp },
-        { position: 'bottom', entering: FadeInDown, exiting: FadeOutDown },
-      ] as const)(
-        'THEN it comes from that edge and leaves the same way ($position)',
-        ({ position, entering, exiting }) => {
-          const { enterDurationMs, exitDurationMs } = captureTheme().components.toast;
+  describe('GIVEN cards that lie on top of each other', () => {
+    describe('WHEN a card is styled', () => {
+      it('THEN a faint line in its text color sets it apart, and the accent stays on one side', () => {
+        const theme = captureTheme();
+        const { edgeWidth, edgeOpacity, accentBorderWidth } = theme.components.toast;
 
-          expect(resolveToastMotion(position, captureTheme())).toEqual({ entering, exiting });
-          expect(entering.duration).toHaveBeenLastCalledWith(enterDurationMs);
-          expect(exiting.duration).toHaveBeenLastCalledWith(exitDurationMs);
-        },
-      );
-    });
-
-    describe('WHEN the user asked for less motion', () => {
-      it('THEN it appears and leaves at once', () => {
-        resolveToastMotion('top', captureTheme({ reduceAnimations: true }));
-
-        expect(FadeInUp.duration).toHaveBeenLastCalledWith(0);
-        expect(FadeOutUp.duration).toHaveBeenLastCalledWith(0);
+        expect(buildToastSurfaceStyle(theme, theme.colors.error)).toMatchObject({
+          borderWidth: edgeWidth,
+          borderColor: withAlpha(theme.colors.onInverseSurface, edgeOpacity),
+          borderStartWidth: accentBorderWidth,
+          borderStartColor: theme.colors.error,
+        });
       });
     });
   });
@@ -106,6 +96,28 @@ describe('toastAppearance', () => {
           surface: theme.colors.inverseSurface,
           text: theme.colors.onInverseSurface,
         });
+      });
+    });
+  });
+
+  describe('GIVEN every built-in look in both modes', () => {
+    const looks = (['default', 'bloom', 'lumen'] satisfies ThemeVariantName[]).flatMap((theme) =>
+      (['light', 'dark'] as const).map((colorMode) => ({ theme, colorMode })),
+    );
+    const variants: ToastVariant[] = ['default', 'success', 'warning', 'error', 'info'];
+
+    describe.each([4.5, 7])('WHEN text has to reach %s to 1', (minTextContrast) => {
+      it.each(looks)('THEN $theme in $colorMode writes the action readably', (look) => {
+        const theme = captureTheme({ ...look, minTextContrast });
+        const { surface, text } = resolveToastColors(theme);
+        const fill = mixHex(surface, text, theme.components.toast.actionFillOpacity);
+
+        for (const variant of variants) {
+          const { icon, action } = resolveToastInks(theme, resolveAccent(variant, theme));
+
+          expect(contrastRatio(icon, surface)).toBeGreaterThanOrEqual(minTextContrast);
+          expect(contrastRatio(action, fill)).toBeGreaterThanOrEqual(minTextContrast);
+        }
       });
     });
   });

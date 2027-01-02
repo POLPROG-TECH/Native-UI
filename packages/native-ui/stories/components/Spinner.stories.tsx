@@ -11,7 +11,8 @@ import withLabelSource from '../examples/Spinner/WithLabel.tsx?raw';
 import sizesSource from '../examples/Spinner/Sizes.tsx?raw';
 
 const meta: Meta<SpinnerProps> = {
-  title: 'Components/Spinner',
+  id: 'components-spinner',
+  title: 'Components/Feedback/Spinner',
   component: Spinner,
   parameters: {
     docs: {
@@ -28,11 +29,6 @@ const meta: Meta<SpinnerProps> = {
           '- Inline loading → use `Skeleton`',
           '- Button loading → use `Button` with `loading` prop',
           '- Progress indication → use `ProgressBar`',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Spinner } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

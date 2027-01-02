@@ -1,15 +1,25 @@
 import { Activity } from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, render } from '@testing-library/react';
+import { Dimensions, I18nManager } from 'react-native';
 import { ConfettiOverlay, type ConfettiOverlayProps } from '../../src/components/ConfettiOverlay';
 import { NativeUIProvider } from '../../src/theme';
-import { captureTheme, renderWithTheme } from '../test-utils';
+import {
+  animatedStyleMock,
+  captureTheme,
+  renderWithTheme,
+  settledStyles,
+  settledTransforms,
+} from '../test-utils';
 
 const burst = (props: ConfettiOverlayProps) => (
   <NativeUIProvider config={{ colorMode: 'light' }}>
     <ConfettiOverlay particleCount={3} duration={1000} {...props} />
   </NativeUIProvider>
 );
+
+/** A piece has faded out by the time it is this far down. */
+const LOWER_THIRD = 2 / 3;
 
 function piecesIn(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(':scope > * > *'));
@@ -22,6 +32,7 @@ describe('ConfettiOverlay', () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
+    I18nManager.isRTL = false;
   });
 
   describe('GIVEN a ConfettiOverlay configured with visible={false}', () => {
@@ -30,6 +41,17 @@ describe('ConfettiOverlay', () => {
         const { container } = renderWithTheme(<ConfettiOverlay visible={false} />);
 
         expect(container.firstChild).toBeNull();
+      });
+    });
+  });
+
+  describe('GIVEN a phone that runs from right to left', () => {
+    describe('WHEN a burst is on the screen', () => {
+      it('THEN its pieces start at the left edge, where their way across the screen is counted from', () => {
+        I18nManager.isRTL = true;
+        const { container } = renderWithTheme(<ConfettiOverlay visible />);
+
+        expect(container.firstChild).toHaveStyle({ direction: 'ltr' });
       });
     });
   });
@@ -56,6 +78,20 @@ describe('ConfettiOverlay', () => {
         const painted = piecesIn(container).map(({ style }) => style.backgroundColor);
 
         expect(painted).toEqual(['rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(255, 0, 0)']);
+      });
+    });
+
+    describe('WHEN a piece lands', () => {
+      it('THEN a transform took it to the bottom of the screen, which costs no layout on the way', () => {
+        animatedStyleMock().mockClear();
+        renderWithTheme(<ConfettiOverlay visible particleCount={1} />);
+        const { height } = Dimensions.get('window');
+
+        const [[, fall] = []] = settledTransforms();
+
+        expect(settledStyles()).toContainEqual(expect.objectContaining({ opacity: 0 }));
+        expect(fall).toEqual({ translateY: expect.any(Number) });
+        expect(Object.values(fall ?? {})[0]).toBeGreaterThan(height * LOWER_THIRD);
       });
     });
 

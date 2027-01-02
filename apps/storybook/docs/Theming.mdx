@@ -17,13 +17,13 @@ synchronously.
 
 The theme system is built around four concepts:
 
-1. **Theme variants** - complete visual identities (**Aurora**, the original
-   green, near-black look, and **Bloom**, a soft violet, rounded look) that
-   bundle colours, radii, elevation, type density and default fonts. Switch with
-   `config={{ theme: 'bloom' }}`, or use **Variant** in the **Appearance** menu above.
-   The biggest Aurora-to-Bloom differences show on `Card`, `Button`, `Chip`,
-   `Switch` and the `SettingsRow` list - open the [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs)
-   story to see them side by side.
+1. **Theme variants** - complete visual identities that bundle colours, radii,
+   elevation, type density, default fonts and motion: **Aurora**, the original
+   green, near-black look, **Bloom**, a soft violet, rounded one, and **Lumen**, a
+   precise one with layered shadows and cool neutrals. Switch with
+   `config={{ theme: 'lumen' }}`, or use **Variant** in the **Appearance** menu above.
+   The [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs)
+   story shows them side by side.
 2. **Presets** - curated accent + neutral pairings (each variant ships its own).
 3. **Custom accent** - a single hex color that rebrands the whole app.
 4. **Semantic tokens** - intent names for your own components that point at
@@ -46,14 +46,14 @@ providera, a całe drzewo aktualizuje się synchronicznie.
 
 System motywów opiera się na czterech pojęciach:
 
-1. **Warianty motywu** - kompletne identyfikacje wizualne (**Aurora**,
-   oryginalny zielony, niemal czarny wygląd, oraz **Bloom**, miękki,
-   fioletowy, zaokrąglony wygląd), które łączą kolory, promienie, elewację,
-   gęstość typografii i domyślne fonty. Przełączysz je przez
-   `config={{ theme: 'bloom' }}` albo opcją **Variant** w menu **Appearance** powyżej.
-   Największe różnice między Aurorą a Bloom widać na `Card`, `Button`, `Chip`,
-   `Switch` i liście `SettingsRow` - otwórz story [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs),
-   aby zobaczyć je obok siebie.
+1. **Warianty motywu** - kompletne identyfikacje wizualne, które łączą kolory,
+   promienie, elewację, gęstość typografii, domyślne fonty i ruch: **Aurora**,
+   oryginalny zielony, niemal czarny wygląd, **Bloom**, miękki, fioletowy i
+   zaokrąglony, oraz **Lumen**, precyzyjny, z warstwowymi cieniami i chłodnymi
+   szarościami. Przełączysz je przez `config={{ theme: 'lumen' }}` albo opcją
+   **Variant** w menu **Appearance** powyżej.
+   Story [Patterns / Theme variants](./?path=/docs/patterns-theme-variants--docs)
+   pokazuje je obok siebie.
 2. **Presety** - dobrane pary kolorów akcentu i neutralnych (każdy wariant ma własne).
 3. **Własny akcent** - jeden kolor hex, który zmienia identyfikację całej aplikacji.
 4. **Tokeny semantyczne** - nazwy intencji dla Twoich komponentów, które
@@ -115,6 +115,20 @@ zmiana jednego klucza konfiguracji. Wartości poniżej pochodzą wprost z biblio
 </Translated>
 
 <PresetTable variant="bloom" />
+
+<Translated lang="en">
+
+**Lumen** (`theme: 'lumen'`), default preset `cobalt`:
+
+</Translated>
+
+<Translated lang="pl">
+
+**Lumen** (`theme: 'lumen'`), domyślny preset `cobalt`:
+
+</Translated>
+
+<PresetTable variant="lumen" />
 
 <Translated lang="en">
 
@@ -210,6 +224,8 @@ These are the main tokens. The `ColorScheme` type lists all of them.
 <summary>Semantic state colors</summary>
 
 - `primary` / `primaryLight` / `primaryDark`
+- `primaryControl` - The accent where only its color shows a control, like a filled
+  track. Equal to `primary`, or a shade that stands out in a theme from `brandTheme`.
 - `success` / `successLight`
 - `warning` / `warningLight`
 - `error` / `errorLight`
@@ -277,6 +293,9 @@ ręcznie. Poniżej są główne tokeny. Wszystkie wymienia typ `ColorScheme`.
 <summary>Semantyczne kolory stanów</summary>
 
 - `primary` / `primaryLight` / `primaryDark`
+- `primaryControl` - Akcent tam, gdzie kontrolkę widać tylko dzięki kolorowi, na
+  przykład wypełniony tor. Równy `primary`, a w motywie z `brandTheme` to odcień,
+  który odcina się od tła.
 - `success` / `successLight`
 - `warning` / `warningLight`
 - `error` / `errorLight`
@@ -327,19 +346,14 @@ One hex sets the whole accent family:
 The contrast minimum is 4.5:1 (WCAG AA). `minTextContrast: 7` asks for AAA.
 
 > **Trade-off.** `customAccent` changes **only** the accent. The feedback
-> colors and neutrals stay on the preset. For a complete identity pass your own
-> `ThemeVariant` object as `config.theme`.
+> colors and neutrals stay on the preset. `brandTheme`, described below, changes
+> them too.
 
----
+### A whole theme from one color
 
-## 5. Semantic tokens
-
-Semantic tokens name an intent and point at a theme token. They hold **token
-names, not hex values**. Use them in your own components, and remap them with
-`semanticTokens`. What you leave out keeps its default.
-
-> The library components read `theme.colors` directly, so remapping a semantic
-> token does not restyle them. Use `customAccent`, a preset or `components` for that.
+`brandTheme` takes the same single color and makes a complete theme for light and
+dark mode: accents, surfaces and text with a hint of the brand, and feedback colors
+that never look like it.
 
 </Translated>
 
@@ -356,8 +370,49 @@ Jeden kolor hex ustawia całą rodzinę akcentu:
 Minimalny kontrast to 4.5:1 (WCAG AA). `minTextContrast: 7` włącza próg AAA.
 
 > **Kompromis.** `customAccent` zmienia **tylko** akcent. Kolory stanów i
-> kolory neutralne pozostają z presetu. Pełną identyfikację przekażesz jako
-> własny obiekt `ThemeVariant` w `config.theme`.
+> kolory neutralne pozostają z presetu. Zmienia je opisany niżej `brandTheme`.
+
+### Cały motyw z jednego koloru
+
+`brandTheme` bierze ten sam jeden kolor i robi z niego kompletny motyw dla trybu
+jasnego i ciemnego: akcenty, powierzchnie i tekst z nutą marki oraz kolory stanów,
+które nigdy nie wyglądają jak ona.
+
+</Translated>
+
+```tsx
+import type { ReactNode } from 'react';
+import { brandTheme, NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ ...brandTheme('#7C3AED'), motion: 'lively' }}>{children}</NativeUIProvider>;
+}
+```
+
+<Translated lang="en">
+
+Buttons keep exactly your color, unless no text is readable on it or it would vanish
+on the page. Text reaches 4.5:1 for any color. The options `tint`, `contrast`, `label` and `base` change the rest. Try them in the
+[Theme editor](./?path=/docs/theme-editor--docs), which also writes the code for you.
+
+---
+
+## 5. Semantic tokens
+
+Semantic tokens name an intent and point at a theme token. They hold **token
+names, not hex values**. Use them in your own components, and remap them with
+`semanticTokens`. What you leave out keeps its default.
+
+> The library components read `theme.colors` directly, so remapping a semantic
+> token does not restyle them. Use `customAccent`, a preset or `components` for that.
+
+</Translated>
+
+<Translated lang="pl">
+
+Przyciski mają dokładnie Twój kolor, chyba że żaden tekst nie jest na nim czytelny
+albo zniknąłby na tle strony. Tekst osiąga 4.5:1 dla każdego koloru. Resztę zmieniają opcje `tint`, `contrast`, `label` i `base`. Wypróbuj je w
+[Edytorze motywu](./?path=/docs/theme-editor--docs), który pisze też gotowy kod.
 
 ---
 
@@ -419,7 +474,7 @@ The toggles can be combined, and every component follows them.
 |---|---|
 | `fontSize: 'medium'` / `'large'` | Adds 2 or 4 px to the font size and line height of every type variant. |
 | `highContrast: true` | Darkens text and feedback colors in light mode and brightens them in dark mode. |
-| `reduceAnimations: true` | Press scale, skeleton pulse, confetti, marquee and tab transitions stop. `BottomSheet` and `Toast` appear at once. |
+| `reduceAnimations: true` | Turns off every animation listed in [Motion](./?path=/docs/motion--docs). Changes are visible at once. |
 | `fontColor: 'warm'` / `'cool'` | Gives the text tokens a warm or a cool tint. |
 
 </Translated>
@@ -441,7 +496,7 @@ Przełączniki można łączyć, a każdy komponent się do nich stosuje.
 |---|---|
 | `fontSize: 'medium'` / `'large'` | Dodaje 2 albo 4 px do rozmiaru i wysokości wiersza każdego wariantu pisma. |
 | `highContrast: true` | Przyciemnia tekst i kolory stanów w trybie jasnym, a rozjaśnia je w ciemnym. |
-| `reduceAnimations: true` | Skalowanie przy naciśnięciu, pulsowanie szkieletu, konfetti, marquee i przejścia kart nie działają. `BottomSheet` i `Toast` pojawiają się od razu. |
+| `reduceAnimations: true` | Wyłącza każdą animację opisaną w [Ruchu](./?path=/docs/motion--docs). Zmiany widać od razu. |
 | `fontColor: 'warm'` / `'cool'` | Nadaje tokenom tekstu ciepły albo chłodny odcień. |
 
 </Translated>
@@ -482,7 +537,7 @@ export function AppTheme({ children }: { children: ReactNode }) {
 
 ## 7. Typography density
 
-`compact` is the default of both variants. `regular` follows the iOS text
+`compact` is the default of all variants. `regular` follows the iOS text
 styles. Values are font size / line height.
 
 </Translated>
@@ -497,7 +552,7 @@ styles. Values are font size / line height.
 
 ## 7. Gęstość typografii
 
-`compact` jest domyślne w obu wariantach. `regular` odpowiada stylom tekstu
+`compact` jest domyślne we wszystkich wariantach. `regular` odpowiada stylom tekstu
 iOS. Wartości to rozmiar czcionki / wysokość wiersza.
 
 </Translated>
@@ -515,7 +570,7 @@ export function AppTheme({ children }: { children: ReactNode }) {
 
 <Translated lang="en">
 
-See **Components / SettingsRow** for both densities side by side.
+See [SettingsRow](./?path=/docs/components-settingsrow--docs) for both densities side by side.
 
 ---
 
@@ -525,7 +580,7 @@ See **Components / SettingsRow** for both densities side by side.
 
 <Translated lang="pl">
 
-Obie gęstości obok siebie pokazuje **Components / SettingsRow**.
+Obie gęstości obok siebie pokazuje [SettingsRow](./?path=/docs/components-settingsrow--docs).
 
 ---
 
@@ -609,7 +664,8 @@ export function BrandTheme({ children }: { children: ReactNode }) {
 > Keep a fixed config in a module constant. An inline object also works: the
 > provider compares the values. Keep functions (a `typography` builder, a label
 > function) and `ThemeVariant` objects outside the component, because those are
-> compared by reference.
+> compared by reference. `brandTheme` may stay inline: the same input gives the same
+> object.
 
 ---
 
@@ -618,7 +674,7 @@ export function BrandTheme({ children }: { children: ReactNode }) {
 - [Accessibility](./?path=/docs/accessibility--docs) - what the library covers and what your app still has to do.
 - [Tokens / Spacing & Radii](./?path=/docs/tokens-spacing-radii--docs) - spacing scale, radius tokens.
 - [Tokens / Typography](./?path=/docs/tokens-typography--docs) - type ramp and density details.
-- [Components / Button](./?path=/docs/components-button--docs) - variants, sizes and states on one component.
+- [Button](./?path=/docs/components-button--docs) - variants, sizes and states on one component.
 
 </Translated>
 
@@ -627,6 +683,7 @@ export function BrandTheme({ children }: { children: ReactNode }) {
 > Stałą konfigurację trzymaj w stałej modułu. Obiekt inline też działa, bo
 > provider porównuje wartości. Funkcje (builder `typography`, funkcja etykiety) i
 > obiekty `ThemeVariant` trzymaj poza komponentem, bo są porównywane po referencji.
+> `brandTheme` może zostać inline, bo dla tych samych danych zwraca ten sam obiekt.
 
 ---
 
@@ -635,6 +692,6 @@ export function BrandTheme({ children }: { children: ReactNode }) {
 - [Accessibility](./?path=/docs/accessibility--docs) - co zapewnia biblioteka, a co pozostaje po stronie aplikacji.
 - [Tokens / Spacing & Radii](./?path=/docs/tokens-spacing-radii--docs) - skala odstępów, tokeny promieni.
 - [Tokens / Typography](./?path=/docs/tokens-typography--docs) - skala typografii i szczegóły gęstości.
-- [Components / Button](./?path=/docs/components-button--docs) - warianty, rozmiary i stany jednego komponentu.
+- [Button](./?path=/docs/components-button--docs) - warianty, rozmiary i stany jednego komponentu.
 
 </Translated>

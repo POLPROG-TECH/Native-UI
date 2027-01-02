@@ -1,9 +1,11 @@
 import type React from 'react';
 import type { FunctionComponent } from 'react';
 import { StyleSheet, View, type ViewStyle, type StyleProp } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import { KeyboardArea } from './dialog/KeyboardArea';
 import { NamedModal, useDialogHeaderID } from './dialog/NamedModal';
+import { useDialogScale } from './dialog/useDialogScale';
 import { ModalBackdrop, ModalTitle, buildDialogStyle } from './modal/ModalDialogParts';
 
 export interface ModalHeaderProps {
@@ -82,28 +84,36 @@ export interface ModalProps {
  * ```
  */
 function ModalComponent(props: ModalProps) {
-  const { visible, onClose, title, footer, dismissable = true, avoidKeyboard = true } = props;
+  return (
+    <NamedModal name={props.title} visible={props.visible} fade onClose={props.onClose}>
+      <ModalFrame {...props} />
+    </NamedModal>
+  );
+}
+
+function ModalFrame(props: ModalProps) {
+  const { onClose, title, footer, dismissable = true, avoidKeyboard = true } = props;
   const theme = useTheme();
+  const scaleStyle = useDialogScale();
+  const dialogStyle = buildDialogStyle(theme, props.backgroundColor);
 
   return (
-    <NamedModal name={title} visible={visible} fade onClose={onClose}>
-      <KeyboardArea enabled={avoidKeyboard} style={styles.wrapper}>
-        <ModalBackdrop
-          onDismiss={dismissable ? onClose : undefined}
-          accessibilityLabel={props.closeAccessibilityLabel ?? theme.labels.close}
-        />
-        <View
-          testID={props.testID}
-          style={[buildDialogStyle(theme, props.backgroundColor), theme.elevation.xl, props.style]}
-          accessibilityViewIsModal={true}
-          onAccessibilityEscape={dismissable ? onClose : undefined}
-        >
-          {title ? <ModalTitle title={title} /> : null}
-          {props.children}
-          {footer ? <ModalFooter>{footer}</ModalFooter> : null}
-        </View>
-      </KeyboardArea>
-    </NamedModal>
+    <KeyboardArea enabled={avoidKeyboard} style={styles.wrapper}>
+      <ModalBackdrop
+        onDismiss={dismissable ? onClose : undefined}
+        accessibilityLabel={props.closeAccessibilityLabel ?? theme.labels.close}
+      />
+      <Animated.View
+        testID={props.testID}
+        style={[dialogStyle, theme.elevation.xl, scaleStyle, props.style]}
+        accessibilityViewIsModal={true}
+        onAccessibilityEscape={dismissable ? onClose : undefined}
+      >
+        {title ? <ModalTitle title={title} /> : null}
+        {props.children}
+        {footer ? <ModalFooter>{footer}</ModalFooter> : null}
+      </Animated.View>
+    </KeyboardArea>
   );
 }
 

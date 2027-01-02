@@ -24,6 +24,23 @@ export function Inspectable({
   );
 }
 
+interface InspectorTagProps {
+  target: InspectedComponent;
+  isBelow: boolean;
+}
+
+function InspectorTag({ target: { name, props, boxes }, isBelow }: InspectorTagProps) {
+  const end = boxes.length > 1 ? ` /> ×${boxes.length}` : ' />';
+
+  return (
+    <span className={`nui-showcase-inspector-tag${isBelow ? ' is-below' : ''}`}>
+      <span className="nui-showcase-inspector-name">{`<${name}`}</span>
+      {props ? <span className="nui-showcase-inspector-props">{` ${props}`}</span> : null}
+      <span className="nui-showcase-inspector-name">{end}</span>
+    </span>
+  );
+}
+
 export function ComponentInspector({ target }: { target: InspectedComponent | null }) {
   if (!target) {
     return null;
@@ -39,17 +56,7 @@ export function ComponentInspector({ target }: { target: InspectedComponent | nu
           style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
         >
           {index === 0 ? (
-            <span
-              className={`nui-showcase-inspector-tag${box.top < LABEL_CLEARANCE ? ' is-below' : ''}`}
-            >
-              <span className="nui-showcase-inspector-name">{`<${target.name}`}</span>
-              {target.props ? (
-                <span className="nui-showcase-inspector-props">{` ${target.props}`}</span>
-              ) : null}
-              <span className="nui-showcase-inspector-name">
-                {target.boxes.length > 1 ? ` /> ×${target.boxes.length}` : ' />'}
-              </span>
-            </span>
+            <InspectorTag target={target} isBelow={box.top < LABEL_CLEARANCE} />
           ) : null}
         </div>
       ))}

@@ -10,7 +10,8 @@ import quickActionsSource from '../examples/ActionTile/QuickActions.tsx?raw';
 import disabledSource from '../examples/ActionTile/Disabled.tsx?raw';
 
 const meta: Meta<ActionTileProps> = {
-  title: 'Components/ActionTile',
+  id: 'components-actiontile',
+  title: 'Components/Actions/ActionTile',
   component: ActionTile,
   parameters: {
     docs: {
@@ -33,11 +34,6 @@ const meta: Meta<ActionTileProps> = {
           '',
           '### Icons',
           'Prefer a render function: `icon={({ color, size }) => <SystemIcon name="plus" color={color} size={size} />}` receives the tone foreground (`primaryText`, `successText`, ...) and `theme.iconSize.lg`. Nodes and emoji strings still work for backwards compatibility.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ActionTile } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

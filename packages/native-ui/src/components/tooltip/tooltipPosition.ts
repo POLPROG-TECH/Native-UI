@@ -16,11 +16,16 @@ export interface TooltipPositionInput {
   window: Size;
   offset: number;
   edgeInset: number;
+  /** The part at both ends of the bubble that is too round for the arrow. */
+  arrowInset: number;
 }
 
 export interface TooltipPosition {
   placement: TooltipPlacement;
+  /** From the center of the trigger to the center of the bubble. */
   shiftX: number;
+  /** From the center of the trigger to the arrow. */
+  arrowShiftX: number;
 }
 
 function fitsAbove(input: TooltipPositionInput): boolean {
@@ -53,6 +58,19 @@ function resolveShift(input: TooltipPositionInput): number {
   return left - centeredLeft;
 }
 
+/** The arrow points at the trigger, but never leaves the straight part of the bubble. */
+function resolveArrowShift({ bubble, arrowInset }: TooltipPositionInput, shiftX: number): number {
+  const reach = Math.max(0, bubble.width / 2 - arrowInset);
+
+  return shiftX - Math.min(Math.max(shiftX, -reach), reach);
+}
+
 export function resolveTooltipPosition(input: TooltipPositionInput): TooltipPosition {
-  return { placement: resolvePlacement(input), shiftX: resolveShift(input) };
+  const shiftX = resolveShift(input);
+
+  return {
+    placement: resolvePlacement(input),
+    shiftX,
+    arrowShiftX: resolveArrowShift(input, shiftX),
+  };
 }

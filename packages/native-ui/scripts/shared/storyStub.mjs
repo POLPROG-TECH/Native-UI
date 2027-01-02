@@ -26,6 +26,7 @@ import { ${name}Playground } from '../examples/${name}/Playground';
 import playgroundSource from '../examples/${name}/Playground.tsx?raw';
 
 const meta: Meta<${name}Props> = {
+  id: '${`${group}-${name}`.toLowerCase()}',
   title: '${group}/${name}',
   component: ${name},
   parameters: {

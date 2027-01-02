@@ -32,12 +32,12 @@
 
 ## Highlights
 
-- 📐 **Two type densities** - `compact` (15 pt body, the default of both themes)
+- 📐 **Two type densities** - `compact` (15 pt body, the default of all themes)
   and `regular`, which follows the iOS text styles (17/22 body), each with
   matching letter-spacing and line heights.
 - 🧩 **50+ production components** built on a small primitive layer
   (`Box`, `VStack`, `HStack`, `Text`, `PressableScale`, …).
-- 🎨 **Theme engine** - two visual variants (Aurora, Bloom), colour presets, dark/light/system mode, high contrast
+- 🎨 **Theme engine** - three visual variants (Aurora, Bloom, Lumen), colour presets, dark/light/system mode, high contrast
   and font-scale tiers - all driven by tokens.
 - 🧪 **Tested** - unit tests (GIVEN/WHEN/THEN) on a jsdom mock and on the real
   React Native renderer, plus every Storybook story as a browser test with axe.
@@ -46,6 +46,9 @@
 - 📦 **Tree-shakeable** ESM + CJS build with full `.d.ts` (via `tsup`).
 - ♿ **Accessible by default** - screen-reader labels, roles, reduced motion
   and keyboard support out of the box.
+- 🎬 **Motion that follows the finger** - one spring behind every component,
+  tuned in one place (`motion: 'calm' | 'balanced' | 'lively'`), interruptible,
+  and off with a single switch.
 - 🤖 **One API on iOS and Android** - differences between the platforms are
   handled inside the components.
 - 🌐 **Web preview** through `react-native-web`: Storybook renders every
@@ -127,11 +130,44 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 configureHaptics({
   light: () => ReactNativeHapticFeedback.trigger('impactLight'),
   medium: () => ReactNativeHapticFeedback.trigger('impactMedium'),
+  selection: () => ReactNativeHapticFeedback.trigger('selection'),
   success: () => ReactNativeHapticFeedback.trigger('notificationSuccess'),
   warning: () => ReactNativeHapticFeedback.trigger('notificationWarning'),
   error: () => ReactNativeHapticFeedback.trigger('notificationError'),
 });
 ```
+
+### Optional: gestures on the UI thread
+
+Sheets, toasts, `Slider`, `SegmentedControl`, `SwipeableRow` and `ReorderableList`
+follow the finger without any extra package. The built-in gestures run in
+JavaScript, so they wait while the app is busy. With `react-native-gesture-handler`
+the same components follow the finger on the UI thread, and a list in a
+`BottomSheet` with snap points passes one drag on from the sheet to its scrolling:
+
+```bash
+npm install react-native-gesture-handler
+```
+
+```tsx
+import { configureGestures, NativeUIProvider } from '@polprog/native-ui';
+import { gestureHandler } from '@polprog/native-ui/gesture-handler';
+import type { ReactNode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+configureGestures(gestureHandler);
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <NativeUIProvider>{children}</NativeUIProvider>
+    </GestureHandlerRootView>
+  );
+}
+```
+
+Call `configureGestures` once, before the first render. It needs Gesture Handler 3.
+**Guides / Motion** in Storybook shows what was measured with and without it.
 
 ---
 
@@ -160,11 +196,13 @@ against. The full test suite runs on the versions in the last column.
 | `react-native-reanimated`                           | 4.2.3   | 4.8                     |
 | `react-native-safe-area-context`                    | 5.0.0   | 5.11                    |
 | `@react-native-community/datetimepicker` (optional) | 9.0.0   | replaced by a test mock |
+| `react-native-gesture-handler` (optional)           | 3.0.0   | 3.5                     |
 
 Reanimated added support for React Native 0.84 in 4.2.2. The minimum here is
 4.2.3, the first release that also names 0.84 in its own peer range.
 
-Web is a preview and is tested in Chromium only. In a browser without scroll
+Web is a preview and is tested in Chromium only. There the animations run without
+the Babel plugin of Worklets. In a browser without scroll
 anchoring, a long `Select` with labels of several lines opens near the chosen
 option, not exactly at it.
 
@@ -220,37 +258,39 @@ theme expects its own fonts, see [Fonts](#fonts).
 
 The `NativeUIProvider` accepts a `config` prop:
 
-| Property           | Type                                   | Default     | Description                                                     |
-| ------------------ | -------------------------------------- | ----------- | --------------------------------------------------------------- |
-| `theme`            | `'default' \| 'bloom' \| ThemeVariant` | `'default'` | Complete visual variant (Aurora / Bloom)                        |
-| `colorMode`        | `'light' \| 'dark' \| 'system'`        | `'system'`  | Color mode                                                      |
-| `preset`           | `ThemePreset \| BloomPreset`           | per variant | Accent preset; each variant ships its own (Aurora 7, Bloom 4)   |
-| `fontColor`        | `'default' \| 'warm' \| 'cool'`        | `'default'` | Font color variant                                              |
-| `fontSize`         | `'default' \| 'medium' \| 'large'`     | `'default'` | Font size tier                                                  |
-| `highContrast`     | `boolean`                              | `false`     | High contrast mode                                              |
-| `reduceAnimations` | `boolean`                              | `false`     | Reduce motion                                                   |
-| `customAccent`     | `string \| null`                       | `null`      | Custom accent color (hex)                                       |
-| `minTextContrast`  | `number`                               | `4.5`       | Minimum contrast of text on solid fills (`colors.on*`); 7 = AAA |
-| `labels`           | `Partial<NativeUILabels>`              | English     | Strings the library renders itself (a11y labels, captions)      |
-| `locale`           | `string`                               | `'en-US'`   | BCP 47 locale for date formatting                               |
-| `typography`       | `'regular' \| 'compact' \| Typography` | `'compact'` | Type density, a full scale, or `(families) => Typography`       |
-| `fontFamilies`     | `Partial<FontFamilies>`                | per variant | Font names per weight, see [Fonts](#fonts)                      |
-| `semanticTokens`   | partial `SemanticTokens`               | -           | Aliases such as `surfaceCard`, pointing at tokens               |
-| `spacing`          | `Partial<SpacingScale>`                | -           | Overrides for single spacing steps                              |
-| `borderRadius`     | `Partial<BorderRadiusScale>`           | per variant | Overrides for single corner radii                               |
-| `components`       | `ComponentTokenOverrides`              | -           | Per-component tokens (paddings, sizes, durations, colors)       |
+| Property           | Type                                              | Default     | Description                                                            |
+| ------------------ | ------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `theme`            | `'default' \| 'bloom' \| 'lumen' \| ThemeVariant` | `'default'` | Complete visual variant (Aurora / Bloom / Lumen)                       |
+| `colorMode`        | `'light' \| 'dark' \| 'system'`                   | `'system'`  | Color mode                                                             |
+| `preset`           | `ThemePreset \| BloomPreset \| LumenPreset`       | per variant | Accent preset; each variant ships its own (Aurora 7, Bloom 4, Lumen 5) |
+| `fontColor`        | `'default' \| 'warm' \| 'cool'`                   | `'default'` | Font color variant                                                     |
+| `fontSize`         | `'default' \| 'medium' \| 'large'`                | `'default'` | Font size tier                                                         |
+| `highContrast`     | `boolean`                                         | `false`     | High contrast mode                                                     |
+| `motion`           | `MotionPreset \| MotionConfig`                    | per variant | Speed and bounce of every move, see [Motion](#motion)                  |
+| `reduceAnimations` | `boolean`                                         | `false`     | Turns off every animation, see [Motion](#motion)                       |
+| `customAccent`     | `string \| null`                                  | `null`      | Custom accent color (hex)                                              |
+| `minTextContrast`  | `number`                                          | `4.5`       | Minimum contrast of text on solid fills (`colors.on*`); 7 = AAA        |
+| `labels`           | `Partial<NativeUILabels>`                         | English     | Strings the library renders itself (a11y labels, captions)             |
+| `locale`           | `string`                                          | `'en-US'`   | BCP 47 locale for date formatting                                      |
+| `typography`       | `'regular' \| 'compact' \| Typography`            | `'compact'` | Type density, a full scale, or `(families) => Typography`              |
+| `fontFamilies`     | `Partial<FontFamilies>`                           | per variant | Font names per weight, see [Fonts](#fonts)                             |
+| `semanticTokens`   | partial `SemanticTokens`                          | -           | Aliases such as `surfaceCard`, pointing at tokens                      |
+| `spacing`          | `Partial<SpacingScale>`                           | -           | Overrides for single spacing steps                                     |
+| `borderRadius`     | `Partial<BorderRadiusScale>`                      | per variant | Overrides for single corner radii                                      |
+| `components`       | `ComponentTokenOverrides`                         | -           | Per-component tokens (paddings, sizes, durations, colors)              |
 
-### Theme variants: Aurora & Bloom
+### Theme variants: Aurora, Bloom & Lumen
 
 A **theme variant** bundles a complete visual identity - colour palette, corner
-radii, elevation, type density, and default fonts - behind one name. Pass
+radii, elevation, type density, default fonts and motion - behind one name. Pass
 `theme` to switch the whole look; everything else (`colorMode`, `preset`,
 `customAccent`, ...) keeps working on top of it.
 
-| Variant    | `id`        | Personality                                                           |
-| ---------- | ----------- | --------------------------------------------------------------------- |
-| **Aurora** | `'default'` | The original look - green accent, near-black surfaces, Space Grotesk. |
-| **Bloom**  | `'bloom'`   | Violet/pink accents, rounded corners, purple-tinted, soft.            |
+| Variant    | `id`        | Personality                                                                 |
+| ---------- | ----------- | --------------------------------------------------------------------------- |
+| **Aurora** | `'default'` | The original look - green accent, near-black surfaces, Space Grotesk.       |
+| **Bloom**  | `'bloom'`   | Violet/pink accents, rounded corners, purple-tinted, soft, lively.          |
+| **Lumen**  | `'lumen'`   | Cobalt accent, cool neutrals, layered shadows, light on edges, system font. |
 
 ```tsx
 import { NativeUIProvider, Text } from '@polprog/native-ui';
@@ -268,6 +308,7 @@ Each variant ships its own accent presets, selectable via `preset`:
 
 - **Aurora**: `default` · `midnight` · `ocean` · `forest` · `sunset` · `rose` · `amoled`
 - **Bloom**: `violet` · `grape` · `coral` · `ocean`
+- **Lumen**: `cobalt` · `jade` · `ember` · `orchid` · `graphite`
 
 #### Fonts
 
@@ -276,6 +317,7 @@ The library refers to fonts by name and does not ship font files.
 | Setup                                | What to do                                                                  |
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | System font                          | `fontFamilies: systemFontFamilies`, nothing to load                         |
+| Lumen                                | Uses the system font, nothing to load                                       |
 | Aurora with Space Grotesk            | Load the four weights below; the names match the defaults                   |
 | Bloom with Outfit, Plus Jakarta Sans | Load four weights of each; Bloom sets headings and numbers in Outfit        |
 | Own fonts                            | Load them and map `regular`, `medium`, `semiBold`, `bold` in `fontFamilies` |
@@ -339,6 +381,42 @@ weight falls back on its own, so load all four or the weights will mix fonts.
 > violet-to-pink gradient button is an app-level flourish, not a library
 > primitive, so it is intentionally not baked into the theme.
 
+### A theme from your brand color
+
+`brandTheme` makes a whole light and dark theme from one color: accents, surfaces
+and text with a hint of the brand, and feedback colors that never look like it.
+
+```tsx
+import type { ReactNode } from 'react';
+import { brandTheme, NativeUIProvider } from '@polprog/native-ui';
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ ...brandTheme('#7C3AED') }}>{children}</NativeUIProvider>;
+}
+```
+
+Buttons are filled with exactly your color. It moves only when no text is readable
+on it, or when it would vanish on the page. Text reaches 4.5:1 for any color. Pass
+options to change the rest:
+
+```tsx
+import { brandTheme, type NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  ...brandTheme({
+    color: '#FACC15',
+    tint: 0.2, // brand hue in the grays, from 0 to 1 (default: 0.5)
+    contrast: 'high', // text at 7:1 (default: 'normal', 4.5:1)
+    label: 'white', // white text on the brand (default: 'auto')
+    base: 'bloom', // corners, shadows, fonts and motion (default: 'lumen')
+  }),
+};
+```
+
+`inspectBrand` takes the same input and tells whether the color was moved. The code
+is left out of apps that do not import it. Storybook has a **Theme editor** page
+with a live preview.
+
 ### Accessing the theme
 
 ```tsx
@@ -392,8 +470,8 @@ export const config: NativeUIConfig = {
 };
 ```
 
-Read them with `useSemantic()`. To change a color itself, use `customAccent` or
-your own `ThemeVariant`.
+Read them with `useSemantic()`. To change a color itself, use `customAccent`,
+`brandTheme` or your own `ThemeVariant`.
 
 ### Text on colored fills
 
@@ -409,7 +487,8 @@ Colors used as text on surfaces have readable variants too: `primaryText`,
 `minTextContrast` on every surface. Palette values that already pass are kept
 as designed; failing ones are shaded just enough to pass. `<Text>` and
 `<Heading>` map `color="primary"` (and the feedback keys) to these variants
-automatically. Helpers: `contrastRatio`, `getContrastText`, `resolveOnColor`,
+automatically. For a mark without text, like a filled track, use `primaryControl`:
+the accent, or with `brandTheme` a shade of it that reaches 3:1 on every surface. Helpers: `contrastRatio`, `getContrastText`, `resolveOnColor`,
 `ensureReadable`, `textColorOf`, `withAlpha`.
 
 ### Icons
@@ -491,6 +570,52 @@ export const config: NativeUIConfig = {
   },
 };
 ```
+
+### Motion
+
+One spring moves every component, and `motion` tunes it for the whole app:
+
+```tsx
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const calmConfig: NativeUIConfig = { motion: 'calm' };
+
+export const tunedConfig: NativeUIConfig = {
+  motion: { preset: 'balanced', speed: 1.2, bounce: { pop: 0.5 } },
+  components: { segmentedControl: { slideStretch: 0 } },
+};
+```
+
+Single times and distances are tokens of their component. `reduceAnimations: true`
+turns all of it off. The library does not read the system setting by itself, so pass
+it in. **Guides / Motion editor** in Storybook plays these settings on live components and
+writes the config. **Guides / Motion** lists what moves and shows how to use the
+same spring in your own components.
+
+### Toasts
+
+Render `<Toast />` once near the root. Then show messages from any place, also
+outside React:
+
+```tsx
+import { toast } from '@polprog/native-ui';
+
+export async function saveReport(upload: () => Promise<{ name: string }>) {
+  await toast.promise(upload(), {
+    loading: 'Uploading the report',
+    success: ({ name }) => `${name} is ready`,
+    error: 'The upload failed. Try again.',
+  });
+}
+
+export function confirmDelete(restore: () => void) {
+  toast.show({ message: 'Report deleted', actionLabel: 'Undo', onAction: restore });
+}
+```
+
+New toasts stack in front of older ones. A swipe towards the edge dismisses one,
+and the time stands still while the user reads. `<Toast maxVisible={1} />` shows
+only the newest message.
 
 ### Forms
 
@@ -593,8 +718,8 @@ import { VStack } from '@polprog/native-ui/primitives/Stack';
 ```
 
 There is a subpath for every component (`/components/<Name>`) and primitive
-(`/primitives/<Name>`), plus `/forms`, `/tokens` and `/theme`. Root and subpath imports
-can be mixed: both resolve to the same files, so there is always one copy of
+(`/primitives/<Name>`), plus `/forms`, `/gesture-handler`, `/tokens` and `/theme`.
+Root and subpath imports can be mixed: both resolve to the same files, so there is always one copy of
 the theme context. Internal folders are closed. CI checks this on the packed
 archive (`npm run verify-tarball`).
 
@@ -634,6 +759,9 @@ import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
 
 jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
 ```
+
+In tests set `reduceAnimations: true` in the config. A closed sheet or a dismissed
+toast is then gone in the same step, without fake timers.
 
 Older versions differ in two lines:
 
@@ -714,13 +842,15 @@ Older versions differ in two lines:
 
 ### Overlays
 
-| Component                      | Description                                    |
-| ------------------------------ | ---------------------------------------------- |
-| `Modal`                        | Centered dialog with title, content and footer |
-| `BottomSheet`                  | Sheet with a drag handle                       |
-| `ActionSheet`                  | Menu of actions in a sheet                     |
-| `InputPrompt`                  | System prompt for one line of text             |
-| `Toast` / `toast` / `useToast` | Short message with an optional action          |
+| Component                      | Description                                              |
+| ------------------------------ | -------------------------------------------------------- |
+| `Modal`                        | Centered dialog with title, content and footer           |
+| `BottomSheet`                  | Sheet with a drag handle and optional snap points        |
+| `ActionSheet`                  | Menu of actions in a sheet                               |
+| `Popover`                      | Any content in a card next to its button                 |
+| `Menu`                         | Actions next to a button, or a context menu on a card    |
+| `InputPrompt`                  | System prompt for one line of text                       |
+| `Toast` / `toast` / `useToast` | Stack of short messages with actions, swipe and promises |
 
 ### Navigation and layout
 
@@ -734,6 +864,9 @@ Older versions differ in two lines:
 | `ListItem`                          | List row with icon, subtitle, value and chevron               |
 | `ListSection` / `ListHeader`        | Grouped rows and their title                                  |
 | `ListSwitchItem`                    | List row with a switch                                        |
+| `SwipeableRow`                      | Row with actions behind it, shown by a swipe                  |
+| `AnimatedList`                      | Rows that make room when one comes, leaves or moves           |
+| `ReorderableList`                   | The same list with rows a finger, keys or a reader can move   |
 | `SettingsRow` / `SettingsSwitchRow` | Settings rows with a squared icon                             |
 | `KeyboardLiftedFooter`              | Action bar that stays above the keyboard                      |
 
@@ -772,17 +905,17 @@ The default scales are also exported as plain objects (`spacing`,
 
 ### Token categories
 
-| Token          | Steps                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `spacing`      | `2xs` 2, `xs` 4, `sm` 8, `smPlus` 12, `md` 16, `mdPlus` 20, `lg` 24, `xl` 32, `2xl` 40, `3xl` 56 |
-| `borderRadius` | Aurora: `xs` 6, `sm` 10, `md` 14, `lg` 18, `xl` 24, `2xl` 32, `full`. Bloom has its own scale.   |
-| `typography`   | Display, headings, title, body, label, caption, overline and mono variants                       |
-| `elevation`    | `none`, `xs`, `sm`, `md`, `lg`, `xl`, as iOS shadows or Android elevation                        |
-| `iconSize`     | `sm` 16, `md` 20, `lg` 24, `xl` 32                                                               |
-| `duration`     | `instant` 100 ms, `fast` 200 ms, `normal` 300 ms, `slow` 500 ms                                  |
-| `zIndex`       | `base` 0, `card` 1, `stickyHeader` 10, `overlay` 50, `modal` 100, `toast` 200                    |
-| `opacity`      | `disabled`, `pressed`, `inactive`, `overlay`, `overlayDark`                                      |
-| `borderWidth`  | `none`, `hairline`, `thin`, `thick`                                                              |
+| Token          | Steps                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `spacing`      | `2xs` 2, `xs` 4, `sm` 8, `smPlus` 12, `md` 16, `mdPlus` 20, `lg` 24, `xl` 32, `2xl` 40, `3xl` 56      |
+| `borderRadius` | Aurora: `xs` 6, `sm` 10, `md` 14, `lg` 18, `xl` 24, `2xl` 32, `full`. Bloom and Lumen have their own. |
+| `typography`   | Display, headings, title, body, label, caption, overline and mono variants                            |
+| `elevation`    | `none`, `xs`, `sm`, `md`, `lg`, `xl`, as iOS shadows or Android elevation                             |
+| `iconSize`     | `sm` 16, `md` 20, `lg` 24, `xl` 32                                                                    |
+| `duration`     | `instant` 100 ms, `fast` 200 ms, `normal` 300 ms, `slow` 500 ms, divided by `motion.speed`            |
+| `zIndex`       | `base` 0, `card` 1, `stickyHeader` 10, `overlay` 50, `modal` 100, `toast` 200                         |
+| `opacity`      | `disabled`, `pressed`, `inactive`, `overlay`, `overlayDark`                                           |
+| `borderWidth`  | `none`, `hairline`, `thin`, `thick`                                                                   |
 
 ---
 
@@ -879,7 +1012,6 @@ by CI from [changesets](https://github.com/changesets/changesets).
 | Not included              | Why                                                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Tab navigator             | Screens, swipe gestures and lazy mounting belong to the navigation library; `Tabs` is the tab row only |
-| Popover with arbitrary UI | Needs a portal and collision handling; `Tooltip` covers text hints, `ActionSheet` covers menus         |
 | Brand icons and wordmarks | Branding assets belong in the app; `HeaderBar.renderTitle` takes yours                                 |
 
 ---

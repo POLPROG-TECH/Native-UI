@@ -15,7 +15,8 @@ import alignmentSource from '../examples/StatTile/Alignment.tsx?raw';
 import longValueNoMonoSource from '../examples/StatTile/LongValueNoMono.tsx?raw';
 
 const meta: Meta<StatTileProps> = {
-  title: 'Components/StatTile',
+  id: 'components-stattile',
+  title: 'Components/Display/StatTile',
   component: StatTile,
   parameters: {
     docs: {
@@ -38,11 +39,6 @@ const meta: Meta<StatTileProps> = {
           '- `sm`: dashboard chips (12 label / 18 value)',
           '- `md`: result screens (11 label / 24 value) - **default**',
           '- `lg`: share cards (12 label / 32 value)',
-          '',
-          '### Import',
-          '```tsx',
-          "import { StatTile } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

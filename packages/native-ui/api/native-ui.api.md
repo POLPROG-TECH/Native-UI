@@ -4,6 +4,7 @@
 export const Accordion: (props: AccordionProps) => React.JSX.Element;
 export const ActionSheet: (props: ActionSheetProps) => import("react").JSX.Element;
 export const ActionTile: React.MemoExoticComponent<({ icon, label, onPress, accessibilityLabel, tone, disabled, style, testID, }: ActionTileProps) => React.JSX.Element>;
+export const AnimatedList: <T>(props: AnimatedListProps<T>) => import("react").JSX.Element;
 export const arLabels: NativeUILabels;
 export const Avatar: ({ source, initials, name, color, size, style, accessibilityLabel, testID, }: AvatarProps) => import("react").JSX.Element;
 export const Badge: ({ count, label, variant, max, hideZero, style, testID, }: BadgeProps) => import("react").JSX.Element | null;
@@ -15,9 +16,12 @@ export const bloomFontFamilies: FontFamilies;
 export const bloomThemeVariant: ThemeVariant;
 export const borderRadius: { readonly xs: 6; readonly sm: 10; readonly md: 14; readonly lg: 18; readonly xl: 24; readonly '2xl': 32; readonly full: 9999; };
 export const borderWidth: { readonly none: 0; readonly hairline: number; readonly thin: 1; readonly thick: 2; };
-export const BottomSheet: ((props: BottomSheetProps) => React.JSX.Element) & { Header: FunctionComponent<BottomSheetHeaderProps>; Body: FunctionComponent<BottomSheetBodyProps>; Footer: FunctionComponent<BottomSheetFooterProps>; };
+export const BottomSheet: ((props: BottomSheetProps) => React.JSX.Element) & { Header: FunctionComponent<BottomSheetHeaderProps>; Body: FunctionComponent<BottomSheetBodyProps>; Footer: FunctionComponent<BottomSheetFooterProps>; ScrollView: FunctionComponent<BottomSheetScrollViewProps>; };
 export const BottomTabBar: ({ items, activeKey, onSelect, safeBottomInset, style, testID, }: BottomTabBarProps) => import("react").JSX.Element;
 export const Box: ({ children, style, padding, borderRadius, elevation, ...props }: BoxProps) => React.JSX.Element;
+export const BRAND_CONTRAST: { readonly normal: "normal"; readonly high: "high"; };
+export const BRAND_LABEL: { readonly auto: "auto"; readonly white: "white"; };
+export const brandTheme: (brand: string | BrandThemeOptions) => BrandThemeConfig;
 export const BREAKPOINTS: { readonly compact: 0; readonly regular: 600; readonly expanded: 840; };
 export const buildComponentTokens: (context: ComponentTokenContext) => ComponentTokens;
 export const buildTypography: (families: FontFamilies) => Typography;
@@ -28,7 +32,8 @@ export const Chip: (props: ChipProps) => React.JSX.Element;
 export const ChipGroup: ({ children, style, testID }: ChipGroupProps) => React.JSX.Element;
 export const colors: { light: ColorScheme; dark: ColorScheme; };
 export const compactTypography: (families: FontFamilies) => Typography;
-export const ConfettiOverlay: ({ visible, particleCount, duration, colors, onComplete, forceAnimation, testID, }: ConfettiOverlayProps) => import("react").JSX.Element | null;
+export const ConfettiOverlay: (props: ConfettiOverlayProps) => import("react").JSX.Element | null;
+export const configureGestures: (next?: GestureEngine) => void;
 export const configureHaptics: (impl: HapticsInterface) => void;
 export const contrastRatio: (a: string, b: string) => number;
 export const Countdown: ({ to, format, tickMs: tickMsProp, expiredLabel, onExpire, renderLabel, units: unitOverrides, ...textProps }: CountdownProps) => import("react").JSX.Element;
@@ -47,7 +52,7 @@ export const defaultThemeVariant: ThemeVariant;
 export const deLabels: NativeUILabels;
 export const Divider: ({ inset, style, testID }: DividerProps) => import("react").JSX.Element;
 export const duration: { readonly instant: 100; readonly fast: 200; readonly normal: 300; readonly slow: 500; };
-export const easing: { readonly standard: readonly [0.4, 0, 0.2, 1]; readonly decelerate: readonly [0, 0, 0.2, 1]; readonly accelerate: readonly [0.4, 0, 1, 1]; };
+export const easing: { readonly standard: readonly [0.4, 0, 0.2, 1]; readonly decelerate: readonly [0, 0, 0.2, 1]; readonly accelerate: readonly [0.4, 0, 1, 1]; readonly out: readonly [0.23, 1, 0.32, 1]; readonly inOut: readonly [0.77, 0, 0.175, 1]; readonly sheet: readonly [0.32, 0.72, 0, 1]; };
 export const elevation: ElevationScale;
 export const EmptyState: ({ icon, title, message, action, size, titleVariant, messageVariant, fill, style, testID, }: EmptyStateProps) => React.JSX.Element;
 export const ensureReadable: (color: string, backgrounds: ReadonlyArray<string>, minContrast?: number) => string;
@@ -63,17 +68,18 @@ export const FONT_SCALE: Record<FontSize, number>;
 export const formatDecimal: (value: string, options: FormatDecimalOptions) => string;
 export const getBreakpoint: () => Breakpoint;
 export const getContrastText: (background: string) => string;
-export const getHaptics: () => HapticsInterface;
+export const getHaptics: () => Required<HapticsInterface>;
 export const getResponsiveSpacing: () => ResponsiveSpacing;
-export const glowShadow: (color: string) => { shadowColor: string; shadowOffset: { width: number; height: number; }; shadowOpacity: number; shadowRadius: number; elevation?: undefined; } | { elevation: number; shadowColor?: undefined; shadowOffset?: undefined; shadowOpacity?: undefined; shadowRadius?: undefined; } | { shadowColor?: undefined; shadowOffset?: undefined; shadowOpacity?: undefined; shadowRadius?: undefined; elevation?: undefined; };
+export const glowShadow: (color: string) => ViewStyle;
 export const HeaderBar: (props: HeaderBarProps) => React.JSX.Element;
 export const Heading: ({ level, color, align, style, children, ...rest }: HeadingProps) => React.JSX.Element;
 export const hitSlop: { readonly ios: { readonly top: 8; readonly bottom: 8; readonly left: 8; readonly right: 8; }; readonly android: { readonly top: 10; readonly bottom: 10; readonly left: 10; readonly right: 10; }; };
 export const HStack: ({ children, style, align, ...props }: HStackProps) => React.JSX.Element;
-export const IconButton: React.MemoExoticComponent<({ icon, onPress, accessibilityLabel, variant, size, disabled, style, testID, }: IconButtonProps) => React.JSX.Element>;
+export const IconButton: React.MemoExoticComponent<({ icon, onPress, accessibilityLabel, variant, size, disabled, style, testID, ...popup }: IconButtonProps) => React.JSX.Element>;
 export const iconSize: { readonly sm: 16; readonly md: 20; readonly lg: 24; readonly xl: 32; };
 export const Input: InputType;
 export const InputPrompt: (props: InputPromptProps) => import("react").JSX.Element | null;
+export const inspectBrand: (brand: string | BrandThemeOptions) => BrandReport | null;
 export const INVALID_NUMBER: false;
 export const isValidHex: (value: string) => boolean;
 export const KeyboardLiftedFooter: ({ children, enabled, style, testID, }: KeyboardLiftedFooterProps) => React.JSX.Element;
@@ -81,9 +87,18 @@ export const ListHeader: ({ title, subtitle, transform, size, style, testID, }: 
 export const ListItem: React.MemoExoticComponent<({ hideDivider: _hideDivider, ...props }: ListItemProps) => React.JSX.Element>;
 export const ListSection: ({ title, footer, grouped, children, style, testID, }: ListSectionProps) => React.JSX.Element;
 export const ListSwitchItem: ({ label, value, onValueChange, ...rowProps }: ListSwitchItemProps) => import("react").JSX.Element;
+export const LUMEN_PRESETS: readonly ThemePresetConfig[];
+export const lumenColorPalette: ColorPalette;
+export const lumenThemeVariant: ThemeVariant;
 export const MarqueeText: (props: MarqueeTextProps) => import("react").JSX.Element;
+export const MENU_ITEM_TONE: { readonly default: "default"; readonly destructive: "destructive"; };
+export const MENU_OPEN_ON: { readonly press: "press"; readonly longPress: "longPress"; };
+export const Menu: (props: MenuProps) => import("react").JSX.Element;
 export const minorUnitsToDecimal: (units: number, fractionDigits: number) => string;
 export const Modal: ((props: ModalProps) => React.JSX.Element) & { Header: FunctionComponent<ModalHeaderProps>; Body: FunctionComponent<ModalBodyProps>; Footer: FunctionComponent<ModalFooterProps>; };
+export const MOTION_KIND: { readonly touch: "touch"; readonly slide: "slide"; readonly surface: "surface"; readonly pop: "pop"; readonly grow: "grow"; };
+export const MOTION_PRESET: { readonly calm: "calm"; readonly balanced: "balanced"; readonly lively: "lively"; };
+export const MOTION_PRESETS: Readonly<Record<MotionPreset, MotionTokens>>;
 export const MULTI_SELECT_COMMIT: { readonly confirm: "confirm"; readonly change: "change"; };
 export const MultiSelect: <T extends string = string>(props: MultiSelectProps<T>) => import("react").JSX.Element;
 export const NativeUIProvider: ({ config, children }: NativeUIProviderProps) => React.JSX.Element;
@@ -95,13 +110,18 @@ export const parseDecimalInput: (input: string, options?: ParseDecimalOptions) =
 export const PIN_INPUT_PURPOSE: { readonly oneTimeCode: "oneTimeCode"; readonly pin: "pin"; };
 export const PinInput: (props: PinInputProps) => import("react").JSX.Element;
 export const plLabels: NativeUILabels;
+export const POPOVER_ALIGN: { readonly start: "start"; readonly center: "center"; readonly end: "end"; };
+export const POPOVER_PLACEMENT: { readonly top: "top"; readonly bottom: "bottom"; };
+export const Popover: (props: PopoverProps) => import("react").JSX.Element;
 export const PressableScale: PressableScaleType;
-export const ProgressBar: ({ value, progress, color, height: heightProp, accessibilityLabel, style, testID, }: ProgressBarProps) => import("react").JSX.Element;
+export const ProgressBar: (props: ProgressBarProps) => import("react").JSX.Element;
 export const Radio: React.MemoExoticComponent<(props: RadioProps) => React.JSX.Element>;
 export const renderIconSlot: (slot: IconSlot | undefined, props: IconRenderProps) => React.ReactNode;
+export const ReorderableList: <T>(props: ReorderableListProps<T>) => import("react").JSX.Element;
 export const resolveColorScheme: (options: ResolveColorOptions, palette?: ColorPalette) => ColorScheme;
 export const resolveComponentTokens: (context: ComponentTokenContext, overrides?: ComponentTokenOverrides) => ComponentTokens;
 export const resolveLabels: (overrides?: Partial<NativeUILabels>) => NativeUILabels;
+export const resolveMotion: (config: MotionPreset | MotionConfig | undefined, base?: MotionTokens) => MotionTokens;
 export const resolveOnColor: (fill: string, preferred: string, minContrast?: number) => string;
 export const resolveThemeVariant: (theme: ThemeVariantName | ThemeVariant | undefined) => ThemeVariant;
 export const resolveTypography: (density: TypographyDensity, families: FontFamilies) => Typography;
@@ -120,8 +140,11 @@ export const Slider: (props: SliderProps) => import("react").JSX.Element;
 export const spaceGroteskFontFamilies: FontFamilies;
 export const spacing: { readonly '2xs': 2; readonly xs: 4; readonly sm: 8; readonly smPlus: 12; readonly md: 16; readonly mdPlus: 20; readonly lg: 24; readonly xl: 32; readonly '2xl': 40; readonly '3xl': 56; };
 export const Spinner: ({ label, size, accessibilityLabel, style, testID, }: SpinnerProps) => import("react").JSX.Element;
+export const springOf: (durationMs: number, bounce: number) => SpringShape;
 export const StatTile: ({ label, value, caption, tone, size, align, mono, style, testID, }: StatTileProps) => React.JSX.Element;
 export const Stepper: (props: StepperProps) => import("react").JSX.Element;
+export const SWIPE_ACTION_TONE: { readonly neutral: "neutral"; readonly primary: "primary"; readonly success: "success"; readonly warning: "warning"; readonly danger: "danger"; };
+export const SwipeableRow: (props: SwipeableRowProps) => import("react").JSX.Element;
 export const Switch: React.MemoExoticComponent<(props: SwitchProps) => React.JSX.Element>;
 export const systemFontFamilies: FontFamilies;
 export const SystemIcon: (props: SystemIconProps) => import("react").JSX.Element;
@@ -131,8 +154,8 @@ export const TextArea: TextAreaType;
 export const textColorOf: (colors: ColorScheme, token: TextColorToken) => string;
 export const THEME_PRESETS: readonly ThemePresetConfig[];
 export const THEME_VARIANTS: Record<ThemeVariantName, ThemeVariant>;
-export const Toast: ({ offset, defaultPosition, defaultDuration, }?: ToastProps) => import("react").JSX.Element | null;
-export const toast: { show(config: ToastConfig): void; hide(): void; };
+export const Toast: (props?: ToastProps) => (import("react").JSX.Element | null)[];
+export const toast: ToastApi;
 export const TOOLTIP_PLACEMENT: { readonly top: "top"; readonly bottom: "bottom"; };
 export const Tooltip: (props: TooltipProps) => React.JSX.Element;
 export const typography: Typography;
@@ -146,7 +169,7 @@ export const useResponsiveSpacing: () => ResponsiveSpacing;
 export const useScreenReaderEnabled: () => boolean;
 export const useSemantic: () => SemanticTokens;
 export const useTheme: () => Theme;
-export const useToast: () => { show: (config: ToastConfig) => void; hide: () => void; };
+export const useToast: () => ToastApi;
 export const VStack: ({ children, style, ...props }: VStackProps) => React.JSX.Element;
 export const WCAG_AA_TEXT_CONTRAST: 4.5;
 export const withAlpha: (color: string, alpha: number) => string;
@@ -158,7 +181,7 @@ export interface AccordionProps {
   disabled?: false | true | undefined;
   divider?: false | true | undefined;
   expanded?: false | true | undefined;
-  haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   icon?: IconSlot;
   onExpandedChange?: (expanded: boolean) => void | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -192,6 +215,14 @@ export interface ActionTileProps {
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
   tone?: "error" | "neutral" | "primary" | "success" | "warning" | undefined;
+}
+export interface AnimatedListProps {
+  data: readonly T[];
+  gap?: number | undefined;
+  keyExtractor: (item: T, index: number) => string;
+  renderItem: (item: T, index: number) => ReactNode;
+  style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  testID?: string | undefined;
 }
 export interface AvatarProps {
   accessibilityLabel?: string | undefined;
@@ -250,8 +281,13 @@ export interface BottomSheetProps {
   backgroundColor?: string | undefined;
   children: React.ReactNode;
   closeAccessibilityLabel?: string | undefined;
+  defaultSnapIndex?: number | undefined;
   dismissable?: false | true | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   onClose: () => void;
+  onSnapChange?: (index: number) => void | undefined;
+  snapIndex?: number | undefined;
+  snapPoints?: readonly SheetSnapPoint[] | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   swipeToDismiss?: false | true | undefined;
   testID?: string | undefined;
@@ -303,7 +339,7 @@ export interface BoxProps {
   aria-valuemin?: number | undefined;
   aria-valuenow?: number | undefined;
   aria-valuetext?: string | undefined;
-  bg?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
+  bg?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
   borderRadius?: "2xl" | "full" | "lg" | "md" | "sm" | "xl" | "xs" | undefined;
   children?: React.ReactNode;
   collapsable?: false | true | undefined;
@@ -400,13 +436,31 @@ export interface BoxProps {
   tabIndex?: -1 | 0 | undefined;
   testID?: string | undefined;
 }
+export interface BrandFill {
+  isAdjusted: false | true;
+  used: string;
+}
+export interface BrandReport {
+  dark: BrandFill;
+  light: BrandFill;
+  requested: string;
+}
+export interface BrandThemeOptions {
+  base?: "bloom" | "default" | "lumen" | ThemeVariant | undefined;
+  color: string;
+  contrast?: "high" | "normal" | undefined;
+  label?: "auto" | "white" | undefined;
+  tint?: number | undefined;
+}
 export interface ButtonProps {
   accessibilityHint?: string | undefined;
   accessibilityLabel?: string | undefined;
+  aria-expanded?: false | true | undefined;
+  aria-haspopup?: "dialog" | "menu" | undefined;
   disabled?: false | true | undefined;
   fullWidth?: false | true | undefined;
   glow?: false | string | true | undefined;
-  haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   icon?: React.ReactNode;
   labelStyle?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
   loading?: false | true | undefined;
@@ -501,6 +555,7 @@ export interface ColorScheme {
   onWarning: string;
   overlay: string;
   primary: string;
+  primaryControl: string;
   primaryDark: string;
   primaryLight: string;
   primaryText: string;
@@ -522,7 +577,8 @@ export interface ColorScheme {
 }
 export interface ComponentTokenContext {
   borderRadius: BorderRadiusScale;
-  duration: { readonly instant: 100; readonly fast: 200; readonly normal: 300; readonly slow: 500; };
+  duration: DurationScale;
+  motion?: MotionTokens | undefined;
   spacing: SpacingScale;
 }
 export interface ConfettiOverlayProps {
@@ -569,7 +625,7 @@ export interface CountdownProps {
   aria-valuemin?: number | undefined;
   aria-valuenow?: number | undefined;
   aria-valuetext?: string | undefined;
-  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
+  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
   dataDetectorType?: "all" | "email" | "link" | "none" | "phoneNumber" | undefined;
   disabled?: false | true | undefined;
   dynamicTypeRamp?: "body" | "callout" | "caption1" | "caption2" | "footnote" | "headline" | "largeTitle" | "subheadline" | "title1" | "title2" | "title3" | undefined;
@@ -671,6 +727,335 @@ export interface DividerProps {
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
 }
+export interface DragAreaProps {
+  accessibilityActions?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined> | readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined;
+  accessibilityElementsHidden?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  accessibilityHint?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  accessibilityIgnoresInvertColors?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  accessibilityLabel?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  accessibilityLabelledBy?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | string[] | undefined> | string | string[] | undefined;
+  accessibilityLanguage?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  accessibilityLargeContentTitle?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  accessibilityLiveRegion?: "assertive" | "none" | "polite" | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<"none" | "polite" | "assertive" | undefined> | undefined;
+  accessibilityRespondsToUserInteraction?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  accessibilityRole?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  accessibilityShowsLargeContentViewer?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  accessibilityState?: import("react-native").AccessibilityState | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<import("react-native").AccessibilityState | undefined> | undefined;
+  accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined> | undefined;
+  accessibilityViewIsModal?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  accessible?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  animatedProps?: import("react-native-reanimated/lib/typescript/createAnimatedComponent/commonTypes").NestedArray<import("react-native-reanimated/lib/typescript/css/types").StyleWithPseudoValues<Omit<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }, keyof import("react-native-reanimated/lib/typescript/css/types").SingleCSSAnimationSettings | keyof { transitionDuration?: import("react-native-reanimated").CSSTransitionDuration; transitionTimingFunction?: import("react-native-reanimated").CSSTransitionTimingFunction; transitionDelay?: import("react-native-reanimated").CSSTransitionDelay; transitionBehavior?: import("react-native-reanimated/lib/typescript/css/types").CSSTransitionBehavior; } | "animationName" | "transitionProperty" | "transition">> & Partial<import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyTypes<import("react-native-reanimated/lib/typescript/css/types").SingleCSSAnimationSettings> & { animationName: "none" | import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyType<import("react-native-reanimated").CSSKeyframesRule | import("react-native-reanimated").CSSAnimationKeyframes<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }>>; } & import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyTypes<{ transitionDuration?: import("react-native-reanimated").CSSTransitionDuration; transitionTimingFunction?: import("react-native-reanimated").CSSTransitionTimingFunction; transitionDelay?: import("react-native-reanimated").CSSTransitionDelay; transitionBehavior?: import("react-native-reanimated/lib/typescript/css/types").CSSTransitionBehavior; }> & { transitionProperty?: import("react-native-reanimated").CSSTransitionProperty<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }> | undefined; transition?: import("react-native-reanimated").CSSTransitionShorthand; }>>[] | import("react-native-reanimated/lib/typescript/css/types").StyleWithPseudoValues<Omit<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }, keyof import("react-native-reanimated/lib/typescript/css/types").SingleCSSAnimationSettings | keyof { transitionDuration?: import("react-native-reanimated").CSSTransitionDuration; transitionTimingFunction?: import("react-native-reanimated").CSSTransitionTimingFunction; transitionDelay?: import("react-native-reanimated").CSSTransitionDelay; transitionBehavior?: import("react-native-reanimated/lib/typescript/css/types").CSSTransitionBehavior; } | "animationName" | "transitionProperty" | "transition">> & Partial<import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyTypes<import("react-native-reanimated/lib/typescript/css/types").SingleCSSAnimationSettings> & { animationName: "none" | import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyType<import("react-native-reanimated").CSSKeyframesRule | import("react-native-reanimated").CSSAnimationKeyframes<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }>>; } & import("react-native-reanimated/lib/typescript/css/types").AddArrayPropertyTypes<{ transitionDuration?: import("react-native-reanimated").CSSTransitionDuration; transitionTimingFunction?: import("react-native-reanimated").CSSTransitionTimingFunction; transitionDelay?: import("react-native-reanimated").CSSTransitionDelay; transitionBehavior?: import("react-native-reanimated/lib/typescript/css/types").CSSTransitionBehavior; }> & { transitionProperty?: import("react-native-reanimated").CSSTransitionProperty<{ readonly pointerEvents?: ("auto" | "box-none" | "box-only" | "none") | undefined | undefined; readonly onFocus?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onMouseEnter?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMouseLeave?: ((event: import("react-native").MouseEvent) => void) | undefined | undefined; readonly onMoveShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onMoveShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onResponderGrant?: ((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined | undefined; readonly onResponderMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderReject?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderRelease?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminate?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onResponderTerminationRequest?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponder?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onStartShouldSetResponderCapture?: ((e: import("react-native").GestureResponderEvent) => boolean) | undefined | undefined; readonly onClick?: ((event: import("react-native").GestureResponderEvent) => unknown) | undefined | undefined; readonly onClickCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnter?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerEnterCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeave?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerLeaveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMove?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerMoveCapture?: ((event: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancel?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerCancelCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDown?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerDownCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUp?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerUpCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOver?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOverCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOut?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onPointerOutCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onGotPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onLostPointerCaptureCapture?: ((e: import("react-native").PointerEvent) => void) | undefined | undefined; readonly onBlur?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onBlurCapture?: ((event: import("react-native").BlurEvent) => void) | undefined | undefined; readonly onFocusCapture?: ((event: import("react-native").FocusEvent) => void) | undefined | undefined; readonly onKeyDown?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyDownCapture?: ((event: import("react-native").KeyDownEvent) => void) | undefined | undefined; readonly onKeyUp?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onKeyUpCapture?: ((event: import("react-native").KeyUpEvent) => void) | undefined | undefined; readonly onTouchCancel?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchCancelCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEnd?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchEndCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMove?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchMoveCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStart?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly onTouchStartCapture?: ((e: import("react-native").GestureResponderEvent) => void) | undefined | undefined; readonly nativeBackgroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly nativeForegroundAndroid?: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined; readonly renderToHardwareTextureAndroid?: boolean | undefined | undefined; readonly hasTVPreferredFocus?: boolean | undefined | undefined; readonly nextFocusDown?: number | undefined | undefined; readonly nextFocusForward?: number | undefined | undefined; readonly nextFocusLeft?: number | undefined | undefined; readonly nextFocusRight?: number | undefined | undefined; readonly nextFocusUp?: number | undefined | undefined; readonly focusable?: boolean | undefined | undefined; readonly tabIndex?: 0 | -1 | undefined | undefined; readonly shouldRasterizeIOS?: boolean | undefined | undefined; readonly accessibilityIgnoresInvertColors?: boolean | undefined | undefined; readonly accessibilityViewIsModal?: boolean | undefined | undefined; readonly accessibilityShowsLargeContentViewer?: boolean | undefined | undefined; readonly accessibilityLargeContentTitle?: string | undefined | undefined; readonly "aria-modal"?: boolean | undefined | undefined; readonly accessibilityElementsHidden?: boolean | undefined | undefined; readonly accessibilityLanguage?: string | undefined | undefined; readonly accessibilityRespondsToUserInteraction?: boolean | undefined | undefined; readonly accessible?: boolean | undefined | undefined; readonly accessibilityLabel?: string | undefined | undefined; readonly accessibilityHint?: string | undefined | undefined; readonly "aria-label"?: string | undefined | undefined; readonly accessibilityRole?: string | undefined; readonly role?: import("react-native").Role | undefined; readonly accessibilityState?: import("react-native").AccessibilityState | undefined; readonly accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined; readonly "aria-valuemax"?: number | undefined; readonly "aria-valuemin"?: number | undefined; readonly "aria-valuenow"?: number | undefined; readonly "aria-valuetext"?: string | undefined; readonly accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined; readonly "aria-busy"?: boolean | undefined | undefined; readonly "aria-checked"?: (boolean | undefined) | "mixed" | undefined | undefined; readonly "aria-disabled"?: boolean | undefined | undefined; readonly "aria-expanded"?: boolean | undefined | undefined; readonly "aria-selected"?: boolean | undefined | undefined; readonly "aria-hidden"?: boolean | undefined | undefined; readonly accessibilityLabelledBy?: string | string[] | undefined; readonly "aria-labelledby"?: string | undefined | undefined; readonly accessibilityLiveRegion?: ("none" | "polite" | "assertive") | undefined | undefined; readonly "aria-live"?: ("polite" | "assertive" | "off") | undefined | undefined; readonly importantForAccessibility?: ("auto" | "yes" | "no" | "no-hide-descendants") | undefined | undefined; readonly screenReaderFocusable?: boolean | undefined | undefined; readonly children?: ReactNode; readonly collapsable?: boolean | undefined | undefined; readonly collapsableChildren?: boolean | undefined | undefined; readonly id?: string | undefined | undefined; readonly testID?: string | undefined | undefined; readonly nativeID?: string | undefined | undefined; readonly needsOffscreenAlphaCompositing?: boolean | undefined | undefined; readonly hitSlop?: import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/Rect").RectOrSize | undefined; readonly removeClippedSubviews?: boolean | undefined | undefined; readonly experimental_accessibilityOrder?: string[] | undefined; readonly onAccessibilityAction?: ((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined | undefined; readonly onAccessibilityTap?: (() => unknown) | undefined | undefined; readonly onLayout?: ((event: import("react-native").LayoutChangeEvent) => unknown) | undefined | undefined; readonly onMagicTap?: (() => unknown) | undefined | undefined; readonly onAccessibilityEscape?: (() => unknown) | undefined | undefined; }> | undefined; transition?: import("react-native-reanimated").CSSTransitionShorthand; }> | undefined;
+  aria-busy?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-checked?: "mixed" | false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | "mixed" | undefined> | true | undefined;
+  aria-disabled?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-expanded?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-hidden?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-label?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  aria-labelledby?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  aria-live?: "assertive" | "off" | "polite" | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<"polite" | "assertive" | "off" | undefined> | undefined;
+  aria-modal?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-selected?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  aria-valuemax?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  aria-valuemin?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  aria-valuenow?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  aria-valuetext?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  children?: ReactNode;
+  collapsable?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  collapsableChildren?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  entering?: () => import("react-native-reanimated").LayoutAnimation | (targetValues: import("react-native-reanimated").EntryAnimationsValues) => import("react-native-reanimated").LayoutAnimation | (targetValues: import("react-native-reanimated").ExitAnimationsValues) => import("react-native-reanimated").LayoutAnimation | import("react-native-reanimated").BaseAnimationBuilder | import("react-native-reanimated").ReanimatedKeyframe | typeof import("react-native-reanimated").BaseAnimationBuilder | undefined;
+  exiting?: () => import("react-native-reanimated").LayoutAnimation | (targetValues: import("react-native-reanimated").EntryAnimationsValues) => import("react-native-reanimated").LayoutAnimation | (targetValues: import("react-native-reanimated").ExitAnimationsValues) => import("react-native-reanimated").LayoutAnimation | import("react-native-reanimated").BaseAnimationBuilder | import("react-native-reanimated").ReanimatedKeyframe | typeof import("react-native-reanimated").BaseAnimationBuilder | undefined;
+  experimental_accessibilityOrder?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string[] | undefined> | string[] | undefined;
+  focusable?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  hasTVPreferredFocus?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  hitSlop?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | number | undefined;
+  id?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  importantForAccessibility?: "auto" | "no" | "no-hide-descendants" | "yes" | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<"auto" | "yes" | "no" | "no-hide-descendants" | undefined> | undefined;
+  layout?: import("react-native-reanimated").BaseAnimationBuilder | import("react-native-reanimated").LayoutAnimationFunction | typeof import("react-native-reanimated").BaseAnimationBuilder | undefined;
+  nativeBackgroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined> | undefined;
+  nativeForegroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewPropTypes").AndroidDrawable | undefined> | undefined;
+  nativeID?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+  needsOffscreenAlphaCompositing?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  nextFocusDown?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  nextFocusForward?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  nextFocusLeft?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  nextFocusRight?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  nextFocusUp?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<number | undefined> | number | undefined;
+  onAccessibilityAction?: (event: import("react-native").AccessibilityActionEvent) => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").AccessibilityActionEvent) => unknown) | undefined> | undefined;
+  onAccessibilityEscape?: () => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<(() => unknown) | undefined> | undefined;
+  onAccessibilityTap?: () => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<(() => unknown) | undefined> | undefined;
+  onBlur?: (event: import("react-native").BlurEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").BlurEvent) => void) | undefined> | undefined;
+  onBlurCapture?: (event: import("react-native").BlurEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").BlurEvent) => void) | undefined> | undefined;
+  onClick?: (event: import("react-native").GestureResponderEvent) => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").GestureResponderEvent) => unknown) | undefined> | undefined;
+  onClickCapture?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onFocus?: (event: import("react-native").FocusEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").FocusEvent) => void) | undefined> | undefined;
+  onFocusCapture?: (event: import("react-native").FocusEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").FocusEvent) => void) | undefined> | undefined;
+  onGotPointerCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onGotPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onKeyDown?: (event: import("react-native").KeyDownEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").KeyDownEvent) => void) | undefined> | undefined;
+  onKeyDownCapture?: (event: import("react-native").KeyDownEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").KeyDownEvent) => void) | undefined> | undefined;
+  onKeyUp?: (event: import("react-native").KeyUpEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").KeyUpEvent) => void) | undefined> | undefined;
+  onKeyUpCapture?: (event: import("react-native").KeyUpEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").KeyUpEvent) => void) | undefined> | undefined;
+  onLayout?: (event: import("react-native").LayoutChangeEvent) => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").LayoutChangeEvent) => unknown) | undefined> | undefined;
+  onLostPointerCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onLostPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onMagicTap?: () => unknown | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<(() => unknown) | undefined> | undefined;
+  onMouseEnter?: (event: import("react-native").MouseEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").MouseEvent) => void) | undefined> | undefined;
+  onMouseLeave?: (event: import("react-native").MouseEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").MouseEvent) => void) | undefined> | undefined;
+  onMoveShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => boolean) | undefined> | undefined;
+  onMoveShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => boolean) | undefined> | undefined;
+  onPointerCancel?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerCancelCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerDown?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerDownCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerEnter?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerEnterCapture?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerLeave?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerLeaveCapture?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerMove?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerMoveCapture?: (event: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((event: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerOut?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerOutCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerOver?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerOverCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerUp?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onPointerUpCapture?: (e: import("react-native").PointerEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").PointerEvent) => void) | undefined> | undefined;
+  onResponderEnd?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderGrant?: (e: import("react-native").GestureResponderEvent) => void | boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void | boolean) | undefined> | undefined;
+  onResponderMove?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderReject?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderRelease?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderStart?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderTerminate?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onResponderTerminationRequest?: (e: import("react-native").GestureResponderEvent) => boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => boolean) | undefined> | undefined;
+  onStartShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => boolean) | undefined> | undefined;
+  onStartShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => boolean) | undefined> | undefined;
+  onTouchCancel?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchCancelCapture?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchEnd?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchEndCapture?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchMove?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchMoveCapture?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchStart?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  onTouchStartCapture?: (e: import("react-native").GestureResponderEvent) => void | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<((e: import("react-native").GestureResponderEvent) => void) | undefined> | undefined;
+  plan: DragPlan<Message> | undefined;
+  pointerEvents?: "auto" | "box-none" | "box-only" | "none" | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<"none" | "auto" | "box-none" | "box-only" | undefined> | undefined;
+  ref?: (instance: import("../../../../node_modules/react-native/types_generated/src/private/webapis/dom/nodes/ReactNativeElement").default | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("../../../../node_modules/react-native/types_generated/src/private/webapis/dom/nodes/ReactNativeElement").default | null> | null | undefined;
+  removeClippedSubviews?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  renderToHardwareTextureAndroid?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  role?: "alert" | "alertdialog" | "application" | "article" | "banner" | "button" | "cell" | "checkbox" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "dialog" | "directory" | "document" | "feed" | "figure" | "form" | "grid" | "group" | "heading" | "img" | "link" | "list" | "listitem" | "log" | "main" | "marquee" | "math" | "menu" | "menubar" | "menuitem" | "meter" | "navigation" | "none" | "note" | "option" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "summary" | "switch" | "tab" | "table" | "tablist" | "tabpanel" | "term" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem" | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<import("react-native").Role | undefined> | undefined;
+  screenReaderFocusable?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  sharedTransitionStyle?: import("react-native-reanimated").SharedTransition | undefined;
+  sharedTransitionTag?: string | undefined;
+  shouldRasterizeIOS?: false | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<boolean | undefined> | true | undefined;
+  style?: import("react-native").StyleProp<import("react-native-reanimated").AnimatedStyle<import("../../../../node_modules/react-native/types_generated/Libraries/StyleSheet/StyleSheetTypes").____ViewStyleProp_Internal | undefined>>;
+  tabIndex?: -1 | 0 | import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<0 | -1 | undefined> | undefined;
+  testID?: import("react-native-reanimated/lib/typescript/commonTypes").SharedValueDisableContravariance<string | undefined> | string | undefined;
+}
+export interface DragMove {
+  translationX: number;
+  translationY: number;
+  velocityX: number;
+  velocityY: number;
+  x: number;
+}
+export interface DragPlan {
+  axis: DragAxis;
+  claimsTouch?: false | true | undefined;
+  isEnabled?: false | true | undefined;
+  onCancel: (tell: Tell<Message>) => void;
+  onMessage: (message: Message) => void;
+  onMove: (move: DragMove, tell: Tell<Message>) => void;
+  onRelease: (move: DragMove, tell: Tell<Message>) => void;
+  onTap?: (point: DragPoint) => void | undefined;
+  onTouch?: (tell: Tell<Message>) => void | undefined;
+  slop?: number | undefined;
+}
+export interface DragPoint {
+  x: number;
+}
+export interface DragScrollAreaProps {
+  StickyHeaderComponent?: (props: Omit<import("../../../../node_modules/react-native/types_generated/Libraries/Components/ScrollView/ScrollViewStickyHeader").ScrollViewStickyHeaderProps, "ref"> & { ref?: React.Ref<Readonly<{ setNextHeaderY: ($$PARAM_0$$: number) => void; }>> | undefined; }) => React.ReactNode | undefined;
+  accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined;
+  accessibilityElementsHidden?: false | true | undefined;
+  accessibilityHint?: string | undefined;
+  accessibilityIgnoresInvertColors?: false | true | undefined;
+  accessibilityLabel?: string | undefined;
+  accessibilityLabelledBy?: string | string[] | undefined;
+  accessibilityLanguage?: string | undefined;
+  accessibilityLargeContentTitle?: string | undefined;
+  accessibilityLiveRegion?: "assertive" | "none" | "polite" | undefined;
+  accessibilityRespondsToUserInteraction?: false | true | undefined;
+  accessibilityRole?: string | undefined;
+  accessibilityShowsLargeContentViewer?: false | true | undefined;
+  accessibilityState?: import("react-native").AccessibilityState | undefined;
+  accessibilityValue?: Readonly<{ min?: number | undefined; max?: number | undefined; now?: number | undefined; text?: string | undefined; }> | undefined;
+  accessibilityViewIsModal?: false | true | undefined;
+  accessible?: false | true | undefined;
+  alwaysBounceHorizontal?: false | true | undefined;
+  alwaysBounceVertical?: false | true | undefined;
+  aria-busy?: false | true | undefined;
+  aria-checked?: "mixed" | false | true | undefined;
+  aria-disabled?: false | true | undefined;
+  aria-expanded?: false | true | undefined;
+  aria-hidden?: false | true | undefined;
+  aria-label?: string | undefined;
+  aria-labelledby?: string | undefined;
+  aria-live?: "assertive" | "off" | "polite" | undefined;
+  aria-modal?: false | true | undefined;
+  aria-selected?: false | true | undefined;
+  aria-valuemax?: number | undefined;
+  aria-valuemin?: number | undefined;
+  aria-valuenow?: number | undefined;
+  aria-valuetext?: string | undefined;
+  automaticallyAdjustContentInsets?: false | true | undefined;
+  automaticallyAdjustKeyboardInsets?: false | true | undefined;
+  automaticallyAdjustsScrollIndicatorInsets?: false | true | undefined;
+  bounces?: false | true | undefined;
+  bouncesZoom?: false | true | undefined;
+  canCancelContentTouches?: false | true | undefined;
+  centerContent?: false | true | undefined;
+  children?: ReactNode;
+  collapsable?: false | true | undefined;
+  collapsableChildren?: false | true | undefined;
+  contentContainerStyle?: "" | Readonly<Partial<import("react-native").ViewStyle>> | false | null | readonly import("react-native").StyleProp<Readonly<Partial<import("react-native").ViewStyle>>>[] | undefined | void;
+  contentInset?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | undefined;
+  contentInsetAdjustmentBehavior?: "always" | "automatic" | "never" | "scrollableAxes" | undefined;
+  contentOffset?: Readonly<{ x: number; y: number; }> | undefined;
+  decelerationRate?: "fast" | "normal" | number | undefined;
+  directionalLockEnabled?: false | true | undefined;
+  disableIntervalMomentum?: false | true | undefined;
+  disableScrollViewPanResponder?: false | true | undefined;
+  endFillColor?: import("react-native").NativeColorValue | null | number | string | undefined;
+  experimental_endDraggingSensitivityMultiplier?: number | undefined;
+  fadingEdgeLength?: number | undefined | { start: number; end: number; };
+  focusable?: false | true | undefined;
+  hasTVPreferredFocus?: false | true | undefined;
+  hitSlop?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | number | undefined;
+  horizontal?: false | true | undefined;
+  id?: string | undefined;
+  importantForAccessibility?: "auto" | "no" | "no-hide-descendants" | "yes" | undefined;
+  indicatorStyle?: "black" | "default" | "white" | undefined;
+  innerViewRef?: (instance: import("../../../../node_modules/react-native/types_generated/src/private/webapis/dom/nodes/ReactNativeElement").default | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("../../../../node_modules/react-native/types_generated/src/private/webapis/dom/nodes/ReactNativeElement").default | null> | null | undefined;
+  invertStickyHeaders?: false | true | undefined;
+  isAtTop: () => boolean;
+  keyboardDismissMode?: "interactive" | "none" | "on-drag" | undefined;
+  keyboardShouldPersistTaps?: "always" | "handled" | "never" | undefined;
+  maintainVisibleContentPosition?: Readonly<{ minIndexForVisible: number; autoscrollToTopThreshold?: number | undefined; }> | undefined;
+  maximumZoomScale?: number | undefined;
+  minimumZoomScale?: number | undefined;
+  nativeBackgroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | undefined;
+  nativeForegroundAndroid?: Readonly<{ type: "RippleAndroid"; color?: import("react-native").ProcessedColorValue | undefined; borderless?: boolean | undefined; rippleRadius?: number | undefined; alpha?: number | undefined; }> | Readonly<{ type: "ThemeAttrAndroid"; attribute: string; }> | undefined;
+  nativeID?: string | undefined;
+  needsOffscreenAlphaCompositing?: false | true | undefined;
+  nestedScrollEnabled?: false | true | undefined;
+  nextFocusDown?: number | undefined;
+  nextFocusForward?: number | undefined;
+  nextFocusLeft?: number | undefined;
+  nextFocusRight?: number | undefined;
+  nextFocusUp?: number | undefined;
+  onAccessibilityAction?: (event: import("react-native").AccessibilityActionEvent) => unknown | undefined;
+  onAccessibilityEscape?: () => unknown | undefined;
+  onAccessibilityTap?: () => unknown | undefined;
+  onBlur?: (event: import("react-native").BlurEvent) => void | undefined;
+  onBlurCapture?: (event: import("react-native").BlurEvent) => void | undefined;
+  onClick?: (event: import("react-native").GestureResponderEvent) => unknown | undefined;
+  onClickCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onContentSizeChange?: (contentWidth: number, contentHeight: number) => void | undefined;
+  onFocus?: (event: import("react-native").FocusEvent) => void | undefined;
+  onFocusCapture?: (event: import("react-native").FocusEvent) => void | undefined;
+  onGotPointerCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onGotPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onKeyDown?: (event: import("react-native").KeyDownEvent) => void | undefined;
+  onKeyDownCapture?: (event: import("react-native").KeyDownEvent) => void | undefined;
+  onKeyUp?: (event: import("react-native").KeyUpEvent) => void | undefined;
+  onKeyUpCapture?: (event: import("react-native").KeyUpEvent) => void | undefined;
+  onKeyboardDidHide?: (event: import("react-native").KeyboardEvent) => void | undefined;
+  onKeyboardDidShow?: (event: import("react-native").KeyboardEvent) => void | undefined;
+  onKeyboardWillHide?: (event: import("react-native").KeyboardEvent) => void | undefined;
+  onKeyboardWillShow?: (event: import("react-native").KeyboardEvent) => void | undefined;
+  onLayout?: (event: import("react-native").LayoutChangeEvent) => unknown | undefined;
+  onLostPointerCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onLostPointerCaptureCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onMagicTap?: () => unknown | undefined;
+  onMomentumScrollBegin?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onMomentumScrollEnd?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onMouseEnter?: (event: import("react-native").MouseEvent) => void | undefined;
+  onMouseLeave?: (event: import("react-native").MouseEvent) => void | undefined;
+  onMoveShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onMoveShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onPointerCancel?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerCancelCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerDown?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerDownCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerEnter?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerEnterCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerLeave?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerLeaveCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerMove?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerMoveCapture?: (event: import("react-native").PointerEvent) => void | undefined;
+  onPointerOut?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOutCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOver?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerOverCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerUp?: (e: import("react-native").PointerEvent) => void | undefined;
+  onPointerUpCapture?: (e: import("react-native").PointerEvent) => void | undefined;
+  onResponderEnd?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderGrant?: (e: import("react-native").GestureResponderEvent) => void | boolean | undefined;
+  onResponderMove?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderReject?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderRelease?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderStart?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderTerminate?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onResponderTerminationRequest?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onScroll?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onScrollBeginDrag?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onScrollEndDrag?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onScrollToTop?: (event: import("react-native").ScrollEvent) => void | undefined;
+  onStartShouldSetResponder?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onStartShouldSetResponderCapture?: (e: import("react-native").GestureResponderEvent) => boolean | undefined;
+  onTouchCancel?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchCancelCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchEnd?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchEndCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchMove?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchMoveCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchStart?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  onTouchStartCapture?: (e: import("react-native").GestureResponderEvent) => void | undefined;
+  overScrollMode?: "always" | "auto" | "never" | undefined;
+  pagingEnabled?: false | true | undefined;
+  persistentScrollbar?: false | true | undefined;
+  pinchGestureEnabled?: false | true | undefined;
+  plan: DragPlan<Message> | undefined;
+  pointerEvents?: "auto" | "box-none" | "box-only" | "none" | undefined;
+  ref?: (instance: import("react-native").ScrollViewInstance | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("react-native").ScrollViewInstance | null> | null | undefined;
+  refreshControl?: import("react").JSX.Element | undefined;
+  removeClippedSubviews?: false | true | undefined;
+  renderToHardwareTextureAndroid?: false | true | undefined;
+  role?: "alert" | "alertdialog" | "application" | "article" | "banner" | "button" | "cell" | "checkbox" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "dialog" | "directory" | "document" | "feed" | "figure" | "form" | "grid" | "group" | "heading" | "img" | "link" | "list" | "listitem" | "log" | "main" | "marquee" | "math" | "menu" | "menubar" | "menuitem" | "meter" | "navigation" | "none" | "note" | "option" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "summary" | "switch" | "tab" | "table" | "tablist" | "tabpanel" | "term" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem" | undefined;
+  screenReaderFocusable?: false | true | undefined;
+  scrollEnabled?: false | true | undefined;
+  scrollEventThrottle?: number | undefined;
+  scrollIndicatorInsets?: Readonly<{ bottom?: number | undefined; left?: number | undefined; right?: number | undefined; top?: number | undefined; }> | undefined;
+  scrollPerfTag?: string | undefined;
+  scrollToOverflowEnabled?: false | true | undefined;
+  scrollViewRef?: (instance: import("react-native").ScrollViewInstance | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof import("react").DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES] | import("react").RefObject<import("react-native").ScrollViewInstance | null> | null | undefined;
+  scrollsChildToFocus?: false | true | undefined;
+  scrollsToTop?: false | true | undefined;
+  shouldRasterizeIOS?: false | true | undefined;
+  showsHorizontalScrollIndicator?: false | true | undefined;
+  showsVerticalScrollIndicator?: false | true | undefined;
+  snapToAlignment?: "center" | "end" | "start" | undefined;
+  snapToEnd?: false | true | undefined;
+  snapToInterval?: number | undefined;
+  snapToOffsets?: readonly number[] | undefined;
+  snapToStart?: false | true | undefined;
+  stickyHeaderHiddenOnScroll?: false | true | undefined;
+  stickyHeaderIndices?: readonly number[] | undefined;
+  style?: "" | Readonly<Partial<import("react-native").ViewStyle>> | false | null | readonly import("react-native").StyleProp<Readonly<Partial<import("react-native").ViewStyle>>>[] | undefined | void;
+  tabIndex?: -1 | 0 | undefined;
+  testID?: string | undefined;
+  zoomScale?: number | undefined;
+}
 export interface EmptyStateProps {
   action?: React.ReactNode;
   fill?: false | true | undefined;
@@ -744,10 +1129,16 @@ export interface FormatDecimalOptions {
   locale: string;
   minFractionDigits?: number | undefined;
 }
+export interface GestureEngine {
+  DragArea: <Message>(props: DragAreaProps<Message>) => ReactElement;
+  DragScrollArea: <Message>(props: DragScrollAreaProps<Message>) => ReactElement;
+  Root: (props: { children: ReactNode; }) => ReactElement;
+}
 export interface HapticsInterface {
   error: () => void;
   light: () => void;
   medium: () => void;
+  selection?: () => void | undefined;
   success: () => void;
   warning: () => void;
 }
@@ -803,7 +1194,7 @@ export interface HeadingProps {
   aria-valuenow?: number | undefined;
   aria-valuetext?: string | undefined;
   children: React.ReactNode;
-  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
+  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
   dataDetectorType?: "all" | "email" | "link" | "none" | "phoneNumber" | undefined;
   disabled?: false | true | undefined;
   dynamicTypeRamp?: "body" | "callout" | "caption1" | "caption2" | "footnote" | "headline" | "largeTitle" | "subheadline" | "title1" | "title2" | "title3" | undefined;
@@ -846,6 +1237,8 @@ export interface HeadingProps {
 }
 export interface IconButtonProps {
   accessibilityLabel: string;
+  aria-expanded?: false | true | undefined;
+  aria-haspopup?: "dialog" | "menu" | undefined;
   disabled?: false | true | undefined;
   icon: React.ReactNode;
   onPress: () => void;
@@ -1121,6 +1514,25 @@ export interface MarqueeTextProps {
   testID?: string | undefined;
   text: string;
 }
+export interface MenuItem {
+  disabled?: false | true | undefined;
+  hint?: string | undefined;
+  icon?: IconSlot;
+  id: string;
+  label: string;
+  onPress: () => void;
+  selected?: false | true | undefined;
+  testID?: string | undefined;
+  tone?: "default" | "destructive" | undefined;
+}
+export interface MenuLongPressTriggerProps {
+  onLongPress: () => void;
+}
+export interface MenuSection {
+  id: string;
+  items: readonly MenuItem[];
+  title?: string | undefined;
+}
 export interface ModalBodyProps {
   children: React.ReactNode;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -1148,6 +1560,15 @@ export interface ModalProps {
   testID?: string | undefined;
   title?: string | undefined;
   visible: false | true;
+}
+export interface MotionConfig {
+  bounce?: Partial<Record<MotionKind, number>> | number | undefined;
+  preset?: "balanced" | "calm" | "lively" | undefined;
+  speed?: number | undefined;
+}
+export interface MotionTokens {
+  bounce: Readonly<Record<MotionKind, number>>;
+  speed: number;
 }
 export interface MultiSelectProps {
   cancelLabel?: string | undefined;
@@ -1186,11 +1607,12 @@ export interface NativeUIConfig {
   labels?: Partial<NativeUILabels> | undefined;
   locale?: string | undefined;
   minTextContrast?: number | undefined;
-  preset?: "amoled" | "coral" | "default" | "forest" | "grape" | "midnight" | "ocean" | "rose" | "sunset" | "violet" | undefined;
+  motion?: "balanced" | "calm" | "lively" | MotionConfig | undefined;
+  preset?: "amoled" | "cobalt" | "coral" | "default" | "ember" | "forest" | "grape" | "graphite" | "jade" | "midnight" | "ocean" | "orchid" | "rose" | "sunset" | "violet" | undefined;
   reduceAnimations?: false | true | undefined;
   semanticTokens?: Partial<{ colors: Partial<SemanticTokens["colors"]>; spacing: Partial<SemanticTokens["spacing"]>; typography: Partial<SemanticTokens["typography"]>; }> | undefined;
   spacing?: Partial<SpacingScale> | undefined;
-  theme?: "bloom" | "default" | ThemeVariant | undefined;
+  theme?: "bloom" | "default" | "lumen" | ThemeVariant | undefined;
   typography?: "compact" | "regular" | (families: FontFamilies) => Typography | Typography | undefined;
 }
 export interface NativeUILabels {
@@ -1211,6 +1633,9 @@ export interface NativeUILabels {
   increase: string;
   loading: string;
   loadingIndicator: string;
+  moveDown: string;
+  moveUp: string;
+  movedTo: (row: string, position: number, total: number) => string;
   noResults: string;
   numberInvalid: string;
   numberTooLarge: (max: string) => string;
@@ -1220,8 +1645,10 @@ export interface NativeUILabels {
   rangeEnd: string;
   rangeSeparator: string;
   rangeStart: string;
+  reorder: (row: string) => string;
   required: string;
   requiredMarker: string;
+  resizeSheet: string;
   search: string;
   selectPlaceholder: string;
   selectedCount: (count: number) => string;
@@ -1462,6 +1889,28 @@ export interface PinInputProps {
   testID?: string | undefined;
   value: string;
 }
+export interface PopoverControls {
+  close: () => void;
+}
+export interface PopoverProps {
+  accessibilityLabel?: string | undefined;
+  align?: "center" | "end" | "start" | undefined;
+  children: (controls: PopoverControls) => ReactNode | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | bigint | false | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | number | string | true | undefined;
+  contentStyle?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  onVisibleChange?: (visible: boolean) => void | undefined;
+  placement?: "bottom" | "top" | undefined;
+  showArrow?: false | true | undefined;
+  style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  testID?: string | undefined;
+  trigger: (props: PopoverTriggerProps) => ReactNode;
+  triggerStyle?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  visible?: false | true | undefined;
+}
+export interface PopoverTriggerProps {
+  aria-expanded: false | true;
+  aria-haspopup: "dialog" | "menu";
+  onPress: () => void;
+}
 export interface PressableScaleHookResult {
   animatedStyle: import("react-native-reanimated/lib/typescript/hook/commonTypes").AnimatedStyleHandle<ViewStyle>;
   handlers: { onPressIn: () => void; onPressOut: () => void; };
@@ -1618,6 +2067,23 @@ export interface RadioProps {
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
 }
+export interface ReorderableListProps {
+  data: readonly T[];
+  disabled?: false | true | undefined;
+  gap?: number | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
+  itemLabel: (item: T) => string;
+  keyExtractor: (item: T, index: number) => string;
+  onReorder: (data: T[], move: RowMove) => void;
+  renderItem: (item: T, row: ReorderableRowState) => ReactNode;
+  style?: "" | false | import("react-native").ViewStyle | null | readonly import("react-native").StyleProp<import("react-native").ViewStyle>[] | undefined | void;
+  testID?: string | undefined;
+}
+export interface ReorderableRowState {
+  handle: ReactNode;
+  index: number;
+  isLifted: false | true;
+}
 export interface ResolveColorOptions {
   customAccent: null | string;
   fontColor: FontColor;
@@ -1631,6 +2097,10 @@ export interface ResponsiveSpacing {
   pageHorizontal: number;
   pageVertical: number;
   sectionGap: number;
+}
+export interface RowMove {
+  from: number;
+  to: number;
 }
 export interface ScreenContainerProps {
   children: React.ReactNode;
@@ -1679,7 +2149,7 @@ export interface SegmentedControlProps {
   accessibilityLabel?: string | undefined;
   aria-describedby?: string | undefined;
   disabled?: false | true | undefined;
-  haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   labelStyle?: "" | TextStyle | false | null | readonly StyleProp<TextStyle>[] | undefined | void;
   onChange: (value: T) => void;
   options: readonly SegmentedControlOption<T>[];
@@ -1740,26 +2210,26 @@ export interface SelectTriggerProps {
   testID?: string | undefined;
 }
 export interface SemanticColorTokens {
-  actionDanger: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  actionDisabled: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  actionPrimary: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  actionSecondary: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  borderDefault: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  borderError: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  borderFocused: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  feedbackError: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  feedbackInfo: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  feedbackSuccess: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  feedbackWarning: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  surfaceApp: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  surfaceCard: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  surfaceInput: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  surfaceModal: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  textBody: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  textHeading: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  textInverse: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  textLink: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-  textMuted: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  actionDanger: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  actionDisabled: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  actionPrimary: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  actionSecondary: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  borderDefault: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  borderError: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  borderFocused: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  feedbackError: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  feedbackInfo: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  feedbackSuccess: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  feedbackWarning: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  surfaceApp: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  surfaceCard: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  surfaceInput: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  surfaceModal: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  textBody: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  textHeading: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  textInverse: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  textLink: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+  textMuted: "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
 }
 export interface SemanticRamp {
   error: string;
@@ -1844,10 +2314,12 @@ export interface SliderProps {
   color?: string | undefined;
   disabled?: false | true | undefined;
   formatValue?: (value: number) => string | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   maximumValue?: number | undefined;
   minimumValue?: number | undefined;
   onSlidingComplete?: (value: number) => void | undefined;
   onValueChange: (value: number) => void;
+  showValue?: false | true | undefined;
   step?: number | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
@@ -1859,6 +2331,11 @@ export interface SpinnerProps {
   size?: "large" | "small" | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
+}
+export interface SpringShape {
+  damping: number;
+  mass: number;
+  stiffness: number;
 }
 export interface StackBaseProps {
   accessibilityActions?: readonly Readonly<{ name: import("../../../../node_modules/react-native/types_generated/Libraries/Components/View/ViewAccessibility").AccessibilityActionName | string; label?: string | undefined; }>[] | undefined;
@@ -1892,7 +2369,7 @@ export interface StackBaseProps {
   aria-valuemin?: number | undefined;
   aria-valuenow?: number | undefined;
   aria-valuetext?: string | undefined;
-  bg?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
+  bg?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
   children?: React.ReactNode;
   collapsable?: false | true | undefined;
   collapsableChildren?: false | true | undefined;
@@ -2009,7 +2486,7 @@ export interface StepperProps {
   decreaseAccessibilityLabel?: string | undefined;
   disabled?: false | true | undefined;
   formatValue?: (value: number) => string | undefined;
-  haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   increaseAccessibilityLabel?: string | undefined;
   max?: number | undefined;
   min?: number | undefined;
@@ -2018,6 +2495,24 @@ export interface StepperProps {
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
   testID?: string | undefined;
   value: number;
+}
+export interface SwipeableRowProps {
+  children: ReactNode;
+  disabled?: false | true | undefined;
+  fullSwipe?: false | true | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
+  leadingActions?: readonly SwipeAction[] | undefined;
+  style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
+  testID?: string | undefined;
+  trailingActions?: readonly SwipeAction[] | undefined;
+}
+export interface SwipeAction {
+  icon?: IconSlot;
+  id: string;
+  label: string;
+  onPress: () => void;
+  testID?: string | undefined;
+  tone?: "danger" | "neutral" | "primary" | "success" | "warning" | undefined;
 }
 export interface SwitchProps {
   accessibilityLabel?: string | undefined;
@@ -2031,7 +2526,7 @@ export interface SwitchProps {
 }
 export interface SystemIconProps {
   color?: string | undefined;
-  name: "alert" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronUp" | "close" | "info" | "minus" | "more" | "plus" | "search";
+  name: "alert" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronUp" | "close" | "grip" | "info" | "minus" | "more" | "plus" | "search";
   size?: number | undefined;
   strokeRatio?: number | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -2048,7 +2543,7 @@ export interface TabItem {
 export interface TabsProps {
   accessibilityLabel?: string | undefined;
   disabled?: false | true | undefined;
-  haptic?: "error" | "light" | "medium" | "success" | "warning" | false | undefined;
+  haptic?: "error" | "light" | "medium" | "selection" | "success" | "warning" | false | undefined;
   onChange: (value: T) => void;
   scrollable?: false | true | undefined;
   style?: "" | ViewStyle | false | null | readonly StyleProp<ViewStyle>[] | undefined | void;
@@ -2281,7 +2776,7 @@ export interface TextProps {
   aria-valuenow?: number | undefined;
   aria-valuetext?: string | undefined;
   children: React.ReactNode;
-  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
+  color?: "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText" | undefined;
   dataDetectorType?: "all" | "email" | "link" | "none" | "phoneNumber" | undefined;
   disabled?: false | true | undefined;
   dynamicTypeRamp?: "body" | "callout" | "caption1" | "caption2" | "footnote" | "headline" | "largeTitle" | "subheadline" | "title1" | "title2" | "title3" | undefined;
@@ -2332,17 +2827,19 @@ export interface Theme {
   borderWidth: { readonly none: 0; readonly hairline: number; readonly thin: 1; readonly thick: 2; };
   colors: ColorScheme;
   components: ComponentTokens;
-  duration: { readonly instant: 100; readonly fast: 200; readonly normal: 300; readonly slow: 500; };
-  easing: { readonly standard: readonly [0.4, 0, 0.2, 1]; readonly decelerate: readonly [0, 0, 0.2, 1]; readonly accelerate: readonly [0.4, 0, 1, 1]; };
+  duration: DurationScale;
+  easing: { readonly standard: readonly [0.4, 0, 0.2, 1]; readonly decelerate: readonly [0, 0, 0.2, 1]; readonly accelerate: readonly [0.4, 0, 1, 1]; readonly out: readonly [0.23, 1, 0.32, 1]; readonly inOut: readonly [0.77, 0, 0.175, 1]; readonly sheet: readonly [0.32, 0.72, 0, 1]; };
   elevation: import("..").ElevationScale;
   fontFamilies: FontFamilies;
   fontScale: number;
-  glowShadow: (color: string) => { shadowColor: string; shadowOffset: { width: number; height: number; }; shadowOpacity: number; shadowRadius: number; elevation?: undefined; } | { elevation: number; shadowColor?: undefined; shadowOffset?: undefined; shadowOpacity?: undefined; shadowRadius?: undefined; } | { shadowColor?: undefined; shadowOffset?: undefined; shadowOpacity?: undefined; shadowRadius?: undefined; elevation?: undefined; };
+  glowShadow: (color: string) => import("react-native").ViewStyle;
   hitSlop: { readonly ios: { readonly top: 8; readonly bottom: 8; readonly left: 8; readonly right: 8; }; readonly android: { readonly top: 10; readonly bottom: 10; readonly left: 10; readonly right: 10; }; };
   iconSize: { readonly sm: 16; readonly md: 20; readonly lg: 24; readonly xl: 32; };
   isDark: false | true;
   labels: NativeUILabels;
   locale: string;
+  minTextContrast: number;
+  motion: MotionTokens;
   opacity: { readonly disabled: 0.5; readonly pressed: 0.8; readonly inactive: 0.7; readonly overlay: 0.5; readonly overlayDark: 0.7; };
   reduceAnimations: false | true;
   semantic: SemanticTokens;
@@ -2352,34 +2849,58 @@ export interface Theme {
 }
 export interface ThemePresetConfig {
   accent: string;
-  dark: { bg: string; secondary: string; tertiary: string; elevated: string; accent: string; accentLight: string; accentDark: string; };
+  dark: { bg: string; secondary: string; tertiary: string; elevated: string; accent: string; accentLight: string; accentDark: string; } & AccentShades;
   id: string;
-  light: { bg: string; secondary: string; tertiary: string; accent: string; accentLight: string; accentDark: string; };
+  light: { bg: string; secondary: string; tertiary: string; accent: string; accentLight: string; accentDark: string; } & AccentShades;
 }
 export interface ThemeVariant {
   borderRadius: BorderRadiusScale;
   colorPalette: ColorPalette;
+  components?: import("../tokens/components").TokenGroupOverrides<import("..").ComponentTokens> | undefined;
   elevation: { light: ElevationScale; dark: ElevationScale; };
   fontFamilies: FontFamilies;
   id: ThemeVariantName;
+  motion?: MotionTokens | undefined;
   name: string;
   typographyDensity: TypographyDensity;
+}
+export interface ToastApi {
+  dismiss: (id: ToastId) => void;
+  error: (message: string, options?: ToastOptions) => ToastId;
+  hide: () => void;
+  info: (message: string, options?: ToastOptions) => ToastId;
+  promise: <T>(work: Promise<T>, messages: ToastPromiseMessages<T>, options?: ToastOptions) => Promise<T>;
+  show: (config: ToastConfig) => ToastId;
+  success: (message: string, options?: ToastOptions) => ToastId;
+  warning: (message: string, options?: ToastOptions) => ToastId;
 }
 export interface ToastConfig {
   accent?: string | undefined;
   actionLabel?: string | undefined;
   announce?: false | true | undefined;
+  description?: string | undefined;
+  dismissible?: false | true | undefined;
   duration?: number | undefined;
   icon?: IconSlot;
+  id?: string | undefined;
+  loading?: false | true | undefined;
   message: string;
   onAction?: () => void | undefined;
   position?: "bottom" | "top" | undefined;
   variant?: "default" | "error" | "info" | "success" | "warning" | undefined;
 }
+export interface ToastPromiseMessages {
+  error: (reason: unknown) => string | string;
+  loading: string;
+  success: (value: T) => string | string;
+}
 export interface ToastProps {
   defaultDuration?: number | undefined;
   defaultPosition?: "bottom" | "top" | undefined;
+  expanded?: false | true | undefined;
+  maxVisible?: number | undefined;
   offset?: number | undefined;
+  swipeToDismiss?: false | true | undefined;
 }
 export interface TooltipProps {
   children: React.ReactNode;
@@ -2409,21 +2930,26 @@ export type BannerVariant = "error" | "info" | "success" | "warning";
 export type BloomPreset = "coral" | "grape" | "ocean" | "violet";
 export type BorderRadius = "2xl" | "full" | "lg" | "md" | "sm" | "xl" | "xs";
 export type BorderRadiusScale = { xs: number; sm: number; md: number; lg: number; xl: number; "2xl": number; full: number; };
+export type BrandContrast = "high" | "normal";
+export type BrandLabel = "auto" | "white";
+export type BrandThemeConfig = { theme?: (import("./variantName").ThemeVariantName | ThemeVariant) | undefined; minTextContrast?: number | undefined; };
 export type Breakpoint = "compact" | "expanded" | "regular";
-export type ButtonHaptic = "error" | "light" | "medium" | "success" | "warning" | false;
+export type ButtonHaptic = "error" | "light" | "medium" | "selection" | "success" | "warning" | false;
 export type ButtonSize = "lg" | "md" | "sm";
 export type ButtonVariant = "danger" | "ghost" | "outline" | "primary" | "secondary";
 export type CardElevation = "lg" | "md" | "sm" | "xs";
 export type CardSize = "compact" | "regular" | "spacious";
 export type ChipShape = "pill" | "rounded" | "square";
 export type ChipVariant = "outline" | "soft" | "solid";
-export type ColorToken = "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-export type ComponentTokenOverrides = { bottomSheet?: Partial<import("./overlays").BottomSheetTokens> | undefined; modal?: Partial<import("./overlays").ModalTokens> | undefined; select?: Partial<import("./overlays").SelectTokens> | undefined; toast?: Partial<import("./overlays").ToastTokens> | undefined; focusRing?: Partial<import("./actions").FocusRingTokens> | undefined; button?: Partial<import("./actions").ButtonTokens> | undefined; headerBar?: Partial<import("./actions").HeaderBarTokens> | undefined; emptyState?: Partial<import("./actions").EmptyStateTokens> | undefined; segmentedControl?: Partial<import("./actions").SegmentedControlTokens> | undefined; keyboardLiftedFooter?: Partial<import("./actions").KeyboardLiftedFooterTokens> | undefined; badge?: Partial<import("./controls").BadgeTokens> | undefined; checkbox?: Partial<import("./controls").CheckboxTokens> | undefined; radio?: Partial<import("./controls").RadioTokens> | undefined; switch?: Partial<import("./controls").SwitchTokens> | undefined; chip?: Partial<import("./controls").ChipTokens> | undefined; input?: Partial<import("./controls").TextFieldTokens> | undefined; textArea?: Partial<import("./controls").TextAreaTokens> | undefined; fieldLabel?: Partial<import("./controls").FieldLabelTokens> | undefined; fieldError?: Partial<import("./controls").FieldErrorTokens> | undefined; fieldHint?: Partial<import("./controls").FieldHintTokens> | undefined; searchBar?: Partial<import("./controls").SearchBarTokens> | undefined; datePicker?: Partial<import("./controls").DatePickerTokens> | undefined; dateRangePicker?: Partial<import("./controls").DateRangePickerTokens> | undefined; iconButton?: Partial<import("./controls").IconButtonTokens> | undefined; avatar?: Partial<import("./controls").AvatarTokens> | undefined; spinner?: Partial<import("./controls").SpinnerTokens> | undefined; progressBar?: Partial<import("./controls").ProgressBarTokens> | undefined; skeleton?: Partial<import("./controls").SkeletonTokens> | undefined; skeletonCard?: Partial<import("./controls").SkeletonCardTokens> | undefined; pressable?: Partial<import("./layout").PressableTokens> | undefined; card?: Partial<import("./layout").CardTokens> | undefined; section?: Partial<import("./layout").SectionTokens> | undefined; statTile?: Partial<import("./layout").StatTileTokens> | undefined; actionTile?: Partial<import("./layout").ActionTileTokens> | undefined; bottomTabBar?: Partial<import("./layout").BottomTabBarTokens> | undefined; screenContainer?: Partial<import("./layout").ScreenContainerTokens> | undefined; countdown?: Partial<import("./layout").CountdownTokens> | undefined; listItem?: Partial<import("./lists").ListItemTokens> | undefined; listHeader?: Partial<import("./lists").ListHeaderTokens> | undefined; listSection?: Partial<import("./lists").ListSectionTokens> | undefined; settingsRow?: Partial<import("./lists").SettingsRowTokens> | undefined; divider?: Partial<import("./display").DividerTokens> | undefined; sectionLabel?: Partial<import("./display").SectionLabelTokens> | undefined; marqueeText?: Partial<import("./display").MarqueeTextTokens> | undefined; paginationDots?: Partial<import("./display").PaginationDotsTokens> | undefined; confetti?: Partial<import("./display").ConfettiTokens> | undefined; errorBoundary?: Partial<import("./display").ErrorBoundaryTokens> | undefined; slider?: Partial<import("./inputs").SliderTokens> | undefined; stepper?: Partial<import("./inputs").StepperTokens> | undefined; pinInput?: Partial<import("./inputs").PinInputTokens> | undefined; tabs?: Partial<import("./disclosure").TabsTokens> | undefined; accordion?: Partial<import("./disclosure").AccordionTokens> | undefined; banner?: Partial<import("./disclosure").BannerTokens> | undefined; tooltip?: Partial<import("./disclosure").TooltipTokens> | undefined; actionSheet?: Partial<import("./disclosure").ActionSheetTokens> | undefined; };
+export type ColorToken = "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+export type ComponentTokenOverrides = { bottomSheet?: Partial<import("./overlays").BottomSheetTokens> | undefined; modal?: Partial<import("./overlays").ModalTokens> | undefined; select?: Partial<import("./overlays").SelectTokens> | undefined; toast?: Partial<import("./overlays").ToastTokens> | undefined; focusRing?: Partial<import("./actions").FocusRingTokens> | undefined; button?: Partial<import("./actions").ButtonTokens> | undefined; headerBar?: Partial<import("./actions").HeaderBarTokens> | undefined; emptyState?: Partial<import("./actions").EmptyStateTokens> | undefined; segmentedControl?: Partial<import("./actions").SegmentedControlTokens> | undefined; keyboardLiftedFooter?: Partial<import("./actions").KeyboardLiftedFooterTokens> | undefined; badge?: Partial<import("./controls").BadgeTokens> | undefined; checkbox?: Partial<import("./controls").CheckboxTokens> | undefined; radio?: Partial<import("./controls").RadioTokens> | undefined; switch?: Partial<import("./controls").SwitchTokens> | undefined; chip?: Partial<import("./controls").ChipTokens> | undefined; input?: Partial<import("./controls").TextFieldTokens> | undefined; textArea?: Partial<import("./controls").TextAreaTokens> | undefined; fieldLabel?: Partial<import("./controls").FieldLabelTokens> | undefined; fieldError?: Partial<import("./controls").FieldErrorTokens> | undefined; fieldHint?: Partial<import("./controls").FieldHintTokens> | undefined; searchBar?: Partial<import("./controls").SearchBarTokens> | undefined; datePicker?: Partial<import("./controls").DatePickerTokens> | undefined; dateRangePicker?: Partial<import("./controls").DateRangePickerTokens> | undefined; iconButton?: Partial<import("./controls").IconButtonTokens> | undefined; avatar?: Partial<import("./controls").AvatarTokens> | undefined; spinner?: Partial<import("./controls").SpinnerTokens> | undefined; progressBar?: Partial<import("./controls").ProgressBarTokens> | undefined; skeleton?: Partial<import("./controls").SkeletonTokens> | undefined; skeletonCard?: Partial<import("./controls").SkeletonCardTokens> | undefined; pressable?: Partial<import("./layout").PressableTokens> | undefined; card?: Partial<import("./layout").CardTokens> | undefined; section?: Partial<import("./layout").SectionTokens> | undefined; statTile?: Partial<import("./layout").StatTileTokens> | undefined; actionTile?: Partial<import("./layout").ActionTileTokens> | undefined; bottomTabBar?: Partial<import("./layout").BottomTabBarTokens> | undefined; screenContainer?: Partial<import("./layout").ScreenContainerTokens> | undefined; countdown?: Partial<import("./layout").CountdownTokens> | undefined; swipeableRow?: Partial<import("./lists").SwipeableRowTokens> | undefined; animatedList?: Partial<import("./lists").AnimatedListTokens> | undefined; listItem?: Partial<import("./lists").ListItemTokens> | undefined; listHeader?: Partial<import("./lists").ListHeaderTokens> | undefined; listSection?: Partial<import("./lists").ListSectionTokens> | undefined; settingsRow?: Partial<import("./lists").SettingsRowTokens> | undefined; divider?: Partial<import("./display").DividerTokens> | undefined; sectionLabel?: Partial<import("./display").SectionLabelTokens> | undefined; marqueeText?: Partial<import("./display").MarqueeTextTokens> | undefined; paginationDots?: Partial<import("./display").PaginationDotsTokens> | undefined; confetti?: Partial<import("./display").ConfettiTokens> | undefined; errorBoundary?: Partial<import("./display").ErrorBoundaryTokens> | undefined; slider?: Partial<import("./inputs").SliderTokens> | undefined; stepper?: Partial<import("./inputs").StepperTokens> | undefined; pinInput?: Partial<import("./inputs").PinInputTokens> | undefined; tabs?: Partial<import("./disclosure").TabsTokens> | undefined; accordion?: Partial<import("./disclosure").AccordionTokens> | undefined; banner?: Partial<import("./disclosure").BannerTokens> | undefined; tooltip?: Partial<import("./disclosure").TooltipTokens> | undefined; actionSheet?: Partial<import("./disclosure").ActionSheetTokens> | undefined; popover?: Partial<import("./disclosure").PopoverTokens> | undefined; menu?: Partial<import("./disclosure").MenuTokens> | undefined; };
 export type ComponentTokens = OverlayTokens & ActionTokens & ControlTokens & LayoutTokens & ValueInputTokens & DisclosureTokens;
 export type CountdownFormat = "auto" | "hm" | "hms" | "ms";
 export type CountdownUnits = { hours: string; minutes: string; seconds: string; };
 export type DatePickerMode = "date" | "datetime" | "time";
 export type DecimalSeparator = "," | ".";
+export type DragAxis = "horizontal" | "vertical";
+export type DurationScale = { instant: number; fast: number; normal: number; slow: number; };
 export type Elevation = "lg" | "md" | "none" | "sm" | "xl" | "xs";
 export type ElevationScale = { xs: ViewStyle; sm: ViewStyle; md: ViewStyle; lg: ViewStyle; xl: ViewStyle; none: ViewStyle; };
 export type EmptyStateSize = "lg" | "md" | "sm";
@@ -2437,9 +2963,18 @@ export type IconSize = "lg" | "md" | "sm" | "xl";
 export type IconSlot = (props: IconRenderProps) => React.ReactNode | Iterable<React.ReactNode> | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | React.ReactPortal | bigint | false | null | number | string | true | undefined;
 export type ListHeaderSize = "lg" | "md" | "sm" | "xs";
 export type ListHeaderTransform = "capitalize" | "lowercase" | "none" | "uppercase" | (input: string) => string;
+export type LumenPreset = "cobalt" | "ember" | "graphite" | "jade" | "orchid";
+export type MenuEntry = MenuItem | MenuSection;
+export type MenuItemTone = "default" | "destructive";
+export type MenuOpenOn = "longPress" | "press";
+export type MenuProps = MenuSharedProps & MenuLongPressProps | MenuSharedProps & MenuPressProps;
+export type MotionKind = "grow" | "pop" | "slide" | "surface" | "touch";
+export type MotionPreset = "balanced" | "calm" | "lively";
 export type MultiSelectCommit = "change" | "confirm";
 export type NumberInputValue = false | null | string;
 export type PinInputPurpose = "oneTimeCode" | "pin";
+export type PopoverAlign = "center" | "end" | "start";
+export type PopoverPlacement = "bottom" | "top";
 export type PressScaleStyle = import("react-native-reanimated/lib/typescript/hook/commonTypes").AnimatedStyleHandle<ViewStyle>;
 export type ProgressBarColor = "error" | "primary" | "success" | "warning";
 export type SelectStatus = "failed" | "loading" | "ready";
@@ -2449,11 +2984,15 @@ export type Spacing = "2xl" | "2xs" | "3xl" | "lg" | "md" | "mdPlus" | "sm" | "s
 export type SpacingScale = { "2xs": number; xs: number; sm: number; smPlus: number; md: number; mdPlus: number; lg: number; xl: number; "2xl": number; "3xl": number; };
 export type StatTileSize = "lg" | "md" | "sm";
 export type StatTileTone = "error" | "neutral" | "primary" | "success" | "warning";
-export type SystemIconName = "alert" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronUp" | "close" | "info" | "minus" | "more" | "plus" | "search";
-export type TextColorToken = "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
-export type ThemeColors = "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+export type SwipeActionTone = "danger" | "neutral" | "primary" | "success" | "warning";
+export type SystemIconName = "alert" | "check" | "chevronDown" | "chevronLeft" | "chevronRight" | "chevronUp" | "close" | "grip" | "info" | "minus" | "more" | "plus" | "search";
+export type Tell = (message: Message) => void;
+export type TextColorToken = "background" | "border" | "borderLight" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
+export type ThemeColors = "background" | "border" | "borderLight" | "chart" | "controlBorder" | "controlThumb" | "controlTrack" | "divider" | "error" | "errorLight" | "errorText" | "info" | "infoText" | "inversePrimaryText" | "inverseSurface" | "onError" | "onInfo" | "onInverseSurface" | "onPrimary" | "onSuccess" | "onWarning" | "overlay" | "primary" | "primaryControl" | "primaryDark" | "primaryLight" | "primaryText" | "shadow" | "success" | "successLight" | "successText" | "surface" | "surfaceElevated" | "surfaceSecondary" | "surfaceSelected" | "textInverse" | "textPrimary" | "textSecondary" | "textTertiary" | "warning" | "warningLight" | "warningText";
 export type ThemePreset = "amoled" | "default" | "forest" | "midnight" | "ocean" | "rose" | "sunset";
-export type ThemeVariantName = "bloom" | "default";
+export type ThemeVariantName = "bloom" | "default" | "lumen";
+export type ToastId = string;
+export type ToastOptions = { position?: ToastPosition | undefined; id?: ToastId | undefined; duration?: number | undefined; icon?: IconSlot; description?: string | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; accent?: string | undefined; dismissible?: boolean | undefined; announce?: boolean | undefined; };
 export type ToastPosition = "bottom" | "top";
 export type ToastVariant = "default" | "error" | "info" | "success" | "warning";
 export type TooltipPlacement = "bottom" | "top";
@@ -2547,4 +3086,15 @@ export type FieldName = keyof V extends string ? string & keyof V : never;
 export type FormValidator = (values: V) => FormErrors<V> | undefined;
 export type RemovableFieldName = { [K in Extract<keyof V, string>]-?: Record<never, never> extends Pick<V, K> ? K : never; }[Extract<keyof V, string>];
 export type SubmitResult = "cancelled" | "failed" | "ignored" | "invalid" | "submitted";
+```
+
+## @polprog/native-ui/gesture-handler
+
+```ts
+export const gestureHandler: GestureEngine;
+export interface GestureEngine {
+  DragArea: <Message>(props: DragAreaProps<Message>) => ReactElement;
+  DragScrollArea: <Message>(props: DragScrollAreaProps<Message>) => ReactElement;
+  Root: (props: { children: ReactNode; }) => ReactElement;
+}
 ```

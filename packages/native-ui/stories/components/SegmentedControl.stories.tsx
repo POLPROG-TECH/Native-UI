@@ -7,7 +7,8 @@ import playgroundSource from '../examples/SegmentedControl/Playground.tsx?raw';
 import disabledSource from '../examples/SegmentedControl/Disabled.tsx?raw';
 
 const meta: Meta<SegmentedControlProps<string>> = {
-  title: 'Components/SegmentedControl',
+  id: 'components-segmentedcontrol',
+  title: 'Components/Selection/SegmentedControl',
   component: SegmentedControl,
   parameters: {
     docs: {
@@ -21,11 +22,6 @@ const meta: Meta<SegmentedControlProps<string>> = {
           '',
           '### Theming',
           'Paddings, radii, thumb elevation and colors come from `components.segmentedControl` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { SegmentedControl } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

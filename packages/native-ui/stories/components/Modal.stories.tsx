@@ -11,10 +11,10 @@ import formDialogSource from '../examples/Modal/FormDialog.tsx?raw';
 import nonDismissableSource from '../examples/Modal/NonDismissable.tsx?raw';
 
 const meta: Meta<ModalProps> = {
-  title: 'Components/Modal',
+  id: 'components-modal',
+  title: 'Components/Overlays/Modal',
   component: Modal,
   /** The docs page would open all of these dialogs at once. */
-  tags: ['!autodocs'],
   parameters: {
     docs: {
       description: {
@@ -37,11 +37,6 @@ const meta: Meta<ModalProps> = {
           '- Long forms → use full screen or BottomSheet',
           '- Non-blocking information → use Toast',
           '- Options/menus → use BottomSheet',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Modal } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

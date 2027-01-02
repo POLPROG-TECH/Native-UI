@@ -1,6 +1,7 @@
 import { Text } from 'react-native';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { BottomSheet, type BottomSheetProps } from '../../src/components/BottomSheet';
+import { NativeUIProvider } from '../../src/theme';
 import { SHEET_FOOTER_LAYOUT, type SheetFooterLayout } from '../../src/tokens/components/overlays';
 import { captureTheme, px, renderWithTheme } from '../test-utils';
 
@@ -93,6 +94,30 @@ describe('BottomSheet', () => {
 
         expect(onClose).not.toHaveBeenCalled();
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      });
+    });
+  });
+});
+
+describe('BottomSheet that changes while it is open', () => {
+  describe('GIVEN a form in the header', () => {
+    describe('WHEN the sheet must not be closed for a moment', () => {
+      it('THEN the form keeps what was typed', () => {
+        const sheet = (dismissable: boolean) => (
+          <NativeUIProvider>
+            <BottomSheet visible onClose={jest.fn()} dismissable={dismissable}>
+              <BottomSheet.Header>
+                <input aria-label="Name" />
+              </BottomSheet.Header>
+            </BottomSheet>
+          </NativeUIProvider>
+        );
+        const { rerender } = render(sheet(true));
+
+        fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Anna' } });
+        rerender(sheet(false));
+
+        expect(screen.getByLabelText('Name')).toHaveValue('Anna');
       });
     });
   });

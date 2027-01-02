@@ -1,10 +1,18 @@
 import React, { type FunctionComponent } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DragArea } from '../gestures/DragArea';
 import { useTheme } from '../theme';
 import { SHEET_FOOTER_LAYOUT, type SheetFooterLayout } from '../tokens/components/overlays';
 import { SheetBackdrop } from './bottomSheet/SheetBackdrop';
 import { SheetPanel } from './bottomSheet/SheetPanel';
-import { useSheetTokens } from './bottomSheet/sheetTokens';
+import { SheetScrollView, type BottomSheetScrollViewProps } from './bottomSheet/SheetScrollView';
+import { useSheetColor, useSheetDragArea, useSheetSnapSurface } from './bottomSheet/sheetSurface';
+import { resolveSheetDurations, useSheetTokens } from './bottomSheet/sheetTokens';
+import type { SheetSnapPoint } from './bottomSheet/snapPoints';
+import { useSheetMotion } from './bottomSheet/useSheetMotion';
+import type { HapticsInterface } from '../utils/haptics';
 import { KeyboardArea } from './dialog/KeyboardArea';
 import { NamedModal, useDialogHeaderID } from './dialog/NamedModal';
 
@@ -32,24 +40,39 @@ export interface BottomSheetFooterProps {
   testID?: string;
 }
 
-export type { SheetFooterLayout };
+export type { BottomSheetScrollViewProps, SheetFooterLayout, SheetSnapPoint };
 
 export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
   /**
-   * Whether a tap on the backdrop, a swipe on the handle and the VoiceOver
-   * escape gesture call `onClose`. The Back button on Android and Escape on web
+   * Whether a tap on the backdrop, a swipe on the handle or header and the
+   * VoiceOver escape gesture call `onClose`. The Back button on Android and Escape on web
    * always call it.
    * @default true
    */
   dismissable?: boolean;
   /**
-   * Dismiss by dragging the handle down. Ignored when `dismissable` is false.
+   * Whether a finger can move the sheet by its handle, by `BottomSheet.Header` and, with
+   * `configureGestures`, by `BottomSheet.ScrollView`. Without `dismissable` it can only go
+   * from one snap point to another.
    * @default true
    */
   swipeToDismiss?: boolean;
+  /**
+   * Heights at which the sheet stops, from the lowest to the highest: points, or a share of
+   * the screen such as `'50%'`. Without them the sheet is as high as its content.
+   */
+  snapPoints?: ReadonlyArray<SheetSnapPoint>;
+  /** The snap point the sheet stands at, counted from 0. Leave it out to let the sheet decide. */
+  snapIndex?: number;
+  /** The snap point the sheet opens at. @default 0 */
+  defaultSnapIndex?: number;
+  /** Called when a drag or a press on the handle chooses another snap point. */
+  onSnapChange?: (index: number) => void;
+  /** Played where letting go starts to close the sheet, or `false`. @default 'selection' */
+  haptic?: keyof HapticsInterface | false;
   /**
    * Lift the sheet above the software keyboard.
    * @default true
@@ -95,38 +118,76 @@ export interface BottomSheetProps {
  * ```
  */
 function BottomSheetComponent(props: BottomSheetProps) {
-  const { visible, onClose, dismissable = true, swipeToDismiss = true } = props;
-  const { avoidKeyboard = true } = props;
-  const theme = useTheme();
+  const { exitMs } = resolveSheetDurations(useTheme());
 
   return (
-    <NamedModal name={props.accessibilityLabel} visible={visible} onClose={onClose}>
-      <KeyboardArea enabled={avoidKeyboard} style={styles.wrapper}>
-        <SheetBackdrop
-          onDismiss={dismissable ? onClose : undefined}
-          accessibilityLabel={props.closeAccessibilityLabel ?? theme.labels.close}
-        />
-        <SheetPanel
-          testID={props.testID}
-          onClose={onClose}
-          dismissable={dismissable}
-          swipeToDismiss={swipeToDismiss}
-          backgroundColor={props.backgroundColor}
-          style={props.style}
-        >
-          {props.children}
-        </SheetPanel>
-      </KeyboardArea>
+    <NamedModal
+      name={props.accessibilityLabel}
+      visible={props.visible}
+      exitMs={exitMs}
+      onClose={props.onClose}
+    >
+      <SheetFrame {...props} />
     </NamedModal>
+  );
+}
+
+function useFrameMotion(props: BottomSheetProps) {
+  const { dismissable = true, swipeToDismiss = true, haptic = 'selection' } = props;
+  const { colors, components } = useTheme();
+
+  return useSheetMotion({
+    ...props,
+    haptic,
+    isDismissable: dismissable,
+    isSwipeable: swipeToDismiss,
+    backgroundColor:
+      props.backgroundColor ?? components.bottomSheet.backgroundColor ?? colors.surface,
+    onDismiss: props.onClose,
+  });
+}
+
+/** Inside the dialog, so every opening starts below the screen. */
+function SheetFrame(props: BottomSheetProps) {
+  const dismiss = (props.dismissable ?? true) ? props.onClose : undefined;
+  const { close } = useTheme().labels;
+  const { top } = useSafeAreaInsets();
+  const motion = useFrameMotion(props);
+  const { fullHeight } = motion;
+
+  return (
+    <KeyboardArea
+      enabled={props.avoidKeyboard}
+      style={[styles.wrapper, { paddingTop: fullHeight === undefined ? 0 : top }]}
+    >
+      <SheetBackdrop
+        onDismiss={dismiss}
+        accessibilityLabel={props.closeAccessibilityLabel ?? close}
+        motionStyle={motion.backdropStyle}
+      />
+      <SheetPanel
+        testID={props.testID}
+        onEscape={dismiss}
+        surface={motion.surface}
+        fullHeight={fullHeight}
+        motionStyle={motion.panelStyle}
+        onMeasure={motion.measure}
+        style={props.style}
+      >
+        {props.children}
+      </SheetPanel>
+    </KeyboardArea>
   );
 }
 
 function BottomSheetHeader({ children, style, testID }: BottomSheetHeaderProps) {
   const tokens = useSheetTokens();
   const headerID = useDialogHeaderID();
+  const { plan, dragStyle } = useSheetDragArea();
 
   return (
-    <View
+    <DragArea
+      plan={plan}
       testID={testID}
       nativeID={headerID}
       style={[
@@ -135,11 +196,12 @@ function BottomSheetHeader({ children, style, testID }: BottomSheetHeaderProps) 
           paddingTop: tokens.headerPaddingTop,
           paddingBottom: tokens.headerPaddingBottom,
         },
+        dragStyle,
         style,
       ]}
     >
       {children}
-    </View>
+    </DragArea>
   );
 }
 
@@ -147,12 +209,13 @@ BottomSheetHeader.displayName = 'BottomSheet.Header';
 
 function BottomSheetBody({ children, style, testID }: BottomSheetBodyProps) {
   const tokens = useSheetTokens();
+  const fillsSheet = useSheetSnapSurface() !== undefined;
 
   return (
     <View
       testID={testID}
       style={[
-        styles.body,
+        fillsSheet ? styles.fillItem : styles.body,
         {
           paddingHorizontal: tokens.paddingHorizontal,
           paddingVertical: tokens.bodyPaddingVertical,
@@ -173,9 +236,22 @@ const FOOTER_LAYOUT_STYLE: Record<SheetFooterLayout, ViewStyle> = {
   stacked: { flexDirection: 'column', alignItems: 'stretch' },
 };
 
-function BottomSheetFooter({ children, layout, style, testID }: BottomSheetFooterProps) {
+function useFooterStyle(): StyleProp<ViewStyle> {
   const tokens = useSheetTokens();
-  const resolvedLayout = layout ?? tokens.footerLayout;
+
+  return {
+    gap: tokens.footerGap,
+    paddingHorizontal: tokens.paddingHorizontal,
+    paddingTop: tokens.footerPaddingTop,
+    paddingBottom: tokens.footerPaddingBottom,
+  };
+}
+
+function BottomSheetFooter({ children, layout, style, testID }: BottomSheetFooterProps) {
+  const { footerLayout } = useSheetTokens();
+  const snap = useSheetSnapSurface();
+  const backgroundColor = useSheetColor();
+  const resolvedLayout = layout ?? footerLayout;
   const content =
     resolvedLayout === SHEET_FOOTER_LAYOUT.fill
       ? React.Children.map(children, (child) =>
@@ -184,21 +260,17 @@ function BottomSheetFooter({ children, layout, style, testID }: BottomSheetFoote
       : children;
 
   return (
-    <View
+    <Animated.View
       testID={testID}
       style={[
         FOOTER_LAYOUT_STYLE[resolvedLayout],
-        {
-          gap: tokens.footerGap,
-          paddingHorizontal: tokens.paddingHorizontal,
-          paddingTop: tokens.footerPaddingTop,
-          paddingBottom: tokens.footerPaddingBottom,
-        },
+        useFooterStyle(),
+        snap && [{ backgroundColor }, snap.footerStyle],
         style,
       ]}
     >
       {content}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -208,7 +280,13 @@ const parts: {
   Header: FunctionComponent<BottomSheetHeaderProps>;
   Body: FunctionComponent<BottomSheetBodyProps>;
   Footer: FunctionComponent<BottomSheetFooterProps>;
-} = { Header: BottomSheetHeader, Body: BottomSheetBody, Footer: BottomSheetFooter };
+  ScrollView: FunctionComponent<BottomSheetScrollViewProps>;
+} = {
+  Header: BottomSheetHeader,
+  Body: BottomSheetBody,
+  Footer: BottomSheetFooter,
+  ScrollView: SheetScrollView,
+};
 
 export const BottomSheet = Object.assign(BottomSheetComponent, parts);
 

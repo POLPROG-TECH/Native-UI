@@ -35,6 +35,52 @@ describe('buildButtonStyles', () => {
     });
   });
 
+  describe('GIVEN a theme with light on the edge of filled buttons', () => {
+    describe('WHEN the styles of each variant are built', () => {
+      it('THEN only the filled ones that can be pressed have it', () => {
+        const theme = captureTheme({
+          colorMode: 'light',
+          components: { button: { sheenOpacity: 0.2 } },
+        });
+        const hasSheen = (options: Partial<ButtonStyleOptions>) =>
+          StyleSheet.flatten(buildButtonStyles(theme, { ...baseOptions, ...options }).container)
+            ?.boxShadow != null;
+
+        expect(hasSheen({ variant: 'primary' })).toBe(true);
+        expect(hasSheen({ variant: 'danger' })).toBe(true);
+        expect(hasSheen({ variant: 'outline' })).toBe(false);
+        expect(hasSheen({ variant: 'ghost' })).toBe(false);
+        expect(hasSheen({ variant: 'primary', disabled: true })).toBe(false);
+        expect(hasSheen({ variant: 'primary', hasCustomBackground: true })).toBe(false);
+      });
+    });
+  });
+
+  describe('GIVEN a button with light on its edge that also glows', () => {
+    afterEach(() => {
+      Platform.OS = 'ios';
+    });
+
+    describe('WHEN its styles are built for a browser', () => {
+      it('THEN the light lies on top of the glow', () => {
+        const theme = captureTheme({
+          colorMode: 'light',
+          components: { button: { sheenOpacity: 0.2 } },
+        });
+        Platform.OS = 'web';
+        const shadowOf = (options: Partial<ButtonStyleOptions>) =>
+          StyleSheet.flatten(buildButtonStyles(theme, { ...baseOptions, ...options }).container)
+            ?.boxShadow ?? [];
+
+        const glow = theme.glowShadow(GLOW_COLOR).boxShadow ?? [];
+
+        expect(shadowOf({ glow: GLOW_COLOR })).toEqual([...shadowOf({}), ...glow]);
+        expect(shadowOf({})).not.toHaveLength(0);
+        expect(glow).not.toHaveLength(0);
+      });
+    });
+  });
+
   describe('GIVEN a custom background fill', () => {
     describe('WHEN its styles are built', () => {
       it('THEN the variant fill is dropped and the content is clipped', () => {

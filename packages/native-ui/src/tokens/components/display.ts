@@ -1,5 +1,6 @@
 import { borderWidth } from '../spacing';
 import type { ComponentTokenContext } from './merge';
+import { motionClock } from '../motion';
 
 export interface DividerTokens {
   /** Line thickness; also used by the hairlines between grouped list rows. */
@@ -34,7 +35,41 @@ export interface PaginationDotsTokens {
   durationMs: number;
 }
 
-export interface ConfettiTokens {
+/** Where the pieces come from. */
+export const CONFETTI_ORIGIN = {
+  /** Two cannons shoot them up from the bottom corners. */
+  cannons: 'cannons',
+  /** They rain from above the top edge. */
+  top: 'top',
+} as const;
+
+export type ConfettiOrigin = (typeof CONFETTI_ORIGIN)[keyof typeof CONFETTI_ORIGIN];
+
+/** From the time when the pieces only fell. Kept so that overrides of them still compile. */
+export interface RetiredConfettiTokens {
+  /** @deprecated Has no effect. Use `origin`. */
+  spawnOffset?: number;
+  /** @deprecated Has no effect. Use `origin`. */
+  spawnSpread?: number;
+  /** @deprecated Has no effect. */
+  exitOffset?: number;
+  /** @deprecated Has no effect. Use `swayDistance`. */
+  driftRatio?: number;
+  /** @deprecated Has no effect. Use `fallSpeed`. */
+  fallDurationMs?: number;
+  /** @deprecated Has no effect. */
+  fallDurationJitterMs?: number;
+  /** @deprecated Has no effect. Use `maxTurnsPerSecond`. */
+  spinDurationMs?: number;
+  /** @deprecated Has no effect. Use `maxTurnsPerSecond`. */
+  minSpinDeg?: number;
+  /** @deprecated Has no effect. Use `maxTurnsPerSecond`. */
+  spinJitterDeg?: number;
+  /** @deprecated Has no effect. Use `fadeDurationMs`. */
+  fadeDelayMs?: number;
+}
+
+export interface ConfettiTokens extends RetiredConfettiTokens {
   /** Palette used when no `colors` prop is given; pieces pick it round-robin. */
   colors: ReadonlyArray<string>;
   particleCount: number;
@@ -48,24 +83,21 @@ export interface ConfettiTokens {
   rectRadius: number;
   /** Every n-th piece is a circle instead of a rectangle. */
   circleEvery: number;
-  /** Pieces spawn this far above the top edge, plus a random `spawnSpread`. */
-  spawnOffset: number;
-  spawnSpread: number;
-  /** Pieces fall this far past the bottom edge. */
-  exitOffset: number;
-  /** Maximum horizontal drift as a fraction of the window width. */
-  driftRatio: number;
+  origin: ConfettiOrigin;
+  /** Range of the launch speed, in heights of the window per second. */
+  minLaunchSpeed: number;
+  maxLaunchSpeed: number;
+  /** How quickly the air slows a piece down. At 0 it would fly on forever. */
+  airDrag: number;
+  /** The even speed a piece ends up falling with, in heights of the window per second. */
+  fallSpeed: number;
+  /** How far a falling piece swings to each side. */
+  swayDistance: number;
+  /** Most turns a piece makes in one second. */
+  maxTurnsPerSecond: number;
   /** Upper bound of the random start delay of each piece. */
   maxDelayMs: number;
-  fallDurationMs: number;
-  /** Random extra fall time, so pieces do not land in lockstep. */
-  fallDurationJitterMs: number;
-  spinDurationMs: number;
-  /** Minimum rotation in degrees; each piece adds a random `spinJitterDeg`. */
-  minSpinDeg: number;
-  spinJitterDeg: number;
-  /** Delay (after the start delay) before a piece starts fading out. */
-  fadeDelayMs: number;
+  /** The pieces fade during this last part of the burst. */
   fadeDurationMs: number;
   zIndex: number;
 }
@@ -95,7 +127,9 @@ const DEFAULT_CONFETTI_COLORS: ReadonlyArray<string> = [
   '#2DD4BF',
 ];
 
-export function buildDisplayTokens({ spacing }: ComponentTokenContext): DisplayTokens {
+export function buildDisplayTokens({ spacing, motion }: ComponentTokenContext): DisplayTokens {
+  const time = motionClock(motion);
+
   return {
     divider: {
       thickness: borderWidth.hairline,
@@ -116,29 +150,26 @@ export function buildDisplayTokens({ spacing }: ComponentTokenContext): DisplayT
       activeWidth: spacing.md,
       height: 5,
       gap: 6,
-      durationMs: 220,
+      durationMs: time(300),
     },
     confetti: {
       colors: DEFAULT_CONFETTI_COLORS,
-      particleCount: 40,
-      durationMs: 3000,
+      particleCount: 70,
+      durationMs: 3200,
       pieceMinSize: 6,
       pieceSizeRange: spacing.sm,
       rectHeightRatio: 1.5,
       rectRadius: 2,
       circleEvery: 3,
-      spawnOffset: spacing.mdPlus,
-      spawnSpread: 100,
-      exitOffset: 50,
-      driftRatio: 0.5,
-      maxDelayMs: 600,
-      fallDurationMs: 2200,
-      fallDurationJitterMs: 1000,
-      spinDurationMs: 2500,
-      minSpinDeg: 360,
-      spinJitterDeg: 720,
-      fadeDelayMs: 1800,
-      fadeDurationMs: 400,
+      origin: CONFETTI_ORIGIN.cannons,
+      minLaunchSpeed: 1.4,
+      maxLaunchSpeed: 3.1,
+      airDrag: 2.4,
+      fallSpeed: 0.42,
+      swayDistance: spacing.md,
+      maxTurnsPerSecond: 1.6,
+      maxDelayMs: 220,
+      fadeDurationMs: 600,
       zIndex: 999,
     },
     errorBoundary: {

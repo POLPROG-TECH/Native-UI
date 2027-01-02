@@ -13,19 +13,25 @@ export function paintedBounds({ canvasSelector, padding }) {
   const REPLACED = new Set(['IMG', 'SVG', 'INPUT', 'TEXTAREA', 'CANVAS']);
   const CLEAR = /^(transparent|rgba\(0, 0, 0, 0\))$/;
 
+  const hasText = ({ childNodes }) =>
+    [...childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+  const hasBorder = ({ borderTopWidth, borderTopColor }) =>
+    parseFloat(borderTopWidth) > 0 && !CLEAR.test(borderTopColor);
+  const hasFill = ({ backgroundColor, backgroundImage }) =>
+    backgroundImage !== 'none' || !CLEAR.test(backgroundColor);
   const paints = (element, style) =>
-    [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '') ||
-    !CLEAR.test(style.backgroundColor) ||
-    (parseFloat(style.borderTopWidth) > 0 && !CLEAR.test(style.borderTopColor)) ||
-    style.backgroundImage !== 'none' ||
-    REPLACED.has(element.tagName.toUpperCase());
+    REPLACED.has(element.tagName.toUpperCase()) ||
+    hasText(element) ||
+    hasBorder(style) ||
+    hasFill(style);
 
   const visibleBox = (element) => {
     const style = getComputedStyle(element);
     const box = element.getBoundingClientRect();
-    const hidden = style.visibility === 'hidden' || Number(style.opacity) === 0;
+    const isHidden = style.visibility === 'hidden' || Number(style.opacity) === 0;
+    const isEmpty = box.width === 0 || box.height === 0;
 
-    return hidden || box.width === 0 || box.height === 0 || !paints(element, style) ? null : box;
+    return !isHidden && !isEmpty && paints(element, style) ? box : null;
   };
 
   const boxes = [...document.body.querySelectorAll('*')]

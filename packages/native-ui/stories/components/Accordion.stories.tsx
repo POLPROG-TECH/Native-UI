@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Accordion, type AccordionProps } from '../../src/components/Accordion';
 import { AccordionPlayground } from '../examples/Accordion/Playground';
 import { AccordionSingleOpen } from '../examples/Accordion/SingleOpen';
@@ -9,7 +9,8 @@ import singleOpenSource from '../examples/Accordion/SingleOpen.tsx?raw';
 import disabledSource from '../examples/Accordion/Disabled.tsx?raw';
 
 const meta: Meta<AccordionProps> = {
-  title: 'Components/Accordion',
+  id: 'components-accordion',
+  title: 'Components/Layout/Accordion',
   component: Accordion,
   args: {
     title: 'Shipping',
@@ -27,11 +28,6 @@ const meta: Meta<AccordionProps> = {
           '',
           '### Theming',
           'Header height, paddings, chevron size and type variants come from `components.accordion` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Accordion } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -57,7 +53,7 @@ export const Playground: Story = {
     await userEvent.click(header);
 
     await expect(header).toHaveAttribute('aria-expanded', 'true');
-    await expect(canvas.getByText(SHIPPING)).toBeVisible();
+    await waitFor(() => expect(canvas.getByText(SHIPPING)).toBeVisible());
   },
 };
 

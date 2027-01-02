@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
+import type { Theme } from '../../theme/types';
 import type { ListItemTokens } from '../../tokens/components';
 import { useListSectionContext } from '../listSection/listSectionContext';
 
@@ -25,23 +26,27 @@ export function useListItemStyles(): ListItemStyles {
   return useMemo(() => buildListItemStyles(tokens), [tokens]);
 }
 
+/** A row outside a group is a card of its own. */
+function cardStyle({ colors, components }: Theme, omitSpacing: boolean): ViewStyle {
+  const tokens = components.listItem;
+
+  return {
+    backgroundColor: colors.surface,
+    borderRadius: tokens.radius,
+    paddingVertical: tokens.paddingVertical,
+    paddingHorizontal: tokens.paddingHorizontal,
+    marginBottom: omitSpacing ? 0 : tokens.marginBottom,
+  };
+}
+
 export function useRowSurfaceStyle(omitSpacing: boolean): ViewStyle {
   const theme = useTheme();
-  const tokens = theme.components.listItem;
   const { grouped } = useListSectionContext();
+  const { groupedPaddingVertical } = theme.components.listItem;
 
-  return useMemo<ViewStyle>(
-    () =>
-      grouped
-        ? { paddingVertical: tokens.groupedPaddingVertical }
-        : {
-            backgroundColor: theme.colors.surface,
-            borderRadius: tokens.radius,
-            paddingVertical: tokens.paddingVertical,
-            paddingHorizontal: tokens.paddingHorizontal,
-            marginBottom: omitSpacing ? 0 : tokens.marginBottom,
-          },
-    [grouped, tokens, theme.colors.surface, omitSpacing],
+  return useMemo(
+    () => (grouped ? { paddingVertical: groupedPaddingVertical } : cardStyle(theme, omitSpacing)),
+    [grouped, groupedPaddingVertical, theme, omitSpacing],
   );
 }
 

@@ -1,3 +1,4 @@
+import { PlatformColor } from 'react-native';
 import { SegmentedControl } from '../../src/components/SegmentedControl';
 import { opacity } from '../../src/tokens/spacing';
 import { renderWithTheme, screen, userEvent } from './test-utils';
@@ -65,6 +66,25 @@ describe('SegmentedControl (real React Native renderer)', () => {
         expect(screen.getByRole('radio', { name: 'Light' })).not.toHaveStyle({
           opacity: opacity.disabled,
         });
+      });
+    });
+  });
+
+  describe('GIVEN labels with a color of the system', () => {
+    describe('WHEN the control is drawn', () => {
+      it('THEN they keep it', async () => {
+        const color = PlatformColor('label');
+        await renderWithTheme(
+          <SegmentedControl<Mode>
+            options={OPTIONS}
+            value="dark"
+            onChange={() => {}}
+            labelStyle={{ color }}
+          />,
+        );
+
+        expect(screen.getByText('Dark')).toHaveStyle({ color });
+        expect(screen.getByText('Light')).toHaveStyle({ color });
       });
     });
   });

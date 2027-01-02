@@ -5,19 +5,19 @@ import { previewSlug, previewTargets } from '../shared/previewTargets.mjs';
 const story = (title, name) => ({
   type: 'story',
   title,
-  id: `${title.toLowerCase().replace('/', '-')}--${name}`,
+  id: `${title.toLowerCase().replace(/\/.*\/|\//, '-')}--${name}`,
 });
 
 const entries = {
-  buttonPlayground: story('Components/Button', 'playground'),
-  buttonSizes: story('Components/Button', 'sizes'),
-  badgePlayground: story('Components/Badge', 'playground'),
-  badgeVariants: story('Components/Badge', 'variants'),
-  modalPlayground: story('Components/BottomSheet', 'playground'),
+  buttonPlayground: story('Components/Actions/Button', 'playground'),
+  buttonSizes: story('Components/Actions/Button', 'sizes'),
+  badgePlayground: story('Components/Display/Badge', 'playground'),
+  badgeVariants: story('Components/Display/Badge', 'variants'),
+  modalPlayground: story('Components/Overlays/BottomSheet', 'playground'),
   boxPlayground: story('Primitives/Box', 'playground'),
   iconSlot: story('Primitives/Icon slot', 'conventions'),
   pattern: story('Patterns/Settings', 'screen'),
-  buttonDocs: { type: 'docs', title: 'Components/Button', id: 'components-button--docs' },
+  buttonDocs: { type: 'docs', title: 'Components/Actions/Button', id: 'components-button--docs' },
 };
 
 describe('previewSlug', () => {
@@ -67,7 +67,7 @@ describe('previewTargets', () => {
   describe('GIVEN a preferred story that the component no longer has', () => {
     describe('WHEN the targets are picked', () => {
       it('THEN the first story is used instead of failing', () => {
-        const targets = previewTargets({ only: story('Components/Badge', 'playground') });
+        const targets = previewTargets({ only: story('Components/Display/Badge', 'playground') });
 
         assert.equal(targets[0].storyId, 'components-badge--playground');
       });

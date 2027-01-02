@@ -7,6 +7,11 @@ import { ToastMultipleExamples } from '../examples/Toast/MultipleExamples';
 import { ToastVariants } from '../examples/Toast/Variants';
 import { ToastCustomIcon } from '../examples/Toast/CustomIcon';
 import { ToastPositions } from '../examples/Toast/Positions';
+import { ToastStacking } from '../examples/Toast/Stacking';
+import { ToastExpanded } from '../examples/Toast/Expanded';
+import { ToastPromiseResult } from '../examples/Toast/PromiseResult';
+import { ToastUpdateInPlace } from '../examples/Toast/UpdateInPlace';
+import { ToastWithDescription } from '../examples/Toast/WithDescription';
 import playgroundSource from '../examples/Toast/Playground.tsx?raw';
 import basicToastSource from '../examples/Toast/BasicToast.tsx?raw';
 import withActionSource from '../examples/Toast/WithAction.tsx?raw';
@@ -15,45 +20,21 @@ import multipleExamplesSource from '../examples/Toast/MultipleExamples.tsx?raw';
 import variantsSource from '../examples/Toast/Variants.tsx?raw';
 import customIconSource from '../examples/Toast/CustomIcon.tsx?raw';
 import positionsSource from '../examples/Toast/Positions.tsx?raw';
+import stackingSource from '../examples/Toast/Stacking.tsx?raw';
+import expandedSource from '../examples/Toast/Expanded.tsx?raw';
+import promiseResultSource from '../examples/Toast/PromiseResult.tsx?raw';
+import updateInPlaceSource from '../examples/Toast/UpdateInPlace.tsx?raw';
+import withDescriptionSource from '../examples/Toast/WithDescription.tsx?raw';
 
 const meta: Meta = {
-  title: 'Components/Toast',
+  id: 'components-toast',
+  title: 'Components/Feedback/Toast',
   /**
-   * All roots share one store, so a docs page with every example would show
-   * each message several times.
+   * All roots share one store, so a generated page with every example would show
+   * each message several times. `apps/storybook/docs/Toast.mdx` is written by hand.
    */
   tags: ['!autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: [
-          'Non-blocking notification anchored to the nearest positioned ancestor. Uses an imperative API via `useToast()`.',
-          '',
-          '### Setup',
-          'Render `<Toast />` once at the app root, inside `NativeUIProvider`. Then call `show()` from any component.',
-          '',
-          '### Config',
-          '| Prop | Type | Default | Description |',
-          '|---|---|---|---|',
-          '| `message` | `string` | required | Toast text |',
-          '| `actionLabel` | `string` | - | Action button text |',
-          '| `onAction` | `() => void` | - | Action callback |',
-          '| `duration` | `number` | `3000` | Auto-dismiss ms |',
-          '| `variant` | `"success" \\| "warning" \\| "error" \\| "info"` | `"default"` | Semantic accent |',
-          '| `position` | `"top" \\| "bottom"` | `"bottom"` | Per-call placement |',
-          '',
-          '### Storybook note',
-          "Each story wraps the toast in a bounded, `position: relative` stage because Storybook's iframe doesn't provide the full-screen positioning context that a real app does.",
-          '',
-          '### Import',
-          '```tsx',
-          "import { Toast, useToast } from '@polprog/native-ui';",
-          '```',
-        ].join('\n'),
-      },
-    },
-  },
+  parameters: { layout: 'padded' },
 };
 
 export default meta;
@@ -120,4 +101,70 @@ export const Positions: StoryObj = {
     },
   },
   render: () => <ToastPositions />,
+};
+
+export const Stacking: StoryObj = {
+  name: 'Stack of toasts',
+  parameters: {
+    docs: {
+      source: { code: stackingSource },
+      description: {
+        story:
+          'New toasts stand in front of older ones. The stack opens under the mouse, on a tap or with keyboard focus, and no toast leaves while the user reads. `maxVisible={1}` shows only the newest one, and an older one comes back if it still has time left.',
+      },
+    },
+  },
+  render: () => <ToastStacking />,
+};
+
+export const Expanded: StoryObj = {
+  name: 'Always expanded',
+  parameters: {
+    docs: {
+      source: { code: expandedSource },
+      description: { story: '`expanded` on the root shows every toast in full from the start.' },
+    },
+  },
+  render: () => <ToastExpanded />,
+};
+
+export const PromiseResult: StoryObj = {
+  name: 'Promise (loading / success / error)',
+  parameters: {
+    docs: {
+      source: { code: promiseResultSource },
+      description: {
+        story:
+          '`promise()` shows a spinner until the work settles, then turns the same toast into the result. It returns the promise it was given.',
+      },
+    },
+  },
+  render: () => <ToastPromiseResult />,
+};
+
+export const UpdateInPlace: StoryObj = {
+  name: 'Update in place',
+  parameters: {
+    docs: {
+      source: { code: updateInPlaceSource },
+      description: {
+        story:
+          'A toast shown again with the same `id` changes in place and gets its full time again, instead of piling up.',
+      },
+    },
+  },
+  render: () => <ToastUpdateInPlace />,
+};
+
+export const WithDescription: StoryObj = {
+  name: 'Message with a description',
+  parameters: {
+    docs: {
+      source: { code: withDescriptionSource },
+      description: {
+        story: '`description` adds a second line. Screen readers read both lines as one message.',
+      },
+    },
+  },
+  render: () => <ToastWithDescription />,
 };

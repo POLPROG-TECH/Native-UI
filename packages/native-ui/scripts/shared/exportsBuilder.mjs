@@ -27,6 +27,10 @@ export function buildExports(folders) {
     ...closedSubfolders('components', folders.components),
     './tokens': dualEntry('./src/tokens/index.ts', './dist/tokens/index'),
     './forms': dualEntry('./src/modules/forms/index.ts', './dist/forms/index'),
+    './gesture-handler': dualEntry(
+      './src/modules/gestureHandler/index.tsx',
+      './dist/gesture-handler/index',
+    ),
     './theme': dualEntry('./src/theme/index.ts', './dist/theme/index'),
     './package.json': './package.json',
   };

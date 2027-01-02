@@ -100,7 +100,7 @@ describe('focus ring on raw Pressable controls', () => {
         const target = focusTarget(accessibleName);
 
         expect(target.style.outlineWidth).toBe('0');
-        expect(target.style.outlineStyle).toBe('');
+        expect(target.style.outlineStyle).toBe('none');
       });
     });
 
@@ -114,7 +114,7 @@ describe('focus ring on raw Pressable controls', () => {
         fireEvent.blur(target);
 
         expect(target.style.outlineWidth).toBe('0');
-        expect(target.style.outlineStyle).toBe('');
+        expect(target.style.outlineStyle).toBe('none');
       });
     });
   });

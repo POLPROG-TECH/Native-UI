@@ -6,6 +6,7 @@ import {
   type FontColor,
 } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
+import { lumenColorPalette } from '../../src/tokens/lumenPalette';
 import { contrastRatio, WCAG_AA_TEXT_CONTRAST } from '../../src/tokens/colorUtils';
 import { NON_TEXT_CONTRAST } from '../../src/tokens/controlColors';
 
@@ -64,7 +65,7 @@ function hierarchyFailures(id: string, s: ColorScheme): string[] {
 }
 
 describe('control colors', () => {
-  describe.each([defaultColorPalette, bloomColorPalette])(
+  describe.each([defaultColorPalette, bloomColorPalette, lumenColorPalette])(
     'GIVEN every preset, mode and font color of the $id palette',
     (palette) => {
       describe('WHEN tracks, field borders and inverse surfaces are measured', () => {

@@ -1,0 +1,5 @@
+{
+  "engine": "gesture-handler",
+  "minPerSecond": 50,
+  "maxPauseMs": 50
+}

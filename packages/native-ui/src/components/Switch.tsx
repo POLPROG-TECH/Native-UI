@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -14,7 +14,10 @@ import type { Theme } from '../theme/types';
 import { getHaptics } from '../utils/haptics';
 import { useFocusRing } from '../hooks/useFocusRing';
 import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
+import { SWITCH_APPEARANCE } from '../tokens/components/controls';
+import { isWeb } from '../utils/platform';
 import { switchControlSemantics, switchRowSemantics } from './switch/switchSemantics';
+import { ThemedSwitch } from './switch/ThemedSwitch';
 
 export interface SwitchProps {
   /** Whether the switch is on */
@@ -77,9 +80,29 @@ interface SwitchControlProps {
   onValueChange: (value: boolean) => void;
   disabled: boolean;
   semantics: AccessibilityProps;
+  isHeld?: boolean;
 }
 
-function SwitchControl({ value, onValueChange, disabled, semantics }: SwitchControlProps) {
+/** In a browser the real control lies unseen on top: it brings focus, Space and the state. */
+function SwitchControl({ isHeld = false, ...control }: SwitchControlProps) {
+  const { appearance } = useTheme().components.switch;
+
+  if (appearance === SWITCH_APPEARANCE.platform) {
+    return <PlatformSwitch {...control} />;
+  }
+
+  return (
+    <View>
+      <ThemedSwitch value={control.value} isHeld={isHeld} />
+      {isWeb() && <PlatformSwitch {...control} style={styles.unseen} />}
+    </View>
+  );
+}
+
+type PlatformSwitchProps = Omit<SwitchControlProps, 'isHeld'> & { style?: ViewStyle };
+
+function PlatformSwitch(props: PlatformSwitchProps) {
+  const { value, onValueChange, disabled, semantics, style } = props;
   const theme = useTheme();
 
   return (
@@ -87,9 +110,10 @@ function SwitchControl({ value, onValueChange, disabled, semantics }: SwitchCont
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-      trackColor={{ false: theme.colors.controlTrack, true: theme.colors.primary }}
+      trackColor={{ false: theme.colors.controlTrack, true: theme.colors.primaryControl }}
       thumbColor={theme.colors.controlThumb}
       ios_backgroundColor={theme.colors.controlTrack}
+      style={style}
       {...semantics}
     />
   );
@@ -130,11 +154,13 @@ function BareSwitch(props: SwitchProps) {
   );
 }
 
-function LabelledSwitch(props: SwitchProps) {
+/** The whole row answers the touch, also when the switch is all there is in it. */
+function SwitchRow(props: SwitchProps) {
   const { value, label, subtitle, disabled = false, testID } = props;
   const theme = useTheme();
   const { handleChange, handleToggle } = useRowToggle(value, disabled, props.onValueChange);
   const { focusProps, focusRingStyle } = useFocusRing();
+  const [isHeld, setHeld] = useState(false);
   const name = props.accessibilityLabel ?? [label, subtitle].filter(Boolean).join(', ');
   const semantics = switchRowSemantics({ name, value, disabled, onControlChange: handleChange });
 
@@ -143,16 +169,19 @@ function LabelledSwitch(props: SwitchProps) {
       testID={testID}
       onPress={handleToggle}
       disabled={disabled}
+      onPressIn={() => setHeld(true)}
+      onPressOut={() => setHeld(false)}
       {...focusProps}
       style={[buildSwitchRowStyle(theme, disabled, props.style), focusRingStyle]}
       {...semantics.row}
     >
-      <SwitchText label={label} subtitle={subtitle} />
+      {label || subtitle ? <SwitchText label={label} subtitle={subtitle} /> : null}
       <SwitchControl
         value={value}
         onValueChange={semantics.onControlChange}
         disabled={disabled}
         semantics={semantics.control}
+        isHeld={isHeld}
       />
     </Pressable>
   );
@@ -164,11 +193,14 @@ function LabelledSwitch(props: SwitchProps) {
  * the subtitle is announced as part of the accessible label.
  */
 export const Switch = React.memo(function Switch(props: SwitchProps) {
-  if (!props.label && !props.subtitle) {
+  const { appearance } = useTheme().components.switch;
+  const isBare = !props.label && !props.subtitle;
+
+  if (isBare && appearance === SWITCH_APPEARANCE.platform) {
     return <BareSwitch {...props} />;
   }
 
-  return <LabelledSwitch {...props} />;
+  return <SwitchRow {...props} />;
 });
 
 const styles = StyleSheet.create({
@@ -179,5 +211,18 @@ const styles = StyleSheet.create({
   },
   labelContainer: {
     flex: 1,
+  },
+  /*
+   * React Native Web makes a switch at least twice as wide as it is high. With the
+   * full height it would stick out of the picture and widen the page.
+   */
+  unseen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    height: '50%',
+    opacity: 0,
+    transform: [{ scaleY: 2 }],
+    transformOrigin: 'top',
   },
 });

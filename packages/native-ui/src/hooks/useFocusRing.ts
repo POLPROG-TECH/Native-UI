@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PressableProps, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
-import { isWeb } from '../utils/platform';
+import { withoutOutline } from '../utils/withoutOutline';
 import { lastInputWasKeyboard, trackInputModality } from './inputModality';
 
 type FocusHandler = PressableProps['onFocus'];
@@ -15,8 +15,6 @@ export interface FocusRingResult {
   focusRingStyle: ViewStyle | undefined;
   isFocusVisible: boolean;
 }
-
-const WEB_NO_OUTLINE: ViewStyle = { outlineWidth: 0 };
 
 /**
  * Themed keyboard focus indicator (web, Android TV, hardware keyboards).
@@ -46,7 +44,7 @@ export function useFocusRing(onFocus?: FocusHandler, onBlur?: BlurHandler): Focu
 
   return {
     focusProps: { onFocus: handleFocus, onBlur: handleBlur },
-    focusRingStyle: isFocusVisible ? buildRingStyle(theme) : idleRingStyle(),
+    focusRingStyle: isFocusVisible ? buildRingStyle(theme) : withoutOutline(),
     isFocusVisible,
   };
 }
@@ -60,8 +58,4 @@ function buildRingStyle(theme: Theme): ViewStyle {
     outlineOffset: tokens.offset,
     outlineColor: tokens.color ?? theme.colors.primaryText,
   };
-}
-
-function idleRingStyle(): ViewStyle | undefined {
-  return isWeb() ? WEB_NO_OUTLINE : undefined;
 }

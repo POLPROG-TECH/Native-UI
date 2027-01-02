@@ -9,11 +9,13 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import { descriptionProps, type DescribedControlProps } from './field/fieldAccessibility';
 import { PinCell } from './pinInput/PinCell';
 import { pinCellState } from './pinInput/pinValue';
 import { usePinChange } from './pinInput/usePinChange';
+import { useShake } from './pinInput/useShake';
 import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 import { leftToRightProps } from '../utils/leftToRightProps';
 import { isWeb } from '../utils/platform';
@@ -49,7 +51,7 @@ export interface PinInputProps extends DescribedControlProps {
    * @default 'oneTimeCode'
    */
   purpose?: PinInputPurpose;
-  /** Marks every cell with the error color. @default false */
+  /** Marks every cell with the error color; turning it on also shakes the row. @default false */
   invalid?: boolean;
   /** @default false */
   disabled?: boolean;
@@ -109,23 +111,26 @@ interface PinCellsProps {
 /** Digits read from left to right in every language. */
 function PinCells({ value, length, focused, secure, invalid, testID }: PinCellsProps) {
   const gap = useTheme().components.pinInput.gap;
+  const shakeStyle = useShake(invalid);
 
   return (
-    <View
-      testID={testID}
-      {...leftToRightProps([styles.cells, { gap }])}
-      {...hiddenFromAccessibility}
-    >
-      {Array.from({ length }, (_unused, index) => (
-        <PinCell
-          key={index}
-          digit={value.charAt(index)}
-          state={pinCellState(index, { value, length, focused })}
-          secure={secure}
-          invalid={invalid}
-        />
-      ))}
-    </View>
+    <Animated.View style={shakeStyle}>
+      <View
+        testID={testID}
+        {...leftToRightProps([styles.cells, { gap }])}
+        {...hiddenFromAccessibility}
+      >
+        {Array.from({ length }, (_unused, index) => (
+          <PinCell
+            key={index}
+            digit={value.charAt(index)}
+            state={pinCellState(index, { value, length, focused })}
+            secure={secure}
+            invalid={invalid}
+          />
+        ))}
+      </View>
+    </Animated.View>
   );
 }
 

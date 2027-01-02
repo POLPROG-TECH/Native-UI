@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
-import { I18nManager, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { leftToRightProps } from '../../utils/leftToRightProps';
-
-export interface GlyphGeometry {
-  box: number;
-  stroke: number;
-  color: string;
-}
+import { isRightToLeft } from '../../utils/rightToLeft';
+import { CHECK_STROKES, strokeStyle } from './checkStrokes';
+import type { GlyphGeometry } from './glyphGeometry';
 
 /**
  * Rotation of the L-shaped pair of strokes, and the direction that moves its
@@ -27,8 +24,6 @@ const MIRRORED_CHEVRON: Partial<Record<ChevronName, ChevronName>> = {
 };
 
 const CROSS_LENGTH = 0.9;
-const CHECK_SHORT = 0.35;
-const CHECK_LONG = 0.75;
 const CHEVRON_ARM = 0.5;
 const CHEVRON_NUDGE = 0.125;
 const BAR_LENGTH = 0.5;
@@ -40,6 +35,7 @@ const HANDLE_LENGTH = 0.4;
 const HANDLE_SHIFT = 0.26;
 const MORE_DOT = 0.18;
 const MORE_GAP = 0.1;
+const GRIP_GAP = 0.14;
 
 function bar({ stroke, color }: GlyphGeometry, length: number, rotate: string): ViewStyle {
   return {
@@ -81,17 +77,18 @@ function renderCorner({ stroke, color }: GlyphGeometry, shape: ViewStyle) {
 }
 
 function renderCheck(geometry: GlyphGeometry) {
-  return renderCorner(geometry, {
-    width: geometry.box * CHECK_SHORT,
-    height: geometry.box * CHECK_LONG,
-    transform: [{ translateY: -geometry.stroke }, { rotate: '45deg' }],
-  });
+  return (
+    <View {...leftToRightProps(StyleSheet.absoluteFill)}>
+      <View style={strokeStyle(CHECK_STROKES.short, geometry)} />
+      <View style={strokeStyle(CHECK_STROKES.long, geometry)} />
+    </View>
+  );
 }
 
 function renderChevron(name: ChevronName, geometry: GlyphGeometry) {
   const arm = geometry.box * CHEVRON_ARM;
   const nudge = geometry.box * CHEVRON_NUDGE;
-  const shown = I18nManager.isRTL ? (MIRRORED_CHEVRON[name] ?? name) : name;
+  const shown = isRightToLeft() ? (MIRRORED_CHEVRON[name] ?? name) : name;
   const { rotate, nudgeX, nudgeY } = CHEVRON_GEOMETRY[shown];
 
   return renderCorner(geometry, {
@@ -182,6 +179,18 @@ function renderMore({ box, color }: GlyphGeometry) {
   );
 }
 
+function renderGrip({ box, stroke, color }: GlyphGeometry) {
+  const line = { ...dotStyle(stroke, color), width: box * PLUS_LENGTH };
+
+  return (
+    <View style={[styles.column, { gap: box * GRIP_GAP }]}>
+      <View style={line} />
+      <View style={line} />
+      <View style={line} />
+    </View>
+  );
+}
+
 export const GLYPH_RENDERERS = {
   close: renderCross,
   check: renderCheck,
@@ -195,6 +204,7 @@ export const GLYPH_RENDERERS = {
   minus: renderMinus,
   search: renderSearch,
   more: renderMore,
+  grip: renderGrip,
 } satisfies Record<string, (geometry: GlyphGeometry) => ReactNode>;
 
 export type SystemIconName = keyof typeof GLYPH_RENDERERS;

@@ -9,7 +9,6 @@ import informationAlertSource from '../examples/Dialogs/InformationAlert.tsx?raw
 const meta: Meta = {
   title: 'Patterns/Dialogs & Sheets',
   /** The docs page would open all of these dialogs at once. */
-  tags: ['!autodocs'],
   parameters: {
     docs: {
       description: {

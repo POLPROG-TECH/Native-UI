@@ -6,12 +6,16 @@ import {
   THEME_VARIANTS,
   defaultThemeVariant,
   bloomThemeVariant,
+  lumenThemeVariant,
   resolveThemeVariant,
   type ThemeVariantName,
 } from '../../src/theme/variants';
 import { resolveColorScheme } from '../../src/tokens/colors';
 import type { ThemePreset } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
+import { LUMEN_PRESETS } from '../../src/tokens/lumenPalette';
+import { LUMEN_PRESET } from '../../src/tokens/palettes/types';
+import { defined } from '../shared/defined';
 import { borderRadius, elevation } from '../../src/tokens/spacing';
 
 function withDev(run: (warn: jest.SpyInstance) => void): void {
@@ -352,6 +356,85 @@ describe('dual-font typography', () => {
 
         expect(result.current.typography.h1.fontFamily).toBe('SpaceGrotesk_600SemiBold');
         expect(result.current.typography.body.fontFamily).toBe('SpaceGrotesk_400Regular');
+      });
+    });
+  });
+});
+
+describe('lumen theme', () => {
+  describe('GIVEN the lumen name', () => {
+    describe('WHEN resolved', () => {
+      it('THEN the same registry instance is returned', () => {
+        expect(resolveThemeVariant('lumen')).toBe(lumenThemeVariant);
+        expect(THEME_VARIANTS.lumen).toBe(lumenThemeVariant);
+      });
+    });
+  });
+
+  describe('GIVEN each of its accents', () => {
+    describe('WHEN the theme is built', () => {
+      it.each(Object.values(LUMEN_PRESET))('THEN buttons take that accent (%s)', (preset) => {
+        const { result } = renderHook(() => useTheme(), {
+          wrapper: wrapper({ theme: 'lumen', preset, colorMode: 'light' }),
+        });
+        const { accent } = defined(LUMEN_PRESETS.find(({ id }) => id === preset));
+
+        expect(result.current.colors.primary).toBe(accent);
+      });
+    });
+  });
+
+  describe('GIVEN its light and its dark mode', () => {
+    describe('WHEN a raised surface is drawn', () => {
+      const shadowIn = (colorMode: 'light' | 'dark') => {
+        const { result } = renderHook(() => useTheme(), {
+          wrapper: wrapper({ theme: 'lumen', colorMode }),
+        });
+
+        return result.current.elevation.lg.boxShadow;
+      };
+
+      it('THEN light on its upper edge lifts it where a shadow would not show', () => {
+        expect(shadowIn('dark')).toContainEqual(expect.objectContaining({ inset: true }));
+        expect(shadowIn('light')).not.toContainEqual(expect.objectContaining({ inset: true }));
+      });
+    });
+  });
+});
+
+describe('the motion of a theme', () => {
+  const themeWith = (config: React.ComponentProps<typeof NativeUIProvider>['config']) =>
+    renderHook(() => useTheme(), { wrapper: wrapper({ colorMode: 'light', ...config }) }).result
+      .current;
+
+  describe('GIVEN a motion that is twice as fast', () => {
+    describe('WHEN the theme is built', () => {
+      it('THEN every move of the components takes half of its time', () => {
+        const [normal, fast] = [themeWith({}), themeWith({ motion: { speed: 2 } })];
+
+        expect(fast.duration.normal).toBe(normal.duration.normal / 2);
+        expect(fast.components.bottomSheet.enterDurationMs).toBe(
+          normal.components.bottomSheet.enterDurationMs / 2,
+        );
+      });
+
+      it('THEN the time a toast stays is not a move and does not change', () => {
+        const [normal, fast] = [themeWith({}), themeWith({ motion: { speed: 2 } })];
+
+        expect(fast.components.toast.durationMs).toBe(normal.components.toast.durationMs);
+      });
+    });
+  });
+
+  describe('GIVEN a component token of the app', () => {
+    describe('WHEN the motion is changed too', () => {
+      it('THEN the token of the app wins', () => {
+        const { components } = themeWith({
+          motion: { speed: 2 },
+          components: { modal: { enterDurationMs: 777 } },
+        });
+
+        expect(components.modal.enterDurationMs).toBe(777);
       });
     });
   });

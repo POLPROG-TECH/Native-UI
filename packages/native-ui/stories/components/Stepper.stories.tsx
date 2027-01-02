@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Stepper, type StepperProps } from '../../src/components/Stepper';
 import { StepperPlayground } from '../examples/Stepper/Playground';
 import { StepperDecimalStep } from '../examples/Stepper/DecimalStep';
@@ -9,7 +9,8 @@ import decimalStepSource from '../examples/Stepper/DecimalStep.tsx?raw';
 import disabledSource from '../examples/Stepper/Disabled.tsx?raw';
 
 const meta: Meta<StepperProps> = {
-  title: 'Components/Stepper',
+  id: 'components-stepper',
+  title: 'Components/Selection/Stepper',
   component: Stepper,
   parameters: {
     docs: {
@@ -23,11 +24,6 @@ const meta: Meta<StepperProps> = {
           '',
           '### Theming',
           'Button size, radius, value width and type variant come from `components.stepper` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Stepper } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -47,7 +43,7 @@ export const Playground: Story = {
     await userEvent.click(increase);
     await userEvent.click(increase);
 
-    await expect(canvas.getByLabelText('Guests: 4')).toBeVisible();
+    await waitFor(() => expect(canvas.getByLabelText('Guests: 4')).toBeVisible());
     await expect(increase).toHaveAttribute('aria-disabled', 'true');
   },
 };

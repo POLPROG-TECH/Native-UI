@@ -2,14 +2,7 @@ import { screen, fireEvent } from '@testing-library/react';
 import { Checkbox } from '../../src/components/Checkbox';
 import { CHECKBOX_SIZE, type CheckboxSize } from '../../src/components/checkbox/types';
 import { configureHaptics } from '../../src/utils/haptics';
-import {
-  captureTheme,
-  createHapticsMock,
-  glyphMarkup,
-  px,
-  renderWithTheme,
-  TRANSPARENT,
-} from '../test-utils';
+import { captureTheme, createHapticsMock, px, renderWithTheme } from '../test-utils';
 
 describe('Checkbox', () => {
   describe('GIVEN an unchecked Checkbox with a mocked onChange', () => {
@@ -46,28 +39,21 @@ describe('Checkbox', () => {
     describe('WHEN their boxes are drawn', () => {
       it('THEN the checked one is filled and has a mark, the other one is an empty outline', () => {
         const { colors, components } = captureTheme();
-        const checkMark = glyphMarkup({
-          name: 'check',
-          color: colors.onPrimary,
-          size: components.checkbox.md.iconSize,
-          testID: 'done-check',
-        });
         renderWithTheme(
           <>
             <Checkbox checked onChange={() => {}} label="Done" testID="done" />
             <Checkbox checked={false} onChange={() => {}} label="Open" testID="open" />
           </>,
         );
-        const [done, open] = [screen.getByTestId('done-box'), screen.getByTestId('open-box')];
+        const open = screen.getByTestId('open-box');
 
-        expect(done).toHaveStyle({ backgroundColor: colors.primary });
-        expect(done).toContainHTML(checkMark);
-
-        expect(open).toBeEmptyDOMElement();
-        expect(open).toHaveStyle({
-          backgroundColor: TRANSPARENT,
-          borderColor: colors.controlBorder,
+        expect(screen.getByTestId('done-fill')).toHaveStyle({ backgroundColor: colors.primary });
+        expect(screen.getByTestId('done-check').firstElementChild).toHaveStyle({
+          backgroundColor: colors.onPrimary,
         });
+
+        expect(open.firstElementChild).toHaveStyle({ opacity: 0 });
+        expect(open).toHaveStyle({ borderColor: colors.controlBorder });
         expect(open.style.borderWidth).toBe(px(components.checkbox.borderWidth));
       });
     });

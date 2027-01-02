@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Translated } from './components/i18n/Translated';
+import { ThemeEditor } from './components/theme-editor/ThemeEditor';
+
+<Meta id="theme-editor" title="Guides/Theme editor" />
+
+<Translated lang="en">
+
+# Theme editor
+
+Pick the color of your brand and get a whole theme: surfaces, text, buttons and
+feedback colors for light and dark mode. Everything below is made of real
+components, so press, slide and type. When you like it, copy the code.
+
+</Translated>
+
+<Translated lang="pl">
+
+# Edytor motywu
+
+Wybierz kolor swojej marki i dostań cały motyw: powierzchnie, tekst, przyciski i
+kolory stanów dla trybu jasnego i ciemnego. Wszystko poniżej to prawdziwe
+komponenty, więc klikaj, przesuwaj i pisz. Kiedy efekt Ci odpowiada, skopiuj kod.
+
+</Translated>
+
+<ThemeEditor />
+
+<Translated lang="en">
+
+## What `brandTheme` does
+
+- **It keeps your color.** Buttons are filled with exactly that color. It moves only
+  when no text is readable on it, or when it would vanish on the page.
+- **It gives every job its own shade.** A bright yellow stays bright on a button,
+  while links, switches and progress bars take a deeper yellow that can be seen on
+  white.
+- **It mixes a hint of the brand into the grays.** `tint: 0` gives pure grays.
+- **It keeps feedback apart.** With a red brand, errors move to another red, so a
+  delete button never looks like the main one.
+- **It guarantees contrast.** Text reaches 4.5:1 and parts of controls 3:1, for any
+  color. `contrast: 'high'` raises text to 7:1.
+
+| Option | Default | What it sets |
+|---|---|---|
+| `color` | required | The brand color, `#RGB` or `#RRGGBB`. |
+| `tint` | `0.5` | How much of the brand the grays take, from 0 to 1. |
+| `contrast` | `'normal'` | `'normal'` is 4.5:1 for text, `'high'` is 7:1. |
+| `label` | `'auto'` | `'auto'` puts white or near-black text on the brand. `'white'` deepens the brand until white is readable. |
+| `base` | `'lumen'` | The theme that gives corners, shadows, fonts and motion: a name or your own `ThemeVariant`. |
+
+`brandTheme` returns a part of the provider config, so every other setting works
+next to it. `inspectBrand` takes the same input and tells whether the color was
+moved, which helps in tools and tests. More in [Theming](./?path=/docs/theming--docs).
+
+</Translated>
+
+<Translated lang="pl">
+
+## Co robi `brandTheme`
+
+- **Zachowuje Twój kolor.** Przyciski mają dokładnie ten kolor. Zmienia się tylko
+  wtedy, gdy żaden tekst nie jest na nim czytelny albo gdy zniknąłby na tle strony.
+- **Każdemu zadaniu daje własny odcień.** Jasny żółty zostaje jasny na przycisku, a
+  linki, przełączniki i paski postępu dostają głębszy żółty, widoczny na bieli.
+- **Dodaje do szarości nutę marki.** `tint: 0` daje czyste szarości.
+- **Pilnuje różnicy między marką a stanami.** Przy czerwonej marce błędy przechodzą
+  w inną czerwień, więc przycisk usuwania nigdy nie wygląda jak główny.
+- **Gwarantuje kontrast.** Tekst osiąga 4.5:1, a części kontrolek 3:1, dla każdego
+  koloru. `contrast: 'high'` podnosi próg tekstu do 7:1.
+
+| Opcja | Domyślnie | Co ustawia |
+|---|---|---|
+| `color` | wymagany | Kolor marki, `#RGB` albo `#RRGGBB`. |
+| `tint` | `0.5` | Ile z marki biorą szarości, od 0 do 1. |
+| `contrast` | `'normal'` | `'normal'` to 4.5:1 dla tekstu, `'high'` to 7:1. |
+| `label` | `'auto'` | `'auto'` kładzie na marce biały albo prawie czarny tekst. `'white'` pogłębia markę, aż biały będzie czytelny. |
+| `base` | `'lumen'` | Motyw, z którego pochodzą rogi, cienie, fonty i ruch: nazwa albo własny `ThemeVariant`. |
+
+`brandTheme` zwraca część konfiguracji providera, więc każde inne ustawienie działa
+obok niej. `inspectBrand` przyjmuje to samo i mówi, czy kolor został przesunięty, co
+przydaje się w narzędziach i testach. Więcej w [Motywach](./?path=/docs/theming--docs).
+
+</Translated>

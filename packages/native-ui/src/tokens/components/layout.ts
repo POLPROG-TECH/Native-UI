@@ -1,3 +1,4 @@
+import { defaultMotion, motionClock, springOf } from '../motion';
 import { borderWidth } from '../spacing';
 import type { ComponentTokenContext } from './merge';
 import { buildListTokens, type ListTokens } from './lists';
@@ -102,6 +103,8 @@ export interface BottomTabBarTokens {
   indicatorColor: string | undefined;
   /** Width and opacity transition of the pill; skipped with `reduceAnimations`. */
   indicatorDurationMs: number;
+  /** Size of the icon of a tab that is not chosen. */
+  restIconScale: number;
 }
 
 export interface ScreenContainerTokens {
@@ -130,19 +133,22 @@ export interface LayoutTokens extends ListTokens, DisplayTokens {
   countdown: CountdownTokens;
 }
 
+const PRESS_DURATION_MS = 220;
 const SCREEN_MAX_CONTENT_WIDTH = 768;
 const MS_PER_SECOND = 1000;
 
 export function buildLayoutTokens(context: ComponentTokenContext): LayoutTokens {
-  const { spacing, borderRadius, duration } = context;
+  const { spacing, borderRadius, duration, motion = defaultMotion } = context;
+  const time = motionClock(motion);
+  const press = springOf(time(PRESS_DURATION_MS), motion.bounce.touch);
 
   return {
     ...buildListTokens(context),
     ...buildDisplayTokens(context),
     pressable: {
       scaleTo: 0.97,
-      springDamping: 15,
-      springStiffness: 400,
+      springDamping: press.damping,
+      springStiffness: press.stiffness,
     },
     card: {
       compact: { padding: spacing.md, radius: borderRadius.md },
@@ -195,7 +201,8 @@ export function buildLayoutTokens(context: ComponentTokenContext): LayoutTokens 
       indicatorHeight: spacing.xl,
       indicatorRadius: borderRadius.full,
       indicatorColor: undefined,
-      indicatorDurationMs: duration.fast,
+      indicatorDurationMs: time(320),
+      restIconScale: 0.92,
     },
     screenContainer: {
       paddingHorizontal: spacing.lg,

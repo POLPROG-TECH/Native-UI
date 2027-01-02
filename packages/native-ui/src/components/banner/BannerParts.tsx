@@ -1,10 +1,11 @@
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useFocusRing } from '../../hooks/useFocusRing';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { SystemIcon } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
 import { bannerGlyph, bannerInk, buildActionLabelStyle, styles } from './bannerStyles';
 import type { BannerVariant } from './bannerStyles';
+import { FadePressable } from '../press/FadePressable';
 
 export interface BannerAction {
   label: string;
@@ -38,7 +39,7 @@ export function BannerActionButton({ label, onPress, testID }: BannerAction) {
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <Pressable
+    <FadePressable
       testID={testID}
       onPress={onPress}
       {...focusProps}
@@ -52,7 +53,7 @@ export function BannerActionButton({ label, onPress, testID }: BannerAction) {
       ]}
     >
       <Text style={buildActionLabelStyle(theme)}>{label}</Text>
-    </Pressable>
+    </FadePressable>
   );
 }
 
@@ -68,7 +69,7 @@ export function BannerDismiss({ onDismiss, accessibilityLabel, testID }: BannerD
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <Pressable
+    <FadePressable
       testID={testID}
       onPress={onDismiss}
       {...focusProps}
@@ -78,6 +79,6 @@ export function BannerDismiss({ onDismiss, accessibilityLabel, testID }: BannerD
       style={focusRingStyle}
     >
       <SystemIcon name="close" color={theme.colors.textSecondary} size={tokens.dismissIconSize} />
-    </Pressable>
+    </FadePressable>
   );
 }

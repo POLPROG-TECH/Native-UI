@@ -18,6 +18,19 @@ export function createGestureState(
   };
 }
 
+const RESTING_TOUCH = {
+  touchActive: true,
+  startPageX: 0,
+  startPageY: 0,
+  startTimeStamp: 0,
+  currentPageX: 0,
+  currentPageY: 0,
+  currentTimeStamp: 0,
+  previousPageX: 0,
+  previousPageY: 0,
+  previousTimeStamp: 0,
+};
+
 export function createGestureEvent(): GestureResponderEvent {
   const touch = {
     changedTouches: [],
@@ -52,7 +65,7 @@ export function createGestureEvent(): GestureResponderEvent {
       indexOfSingleActiveTouch: 0,
       mostRecentTimeStamp: 0,
       numberActiveTouches: 1,
-      touchBank: [],
+      touchBank: [RESTING_TOUCH],
     },
   };
 }

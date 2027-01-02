@@ -78,7 +78,16 @@ export type {
 } from './BottomSheet';
 
 export { Toast, useToast, toast } from './Toast';
-export type { ToastProps, ToastConfig, ToastVariant, ToastPosition } from './Toast';
+export type {
+  ToastProps,
+  ToastApi,
+  ToastConfig,
+  ToastId,
+  ToastOptions,
+  ToastPromiseMessages,
+  ToastVariant,
+  ToastPosition,
+} from './Toast';
 
 export { ProgressBar } from './ProgressBar';
 export type { ProgressBarProps, ProgressBarColor } from './ProgressBar';
@@ -103,6 +112,15 @@ export type { SpinnerProps } from './Spinner';
 
 export { ListItem } from './ListItem';
 export type { ListItemProps } from './ListItem';
+
+export { SwipeableRow, SWIPE_ACTION_TONE } from './SwipeableRow';
+export type { SwipeableRowProps, SwipeAction, SwipeActionTone } from './SwipeableRow';
+
+export { AnimatedList } from './AnimatedList';
+export type { AnimatedListProps } from './AnimatedList';
+
+export { ReorderableList } from './ReorderableList';
+export type { ReorderableListProps, ReorderableRowState, RowMove } from './ReorderableList';
 
 export { ListSection } from './ListSection';
 export type { ListSectionProps } from './ListSection';
@@ -169,3 +187,23 @@ export type { TooltipProps, TooltipPlacement } from './Tooltip';
 
 export { ActionSheet } from './ActionSheet';
 export type { ActionSheetProps, ActionSheetAction } from './ActionSheet';
+
+export { Popover, POPOVER_ALIGN, POPOVER_PLACEMENT } from './Popover';
+export type {
+  PopoverProps,
+  PopoverAlign,
+  PopoverControls,
+  PopoverPlacement,
+  PopoverTriggerProps,
+} from './Popover';
+
+export { Menu, MENU_ITEM_TONE, MENU_OPEN_ON } from './Menu';
+export type {
+  MenuProps,
+  MenuEntry,
+  MenuItem,
+  MenuItemTone,
+  MenuLongPressTriggerProps,
+  MenuOpenOn,
+  MenuSection,
+} from './Menu';

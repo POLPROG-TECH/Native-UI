@@ -9,7 +9,11 @@ const PACKAGE_ROOT = process.cwd();
 const FIXTURES = join(PACKAGE_ROOT, 'scripts/consumerTypes');
 const BUILT_TYPINGS = join(PACKAGE_ROOT, 'dist/index.d.mts');
 const LIBRARY_FIXTURE = join(FIXTURES, 'library.generated.ts');
-const ENTRIES = { ui: '@polprog/native-ui', forms: '@polprog/native-ui/forms' };
+const ENTRIES = {
+  ui: '@polprog/native-ui',
+  forms: '@polprog/native-ui/forms',
+  gestures: '@polprog/native-ui/gesture-handler',
+};
 
 /**
  * Their refs use types that React Native keeps in private files, so TypeScript

@@ -30,7 +30,8 @@ import longContentSource from '../examples/Button/LongContent.tsx?raw';
 import highContrastPreviewSource from '../examples/Button/HighContrastPreview.tsx?raw';
 
 const meta: Meta<ButtonProps> = {
-  title: 'Components/Button',
+  id: 'components-button',
+  title: 'Components/Actions/Button',
   component: Button,
   parameters: {
     docs: {
@@ -54,20 +55,6 @@ const meta: Meta<ButtonProps> = {
           '- Haptic feedback on press (when configured)',
         ].join('\n'),
       },
-    },
-    guidelines: {
-      do: [
-        'Use one `primary` button per view: the most important action',
-        'Pair `primary` + `ghost` in form footers (Save / Cancel)',
-        'Use `danger` for destructive actions that cannot be undone',
-        'Wrap long labels with `fullWidth` to keep layout predictable',
-      ],
-      dont: [
-        'Stack two `primary` buttons: decision paralysis and visual noise',
-        'Use `danger` for mere "discard changes"; reserve it for real deletion',
-        'Disable a `primary` button as validation feedback; show an inline error instead',
-        'Hardcode colours via style overrides; go through `preset` or `customAccent`',
-      ],
     },
     a11y: {
       options: {

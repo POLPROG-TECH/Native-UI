@@ -6,6 +6,7 @@ import type { SettingsTexts } from './texts';
 const THEMES: { value: ThemeName; label: string }[] = [
   { value: 'default', label: 'Aurora' },
   { value: 'bloom', label: 'Bloom' },
+  { value: 'lumen', label: 'Lumen' },
 ];
 
 const LANGUAGES: { value: Language; label: string }[] = [

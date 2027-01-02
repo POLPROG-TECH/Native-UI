@@ -15,6 +15,11 @@ import type { TypographyStyle } from '../src/tokens/typography';
 
 const DEFAULT_TEST_CONFIG: NativeUIConfig = { colorMode: 'light' };
 
+/** What closes is gone at once, for tests that are not about its way out. */
+export const WITHOUT_MOTION = {
+  config: { colorMode: 'light', reduceAnimations: true },
+} as const satisfies RenderWithThemeOptions;
+
 export interface RenderWithThemeOptions extends RenderOptions {
   config?: NativeUIConfig;
 }
@@ -66,6 +71,18 @@ export function animatedStyleMock(): jest.Mock<object, [() => object]> {
  */
 export function evaluateAnimatedStyles(): void {
   animatedStyleMock().mockImplementation((updater) => updater());
+}
+
+/** Every animated style of the last render, with its values where they come to rest. */
+export function settledStyles(): object[] {
+  return animatedStyleMock().mock.calls.map(([updater]) => updater());
+}
+
+/** The transform steps of the last render, one list for every moving element. */
+export function settledTransforms(): object[][] {
+  return settledStyles().flatMap((style) =>
+    'transform' in style && Array.isArray(style.transform) ? [style.transform] : [],
+  );
 }
 
 export function css(style: Record<string, string>): Record<string, string> {

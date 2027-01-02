@@ -10,8 +10,9 @@ export function minimumVersion(range) {
   return match[1];
 }
 
-export function minimumPeerSpecs(peerDependencies, peerDependenciesMeta = {}) {
-  return Object.entries(peerDependencies)
-    .filter(([name]) => peerDependenciesMeta[name]?.optional !== true)
-    .map(([name, range]) => `${name}@${minimumVersion(range)}`);
+/** Optional peers too: an app may leave them out, but not find the minimum untrue. */
+export function minimumPeerSpecs(peerDependencies) {
+  return Object.entries(peerDependencies).map(
+    ([name, range]) => `${name}@${minimumVersion(range)}`,
+  );
 }

@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
+import { useTransition } from '../../hooks/useTransition';
 import type { Theme } from '../../theme/types';
+import { MOTION_KIND } from '../../tokens/motion';
 
 export interface DotAppearance {
   dotWidth: number;
@@ -32,22 +33,10 @@ export function resolveDotAppearance(
     activeWidth: overrides.activeWidth ?? tokens.activeWidth,
     height: overrides.height ?? tokens.height,
     color: overrides.color ?? theme.colors.border,
-    activeColor: overrides.activeColor ?? theme.colors.primary,
+    activeColor: overrides.activeColor ?? theme.colors.primaryControl,
     durationMs: tokens.durationMs,
     animated: (overrides.animated ?? true) && !theme.reduceAnimations,
   };
-}
-
-function useDotProgress(isActive: boolean, appearance: DotAppearance) {
-  const { animated, durationMs } = appearance;
-  const progress = useSharedValue(isActive ? 1 : 0);
-
-  useEffect(() => {
-    const target = isActive ? 1 : 0;
-    progress.set(animated ? withTiming(target, { duration: durationMs }) : target);
-  }, [isActive, animated, durationMs, progress]);
-
-  return progress;
 }
 
 export interface PaginationDotProps {
@@ -56,11 +45,18 @@ export interface PaginationDotProps {
 }
 
 export function PaginationDot({ isActive, appearance }: PaginationDotProps) {
-  const { dotWidth, activeWidth, height } = appearance;
-  const progress = useDotProgress(isActive, appearance);
-  const animatedStyle = useAnimatedStyle(() => ({
-    width: dotWidth + (activeWidth - dotWidth) * progress.get(),
-  }));
+  const { dotWidth, activeWidth, height, color, activeColor } = appearance;
+  const progress = useTransition(isActive ? 1 : 0, {
+    durationMs: appearance.animated ? appearance.durationMs : 0,
+    spring: MOTION_KIND.slide,
+  });
+  const animatedStyle = useAnimatedStyle(
+    () => ({
+      width: Math.max(0, dotWidth + (activeWidth - dotWidth) * progress.get()),
+      backgroundColor: interpolateColor(progress.get(), [0, 1], [color, activeColor]),
+    }),
+    [dotWidth, activeWidth, color, activeColor, progress],
+  );
 
   return (
     <Animated.View
@@ -68,7 +64,7 @@ export function PaginationDot({ isActive, appearance }: PaginationDotProps) {
         {
           height,
           borderRadius: height / 2,
-          backgroundColor: isActive ? appearance.activeColor : appearance.color,
+          backgroundColor: isActive ? activeColor : color,
         },
         animatedStyle,
       ]}

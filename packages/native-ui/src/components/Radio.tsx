@@ -1,9 +1,11 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import { getHaptics } from '../utils/haptics';
 import { CHOICE_ROLE } from './selection/choiceRole';
 import { SelectionLabel, useSelectionRow } from './selection/selectionRow';
+import { useMarkMotion } from './selection/useMarkMotion';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 
 export interface RadioProps {
@@ -24,27 +26,29 @@ function circle(diameter: number): ViewStyle {
 }
 
 function RadioIndicator({ selected, testID }: { selected: boolean; testID?: string }) {
-  const theme = useTheme();
-  const tokens = theme.components.radio;
-
-  if (!selected) {
-    return (
-      <View
-        testID={testID}
-        style={[
-          circle(tokens.size),
-          { borderWidth: tokens.borderWidth, borderColor: theme.colors.controlBorder },
-        ]}
-      />
-    );
-  }
+  const { colors, components } = useTheme();
+  const tokens = components.radio;
+  const { fillStyle, mark } = useMarkMotion(selected, tokens);
+  const dotStyle = useAnimatedStyle(() => ({ transform: [{ scale: mark.get() }] }), [mark]);
+  const outline = { borderWidth: tokens.borderWidth, borderColor: colors.controlBorder };
+  const fill = { inset: -tokens.borderWidth, backgroundColor: colors.primary };
 
   return (
-    <View
-      testID={testID}
-      style={[styles.center, circle(tokens.size), { backgroundColor: theme.colors.primary }]}
-    >
-      <View style={[circle(tokens.dotSize), { backgroundColor: theme.colors.onPrimary }]} />
+    <View testID={testID} style={[circle(tokens.size), outline]}>
+      <Animated.View
+        testID={testID && selected ? `${testID}-fill` : undefined}
+        style={[
+          styles.fill,
+          { borderRadius: tokens.size / 2 },
+          fill,
+          !selected && styles.empty,
+          fillStyle,
+        ]}
+      >
+        <Animated.View
+          style={[circle(tokens.dotSize), { backgroundColor: colors.onPrimary }, dotStyle]}
+        />
+      </Animated.View>
     </View>
   );
 }
@@ -119,8 +123,12 @@ function useHapticPress(onPress: (() => void) | undefined): () => void {
 }
 
 const styles = StyleSheet.create({
-  center: {
+  fill: {
+    position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  empty: {
+    opacity: 0,
   },
 });

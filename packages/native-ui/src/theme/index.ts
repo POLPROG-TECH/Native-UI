@@ -9,7 +9,17 @@ export {
   THEME_VARIANTS,
   defaultThemeVariant,
   bloomThemeVariant,
+  lumenThemeVariant,
   resolveThemeVariant,
 } from './variants';
 export type { ThemeVariant, ThemeVariantName } from './variants';
+export { BRAND_CONTRAST, BRAND_LABEL, brandTheme, inspectBrand } from './brandTheme';
+export type {
+  BrandContrast,
+  BrandFill,
+  BrandLabel,
+  BrandReport,
+  BrandThemeConfig,
+  BrandThemeOptions,
+} from './brandTheme';
 export type { Theme, NativeUIConfig } from './types';

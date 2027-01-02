@@ -1,4 +1,11 @@
-import type { BloomPreset, FontSize, ThemePreset, ThemeVariantName } from '@polprog/native-ui';
+import type {
+  BloomPreset,
+  FontSize,
+  LumenPreset,
+  MotionPreset,
+  ThemePreset,
+  ThemeVariantName,
+} from '@polprog/native-ui';
 import { DEVICE_PROFILE_ID } from '../../shared/device/profileId.ts';
 import { LOCALE_LABELS, STORY_LOCALE, type StoryLocale } from '../../shared/languages.ts';
 import { SCHEME } from '../../shared/scheme.ts';
@@ -10,6 +17,7 @@ export const GLOBAL_KEY = {
   theme: 'theme',
   variant: 'variant',
   preset: 'preset',
+  motion: 'motion',
   device: 'device',
   fontSize: 'fontSize',
   highContrast: 'highContrast',
@@ -55,13 +63,20 @@ export const DEVICE_CHOICE = { none: 'none', ...DEVICE_PROFILE_ID } as const;
 
 export type DeviceChoice = (typeof DEVICE_CHOICE)[keyof typeof DEVICE_CHOICE];
 
-type PresetName = ThemePreset | BloomPreset;
+type PresetName = ThemePreset | BloomPreset | LumenPreset;
 
 /* Only types may come from the library here, because its code loads react-native. */
-const VARIANT = {
+export const VARIANT = {
   default: 'default',
   bloom: 'bloom',
+  lumen: 'lumen',
 } as const satisfies { [Name in ThemeVariantName]: Name };
+
+export const VARIANT_NAME: Record<ThemeVariantName, string> = {
+  default: 'Aurora',
+  bloom: 'Bloom',
+  lumen: 'Lumen',
+};
 
 const PRESET = {
   default: 'default',
@@ -74,7 +89,21 @@ const PRESET = {
   grape: 'grape',
   coral: 'coral',
   ocean: 'ocean',
+  cobalt: 'cobalt',
+  jade: 'jade',
+  ember: 'ember',
+  orchid: 'orchid',
+  graphite: 'graphite',
 } as const satisfies { [Name in PresetName]: Name };
+
+export const MOTION_CHOICE = {
+  variant: 'variant',
+  calm: 'calm',
+  balanced: 'balanced',
+  lively: 'lively',
+} as const satisfies { variant: 'variant' } & { [Name in MotionPreset]: Name };
+
+export type MotionChoice = (typeof MOTION_CHOICE)[keyof typeof MOTION_CHOICE];
 
 export const FONT_SIZE = {
   default: 'default',
@@ -86,6 +115,7 @@ interface GlobalValues {
   theme: ThemeMode;
   variant: ThemeVariantName;
   preset: PresetName;
+  motion: MotionChoice;
   device: DeviceChoice;
   fontSize: FontSize;
   highContrast: Toggle;
@@ -108,17 +138,18 @@ export const GLOBALS = {
   },
   variant: {
     title: 'Variant',
-    description: 'Complete visual variant (Aurora / Bloom)',
+    description: 'Complete visual variant (Aurora / Bloom / Lumen)',
     group: GLOBAL_GROUP.theme,
     defaultValue: VARIANT.default,
     options: [
-      { value: VARIANT.default, title: 'Aurora' },
-      { value: VARIANT.bloom, title: 'Bloom' },
+      { value: VARIANT.default, title: VARIANT_NAME.default },
+      { value: VARIANT.bloom, title: VARIANT_NAME.bloom },
+      { value: VARIANT.lumen, title: VARIANT_NAME.lumen },
     ],
   },
   preset: {
     title: 'Accent preset',
-    description: 'A preset from the other variant falls back to that variant default',
+    description: 'A preset from another variant falls back to that variant default',
     group: GLOBAL_GROUP.theme,
     defaultValue: PRESET.default,
     options: [
@@ -131,7 +162,24 @@ export const GLOBALS = {
       { value: PRESET.violet, title: 'Bloom · Violet' },
       { value: PRESET.grape, title: 'Bloom · Grape' },
       { value: PRESET.coral, title: 'Bloom · Coral' },
-      { value: PRESET.ocean, title: 'Ocean (both)' },
+      { value: PRESET.ocean, title: 'Aurora, Bloom · Ocean' },
+      { value: PRESET.cobalt, title: 'Lumen · Cobalt' },
+      { value: PRESET.jade, title: 'Lumen · Jade' },
+      { value: PRESET.ember, title: 'Lumen · Ember' },
+      { value: PRESET.orchid, title: 'Lumen · Orchid' },
+      { value: PRESET.graphite, title: 'Lumen · Graphite' },
+    ],
+  },
+  motion: {
+    title: 'Character of motion',
+    description: 'How much everything bounces; the variant has a character of its own',
+    group: GLOBAL_GROUP.theme,
+    defaultValue: MOTION_CHOICE.variant,
+    options: [
+      { value: MOTION_CHOICE.variant, title: 'As the variant' },
+      { value: MOTION_CHOICE.calm, title: 'Calm' },
+      { value: MOTION_CHOICE.balanced, title: 'Balanced' },
+      { value: MOTION_CHOICE.lively, title: 'Lively' },
     ],
   },
   device: {

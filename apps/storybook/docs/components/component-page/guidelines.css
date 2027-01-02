@@ -1,0 +1,43 @@
+.nui-docs-guidelines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 32px 0;
+}
+
+.nui-docs-guide {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border-top: 3px solid var(--docs-do);
+  background: var(--docs-do-bg);
+}
+
+.nui-docs-guide.is-dont {
+  border-top-color: var(--docs-dont);
+  background: var(--docs-dont-bg);
+}
+
+.sbdocs .nui-docs-guide h3 {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--docs-do);
+}
+
+.sbdocs .nui-docs-guide.is-dont h3 {
+  color: var(--docs-dont);
+}
+
+.nui-docs-guide ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--docs-ink);
+}

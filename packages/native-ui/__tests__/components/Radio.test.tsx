@@ -1,7 +1,7 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { Radio } from '../../src/components/Radio';
 import { configureHaptics } from '../../src/utils/haptics';
-import { captureTheme, createHapticsMock, px, renderWithTheme, TRANSPARENT } from '../test-utils';
+import { captureTheme, createHapticsMock, px, renderWithTheme } from '../test-utils';
 
 describe('Radio', () => {
   describe('GIVEN a selected and an unselected Radio', () => {
@@ -18,19 +18,18 @@ describe('Radio', () => {
         );
         const [yes, no] = ['yes', 'no'].map((id) => screen.getByTestId(`${id}-indicator`));
 
-        expect(yes).toHaveStyle({ ...outerCircle, backgroundColor: colors.primary });
-        expect(yes?.firstChild).toHaveStyle({
+        const fill = screen.getByTestId('yes-indicator-fill');
+
+        expect(yes).toHaveStyle(outerCircle);
+        expect(fill).toHaveStyle({ backgroundColor: colors.primary });
+        expect(fill.firstElementChild).toHaveStyle({
           width: px(dotSize),
           borderRadius: px(dotSize / 2),
           backgroundColor: colors.onPrimary,
         });
 
-        expect(no).toBeEmptyDOMElement();
-        expect(no).toHaveStyle({
-          ...outerCircle,
-          backgroundColor: TRANSPARENT,
-          borderColor: colors.controlBorder,
-        });
+        expect(no?.firstElementChild).toHaveStyle({ opacity: 0 });
+        expect(no).toHaveStyle({ ...outerCircle, borderColor: colors.controlBorder });
         expect(no?.style.borderWidth).toBe(px(borderWidth));
       });
     });

@@ -1,62 +1,134 @@
-import { useMemo, type RefObject } from 'react';
-import { PanResponder, type GestureResponderHandlers } from 'react-native';
-import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { DRAG_AXIS, type DragPlan } from '../../gestures/types';
 import { useLatestRef } from '../../hooks/useLatestRef';
-import type { BottomSheetTokens } from '../../tokens/components';
-import { clampSheetDrag, shouldDismissSheet } from './sheetGesture';
+import { useTimer } from '../../hooks/useTimer';
+import { isIOS } from '../../utils/platform';
+import { SHEET_EVENT, type SheetMessage } from './sheetMessages';
+import type { SheetDurations } from './sheetTokens';
+import { restsOf } from './snapPoints';
+import { useSheetHandlers } from './useSheetHandlers';
+import { useSheetMoves, useSheetPlace, type SheetMoves, type SheetPlace } from './useSheetMoves';
+import type { SnapState } from './useSnapState';
 
-interface SheetDragOptions {
-  enabled: boolean;
-  tokens: BottomSheetTokens;
+export interface SheetDragOptions extends SheetDurations {
+  isEnabled: boolean;
+  canDismiss: boolean;
+  snap: SnapState;
   onDismiss: () => void;
-  springBackMs?: number;
+  /** Tells the hand that letting go would close the sheet. */
+  onFeedback: () => void;
 }
 
-interface SheetDragHandlerOptions {
-  tokens: BottomSheetTokens;
-  latestDismiss: RefObject<() => void>;
-  springBackMs: number;
-  move: (offset: number) => void;
+export interface SheetDrag extends SheetPlace {
+  plan: DragPlan<SheetMessage>;
+  measure: (height: number) => void;
 }
 
-function createHandlers(options: SheetDragHandlerOptions): GestureResponderHandlers {
-  const { tokens, latestDismiss, springBackMs, move } = options;
-  const springBack = () => move(withTiming(0, { duration: springBackMs }));
-
-  return PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dy) > Math.abs(gesture.dx),
-    onPanResponderMove: (_event, gesture) => move(clampSheetDrag(gesture.dy)),
-    onPanResponderRelease: (_event, gesture) => {
-      if (shouldDismissSheet(gesture.dy, gesture.vy, tokens)) {
-        latestDismiss.current();
-      }
-
-      springBack();
-    },
-    onPanResponderTerminate: springBack,
-  }).panHandlers;
-}
+/** Whether a finger or the way out says where the sheet is, and not its snap point. */
+type AwayRef = RefObject<boolean>;
 
 /**
- * The newest `onDismiss` is read from a ref: rebuilding the responder in the
- * middle of a drag would drop the gesture.
+ * The sheet leaves by itself and asks the app to close it. It comes back when the
+ * app ignores `onClose`.
  */
-export function useSheetDrag({ enabled, tokens, onDismiss, ...options }: SheetDragOptions) {
-  const springBackMs = options.springBackMs ?? tokens.exitDurationMs;
-  const translateY = useSharedValue(0);
-  const latestDismiss = useLatestRef(onDismiss);
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.get() }],
-  }));
-  const panHandlers = useMemo(() => {
-    if (!enabled) {
-      return undefined;
+function useSheetDismissal({ settle }: SheetMoves, options: SheetDragOptions, awayRef: AwayRef) {
+  const { exitMs, snap } = options;
+  const latest = useLatestRef({ onDismiss: options.onDismiss, isOpen: snap.isOpen });
+  const { start, stop } = useTimer();
+  const dismiss = useCallback(() => {
+    const bringBack = () => {
+      if (latest.current.isOpen) {
+        awayRef.current = false;
+        settle(snap.index, 0);
+      }
+    };
+
+    const close = () => {
+      latest.current.onDismiss();
+      start(bringBack, isIOS() ? 0 : exitMs);
+    };
+
+    /* A dialog closes at once on iOS, so the sheet has to be off the screen by then. */
+    if (isIOS() && exitMs > 0) {
+      start(close, exitMs);
+
+      return;
     }
 
-    const move = (offset: number) => translateY.set(offset);
+    close();
+  }, [exitMs, awayRef, latest, settle, snap.index, start]);
 
-    return createHandlers({ tokens, latestDismiss, springBackMs, move });
-  }, [enabled, tokens, springBackMs, translateY, latestDismiss]);
+  return { dismiss, stop };
+}
 
-  return { animatedStyle, panHandlers };
+/** The app may keep another snap point than the one the finger chose. */
+function useSnapFollower({ settle }: SheetMoves, { heights, index, release }: SnapState) {
+  const restingAt = useRef({ index, heights });
+
+  useEffect(() => {
+    if (release) {
+      restingAt.current = { ...restingAt.current, index: release.index };
+    }
+  }, [release]);
+  useEffect(() => {
+    const { index: known, heights: knownHeights } = restingAt.current;
+
+    restingAt.current = { index, heights };
+
+    if (known !== index || knownHeights !== heights) {
+      settle(index, 0);
+    }
+  }, [heights, index, release, settle]);
+}
+
+function useSheetMessages(moves: SheetMoves, options: SheetDragOptions, awayRef: AwayRef) {
+  const { snap, onFeedback } = options;
+  const { dismiss, stop } = useSheetDismissal(moves, options, awayRef);
+
+  return (message: SheetMessage): void => {
+    switch (message.event) {
+      case SHEET_EVENT.held:
+        awayRef.current = true;
+        stop();
+        break;
+      case SHEET_EVENT.cancelled:
+        awayRef.current = false;
+        break;
+      case SHEET_EVENT.threshold:
+        onFeedback();
+        break;
+      case SHEET_EVENT.dismissed:
+        dismiss();
+        break;
+      case SHEET_EVENT.snapped:
+        awayRef.current = false;
+        snap.choose(message.index);
+        break;
+    }
+  };
+}
+
+export function useSheetDrag(options: SheetDragOptions): SheetDrag {
+  const { isEnabled, canDismiss, snap } = options;
+  const { heights, index } = snap;
+  const awayRef = useRef(false);
+  const place = useSheetPlace(snap);
+  const moves = useSheetMoves(place, options, snap);
+  const handlers = useSheetHandlers(place, moves, { canDismiss, index });
+  const onMessage = useSheetMessages(moves, options, awayRef);
+
+  useSnapFollower(moves, snap);
+
+  return {
+    ...place,
+    plan: { axis: DRAG_AXIS.vertical, claimsTouch: true, isEnabled, ...handlers, onMessage },
+    measure: (height) => {
+      place.sheetHeight.set(height);
+
+      /* The shared value would still answer with the old height here. */
+      if (heights && !awayRef.current) {
+        place.offset.set(restsOf(heights, height)[index] ?? 0);
+      }
+    },
+  };
 }

@@ -50,6 +50,9 @@ export interface UsePressableScaleOptions {
   respectReduceAnimations?: boolean;
 }
 
+/** Reanimated defaults to 4, which makes the button wobble long after the touch. */
+const SPRING_MASS = 1;
+
 interface PressScaleConfig {
   scaleTo: number;
   reduceMotion: boolean;
@@ -84,12 +87,13 @@ export function usePressableScale(
 ): PressableScaleHookResult {
   const { scaleTo, reduceMotion, damping, stiffness } = usePressScaleConfig(scaleToProp, options);
   const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle<ViewStyle>(() =>
-    reduceMotion ? {} : { transform: [{ scale: scale.get() }] },
+  const animatedStyle = useAnimatedStyle<ViewStyle>(
+    () => (reduceMotion ? {} : { transform: [{ scale: scale.get() }] }),
+    [reduceMotion, scale],
   );
   const springTo = (target: number) => {
     if (!reduceMotion) {
-      scale.set(withSpring(target, { damping, stiffness }));
+      scale.set(withSpring(target, { mass: SPRING_MASS, damping, stiffness }));
     }
   };
 

@@ -11,18 +11,26 @@ import withSubtitleSource from '../examples/ListHeader/WithSubtitle.tsx?raw';
 import transformSource from '../examples/ListHeader/Transform.tsx?raw';
 
 const meta: Meta<ListHeaderProps> = {
-  title: 'Components/ListHeader',
+  id: 'components-listheader',
+  title: 'Components/Lists/ListHeader',
   component: ListHeader,
   parameters: {
     docs: {
       description: {
         component: [
-          'Screen-level heading for settings and list pages. Uses h1 typography for the title.',
+          'The title of a list or a settings screen with an optional subtitle.',
           '',
-          '### Import',
-          '```tsx',
-          "import { ListHeader } from '@polprog/native-ui';",
-          '```',
+          '### Sizes',
+          '- `lg`: the title of a screen (default)',
+          '- `md`: a larger part of a screen',
+          '- `sm`: the label of a group of rows',
+          '- `xs`: a small muted uppercase label, as in the iOS settings',
+          '',
+          '### Accessibility',
+          '- The title is a heading with the level that matches its size, so a screen reader can jump to it.',
+          '',
+          '### Theming',
+          'The margins and the letter spacing of every size come from `components.listHeader`.',
         ].join('\n'),
       },
     },

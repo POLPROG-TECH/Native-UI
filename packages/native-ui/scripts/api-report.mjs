@@ -11,6 +11,10 @@ const SOURCES = path.join(ROOT, 'src') + path.sep;
 const ENTRIES = [
   { file: path.join(ROOT, 'src/index.ts') },
   { title: '@polprog/native-ui/forms', file: path.join(ROOT, 'src/modules/forms/index.ts') },
+  {
+    title: '@polprog/native-ui/gesture-handler',
+    file: path.join(ROOT, 'src/modules/gestureHandler/index.tsx'),
+  },
 ];
 const REPORT = path.join(ROOT, 'api/native-ui.api.md');
 const FORMAT = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.WriteArrowStyleSignature;

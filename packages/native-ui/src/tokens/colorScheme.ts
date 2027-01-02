@@ -21,6 +21,12 @@ export interface ColorScheme {
    * already readable, otherwise a shade of it that meets `minContrast`.
    */
   primaryText: string;
+  /**
+   * Accent where the color is the only sign of a control or of its state: a switch
+   * that is on, the filled part of a track, the line under a tab. Equals `primary`
+   * unless the palette names another shade.
+   */
+  primaryControl: string;
   /** Feedback colors as readable text on surfaces (see `primaryText`). */
   successText: string;
   warningText: string;

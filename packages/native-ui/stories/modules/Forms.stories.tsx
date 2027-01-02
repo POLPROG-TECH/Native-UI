@@ -63,7 +63,7 @@ export const Playground: StoryObj<{ onSubmit: () => void }> = {
     await waitFor(() => expect(canvas.getByRole('textbox', { name: /handle/i })).toHaveFocus());
 
     await userEvent.type(canvas.getByRole('textbox', { name: /handle/i }), 'ada');
-    await expect(await canvas.findByText('This handle is taken')).toBeVisible();
+    await waitFor(() => expect(canvas.getByText('This handle is taken')).toBeVisible());
 
     await userEvent.type(canvas.getByRole('textbox', { name: /handle/i }), 'lovelace');
     await userEvent.type(
@@ -108,7 +108,7 @@ export const WithZod: StoryObj = {
       'something else',
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Register' }));
-    await expect(await canvas.findByText('The passwords differ')).toBeVisible();
+    await waitFor(() => expect(canvas.getByText('The passwords differ')).toBeVisible());
   },
 };
 

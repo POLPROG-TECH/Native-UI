@@ -28,6 +28,7 @@ import { defaultColorPalette } from './palettes/aurora';
 import {
   FONT_COLOR,
   THEME_PRESET,
+  type AccentShades,
   type ColorPalette,
   type FontColor,
   type NeutralRamp,
@@ -42,6 +43,7 @@ export type {
   BloomPreset,
   ColorPalette,
   FontColor,
+  LumenPreset,
   NeutralRamp,
   SemanticRamp,
   TextRamp,
@@ -79,6 +81,7 @@ export interface ResolveColorOptions {
 interface ResolvedAccent {
   color: string;
   isCustom: boolean;
+  shades: AccentShades;
 }
 
 interface PaletteRamps {
@@ -110,7 +113,7 @@ const CUSTOM_ACCENT_MIX = {
   light: { tint: 0.85, strong: 0.3 },
 } as const;
 
-function findPreset(palette: ColorPalette, id: string): ThemePresetConfig {
+export function findPreset(palette: ColorPalette, id: string): ThemePresetConfig {
   const found = palette.presets.find((preset) => preset.id === id);
 
   if (found) {
@@ -133,23 +136,25 @@ function findPreset(palette: ColorPalette, id: string): ThemePresetConfig {
 
 function resolveAccent(
   customAccent: string | null | undefined,
-  presetAccent: string,
+  shades: ThemePresetConfig['light'],
 ): ResolvedAccent {
+  const ofPreset = { color: shades.accent, isCustom: false, shades };
+
   if (customAccent == null) {
-    return { color: presetAccent, isCustom: false };
+    return ofPreset;
   }
 
   const color = normaliseHex(customAccent);
 
   if (color) {
-    return { color, isCustom: true };
+    return { color, isCustom: true, shades: {} };
   }
 
   devWarn(
     `Invalid customAccent "${customAccent}" - expected #RGB or #RRGGBB. Falling back to preset accent.`,
   );
 
-  return { color: presetAccent, isCustom: false };
+  return ofPreset;
 }
 
 function findFontColor(
@@ -243,10 +248,7 @@ export function resolveColorScheme(
 ): ColorScheme {
   const { isDark, fontColor, minContrast = WCAG_AA_TEXT_CONTRAST } = options;
   const preset = findPreset(palette, options.preset);
-  const accent = resolveAccent(
-    options.customAccent,
-    isDark ? preset.dark.accent : preset.light.accent,
-  );
+  const accent = resolveAccent(options.customAccent, isDark ? preset.dark : preset.light);
   const ramps = pickRamps(palette, options);
   const source: SchemeSource = { isDark, palette, preset, accent };
   const { preferredInk, accentLight, accentDark, ...surfaces } = isDark
@@ -256,7 +258,7 @@ export function resolveColorScheme(
   const { primary, onPrimary, ...feedback } = resolveFillColors(accent, ramps, onFill);
   const { textPrimary, textSecondary, textTertiary, ...accentText } = resolveReadableText({
     text: ramps.text,
-    accents: { primary, ...feedback },
+    accents: { ...feedback, primary: accent.shades.accentText ?? primary },
     surfaces: { ...surfaces, accentLight },
     minContrast,
   });
@@ -270,6 +272,7 @@ export function resolveColorScheme(
     textInverse: onPrimary,
     primary,
     ...accentText,
+    primaryControl: accent.shades.accentControl ?? primary,
     primaryLight: accentLight,
     primaryDark: accentDark,
     onPrimary,
@@ -280,6 +283,7 @@ export function resolveColorScheme(
       isDark,
       border: ramps.neutrals.border,
       accent: accent.color,
+      minContrast,
       lightModeText: ink.light.textPrimary,
       darkModeText: ink.dark.textPrimary,
       lightModeSurface: preset.light.secondary,

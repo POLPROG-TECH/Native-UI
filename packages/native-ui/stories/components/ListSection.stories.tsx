@@ -9,7 +9,8 @@ import withFooterSource from '../examples/ListSection/WithFooter.tsx?raw';
 import settingsScreenSource from '../examples/ListSection/SettingsScreen.tsx?raw';
 
 const meta: Meta<ListSectionProps> = {
-  title: 'Components/ListSection',
+  id: 'components-listsection',
+  title: 'Components/Lists/ListSection',
   component: ListSection,
   parameters: {
     docs: {
@@ -21,11 +22,6 @@ const meta: Meta<ListSectionProps> = {
           '- Optional uppercase title above',
           '- Surface-colored rounded container for children',
           '- Optional footer note below',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ListSection } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

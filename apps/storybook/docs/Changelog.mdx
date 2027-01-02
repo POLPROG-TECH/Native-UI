@@ -27,6 +27,98 @@ We follow [**Semantic Versioning**](https://semver.org):
 
 ---
 
+## 2.3.0
+
+One spring moves every component, toasts stack, rows can be swiped and moved, menus
+open next to their button, and a theme can be made from one brand color. No import,
+prop name or type was removed. [Before and after](./?path=/docs/before-and-after--docs)
+shows the difference.
+
+### Added
+
+- `motion` in the config: `'calm'`, `'balanced'`, `'lively'` or numbers for speed
+  and bounce. [Motion](./?path=/docs/motion--docs) lists every move and shows how to
+  use the same spring in your own components.
+- `theme: 'lumen'`: cool neutrals, layered shadows, the system font and five
+  accents. [Theme variants](./?path=/docs/patterns-theme-variants--docs) shows all
+  three themes next to each other.
+- [Toast](./?path=/docs/components-toast--docs) stacks new messages in front of
+  older ones, goes with a swipe and waits while the user reads. New calls:
+  `success`, `error`, `warning`, `info`, `promise` and `dismiss`. A message takes a
+  `description`, and one shown again with the same `id` changes in place.
+- Sheets, toasts, `Slider` and `SegmentedControl` follow the finger and carry its
+  speed on. `Slider` takes `showValue`.
+- [Popover](./?path=/docs/components-popover--docs) and
+  [Menu](./?path=/docs/components-menu--docs) open next to their button. A menu has
+  sections, check marks and full keyboard support, and opens on a long press too.
+- [BottomSheet](./?path=/story/components-bottomsheet--snap-points) stops at several heights
+  (`snapPoints`), and one drag opens it and then scrolls its content.
+- [SwipeableRow](./?path=/docs/components-swipeablerow--docs) shows actions behind a
+  row, [AnimatedList](./?path=/docs/components-animatedlist--docs) makes room when a
+  row comes or leaves, and
+  [ReorderableList](./?path=/docs/components-reorderablelist--docs) lets a finger,
+  keys or a screen reader move rows.
+- `brandTheme` makes a light and a dark theme from one color. Try it in the
+  [Theme editor](./?path=/docs/theme-editor--docs).
+- `@polprog/native-ui/gesture-handler` moves every drag to the UI thread, so it stays
+  smooth while the app is busy. The package is optional.
+- `configureHaptics` takes `selection`, a light tick for each step of a drag.
+- [Product Examples](./?path=/docs/product-examples-overview--docs) have a payment, a
+  chat and an onboarding.
+- New tokens choose the look of `Switch`, the tracks of `Slider` and `ProgressBar`,
+  the light of `Skeleton` and every time and distance.
+
+### Check when you update
+
+- A second toast no longer replaces the first. `<Toast maxVisible={1} />` shows only
+  the newest one, and an older one comes back if it still has time left.
+- What closes stays mounted until it has left, except for dialogs on iOS. Tests that
+  expect it to be gone at once can use `reduceAnimations: true`.
+- On Android and web `Switch` is drawn by the library.
+  `components.switch.appearance: 'platform'` brings the one of the system back.
+- `Banner` and `Toast` have no bar along their edge. `components.banner.accentWidth`
+  and `components.toast.accentBorderWidth` bring it back.
+- `ConfettiOverlay` shoots from the bottom corners, and ten of its tokens are
+  deprecated. `components.confetti.origin: 'top'` lets it rain again.
+- A `NativeUILabels` object written by hand needs the new keys `resizeSheet`,
+  `reorder`, `moveUp`, `moveDown` and `movedTo`.
+
+### Fixed
+
+- A closed `BottomSheet` slides out on Android and web instead of disappearing. On
+  iOS a swipe moves it out first.
+- A swipe on the handle of a `BottomSheet` closes it on phones, and so does a
+  swipe on its header. On Android it no longer jumps before it slides in.
+- In a browser that runs from right to left, the thumb of `Slider` stands at the
+  end of its fill and arrows point the right way.
+- `MarqueeText` shows its whole text in a browser.
+- On Android a text field inside `KeyboardLiftedFooter` keeps the focus when the
+  keyboard opens.
+- With TalkBack a finger finds `Slider`, `Checkbox`, `MarqueeText`, a loading `Button`
+  and the active tab of `BottomTabBar` wherever it touches them.
+- The source maps no longer hold a second copy of the sources, so the package does not
+  grow with the new parts.
+- In a browser, a toast with an action stayed until someone pressed it, and other
+  toasts stayed longer than their `duration`.
+- In a browser the focus goes back to the button that opened an `ActionSheet` also
+  after a second dialog, and a click no longer leaves a `Tooltip` open.
+- Animations work on web without the Babel plugin of Worklets.
+
+### In this Storybook
+
+- The [Component gallery](./?path=/docs/component-gallery--docs) shows every component
+  live, grouped by what it is for. The sidebar follows the same groups.
+- Every component page says what to do and what to avoid, lists the theme tokens that
+  change the component and can be read in Polish. `Modal` and `BottomSheet` have pages
+  of their own.
+- The [Motion editor](./?path=/docs/motion-editor--docs) plays your speed and bounce on
+  real components, also in slow motion, and writes the code.
+- **On your phone** on a component page gives a code that opens the same examples in
+  the example app. [The guide](./?path=/docs/phone--docs) says how to get it.
+- The main JavaScript file of the pages is less than half of its former size.
+
+---
+
 ## 2.2.0
 
 Forms, `NumberInput`, `MultiSelect` and search in `Select`, with fixes for
@@ -226,12 +318,12 @@ First stable release.
 Deprecations land in a minor release, log a one-time warning in dev,
 and are removed at the next major.
 
-| Deprecated | Since | Replaced by | Removed in |
-|---|---|---|---|
-| `typography.amount` / `amountLarge` / `amountSmall` | 1.0.0 | `mono` / `monoLarge` / `monoSmall` | 2.0.0 (removed) |
-| `useThemeColors`, Button `destructive`, Card `longPressHint`, Select `selectedValue` / `onValueChange` | 1.x | `useColors`, `danger`, `accessibilityHint`, `value` / `onChange` | 2.0.0 (removed) |
-| `Button` `color` prop | 0.9.0 | `variant` | 1.0.0 (already removed) |
-| `useTheme().reduceMotion` | 1.1.0 | `useTheme().reduceAnimations` | 2.0.0 (removed) |
+| Deprecated                                                                                             | Since | Replaced by                                                      | Removed in              |
+| ------------------------------------------------------------------------------------------------------ | ----- | ---------------------------------------------------------------- | ----------------------- |
+| `typography.amount` / `amountLarge` / `amountSmall`                                                    | 1.0.0 | `mono` / `monoLarge` / `monoSmall`                               | 2.0.0 (removed)         |
+| `useThemeColors`, Button `destructive`, Card `longPressHint`, Select `selectedValue` / `onValueChange` | 1.x   | `useColors`, `danger`, `accessibilityHint`, `value` / `onChange` | 2.0.0 (removed)         |
+| `Button` `color` prop                                                                                  | 0.9.0 | `variant`                                                        | 1.0.0 (already removed) |
+| `useTheme().reduceMotion`                                                                              | 1.1.0 | `useTheme().reduceAnimations`                                    | 2.0.0 (removed)         |
 
 ---
 
@@ -276,6 +368,100 @@ Stosujemy [**wersjonowanie semantyczne (Semantic Versioning)**](https://semver.o
 > [Upgrading to 2.0](./?path=/docs/upgrading-to-2-0--docs) przepisy na zmiany łamiące zgodność. Przestarzałe API
 > są oznaczone w typach jako `@deprecated`, więc edytory sygnalizują je,
 > zanim zostaną usunięte.
+
+---
+
+## 2.3.0
+
+Wszystkie komponenty porusza jedna sprężyna, toasty układają się w stos, wiersze można
+przesuwać i zmieniać ich kolejność, menu otwiera się przy swoim przycisku, a cały motyw
+powstaje z jednego koloru marki. Żaden import, nazwa propa ani typ nie zostały
+usunięte. Różnicę pokazuje [Przed i po](./?path=/docs/before-and-after--docs).
+
+### Dodane
+
+- `motion` w konfiguracji: `'calm'`, `'balanced'`, `'lively'` albo liczby dla
+  szybkości i odbicia. [Ruch](./?path=/docs/motion--docs) wymienia każdy ruch i
+  pokazuje, jak użyć tej samej sprężyny we własnych komponentach.
+- `theme: 'lumen'`: chłodne szarości, warstwowe cienie, font systemowy i pięć
+  akcentów. [Warianty motywu](./?path=/docs/patterns-theme-variants--docs) pokazują
+  wszystkie trzy motywy obok siebie.
+- [Toast](./?path=/docs/components-toast--docs) układa nowe komunikaty przed
+  starszymi, znika po pociągnięciu i czeka, gdy użytkownik czyta. Nowe wywołania:
+  `success`, `error`, `warning`, `info`, `promise` i `dismiss`. Komunikat przyjmuje
+  `description`, a pokazany ponownie z tym samym `id` zmienia się w miejscu.
+- Arkusze, toasty, `Slider` i `SegmentedControl` idą za palcem i przejmują jego
+  prędkość. `Slider` przyjmuje `showValue`.
+- [Popover](./?path=/docs/components-popover--docs) i
+  [Menu](./?path=/docs/components-menu--docs) otwierają się przy swoim przycisku. Menu
+  ma sekcje, znaczniki wyboru i pełną obsługę klawiatury, a otworzyć je może też
+  przytrzymanie.
+- [BottomSheet](./?path=/story/components-bottomsheet--snap-points) zatrzymuje się na kilku
+  wysokościach (`snapPoints`), a jedno pociągnięcie rozwija go i dalej przewija treść.
+- [SwipeableRow](./?path=/docs/components-swipeablerow--docs) pokazuje akcje za
+  wierszem, [AnimatedList](./?path=/docs/components-animatedlist--docs) robi miejsce,
+  gdy wiersz przychodzi albo odchodzi, a
+  [ReorderableList](./?path=/docs/components-reorderablelist--docs) pozwala zmieniać
+  kolejność palcem, klawiszami i czytnikiem ekranu.
+- `brandTheme` tworzy jasny i ciemny motyw z jednego koloru. Wypróbuj go w
+  [Edytorze motywu](./?path=/docs/theme-editor--docs).
+- `@polprog/native-ui/gesture-handler` przenosi każde przeciąganie na wątek UI, więc
+  zostaje płynne, gdy aplikacja jest zajęta. Pakiet jest opcjonalny.
+- `configureHaptics` przyjmuje `selection`, lekkie tyknięcie przy każdym kroku
+  przeciągania.
+- [Przykłady produktowe](./?path=/docs/product-examples-overview--docs) mają płatność,
+  czat i wprowadzenie do aplikacji.
+- Nowe tokeny wybierają wygląd `Switch`, torów `Slider` i `ProgressBar`, światła
+  `Skeleton` oraz każdy czas i każdą odległość.
+
+### Sprawdź przy aktualizacji
+
+- Drugi toast nie zastępuje już pierwszego. `<Toast maxVisible={1} />` pokazuje tylko
+  najnowszy, a starszy wraca, jeśli jego czas jeszcze nie minął.
+- To, co się zamyka, zostaje zamontowane, aż zniknie z ekranu, poza oknami na iOS.
+  Testy, które oczekują, że zniknie od razu, mogą użyć `reduceAnimations: true`.
+- Na Androidzie i w przeglądarce `Switch` rysuje biblioteka.
+  `components.switch.appearance: 'platform'` przywraca kontrolkę systemu.
+- `Banner` i `Toast` nie mają paska przy krawędzi. Przywracają go
+  `components.banner.accentWidth` i `components.toast.accentBorderWidth`.
+- `ConfettiOverlay` strzela z dolnych rogów, a dziesięć jego tokenów jest
+  przestarzałych. `components.confetti.origin: 'top'` przywraca spadanie z góry.
+- Obiekt `NativeUILabels` napisany ręcznie potrzebuje nowych kluczy `resizeSheet`,
+  `reorder`, `moveUp`, `moveDown` i `movedTo`.
+
+### Naprawione
+
+- Zamykany `BottomSheet` zsuwa się z ekranu na Androidzie i w przeglądarce, zamiast
+  znikać. Na iOS najpierw wysuwa go pociągnięcie palcem.
+- Pociągnięcie za uchwyt zamyka `BottomSheet` na telefonach, tak samo jak
+  pociągnięcie za nagłówek. Na Androidzie arkusz nie przeskakuje już przed
+  wsunięciem.
+- W przeglądarce, w układzie od prawej do lewej, gałka `Slider` stoi na końcu
+  wypełnienia, a strzałki wskazują właściwą stronę.
+- `MarqueeText` pokazuje w przeglądarce cały tekst.
+- Na Androidzie pole tekstowe w `KeyboardLiftedFooter` nie traci fokusu, gdy otwiera
+  się klawiatura.
+- Z TalkBackiem palec znajduje `Slider`, `Checkbox`, `MarqueeText`, ładujący się
+  `Button` i aktywną zakładkę `BottomTabBar` w każdym ich miejscu.
+- Mapy źródeł nie zawierają już drugiej kopii kodu, więc paczka nie rośnie mimo nowych
+  części.
+- W przeglądarce toast z akcją zostawał na ekranie do jej naciśnięcia, a inne toasty
+  były widoczne dłużej niż ich `duration`.
+- W przeglądarce fokus wraca do przycisku, który otworzył `ActionSheet`, także po
+  drugim oknie, a kliknięcie nie zostawia już otwartego `Tooltip`.
+- Animacje działają w przeglądarce bez wtyczki Babel dla Worklets.
+
+### W tym Storybooku
+
+- [Galeria komponentów](./?path=/docs/component-gallery--docs) pokazuje na żywo każdy
+  komponent, pogrupowany według zastosowania. Menu boczne ma te same grupy.
+- Każda strona komponentu mówi, co robić, a czego unikać, wymienia tokeny motywu, które
+  go zmieniają, i jest dostępna po polsku. `Modal` i `BottomSheet` mają własne strony.
+- [Edytor ruchu](./?path=/docs/motion-editor--docs) odtwarza Twoją szybkość i
+  sprężystość na prawdziwych komponentach, także w zwolnieniu, i pisze gotowy kod.
+- **Na telefonie** na stronie komponentu daje kod, który otwiera te same przykłady w
+  aplikacji przykładowej. [Przewodnik](./?path=/docs/phone--docs) mówi, skąd ją wziąć.
+- Główny plik JavaScript stron jest ponad dwa razy mniejszy.
 
 ---
 
@@ -488,12 +674,12 @@ Pierwsze stabilne wydanie.
 Oznaczenie API jako przestarzałego trafia do wydania minor, w trybie dev
 jednorazowo wyświetla ostrzeżenie, a samo API znika w kolejnym wydaniu major.
 
-| Przestarzałe | Od wersji | Zastąpione przez | Usunięte w |
-|---|---|---|---|
-| `typography.amount` / `amountLarge` / `amountSmall` | 1.0.0 | `mono` / `monoLarge` / `monoSmall` | 2.0.0 (usunięte) |
-| `useThemeColors`, Button `destructive`, Card `longPressHint`, Select `selectedValue` / `onValueChange` | 1.x | `useColors`, `danger`, `accessibilityHint`, `value` / `onChange` | 2.0.0 (usunięte) |
-| Prop `color` w `Button` | 0.9.0 | `variant` | 1.0.0 (już usunięty) |
-| `useTheme().reduceMotion` | 1.1.0 | `useTheme().reduceAnimations` | 2.0.0 (usunięte) |
+| Przestarzałe                                                                                           | Od wersji | Zastąpione przez                                                 | Usunięte w           |
+| ------------------------------------------------------------------------------------------------------ | --------- | ---------------------------------------------------------------- | -------------------- |
+| `typography.amount` / `amountLarge` / `amountSmall`                                                    | 1.0.0     | `mono` / `monoLarge` / `monoSmall`                               | 2.0.0 (usunięte)     |
+| `useThemeColors`, Button `destructive`, Card `longPressHint`, Select `selectedValue` / `onValueChange` | 1.x       | `useColors`, `danger`, `accessibilityHint`, `value` / `onChange` | 2.0.0 (usunięte)     |
+| Prop `color` w `Button`                                                                                | 0.9.0     | `variant`                                                        | 1.0.0 (już usunięty) |
+| `useTheme().reduceMotion`                                                                              | 1.1.0     | `useTheme().reduceAnimations`                                    | 2.0.0 (usunięte)     |
 
 ---
 

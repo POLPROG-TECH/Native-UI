@@ -1,6 +1,12 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useAdjustOnChange } from '../../hooks/useAdjustOnChange';
+import { useTransition } from '../../hooks/useTransition';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
+import { MOTION_KIND } from '../../tokens/motion';
+import { PinCaret, PinRing } from './PinFocus';
 import { PIN_CELL_STATE, type PinCellState } from './pinValue';
 
 export interface PinCellProps {
@@ -10,24 +16,15 @@ export interface PinCellProps {
   invalid: boolean;
 }
 
-function borderColor(theme: Theme, state: PinCellState, invalid: boolean): string {
-  if (invalid) {
-    return theme.colors.error;
-  }
-
-  return state === PIN_CELL_STATE.active ? theme.colors.primary : theme.colors.border;
-}
-
-function cellStyle(theme: Theme, state: PinCellState, invalid: boolean): ViewStyle {
+function cellStyle(theme: Theme, invalid: boolean): ViewStyle {
   const tokens = theme.components.pinInput;
-  const active = state === PIN_CELL_STATE.active;
 
   return {
     width: tokens.cellWidth,
     height: tokens.cellHeight,
     borderRadius: tokens.cellRadius,
-    borderWidth: active ? tokens.activeBorderWidth : tokens.cellBorderWidth,
-    borderColor: borderColor(theme, state, invalid),
+    borderWidth: tokens.cellBorderWidth,
+    borderColor: invalid ? theme.colors.error : theme.colors.border,
     backgroundColor: theme.colors.surface,
   };
 }
@@ -48,16 +45,49 @@ function SecureDot() {
   );
 }
 
-export function PinCell({ digit, state, secure, invalid }: PinCellProps) {
+interface PinDigitProps extends Pick<PinCellProps, 'digit' | 'secure'> {
+  /** The digits the field came with are just there; only the typed ones pop up. */
+  popsUp: boolean;
+}
+
+function PinDigit({ digit, secure, popsUp }: PinDigitProps) {
   const theme = useTheme();
-  const typography = theme.typography[theme.components.pinInput.digitVariant];
+  const { digitVariant, digitDurationMs } = theme.components.pinInput;
+  const progress = useTransition(1, {
+    durationMs: digitDurationMs,
+    spring: MOTION_KIND.pop,
+    from: popsUp ? 0 : 1,
+  });
+  const popStyle = useAnimatedStyle(
+    () => ({ opacity: Math.min(1, progress.get()), transform: [{ scale: progress.get() }] }),
+    [progress],
+  );
 
   return (
-    <View style={[styles.cell, cellStyle(theme, state, invalid)]}>
-      {digit && secure ? <SecureDot /> : null}
-      {digit && !secure ? (
-        <Text style={[typography, { color: theme.colors.textPrimary }]}>{digit}</Text>
-      ) : null}
+    <Animated.View style={popStyle}>
+      {secure ? (
+        <SecureDot />
+      ) : (
+        <Text style={[theme.typography[digitVariant], { color: theme.colors.textPrimary }]}>
+          {digit}
+        </Text>
+      )}
+    </Animated.View>
+  );
+}
+
+export function PinCell({ digit, state, secure, invalid }: PinCellProps) {
+  const theme = useTheme();
+  const [wasTyped, setWasTyped] = useState(false);
+  const isActive = state === PIN_CELL_STATE.active;
+
+  useAdjustOnChange(digit, () => setWasTyped(true));
+
+  return (
+    <View style={[styles.cell, cellStyle(theme, invalid)]}>
+      <PinRing isShown={isActive} invalid={invalid} />
+      {digit ? <PinDigit key={digit} digit={digit} secure={secure} popsUp={wasTyped} /> : null}
+      {isActive && !digit ? <PinCaret /> : null}
     </View>
   );
 }

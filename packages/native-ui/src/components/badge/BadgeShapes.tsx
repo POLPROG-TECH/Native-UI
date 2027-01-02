@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { usePopOnChange } from '../../hooks/usePopOnChange';
 import { useTheme } from '../../theme';
 import { FONT_WEIGHT } from '../../tokens/fonts';
 import type { ColorScheme } from '../../tokens/colors';
@@ -35,6 +37,7 @@ export function BadgeDot({ variant, style, testID }: BadgeShapeProps) {
 export function BadgePill({ text, variant, style, testID }: BadgeShapeProps & { text: string }) {
   const theme = useTheme();
   const tokens = theme.components.badge;
+  const popStyle = usePopOnChange(text);
   const pillStyle: ViewStyle = {
     minWidth: tokens.minWidth,
     height: tokens.height,
@@ -49,9 +52,13 @@ export function BadgePill({ text, variant, style, testID }: BadgeShapeProps & { 
   };
 
   return (
-    <View testID={testID} style={[styles.badge, pillStyle, style]} accessibilityLabel={text}>
+    <Animated.View
+      testID={testID}
+      style={[styles.badge, pillStyle, style, popStyle]}
+      accessibilityLabel={text}
+    >
       <Text style={[styles.text, textStyle]}>{text}</Text>
-    </View>
+    </Animated.View>
   );
 }
 

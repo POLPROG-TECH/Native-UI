@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { useTheme } from '../../theme';
 import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 import type { Theme } from '../../theme/types';
@@ -11,12 +12,14 @@ export interface ModalBackdropProps {
 
 export function ModalBackdrop({ onDismiss, accessibilityLabel }: ModalBackdropProps) {
   const theme = useTheme();
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
   const dismissable = onDismiss !== undefined;
 
   return (
     <Pressable
-      style={[styles.overlay, { backgroundColor: theme.colors.overlay }]}
+      style={[styles.overlay, { backgroundColor: theme.colors.overlay }, focusRingStyle]}
       onPress={onDismiss}
+      {...focusProps}
       {...(dismissable
         ? { accessibilityRole: 'button' as const, accessibilityLabel }
         : hiddenFromAccessibility)}

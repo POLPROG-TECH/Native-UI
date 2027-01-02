@@ -1,0 +1,263 @@
+.nui-editor-settings {
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+}
+
+.nui-editor-color {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.nui-editor-color-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.nui-editor-well {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  box-shadow:
+    0 0 0 1px var(--docs-border),
+    0 10px 24px -14px rgba(15, 23, 42, 0.5);
+  cursor: pointer;
+}
+
+.nui-editor-well::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.nui-editor-well::-webkit-color-swatch {
+  border: 0;
+  border-radius: 20px;
+}
+
+.nui-editor-well::-moz-color-swatch {
+  border: 0;
+  border-radius: 20px;
+}
+
+.nui-editor-hex {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nui-editor-hex label {
+  padding: 0;
+  color: var(--docs-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.nui-editor-hex input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--docs-muted);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--docs-ink);
+  font-family: var(--docs-mono);
+  font-size: 15px;
+}
+
+.nui-editor-hex input[aria-invalid='true'] {
+  border-color: var(--docs-dont);
+}
+
+/* Room for two lines, so the message does not move the page. */
+.nui-editor .nui-editor-hex p {
+  min-height: 34px;
+  margin: 0;
+  color: var(--docs-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.nui-editor .nui-editor-hex p[data-invalid='true'] {
+  color: var(--docs-dont);
+}
+
+.nui-editor-samples {
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  justify-content: space-between;
+  gap: 12px 8px;
+}
+
+.nui-editor-samples button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.nui-editor-samples button:hover {
+  transform: scale(1.08);
+}
+
+.nui-editor-samples button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--docs-card),
+    0 0 0 5px var(--docs-ink);
+}
+
+.nui-editor-look {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 24px 32px;
+}
+
+.nui-editor-reset {
+  align-self: end;
+  justify-self: end;
+}
+
+.nui-editor :is(.nui-editor-hex input, .nui-editor-well):focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: 3px;
+}
+
+.nui-editor .nui-editor-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 0 4px;
+  color: var(--docs-body);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.nui-editor-notice::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--docs-do);
+}
+
+.nui-editor-notice[data-adjusted='true']::before {
+  background: #f59e0b;
+}
+
+.nui-editor-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--editor-gap);
+}
+
+.nui-editor-preview > section {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--docs-border);
+  border-radius: 28px;
+  box-shadow: 0 24px 56px -36px rgba(15, 23, 42, 0.45);
+}
+
+.nui-editor .nui-editor-ratio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nui-editor-pair {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.25);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nui-editor-control {
+  width: 20px;
+  height: 12px;
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+}
+
+.nui-editor-mark {
+  color: var(--docs-dont);
+  font-weight: 700;
+}
+
+.nui-editor-ratio[data-passing='true'] .nui-editor-mark {
+  color: var(--docs-do);
+}
+
+.nui-editor .nui-table-scroll table {
+  width: 100%;
+}
+
+.nui-editor .nui-table-scroll th[scope='row'] {
+  background: none;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .nui-editor-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nui-editor-samples {
+    grid-template-columns: repeat(auto-fill, 36px);
+    justify-content: start;
+    gap: 12px 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .nui-editor-look,
+  .nui-editor-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nui-editor-preview > section {
+    border-radius: 22px;
+  }
+}
+
+/* The two modes fit next to each other: the text above names both minimums. */
+@media (max-width: 480px) {
+  .nui-editor .nui-table-scroll :is(th, td) {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .nui-editor .nui-table-scroll :is(th, td):nth-child(2),
+  .nui-editor-pair {
+    display: none;
+  }
+
+  .nui-editor .nui-editor-ratio {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nui-editor-samples button {
+    transition: none;
+  }
+}

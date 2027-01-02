@@ -1,5 +1,8 @@
 import type { ComponentType } from 'react';
+import { ChatProduct } from './chat/ChatProduct';
 import { ExpensesProduct } from './expenses/ExpensesProduct';
+import { OnboardingProduct } from './onboarding/OnboardingProduct';
+import { PaymentProduct } from './payment/PaymentProduct';
 import { ProfileProduct } from './profile/ProfileProduct';
 import { SettingsProduct } from './settings/SettingsProduct';
 import type { ProductProps } from './shared/productProps';
@@ -13,6 +16,24 @@ export interface Product {
 }
 
 export const PRODUCTS: Product[] = [
+  {
+    id: 'payment',
+    title: 'Payment',
+    summary: 'A keypad, a sheet to check, a receipt',
+    Screen: PaymentProduct,
+  },
+  {
+    id: 'chat',
+    title: 'Chat',
+    summary: 'Messages that make room, a menu on a long press',
+    Screen: ChatProduct,
+  },
+  {
+    id: 'onboarding',
+    title: 'Onboarding',
+    summary: 'Pages, and a whole theme from one color',
+    Screen: OnboardingProduct,
+  },
   {
     id: 'expenses',
     title: 'Expenses',

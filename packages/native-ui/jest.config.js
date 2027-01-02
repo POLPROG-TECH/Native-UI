@@ -10,6 +10,8 @@ const hoistedReactMapper = {
 };
 
 const NATIVE_TESTS_DIR = '<rootDir>/__tests__/native/';
+/** Needs the real Gesture Handler, which only runs on the real React Native. */
+const GESTURE_MODULE = '/src/modules/gestureHandler/';
 
 const domProject = {
   displayName: 'dom',
@@ -29,6 +31,7 @@ const domProject = {
   testMatch: ['**/__tests__/**/*.test.(ts|tsx)'],
   testPathIgnorePatterns: ['/node_modules/', NATIVE_TESTS_DIR],
   setupFilesAfterEnv: ['./jest.setup.js'],
+  coveragePathIgnorePatterns: ['/node_modules/', GESTURE_MODULE],
   roots: ['<rootDir>'],
   moduleNameMapper: {
     ...hoistedReactMapper,
@@ -67,14 +70,15 @@ const nativeProject = {
    * untranspiled sources as well.
    */
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|react-native-reanimated|react-native-safe-area-context|react-native-worklets)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|react-native-gesture-handler|react-native-reanimated|react-native-safe-area-context|react-native-worklets)/)',
   ],
   resolver: '<rootDir>/jest.native-resolver.js',
+  setupFiles: ['react-native-gesture-handler/jestSetup'],
   /**
-   * Coverage comes from the `dom` project only: Babel and ts-jest instrument a
-   * file differently, and Istanbul would add both sets up.
+   * Every file is covered by one project only: Babel and ts-jest instrument it
+   * differently, and Istanbul would add both sets up.
    */
-  coveragePathIgnorePatterns: ['/node_modules/', '<rootDir>/src/'],
+  coveragePathIgnorePatterns: ['/node_modules/', '/src/(?!modules/gestureHandler/)'],
   moduleNameMapper: {
     ...hoistedReactMapper,
     '^react-native-reanimated$': require.resolve('react-native-reanimated/mock'),

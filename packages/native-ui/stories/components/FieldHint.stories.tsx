@@ -4,20 +4,15 @@ import { FieldHintDefault } from '../examples/FieldHint/Default';
 import defaultSource from '../examples/FieldHint/Default.tsx?raw';
 
 const meta: Meta<FieldHintProps> = {
-  title: 'Components/FieldHint',
+  id: 'components-fieldhint',
+  title: 'Components/Text fields/FieldHint',
   tags: ['new'],
   component: FieldHint,
   parameters: {
     docs: {
       description: {
-        component: [
+        component:
           'Help text below a form field. `Input`, `TextArea`, `Select`, `MultiSelect`, `NumberInput` and the date fields render it for you from their `hint` prop, and `Field` does it for any other control. Use it on its own only when you build a field from parts.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { FieldHint } from '@polprog/native-ui';",
-          '```',
-        ].join('\n'),
       },
     },
   },

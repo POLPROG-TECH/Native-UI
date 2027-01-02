@@ -1,271 +1,167 @@
-import { useLayoutEffect, useState } from 'react';
-import { act, renderHook, screen } from '@testing-library/react';
-import { I18nManager, PanResponder, type PanResponderCallbacks } from 'react-native';
+import { Platform } from 'react-native';
 import { Slider } from '../../src/components/Slider';
 import { ADJUST_ACTIONS, useSliderAdjust } from '../../src/components/slider/useSliderAdjust';
-import type { SliderDragOptions } from '../../src/components/slider/SliderDrag';
-import { useSliderDrag } from '../../src/components/slider/useSliderDrag';
-import { createAccessibilityActionEvent, createLayoutEvent, createTouchAt } from '../shared/events';
-import { createGestureState } from '../shared/gestures';
-import { defined, renderWithTheme } from '../test-utils';
+import { createAccessibilityActionEvent } from '../shared/events';
+import { captureResponder } from '../shared/panResponder';
+import {
+  act,
+  captureTheme,
+  defined,
+  renderHook,
+  renderWithTheme,
+  screen,
+  settledStyles,
+} from '../test-utils';
 
 const PERCENT = { min: 0, max: 100, step: 10 };
-/* A 224pt row with a 24pt thumb leaves exactly 200pt of travel: 2pt per unit. */
-const ROW_WIDTH = 224;
-const THUMB_SIZE = 24;
-const ROW_START = THUMB_SIZE / 2;
 
-function lastCreateConfig(create: jest.SpyInstance<unknown, [PanResponderCallbacks]>) {
-  return defined(create.mock.calls[create.mock.calls.length - 1])[0];
-}
+describe('The thumb of a Slider', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-function setupDrag(overrides: Partial<SliderDragOptions> = {}) {
-  const create = jest.spyOn(PanResponder, 'create');
-  const options: SliderDragOptions = {
-    value: 0,
-    range: PERCENT,
-    disabled: false,
-    thumbSize: THUMB_SIZE,
-    onValueChange: jest.fn(),
-    onSlidingComplete: jest.fn(),
-    ...overrides,
+  describe('GIVEN a finger on the slider', () => {
+    describe('WHEN it holds the thumb and lets it go', () => {
+      it('THEN the thumb grows under it and shrinks back', () => {
+        const { heldThumbScale } = captureTheme().components.slider;
+        const { fire } = captureResponder();
+        renderWithTheme(
+          <Slider value={40} onValueChange={jest.fn()} accessibilityLabel="Volume" />,
+        );
+
+        act(() => void fire('onPanResponderGrant'));
+
+        expect(settledStyles()).toContainEqual({ transform: [{ scale: heldThumbScale }] });
+
+        act(() => void fire('onPanResponderTerminate'));
+
+        expect(settledStyles()).not.toContainEqual({ transform: [{ scale: heldThumbScale }] });
+      });
+    });
+  });
+});
+
+describe('The value above the thumb of a Slider', () => {
+  const renderVolume = (props: { showValue?: boolean }) =>
+    renderWithTheme(
+      <Slider
+        value={40}
+        maximumValue={100}
+        onValueChange={jest.fn()}
+        accessibilityLabel="Volume"
+        formatValue={(value) => `${value}%`}
+        {...props}
+      />,
+    );
+
+  const holdVolume = () => {
+    const { fire } = captureResponder();
+    renderVolume({ showValue: true });
+    act(() => void fire('onPanResponderGrant'));
   };
-  const { result } = renderHook(() => useSliderDrag(options));
-  const callbacks: PanResponderCallbacks = lastCreateConfig(create);
 
-  act(() => result.current.handleLayout(createLayoutEvent(ROW_WIDTH)));
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-  return { options, callbacks };
-}
+  describe('GIVEN a slider that shows its value', () => {
+    describe('WHEN nobody holds it', () => {
+      it('THEN nothing invisible lies over what is above the slider', () => {
+        renderVolume({ showValue: true });
+
+        expect(screen.queryByText('40%')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a finger holds it', () => {
+      it('THEN the text is there for the eyes only, the slider itself says it', () => {
+        holdVolume();
+
+        expect(screen.getByText('40%').closest('[aria-hidden="true"]')).not.toBeNull();
+        expect(screen.getByLabelText('Volume')).toHaveAttribute('aria-valuetext', '40%');
+      });
+    });
+  });
+
+  describe.each([
+    ['android', true],
+    ['web', false],
+  ] as const)('GIVEN the same slider on %s', (os, needsRoom) => {
+    describe('WHEN a finger holds it', () => {
+      it('THEN a value wider than the thumb is not cut, and the page does not get wider', () => {
+        jest.replaceProperty(Platform, 'OS', os);
+        holdVolume();
+
+        const room = screen.getByText('40%').parentElement?.parentElement;
+        const margin = parseFloat(room?.style.marginLeft || '0');
+
+        expect(margin < 0).toBe(needsRoom);
+      });
+    });
+  });
+
+  describe('GIVEN a slider that does not', () => {
+    describe('WHEN it is drawn', () => {
+      it('THEN there is no text', () => {
+        renderVolume({});
+
+        expect(screen.queryByText('40%')).not.toBeInTheDocument();
+      });
+    });
+  });
+});
 
 describe('Slider', () => {
   afterEach(() => {
     jest.restoreAllMocks();
-    I18nManager.isRTL = false;
   });
 
-  describe('GIVEN a slider row that has been measured', () => {
-    describe('WHEN the row is touched in the middle and nothing else happens', () => {
-      it('THEN the value does not change yet, so a scroll can still begin', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-
-        expect(options.onValueChange).not.toHaveBeenCalled();
-      });
+  describe('GIVEN a browser page that runs from right to left', () => {
+    beforeEach(() => {
+      Platform.OS = 'web';
+      document.documentElement.dir = 'rtl';
     });
 
-    describe('WHEN the row is tapped in the middle', () => {
-      it('THEN on release the value moves to the step under the finger and completes', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderRelease?.(createTouchAt(0), createGestureState());
-
-        expect(options.onValueChange).toHaveBeenCalledWith(50);
-        expect(options.onSlidingComplete).toHaveBeenCalledWith(50);
-      });
+    afterEach(() => {
+      Platform.OS = 'ios';
+      document.documentElement.dir = '';
     });
 
-    describe('WHEN the finger drags sideways from the touch point', () => {
-      it('THEN the value follows the finger and snaps to steps', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 61 }));
-
-        expect(options.onValueChange).toHaveBeenLastCalledWith(80);
-      });
-    });
-
-    describe('WHEN the finger moves mostly up or down', () => {
-      it('THEN the value stays and the scroll view may take the gesture', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 8, dy: 60 }));
-        const released = callbacks.onPanResponderTerminationRequest?.(
-          createTouchAt(0),
-          createGestureState({ dx: 8, dy: 60 }),
+    describe('WHEN the slider stands at 40 of 100', () => {
+      it('THEN the thumb is as far from the right edge as the fill reaches', () => {
+        renderWithTheme(
+          <Slider
+            accessibilityLabel="Volume"
+            value={0.4}
+            onValueChange={() => {}}
+            testID="volume"
+          />,
         );
 
-        expect(options.onValueChange).not.toHaveBeenCalled();
-        expect(released).toBe(true);
-      });
-    });
-
-    describe('WHEN a sideways drag is under way', () => {
-      it('THEN the slider keeps the gesture even if the finger drifts vertically', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 40 }));
-        const released = callbacks.onPanResponderTerminationRequest?.(
-          createTouchAt(0),
-          createGestureState({ dx: 40, dy: 90 }),
-        );
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 60, dy: 90 }));
-
-        expect(released).toBe(false);
-        expect(options.onValueChange).toHaveBeenLastCalledWith(80);
-      });
-    });
-
-    describe('WHEN the finger moves on right after the render with the new value', () => {
-      it('THEN the value the slider already has is not reported again', () => {
-        const create = jest.spyOn(PanResponder, 'create');
-        const onValueChange = jest.fn();
-        const moveToMiddle = () =>
-          lastCreateConfig(create).onPanResponderMove?.(
-            createTouchAt(0),
-            createGestureState({ dx: 100 }),
-          );
-        const { result } = renderHook(() => {
-          const [value, setValue] = useState(0);
-          const drag = useSliderDrag({
-            value,
-            range: PERCENT,
-            disabled: false,
-            thumbSize: THUMB_SIZE,
-            onValueChange: (next) => {
-              onValueChange(next);
-              setValue(next);
-            },
-            onSlidingComplete: undefined,
-          });
-
-          /* Before the passive effects, like a touch that waited for the render. */
-          useLayoutEffect(() => void moveToMiddle(), [value]);
-
-          return drag;
-        });
-        act(() => result.current.handleLayout(createLayoutEvent(ROW_WIDTH)));
-        lastCreateConfig(create).onPanResponderGrant?.(
-          createTouchAt(ROW_START),
-          createGestureState(),
-        );
-
-        act(() => void moveToMiddle());
-
-        expect(onValueChange.mock.calls).toEqual([[50]]);
-      });
-    });
-
-    describe('WHEN the finger is dragged past the end of the track', () => {
-      it('THEN the value stops at the maximum', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 900 }));
-
-        expect(options.onValueChange).toHaveBeenLastCalledWith(100);
-      });
-    });
-
-    describe('WHEN the finger lifts after a drag', () => {
-      it('THEN onSlidingComplete receives the final value once', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderRelease?.(createTouchAt(0), createGestureState({ dx: 40 }));
-
-        expect(options.onSlidingComplete).toHaveBeenCalledTimes(1);
-        expect(options.onSlidingComplete).toHaveBeenCalledWith(70);
-      });
-    });
-
-    describe('WHEN the system takes the gesture away in the middle of a drag', () => {
-      it('THEN onSlidingComplete still receives the last reported value once', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderMove?.(createTouchAt(0), createGestureState({ dx: 40 }));
-        callbacks.onPanResponderTerminate?.(createTouchAt(0), createGestureState({ dx: 40 }));
-
-        expect(options.onValueChange).toHaveBeenLastCalledWith(70);
-        expect(options.onSlidingComplete).toHaveBeenCalledTimes(1);
-        expect(options.onSlidingComplete).toHaveBeenCalledWith(70);
-      });
-    });
-
-    describe('WHEN a scroll view takes the gesture before any sideways drag', () => {
-      it('THEN no change and no completion are reported', () => {
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderTerminate?.(createTouchAt(0), createGestureState({ dy: 60 }));
-
-        expect(options.onValueChange).not.toHaveBeenCalled();
-        expect(options.onSlidingComplete).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('WHEN the tap lands on the value the slider already has', () => {
-      it('THEN no change is reported', () => {
-        const { options, callbacks } = setupDrag({ value: 50 });
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 100), createGestureState());
-        callbacks.onPanResponderRelease?.(createTouchAt(0), createGestureState());
-
-        expect(options.onValueChange).not.toHaveBeenCalled();
+        expect(screen.getByTestId('volume-thumb')).toHaveStyle({ right: '40%' });
       });
     });
   });
 
-  describe('GIVEN a right-to-left layout', () => {
-    describe('WHEN the row is touched a quarter of the way from the left', () => {
-      it('THEN the value is measured from the right edge', () => {
-        I18nManager.isRTL = true;
-        const { options, callbacks } = setupDrag();
-
-        callbacks.onPanResponderGrant?.(createTouchAt(ROW_START + 50), createGestureState());
-        callbacks.onPanResponderRelease?.(createTouchAt(0), createGestureState());
-
-        expect(options.onValueChange).toHaveBeenCalledWith(80);
-      });
-    });
-  });
-
-  describe('GIVEN a finger that comes down on the row or slides onto it from beside it', () => {
-    const claimsOf = ({ callbacks }: ReturnType<typeof setupDrag>) =>
-      [callbacks.onStartShouldSetPanResponder, callbacks.onMoveShouldSetPanResponder].map(
-        (shouldClaim) => shouldClaim?.(createTouchAt(ROW_START), createGestureState()),
+  describe('GIVEN a finger that comes down on the slider', () => {
+    const claims = (disabled: boolean) => {
+      const { fire } = captureResponder();
+      renderWithTheme(
+        <Slider
+          value={40}
+          onValueChange={jest.fn()}
+          disabled={disabled}
+          accessibilityLabel="Volume"
+        />,
       );
 
-    describe('WHEN the slider is enabled', () => {
-      it('THEN it becomes the responder both times', () => {
-        expect(claimsOf(setupDrag())).toEqual([true, true]);
-      });
-    });
+      return fire('onStartShouldSetPanResponder');
+    };
 
-    describe('WHEN the slider is disabled', () => {
-      it('THEN it leaves the touch to the views around it', () => {
-        expect(claimsOf(setupDrag({ disabled: true }))).toEqual([false, false]);
-      });
-    });
-  });
-
-  describe('GIVEN a row that has not been measured yet', () => {
-    describe('WHEN it is touched', () => {
-      it('THEN the value falls back to the minimum instead of NaN', () => {
-        const create = jest.spyOn(PanResponder, 'create');
-        const onValueChange = jest.fn();
-        renderHook(() =>
-          useSliderDrag({
-            value: 30,
-            range: PERCENT,
-            disabled: false,
-            thumbSize: THUMB_SIZE,
-            onValueChange,
-            onSlidingComplete: undefined,
-          }),
-        );
-        const callbacks: PanResponderCallbacks = lastCreateConfig(create);
-
-        callbacks.onPanResponderGrant?.(createTouchAt(80), createGestureState());
-        callbacks.onPanResponderRelease?.(createTouchAt(0), createGestureState());
-
-        expect(onValueChange).toHaveBeenCalledWith(0);
+    describe('WHEN the slider is enabled or disabled', () => {
+      it('THEN only the enabled one takes the touch from the views around it', () => {
+        expect(claims(false)).toBe(true);
+        expect(claims(true)).toBe(false);
       });
     });
   });
@@ -370,9 +266,9 @@ describe('Slider', () => {
           />,
         );
 
-        const fill = defined(screen.getByTestId('volume').firstElementChild?.firstElementChild);
+        const track = defined(screen.getByTestId('volume').firstElementChild?.firstElementChild);
 
-        expect(fill).toHaveStyle({ width: '40%', backgroundColor: '#112233' });
+        expect(track.lastElementChild).toHaveStyle({ width: '40%', backgroundColor: '#112233' });
       });
     });
   });

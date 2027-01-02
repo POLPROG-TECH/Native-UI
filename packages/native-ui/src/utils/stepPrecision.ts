@@ -5,6 +5,8 @@ const MAX_BASE_DECIMALS = 10;
 const MAX_FIXED_DECIMALS = 100;
 
 function decimalsOf(value: number): number {
+  'worklet';
+
   const [mantissa = '', exponent = '0'] = String(value).split('e');
   const [, fraction = ''] = mantissa.split('.');
 
@@ -16,6 +18,8 @@ function decimalsOf(value: number): number {
  * of 1 is not rounded away.
  */
 export function roundToStepPrecision(value: number, step: number, base = 0): number {
+  'worklet';
+
   const baseDecimals = Math.min(decimalsOf(base), MAX_BASE_DECIMALS);
   const decimals = Math.max(decimalsOf(step), baseDecimals);
 

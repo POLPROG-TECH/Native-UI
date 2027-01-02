@@ -10,7 +10,9 @@ import type { Theme } from '../theme/types';
 import type { HapticsInterface } from '../utils/haptics';
 import { useSegmentSelection } from './segmentedControl/useSegmentSelection';
 import { ScrollableTabRow } from './tabs/ScrollableTabRow';
-import { TabButton, type TabItem } from './tabs/TabButton';
+import { SlidingMark } from './selection/SlidingMark';
+import { useSlidingSpan } from './selection/useSlidingSpan';
+import { TabButton, tabIndicatorStyle, type TabItem } from './tabs/TabButton';
 
 export type { TabItem } from './tabs/TabButton';
 
@@ -36,7 +38,7 @@ export interface TabsProps<T extends string> {
 }
 
 /**
- * Row of tabs with a line under the selected one, for switching between
+ * Row of tabs with a line that slides under the selected one, for switching between
  * views of the same screen. It only renders the tab row: the app shows the
  * content that matches `value`. For two to four short, equally important
  * options inside a form, use `SegmentedControl` instead. Dimensions and
@@ -56,20 +58,9 @@ export interface TabsProps<T extends string> {
  * ```
  */
 export function Tabs<T extends string>(props: TabsProps<T>) {
-  const { tabs, value, scrollable = false, disabled = false, haptic = 'light' } = props;
+  const { tabs, value, scrollable = false } = props;
   const theme = useTheme();
-  const select = useSegmentSelection(value, haptic, props.onChange);
-  const renderTab = (tab: TabItem<T>, onLayout?: (event: LayoutChangeEvent) => void) => (
-    <TabButton
-      key={tab.value}
-      tab={tab}
-      selected={tab.value === value}
-      disabled={disabled || tab.disabled === true}
-      stretch={!scrollable}
-      onSelect={select}
-      onLayout={onLayout}
-    />
-  );
+  const { indicator, renderTab } = useTabRow(props, scrollable);
 
   return (
     <View
@@ -79,12 +70,45 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
       style={[styles.row, rowBorder(theme), props.style]}
     >
       {scrollable ? (
-        <ScrollableTabRow tabs={tabs} selected={value} renderTab={renderTab} />
+        <ScrollableTabRow
+          tabs={tabs}
+          selected={value}
+          indicator={indicator}
+          renderTab={renderTab}
+        />
       ) : (
-        tabs.map((tab) => renderTab(tab))
+        <>
+          {indicator}
+          {tabs.map((tab) => renderTab(tab))}
+        </>
       )}
     </View>
   );
+}
+
+function useTabRow<T extends string>(props: TabsProps<T>, scrollable: boolean) {
+  const { value, disabled = false, haptic = 'light' } = props;
+  const theme = useTheme();
+  const { press } = useSegmentSelection(value, haptic, props.onChange);
+  const values = props.tabs.map((tab) => tab.value);
+  const span = useSlidingSpan({ selected: value, values }, theme.components.tabs);
+  const renderTab = (tab: TabItem<T>, onLayout?: (event: LayoutChangeEvent) => void) => (
+    <TabButton
+      key={tab.value}
+      tab={tab}
+      selected={tab.value === value}
+      disabled={disabled || tab.disabled === true}
+      stretch={!scrollable}
+      hasIndicator={span.box !== undefined}
+      onSelect={press}
+      onLayout={(event) => {
+        span.onItemLayout(tab.value, event);
+        onLayout?.(event);
+      }}
+    />
+  );
+
+  return { indicator: <SlidingMark span={span} style={tabIndicatorStyle(theme)} />, renderTab };
 }
 
 function rowBorder(theme: Theme): ViewStyle {

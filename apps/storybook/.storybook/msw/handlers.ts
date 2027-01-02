@@ -3,7 +3,9 @@ import { numberField, stringField } from './json';
 
 const BASE = 'https://api.example.com';
 
+/** Passwords that the sign-in endpoint refuses, so one page can show every outcome. */
 export const REJECTED_PASSWORD = 'wrong';
+export const OUTAGE_PASSWORD = 'outage';
 
 export const DEMO_ENTRIES = [
   { id: 'e1', title: 'Groceries', amount: 47.8, date: '2026-04-20', category: 'food' },
@@ -61,6 +63,10 @@ export const defaultHandlers = [
       return HttpResponse.json({ message: 'Invalid credentials' }, { status: 401 });
     }
 
+    if (password === OUTAGE_PASSWORD) {
+      return HttpResponse.json({ message: 'Service unavailable' }, { status: 503 });
+    }
+
     if (!email || !password) {
       return HttpResponse.json({ message: 'Missing credentials' }, { status: 400 });
     }
@@ -96,12 +102,5 @@ export const mockEndpoints = {
       await delay(ms);
 
       return HttpResponse.json(DEMO_ENTRIES);
-    }),
-
-  loginUnavailable: () =>
-    http.post(`${BASE}/auth/login`, async () => {
-      await delay(600);
-
-      return HttpResponse.json({ message: 'Service unavailable' }, { status: 503 });
     }),
 };

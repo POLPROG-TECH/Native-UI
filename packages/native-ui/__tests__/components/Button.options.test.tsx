@@ -1,8 +1,9 @@
 import { Text } from 'react-native';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Button } from '../../src/components/Button';
+import { NativeUIProvider } from '../../src/theme';
 import { configureHaptics } from '../../src/utils/haptics';
-import { createHapticsMock, renderWithTheme } from '../test-utils';
+import { captureTheme, createHapticsMock, renderWithTheme } from '../test-utils';
 
 describe('Button options', () => {
   beforeEach(() => {
@@ -102,6 +103,28 @@ describe('Button options', () => {
 
         expect(button).toHaveStyle({ minHeight: '60px', paddingTop: '16px' });
         expect(onPress).toHaveBeenCalledTimes(2);
+      });
+    });
+  });
+
+  describe('GIVEN a button that has finished loading', () => {
+    describe('WHEN the label comes back', () => {
+      it('THEN the spinner leaves with it and is then gone', () => {
+        const button = (loading: boolean) => (
+          <NativeUIProvider config={{ colorMode: 'light' }}>
+            <Button title="Save" loading={loading} onPress={() => {}} />
+          </NativeUIProvider>
+        );
+        const { duration } = captureTheme();
+        const { rerender } = render(button(true));
+
+        rerender(button(false));
+
+        expect(screen.getByTestId('activity-indicator')).toBeInTheDocument();
+
+        act(() => jest.advanceTimersByTime(duration.normal));
+
+        expect(screen.queryByTestId('activity-indicator')).not.toBeInTheDocument();
       });
     });
   });

@@ -13,13 +13,14 @@ import maxOverflowSource from '../examples/Badge/MaxOverflow.tsx?raw';
 import onIconButtonSource from '../examples/Badge/OnIconButton.tsx?raw';
 
 const meta: Meta<BadgeProps> = {
-  title: 'Components/Badge',
+  id: 'components-badge',
+  title: 'Components/Display/Badge',
   component: Badge,
   parameters: {
     docs: {
       description: {
         component: [
-          'Notification indicator showing a count or dot. Used for unread counts, status indicators, and alerts.',
+          'A count, a short word or a dot: unread messages, a status, an alert.',
           '',
           '### Behavior',
           '- **No count**: Renders as a small dot',
@@ -31,14 +32,9 @@ const meta: Meta<BadgeProps> = {
           '| Variant | Color | Use case |',
           '|---|---|---|',
           '| `error` | Red | Unread counts, alerts (default) |',
-          '| `primary` | Blue | Informational badges |',
-          '| `warning` | Yellow | Pending items |',
+          '| `primary` | Brand color | Informational badges |',
+          '| `warning` | Amber | Pending items |',
           '| `success` | Green | Completed items |',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Badge } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

@@ -27,7 +27,7 @@ export const EditProfile: Story = {
     await userEvent.click(await canvas.findByTestId('profile-edit', {}, ANSWERED));
     await userEvent.clear(handle());
     await userEvent.type(handle(), 'grace');
-    await expect(await canvas.findByText('This handle is taken', {}, ANSWERED)).toBeVisible();
+    await waitFor(() => expect(canvas.getByText('This handle is taken')).toBeVisible(), ANSWERED);
 
     await userEvent.type(handle(), '.nowak');
     await userEvent.clear(canvas.getByRole('textbox', { name: /rate/i }));

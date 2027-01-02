@@ -1,5 +1,6 @@
 import type { DimensionValue } from 'react-native';
 import type { ComponentTokenContext } from './merge';
+import { motionClock } from '../motion';
 
 /** How BottomSheet.Footer lays out its actions. */
 export const SHEET_FOOTER_LAYOUT = { row: 'row', fill: 'fill', stacked: 'stacked' } as const;
@@ -26,6 +27,10 @@ export interface BottomSheetTokens {
   handleWidth: number;
   handleHeight: number;
   handlePaddingVertical: number;
+  /** How far above the sheet a finger still takes the handle. */
+  handleHitSlop: number;
+  /** How much wider the handle gets while a finger holds the sheet. */
+  heldHandleScale: number;
   headerPaddingTop: number;
   headerPaddingBottom: number;
   bodyPaddingVertical: number;
@@ -40,6 +45,8 @@ export interface BottomSheetTokens {
   dismissDistance: number;
   /** Downward release velocity (points/ms) that dismisses regardless of distance. */
   dismissVelocity: number;
+  /** How far the sheet follows a drag upwards at most. */
+  dragResistance: number;
 }
 
 export interface ModalTokens {
@@ -55,6 +62,12 @@ export interface ModalTokens {
   bodyMarginVertical: number;
   footerGap: number;
   footerMarginTop: number;
+  /** Size the dialog grows from while it fades in. */
+  enterScale: number;
+  /** How far below its place the dialog starts. */
+  enterShift: number;
+  enterDurationMs: number;
+  exitDurationMs: number;
 }
 
 export interface SelectTokens {
@@ -93,7 +106,12 @@ export interface ToastTokens {
   paddingVertical: number;
   gap: number;
   radius: number;
+  /** A bar in the accent color along the start edge; `0` leaves it out. */
   accentBorderWidth: number;
+  /** Line around the card, which keeps the cards of a stack apart. */
+  edgeWidth: number;
+  /** Strength of that line, a tint of the text color. */
+  edgeOpacity: number;
   /** Auto-dismiss delay used when `show()` passes no `duration`. */
   durationMs: number;
   /**
@@ -106,11 +124,39 @@ export interface ToastTokens {
    * reader is running (a timed action is unreachable by swipe navigation).
    */
   stickyActionsWithScreenReader: boolean;
+  /** Also how long the stack takes to rearrange itself. */
   enterDurationMs: number;
   exitDurationMs: number;
+  /** Toasts shown at the same time; older ones wait out of sight and come back if they have time left. */
+  maxVisible: number;
+  /** How far each older toast sticks out from behind the newest one. */
+  stackPeek: number;
+  /** How much smaller each older toast is than the one in front of it. */
+  stackScaleStep: number;
+  /** Space between toasts while the stack is open. */
+  stackGap: number;
+  /** How long a tap keeps the stack open. */
+  expandedDurationMs: number;
+  /** Swipe distance (points) past which releasing the toast dismisses it. */
+  dismissDistance: number;
+  /** Average speed (points per ms) at which a shorter swipe dismisses it as well. */
+  dismissVelocity: number;
+  /** How far the toast follows a drag away from the edge at most. */
+  dragResistance: number;
   messageMaxLines: number;
+  descriptionMaxLines: number;
+  /** Strength of the description, a tint of the text color. */
+  descriptionOpacity: number;
   iconSize: number;
+  /** The round tint behind the icon; `0` leaves the icon alone. */
+  iconBadgeSize: number;
+  /** Strength of that tint in the accent color. */
+  iconBadgeOpacity: number;
   actionHitSlop: number;
+  actionPaddingHorizontal: number;
+  actionPaddingVertical: number;
+  /** Strength of the fill of the action, a tint of the text color. */
+  actionFillOpacity: number;
   zIndex: number;
   /**
    * `inverse` draws the toast in the opposite tone (dark in light mode) so it
@@ -137,7 +183,10 @@ export function buildOverlayTokens({
   spacing,
   borderRadius,
   duration,
+  motion,
 }: ComponentTokenContext): OverlayTokens {
+  const time = motionClock(motion);
+
   return {
     bottomSheet: {
       radius: borderRadius.xl,
@@ -149,6 +198,8 @@ export function buildOverlayTokens({
       handleWidth: 36,
       handleHeight: spacing.xs,
       handlePaddingVertical: 10,
+      handleHitSlop: spacing.smPlus,
+      heldHandleScale: 1.3,
       headerPaddingTop: spacing.xs,
       headerPaddingBottom: spacing.sm,
       bodyPaddingVertical: spacing.sm,
@@ -156,10 +207,11 @@ export function buildOverlayTokens({
       footerPaddingTop: spacing.smPlus,
       footerPaddingBottom: spacing.sm,
       footerLayout: SHEET_FOOTER_LAYOUT.row,
-      enterDurationMs: duration.normal,
-      exitDurationMs: duration.fast,
+      enterDurationMs: time(400),
+      exitDurationMs: time(250),
       dismissDistance: 80,
       dismissVelocity: 0.5,
+      dragResistance: spacing.lg,
     },
     modal: {
       width: '85%',
@@ -172,6 +224,10 @@ export function buildOverlayTokens({
       bodyMarginVertical: spacing.xs,
       footerGap: spacing.smPlus,
       footerMarginTop: spacing.mdPlus,
+      enterScale: 0.94,
+      enterShift: spacing.smPlus,
+      enterDurationMs: time(320),
+      exitDurationMs: time(150),
     },
     select: {
       containerMarginBottom: spacing.md,
@@ -198,16 +254,33 @@ export function buildOverlayTokens({
       paddingHorizontal: 14,
       paddingVertical: spacing.smPlus,
       gap: spacing.smPlus,
-      radius: borderRadius.md,
-      accentBorderWidth: 3,
+      radius: borderRadius.lg,
+      accentBorderWidth: 0,
+      edgeWidth: 1,
+      edgeOpacity: 0.12,
       durationMs: DEFAULT_TOAST_DURATION_MS,
       screenReaderDurationMultiplier: SCREEN_READER_DURATION_MULTIPLIER,
       stickyActionsWithScreenReader: true,
-      enterDurationMs: 250,
-      exitDurationMs: duration.fast,
+      enterDurationMs: time(400),
+      exitDurationMs: time(duration.fast),
+      maxVisible: 3,
+      stackPeek: 14,
+      stackScaleStep: 0.05,
+      stackGap: spacing.smPlus,
+      expandedDurationMs: 4000,
+      dismissDistance: 45,
+      dismissVelocity: 0.11,
+      dragResistance: spacing.lg,
       messageMaxLines: 2,
-      iconSize: spacing.mdPlus,
+      descriptionMaxLines: 3,
+      descriptionOpacity: 0.75,
+      iconSize: spacing.md,
+      iconBadgeSize: 28,
+      iconBadgeOpacity: 0.18,
       actionHitSlop: spacing.sm,
+      actionPaddingHorizontal: spacing.smPlus,
+      actionPaddingVertical: 6,
+      actionFillOpacity: 0.12,
       zIndex: 9999,
       appearance: TOAST_APPEARANCE.inverse,
     },

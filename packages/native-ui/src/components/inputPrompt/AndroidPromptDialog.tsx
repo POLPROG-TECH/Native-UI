@@ -1,5 +1,6 @@
 import { useCallback, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Box } from '../../primitives/Box';
 import { HStack } from '../../primitives/Stack';
 import { Text } from '../../primitives/Text';
@@ -12,6 +13,7 @@ import type { Spacing } from '../../tokens/spacing';
 import type { TextColorToken } from '../../tokens/textTokens';
 import { KeyboardArea } from '../dialog/KeyboardArea';
 import { NamedModal } from '../dialog/NamedModal';
+import { useDialogScale } from '../dialog/useDialogScale';
 import { isWeb } from '../../utils/platform';
 import { useFocusWhenShown } from './useFocusWhenShown';
 import type { IOSAlertPromptOptions } from './useIOSAlertPrompt';
@@ -92,7 +94,7 @@ function PromptHeader({ title, message }: Pick<AndroidPromptDialogProps, 'title'
 
   return (
     <>
-      <Heading level={3} style={{ marginBottom: theme.spacing['2xs'] }}>
+      <Heading level={3} style={{ marginBottom: theme.spacing[message ? '2xs' : 'lg'] }}>
         {title}
       </Heading>
       {message ? (
@@ -106,10 +108,11 @@ function PromptHeader({ title, message }: Pick<AndroidPromptDialogProps, 'title'
 
 function PromptCard({ children }: { children: ReactNode }) {
   const theme = useTheme();
+  const scaleStyle = useDialogScale();
 
   return (
     <KeyboardArea style={[styles.area, { backgroundColor: theme.colors.overlay }]}>
-      <View style={[styles.backdrop, { padding: theme.spacing['3xl'] }]}>
+      <Animated.View style={[styles.backdrop, { padding: theme.spacing['3xl'] }, scaleStyle]}>
         <Box bg="surface" radius="lg" style={styles.card}>
           <ScrollView
             alwaysBounceVertical={false}
@@ -119,7 +122,7 @@ function PromptCard({ children }: { children: ReactNode }) {
             {children}
           </ScrollView>
         </Box>
-      </View>
+      </Animated.View>
     </KeyboardArea>
   );
 }

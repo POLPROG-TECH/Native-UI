@@ -1,6 +1,7 @@
 import preview from '../../.storybook/preview';
 import { within, expect, waitFor } from 'storybook/test';
 import { mockEndpoints } from '../../.storybook/msw/handlers';
+import { mockNetwork, NETWORK_STORY } from '../../.storybook/msw/mockNetwork';
 import { EntryList } from '../examples/Network/EntryList';
 import { PendingEntries } from '../examples/Network/PendingEntries';
 import entryListSource from '../examples/Network/EntryList.tsx?raw';
@@ -8,8 +9,10 @@ import pendingEntriesSource from '../examples/Network/PendingEntries.tsx?raw';
 
 const meta = preview.meta({
   title: 'Patterns/Network · Loading States',
+  loaders: [mockNetwork()],
   parameters: {
     docs: {
+      story: NETWORK_STORY,
       description: {
         component: [
           'Loading flow behind a real `fetch()`. One `EntryList` example shows a skeleton, then the entries, an empty state or an error.',
@@ -43,8 +46,8 @@ export const Success = meta.story({
 });
 
 export const Empty = meta.story({
+  loaders: [mockNetwork(mockEndpoints.entriesEmpty())],
   parameters: {
-    msw: { handlers: [mockEndpoints.entriesEmpty()] },
     docs: { source: { code: entryListSource } },
   },
   render: () => <EntryList />,
@@ -61,8 +64,8 @@ export const Empty = meta.story({
 
 export const Error500 = meta.story({
   name: 'Error (500)',
+  loaders: [mockNetwork(mockEndpoints.entriesError())],
   parameters: {
-    msw: { handlers: [mockEndpoints.entriesError()] },
     docs: { source: { code: entryListSource } },
   },
   render: () => <EntryList />,
@@ -79,8 +82,8 @@ export const Error500 = meta.story({
 
 export const Slow = meta.story({
   name: 'Slow response (3 s)',
+  loaders: [mockNetwork(mockEndpoints.entriesSlow(3000))],
   parameters: {
-    msw: { handlers: [mockEndpoints.entriesSlow(3000)] },
     docs: { source: { code: entryListSource } },
   },
   render: () => <EntryList />,
@@ -88,8 +91,8 @@ export const Slow = meta.story({
 
 export const PendingForever = meta.story({
   name: 'Pending (forever)',
+  loaders: [mockNetwork(mockEndpoints.entriesPending())],
   parameters: {
-    msw: { handlers: [mockEndpoints.entriesPending()] },
     docs: {
       source: { code: pendingEntriesSource },
       description: {

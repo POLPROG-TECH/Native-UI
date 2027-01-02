@@ -16,7 +16,7 @@ const meta: Meta = {
     docs: {
       description: {
         component: [
-          'native-ui uses a semantic color system. Aurora has 7 theme presets and Bloom has 4, each with a light and a dark variant.',
+          'native-ui uses a semantic color system. Aurora has 7 theme presets, Bloom 4 and Lumen 5, each with a light and a dark variant.',
           '',
           '### Color categories',
           '- **Surfaces** - background, surface, surfaceElevated, surfaceSecondary',

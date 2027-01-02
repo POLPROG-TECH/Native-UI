@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { ConfettiTokens } from '../../tokens/components';
+import { leftToRightProps } from '../../utils/leftToRightProps';
 import { ConfettiPiece } from './ConfettiPiece';
 
 interface ConfettiBurstProps {
   burstKey: number;
   particleCount: number;
+  durationMs: number;
   colors: ReadonlyArray<string>;
   tokens: ConfettiTokens;
   testID?: string;
@@ -15,16 +16,17 @@ interface ConfettiBurstProps {
 export function ConfettiBurst({
   burstKey,
   particleCount,
+  durationMs,
   colors,
   tokens,
   testID,
 }: ConfettiBurstProps) {
-  const { width: screenW, height: screenH } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const pieces = useMemo(() => Array.from({ length: particleCount }, (_, i) => i), [particleCount]);
 
   return (
-    <Animated.View
-      style={[styles.container, { zIndex: tokens.zIndex }]}
+    <View
+      {...leftToRightProps([styles.container, { zIndex: tokens.zIndex }])}
       pointerEvents="none"
       testID={testID}
     >
@@ -32,18 +34,19 @@ export function ConfettiBurst({
         <ConfettiPiece
           key={`${burstKey}-${i}`}
           index={i}
-          screenW={screenW}
-          screenH={screenH}
+          area={{ width, height }}
+          durationMs={durationMs}
           colors={colors}
           tokens={tokens}
         />
       ))}
-    </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    overflow: 'hidden',
     position: 'absolute',
     top: 0,
     left: 0,

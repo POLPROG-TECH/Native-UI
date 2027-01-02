@@ -42,6 +42,7 @@ export default defineConfig({
     'tokens/index': 'src/tokens/index.ts',
     'theme/index': 'src/theme/index.ts',
     'forms/index': 'src/modules/forms/index.ts',
+    'gesture-handler/index': 'src/modules/gestureHandler/index.tsx',
     ...entriesFrom('primitives'),
     ...entriesFrom('components'),
   },
@@ -58,9 +59,13 @@ export default defineConfig({
     'react-native',
     'react-native-reanimated',
     'react-native-safe-area-context',
+    'react-native-gesture-handler',
+    'react-native-worklets',
     '@react-native-community/datetimepicker',
   ],
   esbuildOptions(options) {
     options.jsx = 'automatic';
+    /* The archive already holds `src`, which the maps point to. */
+    options.sourcesContent = false;
   },
 });

@@ -55,22 +55,11 @@ export interface ConfettiOverlayProps {
  * />
  * ```
  */
-export function ConfettiOverlay({
-  visible,
-  particleCount,
-  duration,
-  colors,
-  onComplete,
-  forceAnimation = false,
-  testID,
-}: ConfettiOverlayProps) {
+export function ConfettiOverlay(props: ConfettiOverlayProps) {
+  const { visible, forceAnimation = false, onComplete, testID } = props;
   const tokens = useTheme().components.confetti;
-  const { show, burstKey } = useConfettiBurst({
-    visible,
-    forceAnimation,
-    duration: duration ?? tokens.durationMs,
-    onComplete,
-  });
+  const duration = props.duration ?? tokens.durationMs;
+  const { show, burstKey } = useConfettiBurst({ visible, forceAnimation, duration, onComplete });
 
   if (!show) {
     return null;
@@ -79,8 +68,9 @@ export function ConfettiOverlay({
   return (
     <ConfettiBurst
       burstKey={burstKey}
-      particleCount={particleCount ?? tokens.particleCount}
-      colors={colors ?? tokens.colors}
+      particleCount={props.particleCount ?? tokens.particleCount}
+      durationMs={duration}
+      colors={props.colors ?? tokens.colors}
       tokens={tokens}
       testID={testID}
     />

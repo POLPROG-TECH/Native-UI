@@ -44,6 +44,13 @@ export interface NativeUILabels {
   /** Accessible names of the Stepper buttons. */
   increase: string;
   decrease: string;
+  /** Accessible name of the handle of a BottomSheet with snap points. */
+  resizeSheet: string;
+  /** ReorderableList: accessible name of a handle, its two actions and the result of a move. */
+  reorder: (row: string) => string;
+  moveUp: string;
+  moveDown: string;
+  movedTo: (row: string, position: number, total: number) => string;
   /** Search field inside the option sheet of Select and MultiSelect. */
   search: string;
   /** Shown when no option matches the search. */
@@ -94,6 +101,11 @@ export const defaultLabels: NativeUILabels = {
   dismiss: 'Dismiss',
   increase: 'Increase',
   decrease: 'Decrease',
+  resizeSheet: 'Resize',
+  reorder: (row) => `Reorder ${row}`,
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  movedTo: (row, position, total) => `${row}, position ${position} of ${total}`,
   search: 'Search',
   noResults: 'No results',
   selectedCount: (count) => `${count} selected`,

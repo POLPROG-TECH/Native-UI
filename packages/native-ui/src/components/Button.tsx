@@ -6,11 +6,11 @@ import { ButtonContent } from './button/ButtonContent';
 import { useButtonPress } from './button/useButtonPress';
 import { useButtonStyles } from './button/useButtonStyles';
 import type { ButtonHaptic, ButtonSize, ButtonVariant } from './button/types';
-import { accessibilityStateProps } from '../utils/accessibilityStateProps';
+import { popupButtonProps, type PopupButtonProps } from '../utils/popupKind';
 
 export type { ButtonHaptic, ButtonSize, ButtonVariant } from './button/types';
 
-export interface ButtonProps {
+export interface ButtonProps extends PopupButtonProps {
   /** The text label displayed on the button. */
   title: string;
   /** Callback fired when the button is pressed. */
@@ -134,7 +134,7 @@ export const Button = React.memo(function Button(props: ButtonProps) {
       style={styles.container}
       accessibilityLabel={props.accessibilityLabel ?? title}
       accessibilityHint={props.accessibilityHint}
-      {...accessibilityStateProps('button', { disabled: !isInteractive, busy: loading })}
+      {...popupButtonProps({ disabled: !isInteractive, busy: loading }, props)}
     >
       <ButtonContent
         content={props}

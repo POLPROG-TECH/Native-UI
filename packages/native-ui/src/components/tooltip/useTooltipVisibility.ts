@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ViewProps } from 'react-native';
+import { lastInputWasKeyboard, trackInputModality } from '../../hooks/inputModality';
 import { useTimer } from '../../hooks/useTimer';
 import { getWebDocument, type WebKeyEvent } from '../../utils/webDocument';
+import { noteTooltipHidden, wasTooltipJustShown } from './tooltipGroup';
 
 const ESCAPE_KEY = 'Escape';
 const KEY_DOWN = 'keydown';
 
 export interface TooltipVisibilityOptions {
   longPressDelayMs: number;
+  hoverDelayMs: number;
+  /** How long after one tooltip the next one shows at once. */
+  groupWindowMs: number;
   visibleDurationMs: number;
   disabled: boolean;
 }
@@ -46,33 +51,69 @@ function useEscapeDismiss(visible: boolean, dismiss: () => void) {
   }, [visible, dismiss]);
 }
 
-export function useTooltipVisibility(options: TooltipVisibilityOptions) {
-  const { longPressDelayMs, visibleDurationMs, disabled } = options;
+function useVisibleState(stopTimer: () => void) {
   const [visible, setVisible] = useState(false);
-  const { start, stop } = useTimer();
-  const dismiss = useCallback(() => {
-    stop();
-    setVisible(false);
-  }, [stop]);
+  const isShown = useRef(false);
+  const change = useCallback(
+    (nextVisible: boolean) => {
+      stopTimer();
 
-  useEscapeDismiss(visible && !disabled, dismiss);
+      if (isShown.current && !nextVisible) {
+        noteTooltipHidden();
+      }
+
+      isShown.current = nextVisible;
+      setVisible(nextVisible);
+    },
+    [stopTimer],
+  );
+  const show = useCallback(() => change(true), [change]);
+  const hide = useCallback(() => change(false), [change]);
+
+  return { visible, show, hide };
+}
+
+/** A click and a dialog that closes also move the focus, and nobody asked for a hint then. */
+function fromKeyboard(show: () => void): () => void {
+  return () => {
+    if (lastInputWasKeyboard()) {
+      show();
+    }
+  };
+}
+
+export function useTooltipVisibility(options: TooltipVisibilityOptions) {
+  const { longPressDelayMs, hoverDelayMs, groupWindowMs, visibleDurationMs, disabled } = options;
+  const [isInstant, setInstant] = useState(false);
+  const { start, stop } = useTimer();
+  const { visible, show, hide } = useVisibleState(stop);
+
+  useEffect(trackInputModality, []);
+  useEscapeDismiss(visible && !disabled, hide);
 
   const handlers = useMemo((): TooltipHandlers => {
-    const show = () => {
-      stop();
-      setVisible(true);
+    const showAfter = (delayMs: number) => {
+      setInstant(false);
+      start(show, delayMs);
+    };
+
+    const showOnHover = () => {
+      const isFollowUp = wasTooltipJustShown(groupWindowMs);
+
+      setInstant(isFollowUp);
+      start(show, isFollowUp ? 0 : hoverDelayMs);
     };
 
     return {
-      onPointerEnter: show,
-      onPointerLeave: dismiss,
-      onFocus: show,
-      onBlur: dismiss,
-      onTouchStart: () => start(() => setVisible(true), longPressDelayMs),
-      onTouchEnd: () => start(() => setVisible(false), visibleDurationMs),
-      onTouchCancel: dismiss,
+      onPointerEnter: showOnHover,
+      onPointerLeave: hide,
+      onFocus: fromKeyboard(() => showAfter(0)),
+      onBlur: hide,
+      onTouchStart: () => showAfter(longPressDelayMs),
+      onTouchEnd: () => start(hide, visibleDurationMs),
+      onTouchCancel: hide,
     };
-  }, [start, stop, dismiss, longPressDelayMs, visibleDurationMs]);
+  }, [start, show, hide, longPressDelayMs, hoverDelayMs, groupWindowMs, visibleDurationMs]);
 
-  return { visible: visible && !disabled, handlers };
+  return { visible: visible && !disabled, isInstant, handlers };
 }

@@ -13,7 +13,8 @@ import nearEdgesSource from '../examples/Tooltip/NearEdges.tsx?raw';
 import disabledSource from '../examples/Tooltip/Disabled.tsx?raw';
 
 const meta: Meta<TooltipProps> = {
-  title: 'Components/Tooltip',
+  id: 'components-tooltip',
+  title: 'Components/Overlays/Tooltip',
   component: Tooltip,
   args: {
     content: 'Copies the invite link',
@@ -37,11 +38,6 @@ const meta: Meta<TooltipProps> = {
           '',
           '### Theming',
           'Padding, radius, offset, maximum width and timing come from `components.tooltip` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Tooltip } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -68,11 +64,11 @@ export const Playground: Story = {
 
     await userEvent.hover(canvas.getByTestId('copy-tip'));
 
-    await expect(canvas.getByRole('tooltip')).toHaveTextContent('Copies the invite link');
+    await expect(await canvas.findByRole('tooltip')).toHaveTextContent('Copies the invite link');
 
     await userEvent.unhover(canvas.getByTestId('copy-tip'));
 
-    await expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument();
+    await waitFor(() => expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument());
   },
 };
 

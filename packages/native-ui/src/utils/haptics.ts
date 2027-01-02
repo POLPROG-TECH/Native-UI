@@ -5,16 +5,22 @@ export interface HapticsInterface {
   success(): void;
   warning(): void;
   error(): void;
+  /**
+   * A tick so light that many can follow one another: a step of `Slider`, a row that
+   * changes its place, a sheet that closes when it is let go. Without it these stay silent.
+   */
+  selection?(): void;
 }
 
 const noop = () => undefined;
 
-let haptics: HapticsInterface = {
+let haptics: Required<HapticsInterface> = {
   light: noop,
   medium: noop,
   success: noop,
   warning: noop,
   error: noop,
+  selection: noop,
 };
 
 const THROTTLE_MS = 50;
@@ -36,6 +42,7 @@ const THROTTLE_MS = 50;
  *   success: () => ReactNativeHapticFeedback.trigger('notificationSuccess'),
  *   warning: () => ReactNativeHapticFeedback.trigger('notificationWarning'),
  *   error: () => ReactNativeHapticFeedback.trigger('notificationError'),
+ *   selection: () => ReactNativeHapticFeedback.trigger('selection'),
  * });
  * ```
  */
@@ -46,6 +53,7 @@ export function configureHaptics(impl: HapticsInterface): void {
     success: 0,
     warning: 0,
     error: 0,
+    selection: 0,
   };
 
   const throttle = (key: keyof HapticsInterface) => () => {
@@ -56,7 +64,7 @@ export function configureHaptics(impl: HapticsInterface): void {
     }
 
     lastInvoked[key] = now;
-    impl[key]();
+    impl[key]?.();
   };
 
   haptics = {
@@ -65,10 +73,11 @@ export function configureHaptics(impl: HapticsInterface): void {
     success: throttle('success'),
     warning: throttle('warning'),
     error: throttle('error'),
+    selection: throttle('selection'),
   };
 }
 
 /** @internal Used by library components to trigger haptic feedback. */
-export function getHaptics(): HapticsInterface {
+export function getHaptics(): Required<HapticsInterface> {
   return haptics;
 }

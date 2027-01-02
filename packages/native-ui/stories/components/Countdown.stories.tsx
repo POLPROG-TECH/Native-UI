@@ -15,7 +15,8 @@ import lowPriorityTickSource from '../examples/Countdown/LowPriorityTick.tsx?raw
 const inFuture = (ms: number) => new Date(Date.now() + ms);
 
 const meta: Meta<CountdownProps> = {
-  title: 'Components/Countdown',
+  id: 'components-countdown',
+  title: 'Components/Display/Countdown',
   component: Countdown,
   parameters: {
     docs: {
@@ -33,11 +34,6 @@ const meta: Meta<CountdownProps> = {
           '',
           '### Tick cost',
           'Default `tickMs = 1000`. For low-priority UI (a sidebar badge, a stat card) pass `30_000` (half-minute) to cut re-renders.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Countdown } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

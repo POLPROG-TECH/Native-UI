@@ -12,7 +12,8 @@ import withSubtitleAndIconSource from '../examples/ListSwitchItem/WithSubtitleAn
 import disabledSource from '../examples/ListSwitchItem/Disabled.tsx?raw';
 
 const meta: Meta<ListSwitchItemProps> = {
-  title: 'Components/ListSwitchItem',
+  id: 'components-listswitchitem',
+  title: 'Components/Lists/ListSwitchItem',
   component: ListSwitchItem,
   parameters: {
     docs: {
@@ -23,11 +24,6 @@ const meta: Meta<ListSwitchItemProps> = {
           '### When to use',
           '- Settings toggle rows',
           '- Feature enable/disable',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ListSwitchItem } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

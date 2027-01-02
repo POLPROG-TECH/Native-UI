@@ -10,18 +10,26 @@ const KEYBOARD_TOP = 500;
 
 type HostElement = ReturnType<typeof screen.getByText>;
 
+/* The outermost one inside the window of the dialog: a sheet in it measures itself as well. */
 function keyboardArea(content: string): HostElement {
+  const measured: HostElement[] = [];
   let element: HostElement | null = screen.getByText(content);
 
-  while (element && !element.props.onLayout) {
+  while (element) {
+    if (element.props.onLayout) {
+      measured.push(element);
+    }
+
     element = element.parent;
   }
 
-  if (!element) {
-    throw new Error('No element around the content reacts to layout');
+  const area = measured[measured.length - 2];
+
+  if (!area) {
+    throw new Error('No element inside the window reacts to layout');
   }
 
-  return element;
+  return area;
 }
 
 const bottomPadding = (content: string) =>

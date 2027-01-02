@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { Toast, toast, useToast, type ToastConfig } from '../../src/components/Toast';
 import { NativeUIProvider } from '../../src/theme';
-import { captureTheme, glyphMarkup, renderWithTheme } from '../test-utils';
+import { ensureReadable } from '../../src/tokens/colorUtils';
+import { captureTheme, glyphMarkup, renderWithTheme, WITHOUT_MOTION } from '../test-utils';
 
 function ShowOnMount({ config }: { config: ToastConfig }) {
   const { show } = useToast();
@@ -30,7 +31,7 @@ describe('Toast auto-dismiss semantics', () => {
     describe('WHEN the duration of the token elapses', () => {
       it('THEN the toast is removed, and no sooner', () => {
         const { durationMs } = captureTheme().components.toast;
-        renderWithTheme(<ShowOnMount config={{ message: 'Saved' }} />);
+        renderWithTheme(<ShowOnMount config={{ message: 'Saved' }} />, WITHOUT_MOTION);
 
         act(() => {
           jest.advanceTimersByTime(durationMs - 1);
@@ -63,7 +64,6 @@ describe('Toast auto-dismiss semantics', () => {
   describe('GIVEN a toast with a semantic variant', () => {
     describe('WHEN it appears', () => {
       it.each([
-        { variant: 'success', glyph: 'check' },
         { variant: 'warning', glyph: 'alert' },
         { variant: 'error', glyph: 'close' },
         { variant: 'info', glyph: 'info' },
@@ -73,7 +73,7 @@ describe('Toast auto-dismiss semantics', () => {
           const { colors, components } = captureTheme();
           const expected = glyphMarkup({
             name: glyph,
-            color: colors[variant],
+            color: ensureReadable(colors[variant], [colors.inverseSurface]),
             size: components.toast.iconSize,
           });
 
@@ -82,6 +82,21 @@ describe('Toast auto-dismiss semantics', () => {
           expect(toastCard('Synced')).toContainHTML(expected);
         },
       );
+
+      it('THEN a success toast shows a check mark in its accent color', () => {
+        const { colors } = captureTheme();
+
+        renderWithTheme(<ShowOnMount config={{ message: 'Synced', variant: 'success' }} />);
+
+        const badge = toastCard('Synced')?.firstElementChild;
+        const strokes = Array.from(badge?.querySelector('[aria-hidden="true"]')?.children ?? []);
+        expect(strokes).toHaveLength(2);
+        strokes.forEach((stroke) =>
+          expect(stroke).toHaveStyle({
+            backgroundColor: ensureReadable(colors.success, [colors.inverseSurface]),
+          }),
+        );
+      });
 
       it('THEN a toast without a variant shows only its message', () => {
         renderWithTheme(<ShowOnMount config={{ message: 'Synced' }} />);
@@ -94,15 +109,15 @@ describe('Toast auto-dismiss semantics', () => {
   describe('GIVEN a Toast whose action shows the next toast', () => {
     describe('WHEN the action button is pressed', () => {
       it('THEN the next toast stays on screen', () => {
-        renderWithTheme(<Toast />);
-        act(() =>
+        renderWithTheme(<Toast />, WITHOUT_MOTION);
+        act(() => {
           toast.show({
             message: 'Item deleted',
             actionLabel: 'Undo',
             onAction: () => toast.show({ message: 'Item restored' }),
             duration: 0,
-          }),
-        );
+          });
+        });
 
         fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
@@ -131,6 +146,7 @@ describe('Toast auto-dismiss semantics', () => {
         const onAction = jest.fn();
         renderWithTheme(
           <ShowOnMount config={{ message: 'Undo?', actionLabel: 'Undo', onAction, duration: 0 }} />,
+          WITHOUT_MOTION,
         );
 
         fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -188,6 +204,24 @@ describe('Toast accessibility', () => {
     });
   });
 
+  describe('GIVEN iOS and a toast with a second line', () => {
+    describe('WHEN it appears', () => {
+      it('THEN both lines are shown and announced together', () => {
+        Platform.OS = 'ios';
+        const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+        renderWithTheme(
+          <ShowOnMount
+            config={{ message: 'Report sent', description: 'To 4 people', duration: 0 }}
+          />,
+        );
+
+        expect(toastCard('Report sent')).toBe(toastCard('To 4 people'));
+        expect(announce.mock.calls).toEqual([['Report sent. To 4 people']]);
+      });
+    });
+  });
+
   describe('GIVEN Android', () => {
     describe('WHEN a toast appears', () => {
       it('THEN no explicit announcement is made (no double speech)', () => {
@@ -220,7 +254,10 @@ describe('Toast accessibility', () => {
     describe('WHEN the nominal duration passes', () => {
       it('THEN the toast is still visible, and it goes after the doubled delay', async () => {
         jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
-        renderWithTheme(<ShowOnMount config={{ message: 'Slow', duration: 1000 }} />);
+        renderWithTheme(
+          <ShowOnMount config={{ message: 'Slow', duration: 1000 }} />,
+          WITHOUT_MOTION,
+        );
         await flushScreenReaderQuery();
 
         act(() => {
@@ -232,6 +269,26 @@ describe('Toast accessibility', () => {
           jest.advanceTimersByTime(600);
         });
         expect(screen.queryByText('Slow')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a browser, which cannot tell whether a screen reader runs', () => {
+    describe('WHEN React Native Web reports one for everybody', () => {
+      it('THEN a toast with an action still goes after its duration', async () => {
+        Platform.OS = 'web';
+        jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+        renderWithTheme(
+          <ShowOnMount config={{ message: 'Removed', actionLabel: 'Undo', duration: 1000 }} />,
+          WITHOUT_MOTION,
+        );
+        await flushScreenReaderQuery();
+
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+
+        expect(screen.queryByText('Removed')).not.toBeInTheDocument();
       });
     });
   });
@@ -259,7 +316,7 @@ describe('Toast accessibility', () => {
       it('THEN the toast is gone', () => {
         render(
           <NativeUIProvider
-            config={{ colorMode: 'light', components: { toast: { durationMs: 500 } } }}
+            config={{ ...WITHOUT_MOTION.config, components: { toast: { durationMs: 500 } } }}
           >
             <ShowOnMount config={{ message: 'Quick' }} />
           </NativeUIProvider>,

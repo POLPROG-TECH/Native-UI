@@ -1,5 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { strokeOf } from './systemIcon/glyphGeometry';
 import { GLYPH_RENDERERS, type SystemIconName } from './systemIcon/glyphs';
 import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
 
@@ -17,8 +18,6 @@ export interface SystemIconProps {
   testID?: string;
 }
 
-const DEFAULT_STROKE_RATIO = 0.12;
-
 /**
  * Small set of interface glyphs drawn with plain Views. Unlike Unicode
  * characters (`✕`, `✓`, `▼`), they render identically on iOS and Android,
@@ -27,11 +26,11 @@ const DEFAULT_STROKE_RATIO = 0.12;
  * control supplies the accessible name.
  */
 export function SystemIcon(props: SystemIconProps) {
-  const { name, strokeRatio = DEFAULT_STROKE_RATIO } = props;
+  const { name, strokeRatio } = props;
   const theme = useTheme();
   const box = props.size ?? theme.iconSize.md;
   const color = props.color ?? theme.colors.textPrimary;
-  const stroke = Math.max(1, Math.round(box * strokeRatio));
+  const stroke = strokeOf(box, strokeRatio);
 
   return (
     <View

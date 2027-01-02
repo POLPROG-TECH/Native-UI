@@ -24,9 +24,11 @@ import completeSettingsScreenSource from '../examples/SettingsRow/CompleteSettin
 import densitySource from '../examples/SettingsRow/Density.tsx?raw';
 
 const meta: Meta<SettingsRowProps> = {
-  title: 'Components/SettingsRow',
+  id: 'components-settingsrow',
+  title: 'Components/Lists/SettingsRow',
   component: SettingsRow,
   parameters: {
+    publicApi: { imports: ['SettingsRow', 'SettingsSwitchRow'] },
     docs: {
       description: {
         component: [
@@ -41,11 +43,6 @@ const meta: Meta<SettingsRowProps> = {
           '### Related',
           '- `SettingsSwitchRow` - toggle variant using `ListSwitchItem`',
           '- `ListItem` - lower-level building block',
-          '',
-          '### Import',
-          '```tsx',
-          "import { SettingsRow, SettingsSwitchRow } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

@@ -4,10 +4,25 @@ export interface WebKeyEvent {
   key?: string;
 }
 
-type Listener = (event: WebKeyEvent) => void;
+export interface WebEvent extends WebKeyEvent {
+  preventDefault: () => void;
+  stopPropagation: () => void;
+}
+
+type Listener = (event: WebEvent) => void;
 
 /** The package has no DOM types. */
+export interface WebElement {
+  readonly isConnected: boolean;
+  focus: () => void;
+}
+
 export interface WebDocument {
+  /** The direction of the page, from `<html dir>`. */
+  readonly dir: string;
+  /** `body` when nothing has the focus. */
+  readonly activeElement: WebElement | null;
+  readonly body: WebElement | null;
   addEventListener(type: string, listener: Listener, capture: boolean): void;
   removeEventListener(type: string, listener: Listener, capture: boolean): void;
 }

@@ -22,7 +22,8 @@ import disabledRowsSource from '../examples/ListItem/DisabledRows.tsx?raw';
 import densitySource from '../examples/ListItem/Density.tsx?raw';
 
 const meta: Meta<ListItemProps> = {
-  title: 'Components/ListItem',
+  id: 'components-listitem',
+  title: 'Components/Lists/ListItem',
   component: ListItem,
   parameters: {
     docs: {
@@ -43,11 +44,6 @@ const meta: Meta<ListItemProps> = {
           '- Value display (title + value)',
           '- Destructive row (red text)',
           '- With trailing element (Switch, Badge, Radio)',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ListItem } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

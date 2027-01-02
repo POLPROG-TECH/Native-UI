@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useFocusRing } from '../../hooks/useFocusRing';
 import { SystemIcon, type SystemIconName } from '../../primitives/SystemIcon';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { FadePressable } from '../press/FadePressable';
 
 export interface StepperButtonProps {
   glyph: Extract<SystemIconName, 'plus' | 'minus'>;
@@ -30,7 +31,7 @@ export function StepperButton(props: StepperButtonProps) {
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <Pressable
+    <FadePressable
       testID={props.testID}
       onPress={props.onPress}
       {...focusProps}
@@ -45,7 +46,7 @@ export function StepperButton(props: StepperButtonProps) {
         color={theme.colors.textPrimary}
         size={theme.components.stepper.iconSize}
       />
-    </Pressable>
+    </FadePressable>
   );
 }
 

@@ -18,7 +18,6 @@ export function MarqueeMeasureLayer({ text, style, onLayout }: MarqueeMeasureLay
         width: UNCONSTRAINED_MEASURE_WIDTH,
         alignItems: 'flex-start',
       }}
-      pointerEvents="none"
       {...hiddenFromAccessibility}
     >
       <Text key={text} style={style} onLayout={onLayout}>

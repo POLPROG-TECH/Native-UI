@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
+import { COMPONENT_FOLDERS, componentFiles, filesIn, SOURCE_FILE } from './libraryFiles.ts';
 import {
   extractRawRefs,
   type RawTokenRef,
@@ -9,14 +10,7 @@ import {
 export const TOKEN_REFS_MODULE = 'virtual:nui-token-refs';
 const RESOLVED_ID = `\0${TOKEN_REFS_MODULE}`;
 
-const SOURCE_FILE = /\.tsx?$/;
 const STORY_FILE = /\.stories\.tsx$/;
-
-function filesIn(directory: string, pattern: RegExp): string[] {
-  return readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && pattern.test(entry.name))
-    .map((entry) => path.join(entry.parentPath, entry.name));
-}
 
 function refsByFile(files: ReadonlyArray<string>): Record<string, ReadonlyArray<RawTokenRef>> {
   return Object.fromEntries(
@@ -24,13 +18,11 @@ function refsByFile(files: ReadonlyArray<string>): Record<string, ReadonlyArray<
   );
 }
 
-const SCANNED_FOLDERS = ['components', 'primitives'];
-
 const EXAMPLES_FOLDER = path.join('stories', 'examples');
 
 function scannedRoots(libraryRoot: string): string[] {
   const folders = ['src', 'stories'].flatMap((base) =>
-    SCANNED_FOLDERS.map((folder) => path.join(base, folder)),
+    COMPONENT_FOLDERS.map((folder) => path.join(base, folder)),
   );
 
   return [...folders, EXAMPLES_FOLDER].map((folder) => path.join(libraryRoot, folder) + path.sep);
@@ -97,10 +89,8 @@ export function tokenRefsPlugin(libraryRoot: string): Plugin {
         return undefined;
       }
 
-      const components = SCANNED_FOLDERS.flatMap((folder) =>
-        filesIn(path.join(libraryRoot, 'src', folder), SOURCE_FILE),
-      );
-      const stories = SCANNED_FOLDERS.flatMap((folder) =>
+      const components = componentFiles(libraryRoot);
+      const stories = COMPONENT_FOLDERS.flatMap((folder) =>
         filesIn(path.join(libraryRoot, 'stories', folder), STORY_FILE),
       );
       const examples = stories.flatMap((story) => examplesOf(libraryRoot, story));

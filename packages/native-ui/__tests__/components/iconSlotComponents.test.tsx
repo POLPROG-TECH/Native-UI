@@ -6,8 +6,9 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { ErrorBoundary } from '../../src/components/ErrorBoundary';
 import { ListItem } from '../../src/components/ListItem';
 import { SettingsRow } from '../../src/components/SettingsRow';
-import { ToastCard } from '../../src/components/toast/ToastCard';
-import { captureTheme, glyphMarkup, renderWithTheme } from '../test-utils';
+import { Toast, toast } from '../../src/components/Toast';
+import { ensureReadable } from '../../src/tokens/colorUtils';
+import { act, captureTheme, glyphMarkup, renderWithTheme } from '../test-utils';
 
 function iconSpy() {
   return jest.fn((_props: { color: string; size: number }) => null);
@@ -119,16 +120,13 @@ describe('icon slots in components', () => {
         const theme = captureTheme();
         const icon = iconSpy();
 
-        renderWithTheme(
-          <ToastCard
-            toast={{ id: 1, message: 'Failed', variant: 'error', icon }}
-            position="bottom"
-            offset={0}
-          />,
-        );
+        renderWithTheme(<Toast />);
+        act(() => {
+          toast.error('Failed', { icon });
+        });
 
         expect(icon).toHaveBeenCalledWith({
-          color: theme.colors.error,
+          color: ensureReadable(theme.colors.error, [theme.colors.inverseSurface]),
           size: theme.components.toast.iconSize,
         });
       });

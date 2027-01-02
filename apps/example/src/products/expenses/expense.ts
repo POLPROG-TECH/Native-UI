@@ -1,13 +1,11 @@
 import {
   decimalToMinorUnits,
-  formatDecimal,
   INVALID_NUMBER,
   minorUnitsToDecimal,
   type NumberInputValue,
   type SelectOption,
 } from '@polprog/native-ui';
-
-export const CURRENCY = { code: 'PLN', fractionDigits: 2 } as const;
+import { CURRENCY } from '../shared/money';
 
 export const CATEGORY = { food: 'food', travel: 'travel', home: 'home', health: 'health' } as const;
 
@@ -132,13 +130,6 @@ export function toExpense(id: string, draft: ExpenseDraft): Expense | null {
     people,
     note,
   };
-}
-
-export function formatMoney(cents: number, locale: string): string {
-  const { code, fractionDigits } = CURRENCY;
-  const amount = minorUnitsToDecimal(cents, fractionDigits);
-
-  return `${formatDecimal(amount, { locale, minFractionDigits: fractionDigits })} ${code}`;
 }
 
 export function labelOf<T extends string>(options: SelectOption<T>[], value: T): string {

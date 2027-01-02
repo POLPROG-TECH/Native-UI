@@ -20,7 +20,8 @@ import controlledSource from '../examples/Input/Controlled.tsx?raw';
 import formLayoutSource from '../examples/Input/FormLayout.tsx?raw';
 
 const meta: Meta<InputProps> = {
-  title: 'Components/Input',
+  id: 'components-input',
+  title: 'Components/Text fields/Input',
   component: Input,
   parameters: {
     docs: {
@@ -43,12 +44,7 @@ const meta: Meta<InputProps> = {
           '- Border radius: `borderRadius.lg` (18px)',
           '- Padding: 10px vertical, `spacing.md` (16px) horizontal',
           '- Typography: `body`',
-          '- Error text: `bodySmall` in `colors.error`',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Input } from '@polprog/native-ui';",
-          '```',
+          '- Error text: `caption` in `colors.errorText`',
         ].join('\n'),
       },
     },

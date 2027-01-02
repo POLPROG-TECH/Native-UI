@@ -20,7 +20,8 @@ import dateConstraintsSource from '../examples/DateRangePickerInput/DateConstrai
 import clearableSource from '../examples/DateRangePickerInput/Clearable.tsx?raw';
 
 const meta: Meta<DateRangePickerInputProps> = {
-  title: 'Components/DateRangePickerInput',
+  id: 'components-daterangepickerinput',
+  title: 'Components/Selection/DateRangePickerInput',
   tags: ['native-only'],
   component: DateRangePickerInput,
   parameters: {
@@ -40,11 +41,6 @@ const meta: Meta<DateRangePickerInputProps> = {
           '- Disabled state for both pickers',
           '- Min/Max global date constraints',
           '- Optional top-level label with required indicator',
-          '',
-          '### Import',
-          '```tsx',
-          "import { DateRangePickerInput } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

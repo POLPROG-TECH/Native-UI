@@ -1,145 +1,135 @@
-import { useCallback } from 'react';
-import { useFocusRing } from '../../hooks/useFocusRing';
-import { ensureReadable } from '../../tokens/colorUtils';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
-import { SystemIcon, type SystemIconName } from '../../primitives/SystemIcon';
+import { DragArea } from '../../gestures/DragArea';
 import { useTheme } from '../../theme';
-import { FONT_WEIGHT } from '../../tokens/fonts';
+import type { Theme } from '../../theme/types';
+import { dragSurfaceStyle } from '../../utils/dragSurface';
+import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import type { ToastPlacement } from './stackLayout';
+import { buildToastContentStyle, buildToastSurfaceStyle, resolveAccent } from './toastAppearance';
+import { ToastContent } from './ToastContent';
+import { useToastLifecycle, type DismissRules } from './toastLifecycle';
 import { toastStore } from './toastStore';
-import { TOAST_VARIANT, type ActiveToast, type ToastPosition, type ToastVariant } from './types';
 import {
-  buildToastSurfaceStyle,
-  resolveToastColors,
-  resolveAccent,
-  resolveEdgeStyle,
-  resolveToastMotion,
-} from './toastAppearance';
-
-const VARIANT_ICON: Record<ToastVariant, SystemIconName | null> = {
-  default: null,
-  success: 'check',
-  warning: 'alert',
-  error: 'close',
-  info: 'info',
-};
-
-interface ToastIconProps {
-  icon: IconSlot | undefined;
-  variant: ToastVariant;
-  color: string;
-}
-
-function ToastIcon({ icon, variant, color }: ToastIconProps) {
-  const { iconSize } = useTheme().components.toast;
-  const glyphName = VARIANT_ICON[variant];
-  const glyph = glyphName && <SystemIcon name={glyphName} color={color} size={iconSize} />;
-  const iconNode = icon === undefined ? glyph : renderIconSlot(icon, { color, size: iconSize });
-
-  if (iconNode == null) {
-    return null;
-  }
-
-  return <View style={styles.iconContainer}>{iconNode}</View>;
-}
-
-function ToastMessage({ message }: { message: string }) {
-  const theme = useTheme();
-
-  return (
-    <View style={styles.textContainer}>
-      <Text
-        style={[theme.typography.labelSmall, { color: resolveToastColors(theme).text }]}
-        numberOfLines={theme.components.toast.messageMaxLines}
-        accessibilityRole="alert"
-      >
-        {message}
-      </Text>
-    </View>
-  );
-}
-
-/**
- * Dismissed before its action runs: otherwise a toast shown by the action would
- * be dismissed at once.
- */
-function ToastAction({ toast, color }: { toast: ActiveToast; color: string }) {
-  const theme = useTheme();
-  const { focusProps, focusRingStyle } = useFocusRing();
-  const handlePress = useCallback(() => {
-    toastStore.hide();
-    toast.onAction?.();
-  }, [toast]);
-
-  return (
-    <Pressable
-      {...focusProps}
-      onPress={handlePress}
-      hitSlop={theme.components.toast.actionHitSlop}
-      style={focusRingStyle}
-      accessibilityRole="button"
-      accessibilityLabel={toast.actionLabel}
-    >
-      <Text style={[theme.typography.labelSmall, { color, fontWeight: FONT_WEIGHT.bold }]}>
-        {toast.actionLabel}
-      </Text>
-    </Pressable>
-  );
-}
+  TOAST_POSITION,
+  TOAST_VARIANT,
+  type ActiveToast,
+  type ToastId,
+  type ToastPosition,
+} from './types';
+import type { StackAttention } from './useStackAttention';
+import { OUTWARD, useToastDrag, type ToastDragInput } from './useToastDrag';
+import { useToastMotion } from './useToastMotion';
 
 export interface ToastCardProps {
   toast: ActiveToast;
   position: ToastPosition;
-  offset: number;
+  /** 0 is the newest toast. */
+  index: number;
+  placement: ToastPlacement;
+  rules: DismissRules;
+  swipeToDismiss: boolean;
+  attention: StackAttention;
+  onMeasure: (id: ToastId, height: number) => void;
 }
 
-export function ToastCard({ toast, position, offset }: ToastCardProps) {
+/** A card that shows only its edge still takes a tap, which opens the stack. */
+function touchProps(placement: ToastPlacement, isLeaving: boolean): ViewProps {
+  if (!placement.isVisible) {
+    return { pointerEvents: 'none', ...hiddenFromAccessibility };
+  }
+
+  if (isLeaving) {
+    return { pointerEvents: 'none' };
+  }
+
+  return { pointerEvents: placement.isReadable ? 'auto' : 'box-only' };
+}
+
+function useCardMotion(props: ToastCardProps) {
+  const { toast, attention, placement } = props;
+  const { id, isLeaving, dismissible = true } = toast;
+  const outward = props.position === TOAST_POSITION.top ? OUTWARD.up : OUTWARD.down;
+  const drag: ToastDragInput = {
+    outward,
+    canDismiss: props.swipeToDismiss && dismissible,
+    onHold: (isHeld) => attention.hold(id, isHeld),
+    onTap: attention.tap,
+    onDismiss: () => toastStore.dismiss(id),
+  };
+  const { plan, dragOffset } = useToastDrag(drag, isLeaving);
+
+  return { plan, ...useToastMotion({ placement, isLeaving, outward, dragOffset }) };
+}
+
+function buildCardStyle(
+  theme: Theme,
+  { variant = TOAST_VARIANT.default, accent }: ActiveToast,
+  position: ToastPosition,
+): StyleProp<ViewStyle> {
+  return [
+    styles.card,
+    position === TOAST_POSITION.top ? styles.fromTop : styles.fromBottom,
+    theme.elevation.lg,
+    buildToastSurfaceStyle(theme, resolveAccent(variant, theme, accent)),
+    dragSurfaceStyle(),
+  ];
+}
+
+export function ToastCard(props: ToastCardProps) {
+  const { toast, placement, attention, onMeasure } = props;
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const variant = toast.variant ?? TOAST_VARIANT.default;
-  const accent = resolveAccent(variant, theme, toast.accent);
-  const { entering, exiting } = resolveToastMotion(position, theme);
-  const edgeStyle = resolveEdgeStyle(theme, { position, insets, offset });
+  const { plan, cardStyle, contentStyle } = useCardMotion(props);
+  const { exitDurationMs, edgeWidth } = theme.components.toast;
+  const edges = 2 * edgeWidth;
+
+  useToastLifecycle(toast, {
+    rules: props.rules,
+    isPaused: attention.isPaused,
+    hasNewer: props.index > 0,
+    exitMs: theme.reduceAnimations ? 0 : exitDurationMs,
+  });
 
   return (
-    <Animated.View
-      entering={entering}
-      exiting={exiting}
-      style={[
-        styles.container,
-        edgeStyle,
-        theme.elevation.lg,
-        buildToastSurfaceStyle(theme, accent),
-      ]}
+    <DragArea
+      plan={plan}
+      style={[buildCardStyle(theme, toast, props.position), cardStyle]}
       /* Not `accessible`: that would hide the action button from VoiceOver and TalkBack. */
       accessibilityLiveRegion="polite"
+      onFocus={() => attention.focus(toast.id, true)}
+      onBlur={() => attention.focus(toast.id, false)}
+      {...touchProps(placement, toast.isLeaving)}
     >
-      <ToastIcon icon={toast.icon} variant={variant} color={accent} />
-      <ToastMessage message={toast.message} />
-      {toast.actionLabel ? (
-        <ToastAction
-          toast={toast}
-          color={ensureReadable(accent, [resolveToastColors(theme).surface])}
-        />
-      ) : null}
-    </Animated.View>
+      <Animated.View
+        style={[styles.content, buildToastContentStyle(theme), contentStyle]}
+        onLayout={(event) => onMeasure(toast.id, event.nativeEvent.layout.height + edges)}
+      >
+        <ToastContent toast={toast} isInteractive={placement.isVisible && !toast.isLeaving} />
+      </Animated.View>
+    </DragArea>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
     position: 'absolute',
+    left: 0,
+    right: 0,
+  },
+  /* A smaller card behind keeps the edge that sticks out where it belongs. */
+  fromTop: {
+    top: 0,
+    transformOrigin: 'bottom',
+  },
+  fromBottom: {
+    bottom: 0,
+    transformOrigin: 'top',
+  },
+  content: {
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  iconContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  textContainer: {
-    flex: 1,
   },
 });

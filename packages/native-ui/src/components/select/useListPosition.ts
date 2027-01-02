@@ -23,7 +23,7 @@ const HOLD_VISIBLE_ROWS = { minIndexForVisible: 1 };
 
 interface OpenedListProps<T extends string> {
   options: ReadonlyArray<SelectOption<T>>;
-  selectedValues: ReadonlyArray<T>;
+  selectedValues: ReadonlyArray<string>;
   optionRole: ChoiceRole;
   query: string;
   maxHeight: number;
@@ -73,7 +73,7 @@ function startIndexOf<T extends string>(props: OpenedListProps<T>, rowMinHeight:
     return 0;
   }
 
-  const selected = new Set(selectedValues);
+  const selected = new Set<string>(selectedValues);
 
   return Math.max(0, options.findIndex(({ value }) => selected.has(value)) - ROWS_ABOVE_CHOICE);
 }

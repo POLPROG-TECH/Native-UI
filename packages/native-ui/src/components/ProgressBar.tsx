@@ -4,7 +4,8 @@ import { accessibilityValueProps } from '../utils/accessibilityValueProps';
 import { isOneOf } from '../utils/isOneOf';
 import { ProgressFill } from './progressBar/ProgressFill';
 import { clampProgress, progressAccessibilityValue } from './progressBar/progressValue';
-import { PROGRESS_BAR_COLOR } from './progressBar/types';
+import { PROGRESS_BAR_COLOR, PROGRESS_FILL } from './progressBar/types';
+import { TrackEnd, trackColorOf } from './track/TrackEnd';
 
 export type { ProgressBarColor } from './progressBar/types';
 
@@ -31,31 +32,27 @@ function trackStyle(height: number, backgroundColor: string): ViewStyle {
 /**
  * Horizontal progress bar with semantic color support.
  */
-export function ProgressBar({
-  value,
-  progress,
-  color = PROGRESS_BAR_COLOR.primary,
-  height: heightProp,
-  accessibilityLabel,
-  style,
-  testID,
-}: ProgressBarProps) {
+export function ProgressBar(props: ProgressBarProps) {
+  const { value, progress, color = PROGRESS_BAR_COLOR.primary, testID } = props;
   const theme = useTheme();
-  const height = heightProp ?? theme.components.progressBar.height;
+  const tokens = theme.components.progressBar;
+  const height = props.height ?? tokens.height;
+  const fill = isOneOf(PROGRESS_BAR_COLOR, color) ? theme.colors[PROGRESS_FILL[color]] : color;
   const fraction = clampProgress(value ?? progress ?? 0);
 
   return (
     <View
       testID={testID}
-      style={[styles.track, trackStyle(height, theme.colors.controlTrack), style]}
+      style={[styles.track, trackStyle(height, trackColorOf(theme, tokens.track)), props.style]}
       accessible
       accessibilityRole="progressbar"
       {...accessibilityValueProps(progressAccessibilityValue(fraction))}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={props.accessibilityLabel}
     >
+      <TrackEnd look={tokens.track} color={fill} height={height} />
       <ProgressFill
         fraction={fraction}
-        color={isOneOf(PROGRESS_BAR_COLOR, color) ? theme.colors[color] : color}
+        color={fill}
         height={height}
         testID={testID ? `${testID}-fill` : undefined}
       />

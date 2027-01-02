@@ -1,11 +1,16 @@
-import { View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { DragArea } from '../gestures/DragArea';
 import { useTheme } from '../theme';
 import type { HapticsInterface } from '../utils/haptics';
 import { descriptionProps, type DescribedControlProps } from './field/fieldAccessibility';
 import { Segment } from './segmentedControl/Segment';
-import { buildTrackStyle } from './segmentedControl/segmentedControlStyles';
+import { buildThumbStyle, buildTrackStyle } from './segmentedControl/segmentedControlStyles';
+import { useSegmentScrub } from './segmentedControl/useSegmentScrub';
 import { useSegmentSelection } from './segmentedControl/useSegmentSelection';
 import type { SegmentedControlOption } from './segmentedControl/types';
+import { SlidingMark } from './selection/SlidingMark';
+import { useSlidingSpan } from './selection/useSlidingSpan';
 
 export type { SegmentedControlOption } from './segmentedControl/types';
 
@@ -28,7 +33,7 @@ export interface SegmentedControlProps<T extends string> extends DescribedContro
 
 /**
  * Single-choice segmented control (iOS `UISegmentedControl` style): a track
- * with equally sized segments, the selected one raised on a thumb. Exposed to
+ * with equally sized segments and a thumb that slides to the selected one. Exposed to
  * screen readers as a radio group. Dimensions and colors come from
  * `theme.components.segmentedControl`.
  *
@@ -47,12 +52,13 @@ export interface SegmentedControlProps<T extends string> extends DescribedContro
  * ```
  */
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>) {
-  const { options, value, disabled = false, haptic = 'light' } = props;
+  const { disabled = false } = props;
   const theme = useTheme();
-  const select = useSegmentSelection(value, haptic, props.onChange);
+  const { plan, thumb, segment } = useSegments(props);
 
   return (
-    <View
+    <DragArea
+      plan={plan}
       testID={props.testID}
       accessibilityRole="radiogroup"
       accessibilityLabel={props.accessibilityLabel}
@@ -60,17 +66,47 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
       needsOffscreenAlphaCompositing={disabled}
       style={buildTrackStyle(theme, disabled, props.style)}
     >
-      {options.map((option) => (
+      <SlidingMark {...thumb} style={buildThumbStyle(theme)} fillsItem />
+      {props.options.map((option) => (
         <Segment
+          {...segment}
           key={option.value}
           option={option}
-          selected={option.value === value}
+          selected={option.value === props.value}
           controlDisabled={disabled}
-          onSelect={select}
           segmentStyle={props.segmentStyle}
           labelStyle={props.labelStyle}
         />
       ))}
-    </View>
+    </DragArea>
   );
+}
+
+function useSegments<T extends string>(props: SegmentedControlProps<T>) {
+  const { options, value, disabled = false, haptic = 'light' } = props;
+  const tokens = useTheme().components.segmentedControl;
+  const [isHeld, setHeld] = useState(false);
+  const { press, reach, letGo } = useSegmentSelection(value, haptic, props.onChange);
+  const values = options.map((option) => option.value);
+  const span = useSlidingSpan({ selected: value, values }, tokens);
+  const plan = useSegmentScrub({
+    values,
+    boxes: span.boxes,
+    isEnabled: !disabled,
+    onReach: (name) => {
+      const option = options.find((candidate) => candidate.value === name);
+
+      if (option && !option.disabled) {
+        reach(option.value);
+      }
+    },
+    onHold: setHeld,
+    onLetGo: letGo,
+  });
+
+  return {
+    plan,
+    thumb: { span, scale: isHeld ? tokens.heldThumbScale : 1 },
+    segment: { span, onSelect: press, onHold: setHeld },
+  };
 }

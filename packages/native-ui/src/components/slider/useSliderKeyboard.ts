@@ -1,19 +1,15 @@
 import { useCallback } from 'react';
-import { I18nManager } from 'react-native';
+import type { KeyDownEvent } from '../../utils/keyDownEvent';
 import { isWeb } from '../../utils/platform';
+import { isRightToLeft } from '../../utils/rightToLeft';
 import { valueForKey } from './sliderKeys';
 import type { SliderAdjustOptions } from './useSliderAdjust';
-
-export interface SliderKeyEvent {
-  nativeEvent: { key: string };
-  preventDefault: () => void;
-}
 
 export function useSliderKeyboard(options: SliderAdjustOptions, disabled: boolean) {
   const { value, range, continuousStepRatio, onValueChange, onSlidingComplete } = options;
   const onKeyDown = useCallback(
-    (event: SliderKeyEvent) => {
-      const context = { value, range, continuousStepRatio, isRTL: I18nManager.isRTL };
+    (event: KeyDownEvent) => {
+      const context = { value, range, continuousStepRatio, isRTL: isRightToLeft() };
       const next = valueForKey(event.nativeEvent.key, context);
 
       if (next === null) {

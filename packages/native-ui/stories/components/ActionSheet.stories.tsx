@@ -7,7 +7,8 @@ import playgroundSource from '../examples/ActionSheet/Playground.tsx?raw';
 import withoutCancelSource from '../examples/ActionSheet/WithoutCancel.tsx?raw';
 
 const meta: Meta<ActionSheetProps> = {
-  title: 'Components/ActionSheet',
+  id: 'components-actionsheet',
+  title: 'Components/Overlays/ActionSheet',
   component: ActionSheet,
   parameters: {
     docs: {
@@ -17,16 +18,11 @@ const meta: Meta<ActionSheetProps> = {
           '',
           '### Accessibility',
           '- The actions form a `menu` of `menuitem`s; a disabled action is announced as disabled.',
-          '- The backdrop, the handle swipe, the hardware back button and the cancel button all dismiss it.',
+          '- The backdrop, a swipe on the handle, the hardware back button and the cancel button all dismiss it.',
           '- A destructive action is drawn in the error color and should also say what it does ("Delete invoice").',
           '',
           '### Theming',
           'Row height, paddings, icon size and type variants come from `components.actionSheet`; the sheet itself follows `components.bottomSheet`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ActionSheet } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

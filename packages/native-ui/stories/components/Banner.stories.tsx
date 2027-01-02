@@ -11,7 +11,8 @@ import withActionSource from '../examples/Banner/WithAction.tsx?raw';
 import dismissibleSource from '../examples/Banner/Dismissible.tsx?raw';
 
 const meta: Meta<BannerProps> = {
-  title: 'Components/Banner',
+  id: 'components-banner',
+  title: 'Components/Feedback/Banner',
   component: Banner,
   args: {
     variant: 'info',
@@ -34,23 +35,8 @@ const meta: Meta<BannerProps> = {
           '',
           '### Theming',
           'Padding, radius, accent width, icon sizes and type variants come from `components.banner` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Banner } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
-    },
-    guidelines: {
-      do: [
-        'Keep the message to one or two sentences and put the next step in `action`.',
-        'Place the banner next to what it describes (top of the form, top of the list).',
-      ],
-      dont: [
-        'Do not stack several banners: merge them or show the most severe one.',
-        'Do not use a banner for transient feedback such as "Saved"; that is a `Toast`.',
-      ],
     },
   },
 };

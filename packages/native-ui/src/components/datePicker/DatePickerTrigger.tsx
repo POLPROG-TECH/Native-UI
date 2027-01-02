@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useFocusRing } from '../../hooks/useFocusRing';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
@@ -10,6 +10,7 @@ import {
   datePickerStyles,
 } from './datePickerStyles';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { FadePressable } from '../press/FadePressable';
 
 export interface TriggerRowProps {
   icon?: React.ReactNode;
@@ -36,7 +37,7 @@ export function TriggerRow(props: TriggerRowProps) {
 
   return (
     <View style={buildTriggerFrameStyle(theme, props.borderColor, Boolean(clearButton))}>
-      <Pressable
+      <FadePressable
         testID={props.testID}
         style={[buildTriggerPressStyle(theme, Boolean(clearButton)), focusRingStyle]}
         onPress={props.onPress}
@@ -51,7 +52,7 @@ export function TriggerRow(props: TriggerRowProps) {
         <Text style={[theme.typography.body, datePickerStyles.fill, { color: textColor }]}>
           {text}
         </Text>
-      </Pressable>
+      </FadePressable>
       {clearButton}
     </View>
   );
@@ -69,7 +70,7 @@ export function ClearButton({ onPress, accessibilityLabel, testID }: ClearButton
   const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <Pressable
+    <FadePressable
       testID={testID}
       onPress={onPress}
       {...focusProps}
@@ -84,6 +85,6 @@ export function ClearButton({ onPress, accessibilityLabel, testID }: ClearButton
         color={theme.colors.textTertiary}
         testID={testID ? `${testID}-icon` : undefined}
       />
-    </Pressable>
+    </FadePressable>
   );
 }

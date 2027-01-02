@@ -1,7 +1,7 @@
 const React = require('react');
 const { flattenAndTranslate } = require('./styles');
 const { domProps, stateAria } = require('./accessibility');
-const { forwardNode } = require('./refs');
+const { forwardNode, keepLayoutHandler } = require('./refs');
 
 function addMeasure(node) {
   node.measureInWindow = (callback) => {
@@ -11,10 +11,11 @@ function addMeasure(node) {
   };
 }
 
-function withMeasure(ref) {
+function withMeasure(ref, onLayout) {
   return (node) => {
     if (node) {
       addMeasure(node);
+      keepLayoutHandler(node, onLayout);
     }
 
     forwardNode(ref, node);
@@ -34,7 +35,7 @@ const View = React.forwardRef(function View(
     accessible: _acc,
     pointerEvents: _pe,
     onStartShouldSetResponder: _ossr,
-    onLayout: _onL,
+    onLayout,
     ...props
   },
   ref,
@@ -42,7 +43,7 @@ const View = React.forwardRef(function View(
   return React.createElement(
     'div',
     {
-      ref: withMeasure(ref),
+      ref: withMeasure(ref, onLayout),
       style: flattenAndTranslate(style),
       role: accessibilityRole,
       'aria-label': accessibilityLabel,

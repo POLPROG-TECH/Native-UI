@@ -4,6 +4,7 @@ import type { IconSlot } from '../primitives/iconSlot';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
 import type { HapticsInterface } from '../utils/haptics';
+import { AccordionContent } from './accordion/AccordionContent';
 import { AccordionHeader } from './accordion/AccordionHeader';
 import { useAccordionState } from './accordion/useAccordionState';
 
@@ -36,27 +37,6 @@ function dividerStyle(theme: Theme): ViewStyle {
   };
 }
 
-interface AccordionContentProps {
-  children: React.ReactNode;
-  testID: string | undefined;
-}
-
-function AccordionContent({ children, testID }: AccordionContentProps) {
-  const tokens = useTheme().components.accordion;
-
-  return (
-    <View
-      testID={testID}
-      style={{
-        paddingHorizontal: tokens.paddingHorizontal,
-        paddingBottom: tokens.contentPaddingBottom,
-      }}
-    >
-      {children}
-    </View>
-  );
-}
-
 /**
  * One collapsible section: a header button that shows or hides its content.
  * Stack several to build an accordion; each item is independent, so the app
@@ -84,19 +64,21 @@ export function Accordion(props: AccordionProps) {
   return (
     <View testID={testID} style={[divider && dividerStyle(theme), props.style]}>
       <AccordionHeader
+        expanded={isExpanded}
         title={props.title}
         subtitle={props.subtitle}
         icon={props.icon}
-        expanded={isExpanded}
         disabled={disabled}
         onToggle={toggle}
-        testID={testID ? `${testID}-header` : undefined}
+        testID={partID(testID, 'header')}
       />
-      {isExpanded ? (
-        <AccordionContent testID={testID ? `${testID}-content` : undefined}>
-          {props.children}
-        </AccordionContent>
-      ) : null}
+      <AccordionContent expanded={isExpanded} testID={partID(testID, 'content')}>
+        {props.children}
+      </AccordionContent>
     </View>
   );
+}
+
+function partID(testID: string | undefined, part: string): string | undefined {
+  return testID ? `${testID}-${part}` : undefined;
 }

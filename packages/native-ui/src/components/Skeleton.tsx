@@ -8,6 +8,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import { hiddenFromAccessibility } from '../utils/hiddenFromAccessibility';
+import { SkeletonSweep } from './skeleton/SkeletonSweep';
 import { useSkeletonPulse } from './skeleton/useSkeletonPulse';
 
 export interface SkeletonProps {
@@ -55,6 +56,7 @@ function SkeletonBase({
     <Animated.View
       testID={testID}
       style={[
+        cardStyles.block,
         {
           width,
           height,
@@ -66,7 +68,9 @@ function SkeletonBase({
         style,
       ]}
       {...blockAccessibility(accessibilityLabel)}
-    />
+    >
+      <SkeletonSweep />
+    </Animated.View>
   );
 }
 
@@ -170,6 +174,9 @@ export function SkeletonCard(props: SkeletonCardProps) {
 export const Skeleton = Object.assign(SkeletonBase, { Card: SkeletonCard });
 
 const cardStyles = StyleSheet.create({
+  block: {
+    overflow: 'hidden',
+  },
   card: {
     width: '100%',
   },

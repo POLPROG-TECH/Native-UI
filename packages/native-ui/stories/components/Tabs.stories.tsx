@@ -9,7 +9,8 @@ import scrollableSource from '../examples/Tabs/Scrollable.tsx?raw';
 import withDisabledTabSource from '../examples/Tabs/WithDisabledTab.tsx?raw';
 
 const meta: Meta<TabsProps<string>> = {
-  title: 'Components/Tabs',
+  id: 'components-tabs',
+  title: 'Components/Navigation/Tabs',
   component: Tabs,
   parameters: {
     docs: {
@@ -23,23 +24,8 @@ const meta: Meta<TabsProps<string>> = {
           '',
           '### Theming',
           'Height, paddings, indicator and colors come from `components.tabs` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Tabs } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
-    },
-    guidelines: {
-      do: [
-        'Use tabs to switch between sibling views of one screen.',
-        'Turn on `scrollable` when the labels do not fit side by side.',
-      ],
-      dont: [
-        'Do not use tabs for a setting with two or three values: that is a `SegmentedControl`.',
-        'Do not use tabs as the main app navigation: that is a `BottomTabBar`.',
-      ],
     },
   },
 };

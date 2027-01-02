@@ -21,7 +21,8 @@ the real prop types and stories. Read it before you use a component or prop.
 
 `packages/native-ui/api/native-ui.api.md` lists every public export with its
 type. Import from the package root: `import { Button } from '@polprog/native-ui'`.
-Only form state has its own entry: `import { useForm } from '@polprog/native-ui/forms'`.
+Two parts have their own entry: `import { useForm } from '@polprog/native-ui/forms'` and
+`import { gestureHandler } from '@polprog/native-ui/gesture-handler'`.
 
 ## 2. Wrap the app once
 
@@ -37,8 +38,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 ```
 
 - Required peers: `react-native-reanimated` and `react-native-safe-area-context`.
-- `config` options: `theme` (`'default'` Aurora or `'bloom'`), `colorMode`,
-  `preset`, `customAccent`, `highContrast`, `reduceAnimations`, `fontSize`,
+- Optional: `configureGestures(gestureHandler)` before the first render, inside a
+  `GestureHandlerRootView`, moves every drag to the UI thread.
+- One brand color is enough for a theme: `config={{ ...brandTheme('#7C3AED') }}`.
+- `config` options: `theme` (`'default'` Aurora, `'bloom'` or `'lumen'`), `colorMode`,
+  `preset`, `customAccent`, `highContrast`, `motion`, `reduceAnimations`, `fontSize`,
   `labels`, `locale`, `spacing`, `borderRadius`, `components` (per-component
   tokens). The README table is the reference.
 - `useTheme()` and the hooks built on it (`useColors`, `useLabels`,
@@ -87,8 +91,10 @@ your own components accept `IconSlot` and call
 - Reflect state with `accessibilityState` (`disabled`, `selected`, `checked`,
   `busy`).
 - Keep touch targets at least 44pt (use the component tokens and `hitSlop`).
-- Honor `theme.reduceAnimations`; use `useFocusRing()` for custom pressables
-  so keyboard and D-pad focus stays visible.
+- Honor `theme.reduceAnimations`; in library code animate with `useTransition`
+  and `usePresence`, which do. Pass `useAnimatedStyle` the list of its inputs.
+- Use `useFocusRing()` for custom pressables so keyboard and D-pad focus stays
+  visible.
 - Storybook runs axe on every story (`parameters.a11y.test: 'error'`); a
   violation fails `npm run test` in `apps/storybook`.
 
@@ -130,6 +136,10 @@ describe('Button', () => {
 2. New component: export from `src/components/index.ts` and `src/index.ts`,
    then `npm run stories:generate` for a first version of its story and
    example, `npm run exports:sync` when it has a folder of parts, a changeset.
+   In `apps/storybook`: its group in `shared/componentCatalog.ts`, a miniature in
+   `docs/components/gallery/thumbnails`, do and don't in
+   `docs/components/component-guides` and a Polish description in
+   `docs/components-pl`. Type checks and `npm run test:scripts` name what is missing.
 3. With Storybook running, call the MCP `stories-preview` tool for the stories
    you touched and `test-run` to run their render, play and axe checks
    (CLI: `npx storybook tools test run` from `apps/storybook`).

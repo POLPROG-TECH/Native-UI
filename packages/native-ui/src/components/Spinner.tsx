@@ -60,7 +60,11 @@ export function Spinner({
       accessibilityLabel={accessibilityLabel ?? label ?? theme.labels.loadingIndicator}
       accessibilityLiveRegion="polite"
     >
-      <ActivityIndicator {...hiddenFromAccessibility} size={size} color={theme.colors.primary} />
+      <ActivityIndicator
+        {...hiddenFromAccessibility}
+        size={size}
+        color={theme.colors.primaryControl}
+      />
       {label ? <SpinnerLabel label={label} /> : null}
     </View>
   );

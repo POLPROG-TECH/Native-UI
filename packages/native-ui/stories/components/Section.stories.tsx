@@ -9,7 +9,8 @@ import withActionSource from '../examples/Section/WithAction.tsx?raw';
 import multipleSectionsSource from '../examples/Section/MultipleSections.tsx?raw';
 
 const meta: Meta<SectionProps> = {
-  title: 'Components/Section',
+  id: 'components-section',
+  title: 'Components/Layout/Section',
   component: Section,
   parameters: {
     docs: {
@@ -21,11 +22,6 @@ const meta: Meta<SectionProps> = {
           '- Title (h3 typography)',
           '- Optional action element (button, link)',
           '- Children content',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Section } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

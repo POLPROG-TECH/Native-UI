@@ -219,11 +219,23 @@ describe('borderWidth tokens', () => {
 describe('easing tokens', () => {
   describe('GIVEN the exported easing object', () => {
     describe('WHEN it is compared to the standard curves of Material Design', () => {
-      it('THEN each curve has their control points', () => {
-        expect(easing).toEqual({
+      it('THEN three curves have their control points', () => {
+        expect(easing).toMatchObject({
           standard: [0.4, 0, 0.2, 1],
           decelerate: [0, 0, 0.2, 1],
           accelerate: [0.4, 0, 1, 1],
+        });
+      });
+    });
+
+    describe('WHEN the curves of the components are read', () => {
+      it('THEN what appears starts fast and settles slowly', () => {
+        const { out, inOut, sheet } = easing;
+
+        expect({ out, inOut, sheet }).toEqual({
+          out: [0.23, 1, 0.32, 1],
+          inOut: [0.77, 0, 0.175, 1],
+          sheet: [0.32, 0.72, 0, 1],
         });
       });
     });

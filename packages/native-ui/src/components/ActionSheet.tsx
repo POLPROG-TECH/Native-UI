@@ -3,6 +3,7 @@ import { useTheme } from '../theme';
 import { ActionSheetItem, type ActionSheetAction } from './actionSheet/ActionSheetItem';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
+import { useWhileDialogOpen } from './dialog/useWhileDialogOpen';
 import { HEADING_LEVEL, headingProps } from '../utils/headingProps';
 
 export type { ActionSheetAction } from './actionSheet/ActionSheetItem';
@@ -43,6 +44,8 @@ interface ActionSheetMenuProps extends Pick<ActionSheetProps, 'actions' | 'testI
 }
 
 function ActionSheetMenu({ actions, onSelect, testID }: ActionSheetMenuProps) {
+  const select = useWhileDialogOpen(onSelect);
+
   return (
     <ScrollView style={styles.actions} alwaysBounceVertical={false}>
       <View testID={testID ? `${testID}-actions` : undefined} accessibilityRole="menu">
@@ -50,8 +53,8 @@ function ActionSheetMenu({ actions, onSelect, testID }: ActionSheetMenuProps) {
           <ActionSheetItem
             key={`${index}-${action.label}`}
             action={action}
-            onSelect={onSelect}
-            divided={index > 0}
+            onSelect={select}
+            index={index}
           />
         ))}
       </View>
@@ -77,7 +80,7 @@ function ActionSheetCancel({ label, onPress, testID }: ActionSheetCancelProps) {
  * Menu of actions for one item, presented as a bottom sheet (share, edit,
  * delete). Choosing an action closes the sheet first and then runs it, so an
  * action may open another overlay. Built on `BottomSheet`: the backdrop and
- * the handle swipe dismiss it. Dimensions come from
+ * a swipe on the handle dismiss it. Dimensions come from
  * `theme.components.actionSheet`.
  *
  * @example

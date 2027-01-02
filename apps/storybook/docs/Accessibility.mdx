@@ -36,6 +36,9 @@ touch target of about 44 pt or more. Text follows the system text size.
 | `Tabs`, `BottomTabBar` | `tablist` of `tab` | Each tab reports `selected` |
 | `ProgressBar` | `progressbar` | Reports the current value |
 | `Modal`, `BottomSheet` | modal view | Screen readers stay inside while it is open |
+| `Menu` | `menu` of `menuitem` | A check mark is announced, and arrow keys, Home, End and typing move the focus on web |
+| `ReorderableList` | `button` on every handle | Named after its row, with the actions "Move up" and "Move down"; the new place is announced |
+| `SwipeableRow` | the role of the row | Its actions are buttons for screen readers all the time, and the row opens when the keyboard reaches them on web |
 | `Heading` | `header` | `level` sets the size, and on web also the announced level |
 | `ListItem` | `button` with `onPress` | Without `onPress` the row is plain text |
 | `Toast`, `Banner`, `FieldError` | `alert` | Announced when they appear |
@@ -56,7 +59,10 @@ On web the same state is also written as the matching ARIA attribute.
 error is read without moving the focus.
 
 A toast is announced on iOS and is a polite live region on Android and web.
-Toasts stay longer while a screen reader runs.
+While VoiceOver or TalkBack runs, toasts stay longer, a toast with an action
+stays until it is dismissed, and the stack is open, so every toast can be
+reached. With a keyboard, focus on the action of a toast opens the stack and
+stops the time.
 
 ---
 
@@ -112,13 +118,17 @@ library does not read the system setting itself, so pass it in as shown below.
 
 | Component | Default | `reduceAnimations: true` |
 |---|---|---|
-| `PressableScale` | Spring to 0.97 on press | No scaling |
-| `Skeleton` | Opacity pulse | Static |
-| `Toast` | Fade and slide, 250 ms | Appears at once |
-| `BottomSheet` | Slides up, 300 ms | Appears at once |
+| `PressableScale` | Shrinks to 0.97 on press | No scaling |
+| `Skeleton` | Light passes over it | Static |
+| `Toast` | Slides in and stacks | Appears and goes at once |
+| `BottomSheet`, `Modal`, `Popover`, `Menu`, `Tooltip` | Slide or grow in and out | Appear and go at once |
+| `AnimatedList`, `ReorderableList`, `SwipeableRow` | Rows slide to their places | Rows are at their places at once; a finger still leads them |
+| `Accordion`, `Tabs`, `SegmentedControl`, `Switch` | Unfold or slide to the new choice | Change at once |
+| `PinInput` | Shakes when `invalid` turns on | Only the color changes |
 | `MarqueeText` | Scrolls long text | Cut off with an ellipsis |
 | `ConfettiOverlay` | Particle burst | Not drawn, `onComplete` still runs |
-| `Modal` | System fade | Unchanged |
+
+[Motion](./?path=/docs/motion--docs) lists every animation with its time and token.
 
 ```tsx
 import { useEffect, useState, type ReactNode } from 'react';
@@ -194,6 +204,10 @@ chevrons and arrows (`SystemIcon`), the `MarqueeText` direction and the `Slider`
 drag and arrow keys. In Storybook, choose **AR** under **Locale** in the
 **Appearance** menu to see a story from right to left.
 
+In a browser set `dir="rtl"` on `<html>`, which the arrows and the `Slider`
+follow, and on the root `View`, from which React Native Web takes the side of
+`start` and `end`.
+
 ---
 
 ## 9. Best practices for consuming apps
@@ -244,7 +258,7 @@ Run this before every release tag.
 
 - [Theming](./?path=/docs/theming--docs) - how `highContrast` / `fontSize` / `reduceAnimations`
   interact with the preset system.
-- [Components / Button](./?path=/docs/components-button--docs) - the "High contrast preview", RTL and localized stories.
+- [Button](./?path=/docs/components-button--docs) - the "High contrast preview", RTL and localized stories.
 - [Patterns / Forms](./?path=/docs/patterns-forms--docs) - forms with validation errors.
 
 </Translated>
@@ -282,6 +296,9 @@ obszar dotyku około 44 pt lub większy. Tekst podąża za systemowym rozmiarem.
 | `Tabs`, `BottomTabBar` | `tablist` z `tab` | Każda karta zgłasza `selected` |
 | `ProgressBar` | `progressbar` | Zgłasza bieżącą wartość |
 | `Modal`, `BottomSheet` | widok modalny | Czytnik ekranu pozostaje w środku, dopóki jest otwarty |
+| `Menu` | `menu` z `menuitem` | Znacznik wyboru jest odczytywany, a w przeglądarce fokus przenoszą strzałki, Home, End i wpisywanie liter |
+| `ReorderableList` | `button` na każdym uchwycie | Nazwany od swojego wiersza, z akcjami „Przenieś wyżej” i „Przenieś niżej”; nowe miejsce jest ogłaszane |
+| `SwipeableRow` | rola wiersza | Jego akcje są zawsze przyciskami dla czytnika ekranu, a w przeglądarce wiersz otwiera się, gdy dojdzie do nich fokus |
 | `Heading` | `header` | `level` ustawia rozmiar, a w przeglądarce także odczytywany poziom |
 | `ListItem` | `button` z `onPress` | Bez `onPress` wiersz jest zwykłym tekstem |
 | `Toast`, `Banner`, `FieldError` | `alert` | Ogłaszane po pojawieniu się |
@@ -302,7 +319,9 @@ W przeglądarce ten sam stan trafia też do odpowiedniego atrybutu ARIA.
 więc nowy błąd jest odczytywany bez przenoszenia fokusu.
 
 Toast jest ogłaszany na iOS, a na Androidzie i w przeglądarce jest regionem
-live typu polite. Gdy działa czytnik ekranu, toasty są widoczne dłużej.
+live typu polite. Gdy działa VoiceOver albo TalkBack, toasty są widoczne dłużej,
+toast z akcją zostaje do odrzucenia, a stos jest otwarty, więc można dotrzeć do
+każdego. Z klawiatury fokus na akcji toastu otwiera stos i zatrzymuje czas.
 
 ---
 
@@ -357,13 +376,17 @@ sama nie odczytuje ustawienia systemowego, więc przekaż je tak jak poniżej.
 
 | Komponent | Domyślnie | `reduceAnimations: true` |
 |---|---|---|
-| `PressableScale` | Sprężynowo do 0.97 przy naciśnięciu | Bez skalowania |
-| `Skeleton` | Pulsowanie krycia | Statyczny |
-| `Toast` | Zanikanie i przesunięcie, 250 ms | Pojawia się od razu |
-| `BottomSheet` | Wsuwa się, 300 ms | Pojawia się od razu |
+| `PressableScale` | Zmniejsza się do 0.97 przy naciśnięciu | Bez skalowania |
+| `Skeleton` | Przechodzi po nim światło | Statyczny |
+| `Toast` | Wsuwa się i układa w stos | Pojawia się i znika od razu |
+| `BottomSheet`, `Modal`, `Popover`, `Menu`, `Tooltip` | Wsuwają się albo rosną | Pojawiają się i znikają od razu |
+| `AnimatedList`, `ReorderableList`, `SwipeableRow` | Wiersze zsuwają się na swoje miejsca | Wiersze są na miejscu od razu; palec nadal je prowadzi |
+| `Accordion`, `Tabs`, `SegmentedControl`, `Switch` | Rozwija się albo przesuwa do nowego wyboru | Zmieniają się od razu |
+| `PinInput` | Potrząsa się, gdy `invalid` się włącza | Zmienia się tylko kolor |
 | `MarqueeText` | Przewija długi tekst | Tekst ucięty wielokropkiem |
 | `ConfettiOverlay` | Wybuch cząsteczek | Nie jest rysowany, `onComplete` nadal działa |
-| `Modal` | Systemowe zanikanie | Bez zmian |
+
+[Ruch](./?path=/docs/motion--docs) wymienia każdą animację z jej czasem i tokenem.
 
 ```tsx
 import { useEffect, useState, type ReactNode } from 'react';
@@ -439,6 +462,10 @@ strzałki (`SystemIcon`), kierunek `MarqueeText` oraz przeciąganie i klawisze
 strzałek w `Slider`. W Storybooku wybierz **AR** pod **Locale** w menu
 **Appearance**, aby zobaczyć story od prawej do lewej.
 
+W przeglądarce ustaw `dir="rtl"` na `<html>`, za którym idą strzałki i `Slider`,
+oraz na głównym `View`, z którego React Native Web bierze stronę dla `start` i
+`end`.
+
 ---
 
 ## 9. Dobre praktyki dla aplikacji korzystających z biblioteki
@@ -493,7 +520,7 @@ Przejdź ją przed każdym tagiem wydania.
 
 - [Theming](./?path=/docs/theming--docs) - jak `highContrast` / `fontSize` / `reduceAnimations`
   współdziałają z systemem presetów.
-- [Components / Button](./?path=/docs/components-button--docs) - story z wysokim kontrastem, RTL i tłumaczeniami.
+- [Button](./?path=/docs/components-button--docs) - story z wysokim kontrastem, RTL i tłumaczeniami.
 - [Patterns / Forms](./?path=/docs/patterns-forms--docs) - formularze z błędami walidacji.
 
 </Translated>

@@ -12,7 +12,16 @@ import { typeAwareRules } from '../../eslint/strict-types.mjs';
  */
 
 /** Lowest first. */
-const LAYERS = ['utils', 'tokens', 'theme', 'hooks', 'primitives', 'components', 'modules'];
+const LAYERS = [
+  'utils',
+  'tokens',
+  'theme',
+  'hooks',
+  'gestures',
+  'primitives',
+  'components',
+  'modules',
+];
 
 export default [
   {
@@ -40,6 +49,7 @@ export default [
     rules: {
       ...reactHooks.configs['recommended-latest'].rules,
       ...typeAwareRules,
+      'react-hooks/exhaustive-deps': ['error', { additionalHooks: '^useAnimatedStyle$' }],
       'no-console': 'warn',
       '@typescript-eslint/no-magic-numbers': [
         'error',

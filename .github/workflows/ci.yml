@@ -217,7 +217,8 @@ jobs:
       fail-fast: false
       # Mirrors THEME_MATRIX in apps/storybook/.storybook/globals/themeMatrix.ts.
       matrix:
-        project: [storybook, storybook-dark, storybook-rtl, storybook-large-contrast]
+        project:
+          [storybook, storybook-dark, storybook-rtl, storybook-large-contrast, storybook-lumen]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -13,6 +13,8 @@ export interface ControlColorInputs {
   isDark: boolean;
   border: string;
   accent: string;
+  /** For text on the inverse surface. */
+  minContrast: number;
   background: string;
   surface: string;
   surfaceElevated: string;
@@ -49,7 +51,7 @@ export function resolveControlColors(input: ControlColorInputs): ControlColors {
       ? lightenHex(input.surfaceSecondary, SELECTED_LIFT_DARK)
       : input.surfaceElevated,
     inverseSurface,
-    onInverseSurface: ensureReadable(inverseInk, [inverseSurface]),
-    inversePrimaryText: ensureReadable(input.accent, [inverseSurface]),
+    onInverseSurface: ensureReadable(inverseInk, [inverseSurface], input.minContrast),
+    inversePrimaryText: ensureReadable(input.accent, [inverseSurface], input.minContrast),
   };
 }

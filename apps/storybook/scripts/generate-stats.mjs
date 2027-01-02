@@ -48,9 +48,9 @@ function storyCount() {
 
 function documentedComponents(components) {
   const titles = storyFiles(path.join(libraryRoot, 'stories')).flatMap((file) =>
-    [...readFileSync(file, 'utf8').matchAll(/title: '(?:Components|Primitives)\/(\w+)'/g)].map(
-      (match) => match[1],
-    ),
+    [
+      ...readFileSync(file, 'utf8').matchAll(/title: '(?:Components\/[\w ]+|Primitives)\/(\w+)'/g),
+    ].map((match) => match[1]),
   );
 
   return components.filter((name) => titles.includes(name)).length;
@@ -94,11 +94,11 @@ function coverageStats() {
 }
 
 async function presetCount() {
-  const { THEME_PRESET, BLOOM_PRESET } = await importTypeScript(
+  const { THEME_PRESET, BLOOM_PRESET, LUMEN_PRESET } = await importTypeScript(
     path.join(libraryRoot, 'src/tokens/palettes/types.ts'),
   );
 
-  return Object.keys(THEME_PRESET).length + Object.keys(BLOOM_PRESET).length;
+  return [THEME_PRESET, BLOOM_PRESET, LUMEN_PRESET].flatMap(Object.keys).length;
 }
 
 async function inventory() {

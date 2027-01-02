@@ -22,7 +22,8 @@ import modesSource from '../examples/DatePickerInput/Modes.tsx?raw';
 import controlledSource from '../examples/DatePickerInput/Controlled.tsx?raw';
 
 const meta: Meta<DatePickerInputProps> = {
-  title: 'Components/DatePickerInput',
+  id: 'components-datepickerinput',
+  title: 'Components/Selection/DatePickerInput',
   tags: ['native-only'],
   component: DatePickerInput,
   parameters: {
@@ -56,11 +57,6 @@ const meta: Meta<DatePickerInputProps> = {
           '- Disabled opacity: `opacity.disabled` (0.5)',
           '- Placeholder color: `colors.textTertiary`',
           '- Error border: `colors.error`',
-          '',
-          '### Import',
-          '```tsx',
-          "import { DatePickerInput } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

@@ -53,6 +53,8 @@ describe('label packs', () => {
         expect(pack.numberTooSmall('1,50')).toContain('1,50');
         expect(pack.numberTooLarge('9,50')).toContain('9,50');
         expect(pack.numberTooPrecise(3)).toContain('3');
+        expect(pack.reorder('A')).toContain('A');
+        expect(pack.movedTo('A', 2, 5)).toMatch(/A.*2.*5/);
       });
     });
 

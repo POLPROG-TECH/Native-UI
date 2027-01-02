@@ -1,6 +1,17 @@
 import { Text } from 'react-native';
-import { BottomSheet } from '../../src/components/BottomSheet';
+import { BottomSheet, type BottomSheetProps } from '../../src/components/BottomSheet';
+import { createGestureEvent } from '../shared/gestures';
 import { fireEvent, renderWithTheme, screen } from './test-utils';
+
+function renderWithHeader(props: Partial<BottomSheetProps> = {}) {
+  return renderWithTheme(
+    <BottomSheet visible onClose={jest.fn()} {...props}>
+      <BottomSheet.Header testID="header">
+        <Text>Filters</Text>
+      </BottomSheet.Header>
+    </BottomSheet>,
+  );
+}
 
 describe('BottomSheet (real React Native renderer)', () => {
   describe('GIVEN a visible sheet whose backdrop VoiceOver cannot focus', () => {
@@ -49,6 +60,30 @@ describe('BottomSheet (real React Native renderer)', () => {
         );
 
         expect(screen.getByTestId('body')).toHaveStyle({ flexShrink: 1 });
+      });
+    });
+  });
+
+  describe('GIVEN a sheet with a header', () => {
+    describe('WHEN a finger lands on the header', () => {
+      it('THEN the header claims the touch at once, before the native dialog does', async () => {
+        await renderWithHeader();
+
+        const { onStartShouldSetResponder } = screen.getByTestId('header').props;
+
+        expect(onStartShouldSetResponder(createGestureEvent())).toBe(true);
+      });
+    });
+  });
+
+  describe('GIVEN a sheet that a swipe must not close', () => {
+    describe('WHEN a finger lands on the header', () => {
+      it('THEN the header leaves the touch alone', async () => {
+        await renderWithHeader({ swipeToDismiss: false });
+
+        const { onStartShouldSetResponder } = screen.getByTestId('header').props;
+
+        expect(onStartShouldSetResponder(createGestureEvent())).toBe(false);
       });
     });
   });

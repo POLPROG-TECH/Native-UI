@@ -59,14 +59,14 @@ export function MultiSelect<T extends string = string>(props: MultiSelectProps<T
 
   return (
     <SelectField field={props} sheet={sheet} valueText={valueText}>
-      {sheet.isOpen && (
-        <MultiSelectSheet
-          {...props}
-          selected={selected}
-          onClose={sheet.close}
-          testID={sheetTestID(props.testID)}
-        />
-      )}
+      <MultiSelectSheet
+        key={sheet.openings}
+        {...props}
+        visible={sheet.isOpen}
+        selected={selected}
+        onClose={sheet.close}
+        testID={sheetTestID(props.testID)}
+      />
     </SelectField>
   );
 }

@@ -1,24 +1,19 @@
 import addonLinks from '@storybook/addon-links';
-import addonDocs from '@storybook/addon-docs';
 import addonA11y from '@storybook/addon-a11y';
 import { definePreview } from '@storybook/react-vite';
-import { ComponentDocsPage } from './docs/ComponentDocsPage';
-import { ExampleCanvas } from './docs/ExampleCanvas';
-import { ScrollableTable } from '../shared/ScrollableTable';
+import { docsDefaults, docsPages } from './docs/docsAddons';
 import { previewGlobalTypes, previewInitialGlobals } from './globals/read';
-import { THEME_MATRIX } from './globals/themeMatrix';
+import { SNAPSHOT_MODES } from './globals/themeMatrix';
 import { A11Y_PARAMETERS } from './preview/a11y';
 import { keepOverrideStyleLast } from './preview/docsOverflowFix';
-import { SchemeDocsContainer, startDocsGlobalsSync } from './preview/docsScheme';
+import { startDocsGlobalsSync } from './preview/docsScheme';
 import { previewLoaders } from './preview/loaders';
+import { motionAtRest } from './preview/motionAtRest';
 import { VIEWPORTS } from './preview/viewports';
 import { withNativeUI } from './preview/withNativeUI';
 import './docs/docsTheme.css';
 import './docs/guidePage.css';
 import './preview/preview.css';
-
-/* Storybook reads `components` but leaves it out of the type. */
-const DOCS_BLOCKS = { components: { Canvas: ExampleCanvas, table: ScrollableTable } };
 
 keepOverrideStyleLast();
 const stopDocsGlobalsSync = startDocsGlobalsSync();
@@ -28,19 +23,17 @@ import.meta.hot?.dispose(stopDocsGlobalsSync);
 export default definePreview({
   loaders: previewLoaders,
   decorators: [withNativeUI],
+  afterEach: motionAtRest,
 
   parameters: {
     controls: {
       matchers: {
-        color: /(background|color)$/i,
+        color: /(?<!render)(background|color)$/i,
         date: /date$/i,
       },
       sort: 'requiredFirst',
     },
     docs: {
-      container: SchemeDocsContainer,
-      page: ComponentDocsPage,
-      ...DOCS_BLOCKS,
       story: { inline: true },
       source: { type: 'dynamic', excludeDecorators: true },
       canvas: { sourceState: 'hidden' },
@@ -49,9 +42,7 @@ export default definePreview({
     backgrounds: { disable: true },
     a11y: A11Y_PARAMETERS,
     /* Each mode is a paid snapshot, so a story can narrow it with its own `chromatic.modes`. */
-    chromatic: {
-      modes: Object.fromEntries(THEME_MATRIX.map((run) => [run.mode, run.globals])),
-    },
+    chromatic: { modes: SNAPSHOT_MODES },
     viewport: { options: VIEWPORTS },
     options: {
       /* Must stay inline: Storybook reads storySort statically from this file. */
@@ -60,10 +51,19 @@ export default definePreview({
         order: [
           'Introduction',
           'Getting Started',
+          'Component gallery',
           'Guides',
-          ['Theming', 'Accessibility', 'Migration'],
+          [
+            'Theming',
+            'Theme editor',
+            'Motion',
+            'Motion editor',
+            'Accessibility',
+            'On your phone',
+            'Migration',
+          ],
           'Project',
-          ['Dashboard', 'Changelog', 'Upgrading to 2.0'],
+          ['Dashboard', 'Changelog', 'Before and after', 'Upgrading to 2.0'],
           'Tokens',
           [
             'Search',
@@ -76,6 +76,17 @@ export default definePreview({
           ],
           'Primitives',
           'Components',
+          [
+            'Actions',
+            'Text fields',
+            'Selection',
+            'Navigation',
+            'Overlays',
+            'Lists',
+            'Feedback',
+            'Display',
+            'Layout',
+          ],
           'Modules',
           'Patterns',
           [
@@ -93,7 +104,16 @@ export default definePreview({
             'Web Compatibility',
           ],
           'Product Examples',
-          ['Overview', 'Expenses', 'Profile', 'Settings', 'Verification'],
+          [
+            'Overview',
+            'Payment',
+            'Chat',
+            'Onboarding',
+            'Expenses',
+            'Profile',
+            'Settings',
+            'Verification',
+          ],
         ],
       },
     },
@@ -104,5 +124,5 @@ export default definePreview({
 
   tags: ['autodocs'],
 
-  addons: [addonA11y(), addonDocs(), addonLinks()],
+  addons: [addonA11y(), docsDefaults, docsPages, addonLinks()],
 });

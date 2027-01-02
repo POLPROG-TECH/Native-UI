@@ -7,15 +7,17 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '../../theme';
+import { SKELETON_ANIMATION } from '../../tokens/components/controls';
 
 export function useSkeletonPulse() {
   const theme = useTheme();
-  const { opacityFrom, opacityTo, reducedOpacity, pulseDurationMs } = theme.components.skeleton;
+  const { animation, opacityFrom, opacityTo, reducedOpacity, pulseDurationMs } =
+    theme.components.skeleton;
   const shimmerOpacity = useSharedValue(opacityFrom);
 
   useEffect(() => {
-    if (theme.reduceAnimations) {
-      shimmerOpacity.set(reducedOpacity);
+    if (theme.reduceAnimations || animation === SKELETON_ANIMATION.sweep) {
+      shimmerOpacity.set(theme.reduceAnimations ? reducedOpacity : opacityTo);
 
       return;
     }
@@ -32,13 +34,12 @@ export function useSkeletonPulse() {
   }, [
     shimmerOpacity,
     theme.reduceAnimations,
+    animation,
     opacityFrom,
     opacityTo,
     reducedOpacity,
     pulseDurationMs,
   ]);
 
-  return useAnimatedStyle(() => ({
-    opacity: shimmerOpacity.get(),
-  }));
+  return useAnimatedStyle(() => ({ opacity: shimmerOpacity.get() }), [shimmerOpacity]);
 }

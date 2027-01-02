@@ -11,7 +11,8 @@ import invalidSource from '../examples/PinInput/Invalid.tsx?raw';
 import disabledSource from '../examples/PinInput/Disabled.tsx?raw';
 
 const meta: Meta<PinInputProps> = {
-  title: 'Components/PinInput',
+  id: 'components-pininput',
+  title: 'Components/Text fields/PinInput',
   component: PinInput,
   parameters: {
     docs: {
@@ -32,11 +33,6 @@ const meta: Meta<PinInputProps> = {
           '',
           '### In a product',
           '[Verification](?path=/story/product-examples-verification--verification) handles a wrong code, a correction and a new code.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { PinInput } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

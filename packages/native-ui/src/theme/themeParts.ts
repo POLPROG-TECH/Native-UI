@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { typedKeys } from '../utils/typedKeys';
 import { useColorScheme } from 'react-native';
+import { WCAG_AA_TEXT_CONTRAST } from '../tokens/colorUtils';
 import { resolveColorScheme, type ColorScheme } from '../tokens/colors';
 import { FONT_COLOR } from '../tokens/palettes/types';
 import {
@@ -11,7 +12,14 @@ import {
   type TypographyDensity,
 } from '../tokens/typography';
 import type { FontFamilies } from '../tokens/fonts';
-import { duration, spacing, type BorderRadiusScale, type SpacingScale } from '../tokens/spacing';
+import { motionClock, resolveMotion, type MotionTokens } from '../tokens/motion';
+import {
+  duration as baseDuration,
+  spacing,
+  type BorderRadiusScale,
+  type DurationScale,
+  type SpacingScale,
+} from '../tokens/spacing';
 import {
   defaultSemanticColors,
   defaultSemanticSpacing,
@@ -19,6 +27,7 @@ import {
   type SemanticTokens,
 } from '../tokens/semantic';
 import { resolveComponentTokens, type ComponentTokens } from '../tokens/components';
+import { mergeTokenGroup } from '../tokens/components/merge';
 import { fitLetterSpacing } from '../tokens/typeScales/joinedLetters';
 import { COLOR_MODE, isDarkMode } from './colorMode';
 import { DEFAULT_LOCALE, resolveLabels, type NativeUILabels } from './labels';
@@ -63,6 +72,7 @@ function scaleTypography(base: Typography, fontScale: number): Typography {
 export interface ColorParts {
   isDark: boolean;
   colors: ColorScheme;
+  minTextContrast: number;
 }
 
 export interface TypographyParts {
@@ -75,12 +85,14 @@ export interface ScaleParts {
   spacing: SpacingScale;
   borderRadius: BorderRadiusScale;
   components: ComponentTokens;
+  motion: MotionTokens;
+  duration: DurationScale;
 }
 
 export function useColorParts(config: NativeUIConfig, variant: ThemeVariant): ColorParts {
   const isDark = isDarkMode(config.colorMode ?? COLOR_MODE.system, useColorScheme());
   const { preset, fontColor = FONT_COLOR.default, highContrast = false } = config;
-  const { customAccent = null, minTextContrast } = config;
+  const { customAccent = null, minTextContrast = WCAG_AA_TEXT_CONTRAST } = config;
 
   const colors = useMemo(
     () =>
@@ -98,7 +110,7 @@ export function useColorParts(config: NativeUIConfig, variant: ThemeVariant): Co
     [isDark, preset, fontColor, highContrast, customAccent, minTextContrast, variant],
   );
 
-  return useMemo(() => ({ isDark, colors }), [isDark, colors]);
+  return useMemo(() => ({ isDark, colors, minTextContrast }), [isDark, colors, minTextContrast]);
 }
 
 export function useTypographyParts(config: NativeUIConfig, variant: ThemeVariant): TypographyParts {
@@ -125,10 +137,31 @@ export function useTypographyParts(config: NativeUIConfig, variant: ThemeVariant
   );
 }
 
+function durationsAt(motion: MotionTokens): DurationScale {
+  const time = motionClock(motion);
+  const { instant, fast, normal, slow } = baseDuration;
+
+  return { instant: time(instant), fast: time(fast), normal: time(normal), slow: time(slow) };
+}
+
+function useMotionParts(
+  config: NativeUIConfig['motion'],
+  variant: ThemeVariant,
+): Pick<ScaleParts, 'motion' | 'duration'> {
+  const overrides = useJsonStable(config);
+
+  return useMemo(() => {
+    const motion = resolveMotion(overrides, variant.motion);
+
+    return { motion, duration: durationsAt(motion) };
+  }, [overrides, variant]);
+}
+
 export function useScaleParts(config: NativeUIConfig, variant: ThemeVariant): ScaleParts {
   const spacingOverrides = useJsonStable(config.spacing);
   const radiusOverrides = useJsonStable(config.borderRadius);
   const componentOverrides = useJsonStable(config.components);
+  const { motion, duration } = useMotionParts(config.motion, variant);
 
   const resolvedSpacing = useMemo(() => ({ ...spacing, ...spacingOverrides }), [spacingOverrides]);
   const borderRadius = useMemo(
@@ -137,16 +170,19 @@ export function useScaleParts(config: NativeUIConfig, variant: ThemeVariant): Sc
   );
   const components = useMemo(
     () =>
-      resolveComponentTokens(
-        { spacing: resolvedSpacing, borderRadius, duration },
+      mergeTokenGroup(
+        resolveComponentTokens(
+          { spacing: resolvedSpacing, borderRadius, duration: baseDuration, motion },
+          variant.components,
+        ),
         componentOverrides,
       ),
-    [componentOverrides, resolvedSpacing, borderRadius],
+    [componentOverrides, resolvedSpacing, borderRadius, motion, variant],
   );
 
   return useMemo(
-    () => ({ spacing: resolvedSpacing, borderRadius, components }),
-    [resolvedSpacing, borderRadius, components],
+    () => ({ spacing: resolvedSpacing, borderRadius, components, motion, duration }),
+    [resolvedSpacing, borderRadius, components, motion, duration],
   );
 }
 

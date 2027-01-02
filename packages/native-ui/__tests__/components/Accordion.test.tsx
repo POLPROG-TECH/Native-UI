@@ -1,9 +1,15 @@
 import type { ComponentProps } from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { Accordion } from '../../src/components/Accordion';
 import { Text } from '../../src/primitives/Text';
 import { configureHaptics } from '../../src/utils/haptics';
-import { createHapticsMock, renderWithTheme } from '../test-utils';
+import {
+  animatedStyleMock,
+  captureTheme,
+  createHapticsMock,
+  renderWithTheme,
+  settledStyles,
+} from '../test-utils';
 
 const CONTENT = 'Orders placed before noon ship the same day.';
 
@@ -45,14 +51,42 @@ describe('Accordion', () => {
     });
 
     describe('WHEN the header is pressed twice', () => {
-      it('THEN the item collapses again', () => {
+      beforeEach(() => {
+        jest.useFakeTimers();
+      });
+
+      afterEach(() => {
+        jest.useRealTimers();
+      });
+
+      it('THEN the content folds, out of reach for a screen reader, and is then unmounted', () => {
+        const { collapseDurationMs } = captureTheme().components.accordion;
         renderAccordion();
         const header = screen.getByRole('button', { name: 'Shipping' });
 
         fireEvent.click(header);
         fireEvent.click(header);
 
+        expect(screen.getByText(CONTENT).closest('[aria-hidden="true"]')).not.toBeNull();
+
+        act(() => jest.advanceTimersByTime(collapseDurationMs));
+
         expect(screen.queryByText(CONTENT)).not.toBeInTheDocument();
+      });
+
+      it('THEN a third press on the way opens the same content again', () => {
+        const { collapseDurationMs } = captureTheme().components.accordion;
+        renderAccordion();
+        const header = screen.getByRole('button', { name: 'Shipping' });
+
+        fireEvent.click(header);
+        const content = screen.getByText(CONTENT);
+        fireEvent.click(header);
+        fireEvent.click(header);
+        act(() => jest.advanceTimersByTime(collapseDurationMs));
+
+        expect(screen.getByText(CONTENT)).toBe(content);
+        expect(content.closest('[aria-hidden="true"]')).toBeNull();
       });
     });
   });
@@ -66,6 +100,43 @@ describe('Accordion', () => {
         expect(screen.getByRole('button', { name: 'Shipping' })).toHaveAttribute(
           'aria-expanded',
           'true',
+        );
+      });
+    });
+  });
+
+  describe('GIVEN an open item', () => {
+    beforeEach(() => {
+      animatedStyleMock().mockClear();
+    });
+
+    describe('WHEN it is at rest', () => {
+      it('THEN the content may grow and the chevron points up', () => {
+        renderAccordion({ defaultExpanded: true });
+
+        expect(settledStyles()).toEqual(
+          expect.arrayContaining([
+            { height: 'auto', overflow: 'visible', opacity: 1 },
+            { position: 'relative', transform: [{ translateY: 0 }] },
+            { transform: [{ rotate: '180deg' }] },
+          ]),
+        );
+      });
+    });
+
+    describe('WHEN it closes', () => {
+      it('THEN the content folds up, out of the flow, and the chevron turns back', () => {
+        const { contentShift } = captureTheme().components.accordion;
+        renderAccordion({ defaultExpanded: true });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Shipping' }));
+
+        expect(settledStyles()).toEqual(
+          expect.arrayContaining([
+            { height: 0, overflow: 'hidden', opacity: 0 },
+            { position: 'absolute', transform: [{ translateY: -contentShift }] },
+            { transform: [{ rotate: '0deg' }] },
+          ]),
         );
       });
     });

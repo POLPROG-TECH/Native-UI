@@ -9,6 +9,8 @@ type SelectStateInput<T extends string> = Pick<
 
 export interface SheetState {
   isOpen: boolean;
+  /** How many times the sheet was opened; a `key` that gives each opening a fresh state. */
+  openings: number;
   open: () => void;
   close: () => void;
 }
@@ -21,16 +23,18 @@ export interface SelectState<T extends string> extends SheetState {
 
 export function useSheetState(disabled: boolean | undefined): SheetState {
   const [isOpen, setIsOpen] = useState(false);
+  const [openings, setOpenings] = useState(0);
 
   const open = useCallback(() => {
     if (!disabled) {
       setIsOpen(true);
+      setOpenings((count) => count + 1);
     }
   }, [disabled]);
 
   const close = useCallback(() => setIsOpen(false), []);
 
-  return { isOpen, open, close };
+  return { isOpen, openings, open, close };
 }
 
 export function useSelectState<T extends string>(props: SelectStateInput<T>): SelectState<T> {

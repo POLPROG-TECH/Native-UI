@@ -9,13 +9,14 @@ import customPaletteSource from '../examples/ConfettiOverlay/CustomPalette.tsx?r
 import denseSource from '../examples/ConfettiOverlay/Dense.tsx?raw';
 
 const meta: Meta<ConfettiOverlayProps> = {
-  title: 'Components/ConfettiOverlay',
+  id: 'components-confettioverlay',
+  title: 'Components/Feedback/ConfettiOverlay',
   component: ConfettiOverlay,
   parameters: {
     docs: {
       description: {
         component: [
-          'Celebratory confetti burst rendered as an absolute-positioned, non-interactive overlay. Triggered by a `false → true` transition of the `visible` prop; auto-hides after `duration` ms and invokes `onComplete`.',
+          'Celebratory confetti burst rendered as an absolute-positioned, non-interactive overlay. It starts when the `visible` prop goes from `false` to `true`, auto-hides after `duration` ms and invokes `onComplete`.',
           '',
           '### Behavior',
           '- Honors `theme.reduceAnimations` by default - no burst renders when reduce-motion is on. Pass `forceAnimation` to override (use sparingly).',
@@ -25,11 +26,6 @@ const meta: Meta<ConfettiOverlayProps> = {
           '### When to use',
           '- Goal completed, streak reached, survey submitted, subscription activated.',
           '- Keep usage rare - confetti is a reward signal, not decoration.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ConfettiOverlay } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

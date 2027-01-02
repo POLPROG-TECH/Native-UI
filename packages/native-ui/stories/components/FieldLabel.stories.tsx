@@ -7,13 +7,22 @@ import defaultSource from '../examples/FieldLabel/Default.tsx?raw';
 import requiredSource from '../examples/FieldLabel/Required.tsx?raw';
 
 const meta: Meta<FieldLabelProps> = {
-  title: 'Components/FieldLabel',
+  id: 'components-fieldlabel',
+  title: 'Components/Text fields/FieldLabel',
   component: FieldLabel,
   parameters: {
     docs: {
       description: {
-        component:
-          '## FieldLabel\n\nShared uppercase label used above form fields (Input, TextArea, Select).',
+        component: [
+          'The uppercase label above a form field. `Input`, `TextArea`, `Select` and the other fields render it for you from their `label` prop, and `Field` does it for any other control. Use it on its own only when you build a field from parts.',
+          '',
+          '### Accessibility',
+          '- With `required` it shows a `*`, and screen readers hear the word from `labels.required` instead of an asterisk.',
+          '- It is plain text, so it does not name the control by itself. Give it a `nativeID` and point to it with `aria-labelledby`, or pass the control an `accessibilityLabel`.',
+          '',
+          '### Theming',
+          'The color is `colors.textSecondary`, the gap and the letter spacing come from `components.fieldLabel`.',
+        ].join('\n'),
       },
     },
   },

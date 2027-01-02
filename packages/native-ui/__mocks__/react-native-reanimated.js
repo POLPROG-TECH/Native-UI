@@ -45,9 +45,13 @@ module.exports = {
   withTiming: jest.fn((val) => val),
   withSpring: jest.fn((val) => val),
   withRepeat: jest.fn((val) => val),
-  withSequence: jest.fn((val) => val),
+  withSequence: jest.fn((...steps) => steps[steps.length - 1]),
   withDelay: jest.fn((_, val) => val),
   runOnJS: jest.fn((fn) => fn),
+  /* A color in the middle of a move is not worth a test, its two ends are. */
+  interpolateColor: jest.fn((value, [start, end], [from, to]) =>
+    value - start < end - value ? from : to,
+  ),
   Easing: {
     bezier: jest.fn(),
     ease: jest.fn(),

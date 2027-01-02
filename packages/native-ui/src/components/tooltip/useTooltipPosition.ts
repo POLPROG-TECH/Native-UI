@@ -16,32 +16,48 @@ export interface TooltipPositionResult {
   position: TooltipPosition | null;
 }
 
-export function useTooltipPosition(
-  placement: TooltipPlacement,
-  visible: boolean,
-): TooltipPositionResult {
-  const triggerRef = useRef<ViewRef>(null);
-  const [trigger, setTrigger] = useState<Rect | null>(null);
+function useBubbleSize() {
   const [bubble, setBubble] = useState<Size | null>(null);
-  const window = useWindowDimensions();
-  const { offset, edgeInset } = useTheme().components.tooltip;
-
-  useAdjustOnChange(visible, () => setTrigger(null));
-  useEffect(() => {
-    if (visible && triggerRef.current) {
-      measureInWindow(triggerRef.current, setTrigger);
-    }
-  }, [visible]);
-
   const onBubbleLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
 
     setBubble({ width, height });
   }, []);
 
-  const position: TooltipPosition | null =
+  return { bubble, onBubbleLayout };
+}
+
+/** Measured each time the bubble shows, because the page may have scrolled. */
+function useTriggerRect(visible: boolean) {
+  const triggerRef = useRef<ViewRef>(null);
+  const [trigger, setTrigger] = useState<Rect | null>(null);
+
+  useAdjustOnChange(visible, (isVisible) => {
+    if (isVisible) {
+      setTrigger(null);
+    }
+  });
+  useEffect(() => {
+    if (visible && triggerRef.current) {
+      measureInWindow(triggerRef.current, setTrigger);
+    }
+  }, [visible]);
+
+  return { triggerRef, trigger };
+}
+
+export function useTooltipPosition(
+  placement: TooltipPlacement,
+  visible: boolean,
+): TooltipPositionResult {
+  const { triggerRef, trigger } = useTriggerRect(visible);
+  const { bubble, onBubbleLayout } = useBubbleSize();
+  const window = useWindowDimensions();
+  const { offset, edgeInset, radius, arrowSize } = useTheme().components.tooltip;
+  const space = { offset, edgeInset, arrowInset: radius + arrowSize / 2 };
+  const position =
     trigger && bubble
-      ? resolveTooltipPosition({ placement, trigger, bubble, window, offset, edgeInset })
+      ? resolveTooltipPosition({ placement, trigger, bubble, window, ...space })
       : null;
 
   return { triggerRef, onBubbleLayout, position };

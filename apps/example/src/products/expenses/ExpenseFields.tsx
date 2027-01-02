@@ -5,7 +5,8 @@ import {
   valueProps,
   type FormApi,
 } from '@polprog/native-ui/forms';
-import { CATEGORIES, CURRENCY, DAYS, PEOPLE, type ExpenseDraft } from './expense';
+import { CURRENCY } from '../shared/money';
+import { CATEGORIES, DAYS, PEOPLE, type ExpenseDraft } from './expense';
 
 const SMALLEST_AMOUNT = '0.01';
 const LARGEST_AMOUNT = '1000000';

@@ -60,10 +60,7 @@ export function MarqueeText(props: MarqueeTextProps) {
     >
       <MarqueeMeasureLayer text={text} style={style} onLayout={marquee.onMeasureLayout} />
       {marquee.shouldScroll ? (
-        <Animated.Text
-          style={[style, marquee.animatedStyle, { width: marquee.textWidth }]}
-          numberOfLines={1}
-        >
+        <Animated.Text style={[style, marquee.scrollStyle]} numberOfLines={1}>
           {text}
         </Animated.Text>
       ) : (

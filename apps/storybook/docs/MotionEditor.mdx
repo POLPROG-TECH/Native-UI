@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Translated } from './components/i18n/Translated';
+import { MotionEditor } from './components/motion-editor/MotionEditor';
+
+<Meta id="motion-editor" title="Guides/Motion editor" />
+
+<Translated lang="en">
+
+# Motion editor
+
+Choose how your app moves. Every kind of move has a spring of its own, and a change
+plays at once on real components. Slow it down to see the details, then copy the code.
+
+</Translated>
+
+<Translated lang="pl">
+
+# Edytor ruchu
+
+Wybierz, jak porusza się Twoja aplikacja. Każdy rodzaj ruchu ma własną sprężynę, a
+zmiana od razu odtwarza się na prawdziwych komponentach. Zwolnij, aby zobaczyć
+szczegóły, a potem skopiuj kod.
+
+</Translated>
+
+<MotionEditor />
+
+<Translated lang="en">
+
+## How to choose
+
+- **Start from a character.** `calm` suits banking and health, `balanced` most apps,
+  `lively` games and apps for children.
+- **Change the speed before the bounce.** An app that feels slow rarely needs a
+  stronger spring.
+- **Large things bounce less.** A sheet that swings by 10% moves half of the screen; a
+  check mark with the same bounce only looks alive.
+- **Keep `grow` low.** What opens or fills pushes the content below it.
+- **Less motion stays less.** With `reduceAnimations` none of these settings move
+  anything.
+
+The curve shows one second. The dashed line is the end of the move, and what goes
+above it is the bounce. Times of single components are tokens: see
+[Motion](./?path=/docs/motion--docs).
+
+</Translated>
+
+<Translated lang="pl">
+
+## Jak wybierać
+
+- **Zacznij od charakteru.** `calm` pasuje do bankowości i zdrowia, `balanced` do
+  większości aplikacji, `lively` do gier i aplikacji dla dzieci.
+- **Najpierw zmień szybkość, potem sprężystość.** Aplikacja, która wydaje się wolna,
+  rzadko potrzebuje mocniejszej sprężyny.
+- **Duże elementy odbijają się mniej.** Arkusz, który przelatuje o 10%, porusza połową
+  ekranu, a znacznik wyboru z tą samą sprężystością po prostu wygląda żywo.
+- **Trzymaj `grow` nisko.** To, co się otwiera albo wypełnia, przesuwa treść pod sobą.
+- **Mniej ruchu to nadal mniej ruchu.** Przy `reduceAnimations` żadne z tych ustawień
+  niczego nie porusza.
+
+Krzywa pokazuje jedną sekundę. Przerywana linia to koniec ruchu, a to, co nad nią
+wystaje, to sprężystość. Czasy pojedynczych komponentów są tokenami: zobacz
+[Ruch](./?path=/docs/motion--docs).
+
+</Translated>

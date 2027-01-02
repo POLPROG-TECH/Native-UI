@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useTheme } from '../../theme';
 import { SystemIcon } from '../../primitives/SystemIcon';
 import {
@@ -11,6 +11,7 @@ import type { SelectProps } from './types';
 import type { SheetState } from './useSelectState';
 import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { FadePressable } from '../press/FadePressable';
 
 interface SelectTriggerButtonProps {
   field: Pick<SelectProps, 'label' | 'placeholder' | 'required' | 'hint' | 'error' | 'disabled'>;
@@ -30,8 +31,9 @@ export function SelectTriggerButton(props: SelectTriggerButtonProps) {
   const name = fieldAccessibleName(parts, theme.labels.required);
 
   return (
-    <Pressable
+    <FadePressable
       onPress={sheet.open}
+      disabled={disabled}
       {...focusProps}
       style={[buildSelectTriggerStyle(theme, Boolean(error), disabled), focusRingStyle]}
       {...fieldButtonAccessibility(name, valueText)}
@@ -46,6 +48,6 @@ export function SelectTriggerButton(props: SelectTriggerButtonProps) {
         size={theme.components.select.chevronSize}
         color={theme.colors.textTertiary}
       />
-    </Pressable>
+    </FadePressable>
   );
 }

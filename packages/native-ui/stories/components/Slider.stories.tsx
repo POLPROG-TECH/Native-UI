@@ -4,12 +4,15 @@ import { Slider, type SliderProps } from '../../src/components/Slider';
 import { SliderPlayground } from '../examples/Slider/Playground';
 import { SliderContinuous } from '../examples/Slider/Continuous';
 import { SliderDisabled } from '../examples/Slider/Disabled';
+import { SliderShowValue } from '../examples/Slider/ShowValue';
 import playgroundSource from '../examples/Slider/Playground.tsx?raw';
 import continuousSource from '../examples/Slider/Continuous.tsx?raw';
 import disabledSource from '../examples/Slider/Disabled.tsx?raw';
+import showValueSource from '../examples/Slider/ShowValue.tsx?raw';
 
 const meta: Meta<SliderProps> = {
-  title: 'Components/Slider',
+  id: 'components-slider',
+  title: 'Components/Selection/Slider',
   component: Slider,
   parameters: {
     docs: {
@@ -25,11 +28,6 @@ const meta: Meta<SliderProps> = {
           '',
           '### Theming',
           'Track height, thumb size and colors come from `components.slider` and can be overridden in `NativeUIProvider`.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Slider } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -49,7 +47,7 @@ export const Playground: Story = {
     await expect(slider).toHaveAttribute('aria-valuenow', '40');
 
     slider.focus();
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
 
     await expect(slider).toHaveAttribute('aria-valuenow', '50');
     await expect(canvas.getByText('Volume: 50%')).toBeVisible();
@@ -68,4 +66,18 @@ export const Continuous: Story = {
 export const Disabled: Story = {
   render: () => <SliderDisabled />,
   parameters: { docs: { source: { code: disabledSource } } },
+};
+
+export const ShowValue: Story = {
+  name: 'Value above the thumb',
+  parameters: {
+    docs: {
+      source: { code: showValueSource },
+      description: {
+        story:
+          '`showValue` shows the text of `formatValue` above the thumb while a finger holds it, so the finger never covers the number.',
+      },
+    },
+  },
+  render: () => <SliderShowValue />,
 };

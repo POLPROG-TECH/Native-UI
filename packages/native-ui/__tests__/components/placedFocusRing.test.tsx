@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { fireEvent, screen } from '@testing-library/react';
 import { ActionSheet } from '../../src/components/ActionSheet';
+import { BottomSheet } from '../../src/components/BottomSheet';
+import { Modal } from '../../src/components/Modal';
 import { Stepper } from '../../src/components/Stepper';
 import { Tabs } from '../../src/components/Tabs';
 import { captureTheme, renderWithTheme } from '../test-utils';
@@ -25,10 +27,16 @@ const CLIPPED: [string, ReactElement, string][] = [
     <ActionSheet visible onClose={() => {}} actions={[{ label: 'Share', onPress: () => {} }]} />,
     'Share',
   ],
+  [
+    'the backdrop of a BottomSheet',
+    <BottomSheet visible onClose={() => {}} children={null} />,
+    'Close',
+  ],
+  ['the backdrop of a Modal', <Modal visible onClose={() => {}} children={null} />, 'Close'],
 ];
 
 describe('Focus ring inside containers', () => {
-  describe.each(CLIPPED)('GIVEN %s, which clips its content', (_name, ui, accessibleName) => {
+  describe.each(CLIPPED)('GIVEN %s, which has no room outside', (_name, ui, accessibleName) => {
     describe('WHEN an item takes the focus', () => {
       it('THEN the ring is drawn inside the item', () => {
         const { width } = captureTheme().components.focusRing;

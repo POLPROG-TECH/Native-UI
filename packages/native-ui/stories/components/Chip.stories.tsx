@@ -18,9 +18,11 @@ import multiSelectSource from '../examples/Chip/MultiSelect.tsx?raw';
 import shapesSource from '../examples/Chip/Shapes.tsx?raw';
 
 const meta: Meta<ChipProps> = {
-  title: 'Components/Chip',
+  id: 'components-chip',
+  title: 'Components/Selection/Chip',
   component: Chip,
   parameters: {
+    publicApi: { imports: ['Chip', 'ChipGroup'] },
     docs: {
       description: {
         component: [
@@ -39,11 +41,6 @@ const meta: Meta<ChipProps> = {
           '- Category selection in forms',
           '- Tag filtering in lists',
           '- Quick toggles in settings',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Chip, ChipGroup } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

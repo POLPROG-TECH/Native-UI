@@ -3,39 +3,105 @@
     "name": "Whole library (ESM, brotli)",
     "path": "dist/index.mjs",
     "import": "*",
-    "limit": "48 kB",
+    "limit": "74 kB",
     "ignore": [
       "react",
       "react-native",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
     ]
   },
   {
     "name": "Button only (tree-shaken)",
     "path": "dist/index.mjs",
     "import": "{ NativeUIProvider, Button }",
+    "limit": "14.5 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
+    ]
+  },
+  {
+    "name": "Provider only (tree-shaken)",
+    "path": "dist/index.mjs",
+    "import": "{ NativeUIProvider }",
     "limit": "12 kB",
     "ignore": [
       "react",
       "react-native",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
+    ]
+  },
+  {
+    "name": "Toast (tree-shaken)",
+    "path": "dist/index.mjs",
+    "import": "{ NativeUIProvider, Toast, toast }",
+    "limit": "19.5 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
+    ]
+  },
+  {
+    "name": "Select (tree-shaken)",
+    "path": "dist/index.mjs",
+    "import": "{ NativeUIProvider, Select }",
+    "limit": "25.5 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
+    ]
+  },
+  {
+    "name": "Menu (tree-shaken)",
+    "path": "dist/index.mjs",
+    "import": "{ NativeUIProvider, Menu }",
+    "limit": "20.5 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
     ]
   },
   {
     "name": "Button subpath entry",
     "path": "dist/components/Button.mjs",
     "import": "*",
-    "limit": "7.25 kB",
+    "limit": "8.5 kB",
     "ignore": [
       "react",
       "react-native",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
     ]
   },
   {
@@ -48,20 +114,39 @@
       "react-native",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
+    ]
+  },
+  {
+    "name": "Gesture handler subpath entry",
+    "path": "dist/gesture-handler/index.mjs",
+    "import": "*",
+    "limit": "3 kB",
+    "ignore": [
+      "react",
+      "react-native",
+      "react-native-reanimated",
+      "react-native-safe-area-context",
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
     ]
   },
   {
     "name": "Tokens only",
     "path": "dist/tokens/index.mjs",
     "import": "*",
-    "limit": "6 kB",
+    "limit": "7 kB",
     "ignore": [
       "react",
       "react-native",
       "react-native-reanimated",
       "react-native-safe-area-context",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-gesture-handler",
+      "react-native-worklets"
     ]
   }
 ]

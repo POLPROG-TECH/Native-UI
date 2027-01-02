@@ -5,12 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { msw } from 'msw/vite';
 import remarkGfm from 'remark-gfm';
 import { provideExampleSnippets } from './exampleSnippets.ts';
+import { componentTokensPlugin } from './componentTokens/componentTokensPlugin.ts';
 import { tokenRefsPlugin } from './tokenRefsPlugin.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const libraryRoot = path.resolve(dirname, '../../../packages/native-ui');
 const nodeModulesSegment = `${path.sep}node_modules${path.sep}`;
+
+const PRODUCTION = 'PRODUCTION';
 
 const WEB_FIRST_EXTENSIONS = ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js'];
 
@@ -98,14 +101,17 @@ export default defineMain({
     },
   },
 
-  viteFinal(config) {
+  viteFinal(config, { configType }) {
     return mergeConfig(config, {
-      plugins: [tokenRefsPlugin(libraryRoot), msw({ mode: 'worker-only' })],
+      plugins: [
+        tokenRefsPlugin(libraryRoot),
+        componentTokensPlugin(libraryRoot),
+        msw({ mode: 'worker-only' }),
+      ],
       resolve: {
         alias: {
           'react-native': 'react-native-web',
 
-          'react-native-reanimated': path.resolve(dirname, 'mocks/react-native-reanimated.ts'),
           'react-native-safe-area-context': path.resolve(
             dirname,
             'mocks/react-native-safe-area-context.tsx',
@@ -120,12 +126,17 @@ export default defineMain({
         extensions: WEB_FIRST_EXTENSIONS,
       },
       define: {
-        'process.env.NODE_ENV': JSON.stringify('development'),
-        __DEV__: true,
+        __DEV__: configType !== PRODUCTION,
       },
       optimizeDeps: {
-        /* Found late, the last two would make Vite reload the page in the middle of a test run. */
-        include: ['react-native-web', 'react-hook-form', 'zod'],
+        /* Found late, the last three would make Vite reload the page in the middle of a test run. */
+        include: [
+          'react-native-web',
+          'react-native-reanimated',
+          'react-hook-form',
+          'zod',
+          'storybook/theming',
+        ],
         rolldownOptions: {
           resolve: { extensions: WEB_FIRST_EXTENSIONS },
         },

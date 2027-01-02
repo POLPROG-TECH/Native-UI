@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react';
-import { NativeUIProvider, useTheme, type Theme } from '@polprog/native-ui';
+import { NativeUIProvider, useTheme, type NativeUIConfig, type Theme } from '@polprog/native-ui';
 import { THEME_CONFIG } from './searchConfig';
 
 export interface ThemePair {
   light: Theme;
   dark: Theme;
+}
+
+interface ResolvedThemesProps {
+  /** Settings of both modes. The defaults of the library when left out. */
+  config?: NativeUIConfig;
+  children: (themes: ThemePair) => ReactNode;
 }
 
 function ThemeReader({ children }: { children: (theme: Theme) => ReactNode }) {
@@ -15,12 +21,12 @@ function ThemeReader({ children }: { children: (theme: Theme) => ReactNode }) {
  * Renders the providers instead of calling the resolvers, so the values are the
  * ones that components receive.
  */
-export function ResolvedThemes({ children }: { children: (themes: ThemePair) => ReactNode }) {
+export function ResolvedThemes({ config, children }: ResolvedThemesProps) {
   return (
-    <NativeUIProvider config={THEME_CONFIG.light}>
+    <NativeUIProvider config={{ ...config, ...THEME_CONFIG.light }}>
       <ThemeReader>
         {(light) => (
-          <NativeUIProvider config={THEME_CONFIG.dark}>
+          <NativeUIProvider config={{ ...config, ...THEME_CONFIG.dark }}>
             <ThemeReader>{(dark) => children({ light, dark })}</ThemeReader>
           </NativeUIProvider>
         )}

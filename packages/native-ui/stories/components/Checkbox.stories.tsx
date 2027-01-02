@@ -16,9 +16,11 @@ import disabledSource from '../examples/Checkbox/Disabled.tsx?raw';
 import withoutLabelSource from '../examples/Checkbox/WithoutLabel.tsx?raw';
 import formExampleSource from '../examples/Checkbox/FormExample.tsx?raw';
 import keyboardFocusSource from '../examples/Checkbox/KeyboardFocus.tsx?raw';
+import { firstPaint } from './firstPaint';
 
 const meta: Meta<CheckboxProps> = {
-  title: 'Components/Checkbox',
+  id: 'components-checkbox',
+  title: 'Components/Selection/Checkbox',
   component: Checkbox,
   parameters: {
     docs: {
@@ -40,11 +42,6 @@ const meta: Meta<CheckboxProps> = {
           '- Checked: `colors.primary` background',
           '- Unchecked: `colors.controlBorder` border',
           '- Border radius: `components.checkbox`, 4px (`sm`) or 5px (`md`)',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Checkbox } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -118,6 +115,7 @@ export const KeyboardFocus: Story = {
     const email = canvas.getByRole('checkbox', { name: 'Email notifications' });
     const push = canvas.getByRole('checkbox', { name: 'Push notifications' });
 
+    await firstPaint();
     await userEvent.tab();
     await expect(email).toHaveFocus();
     await expect(getComputedStyle(email).outlineStyle).toBe('solid');

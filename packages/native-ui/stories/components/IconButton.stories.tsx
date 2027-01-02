@@ -16,7 +16,8 @@ import disabledStateSource from '../examples/IconButton/DisabledState.tsx?raw';
 import toolbarExampleSource from '../examples/IconButton/ToolbarExample.tsx?raw';
 
 const meta: Meta<IconButtonProps> = {
-  title: 'Components/IconButton',
+  id: 'components-iconbutton',
+  title: 'Components/Actions/IconButton',
   component: IconButton,
   parameters: {
     docs: {
@@ -36,11 +37,6 @@ const meta: Meta<IconButtonProps> = {
           '- `sm`: 32px (toolbar, compact)',
           '- `md`: 40px (default)',
           '- `lg`: 48px (prominent actions)',
-          '',
-          '### Import',
-          '```tsx',
-          "import { IconButton } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

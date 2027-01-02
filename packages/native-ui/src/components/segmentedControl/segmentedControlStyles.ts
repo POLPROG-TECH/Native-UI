@@ -1,4 +1,4 @@
-import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 
 export function buildTrackStyle(
@@ -20,14 +20,25 @@ export function buildTrackStyle(
   ];
 }
 
+export function buildThumbStyle(theme: Theme): ViewStyle {
+  const tokens = theme.components.segmentedControl;
+
+  return {
+    borderRadius: tokens.thumbRadius,
+    backgroundColor: tokens.thumbColor ?? theme.colors.surfaceSelected,
+    ...theme.elevation[tokens.thumbElevation],
+  };
+}
+
 interface SegmentLook {
-  selected: boolean;
+  /** Whether the segment draws the thumb by itself. */
+  raised: boolean;
   dimmed: boolean;
 }
 
 export function buildSegmentStyle(
   theme: Theme,
-  { selected, dimmed }: SegmentLook,
+  { raised, dimmed }: SegmentLook,
   segmentStyle: StyleProp<ViewStyle>,
 ): StyleProp<ViewStyle> {
   const tokens = theme.components.segmentedControl;
@@ -41,24 +52,9 @@ export function buildSegmentStyle(
       paddingHorizontal: tokens.segmentPaddingHorizontal,
       borderRadius: tokens.thumbRadius,
     },
-    selected && [
-      { backgroundColor: tokens.thumbColor ?? theme.colors.surfaceSelected },
-      theme.elevation[tokens.thumbElevation],
-    ],
+    raised && buildThumbStyle(theme),
     dimmed && { opacity: theme.opacity.disabled },
     segmentStyle,
-  ];
-}
-
-export function buildSegmentLabelStyle(
-  theme: Theme,
-  selected: boolean,
-  labelStyle: StyleProp<TextStyle>,
-): StyleProp<TextStyle> {
-  return [
-    theme.typography[theme.components.segmentedControl.labelVariant],
-    { color: selected ? theme.colors.textPrimary : theme.colors.textSecondary },
-    labelStyle,
   ];
 }
 

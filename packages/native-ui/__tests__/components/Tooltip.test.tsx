@@ -7,6 +7,7 @@ import { captureTheme, renderWithTheme } from '../test-utils';
 
 const HINT = 'Copy link';
 const LONG_PRESS_MS = 400;
+const MINUTE_MS = 60_000;
 
 function renderTooltip(props: Partial<ComponentProps<typeof Tooltip>> = {}) {
   renderWithTheme(
@@ -18,13 +19,38 @@ function renderTooltip(props: Partial<ComponentProps<typeof Tooltip>> = {}) {
   return screen.getByTestId('tip');
 }
 
+function hover(wrapper: HTMLElement) {
+  const { hoverDelayMs } = captureTheme().components.tooltip;
+
+  fireEvent.pointerEnter(wrapper);
+  act(() => jest.advanceTimersByTime(hoverDelayMs));
+}
+
+function focus(wrapper: HTMLElement) {
+  fireEvent.focus(wrapper);
+  act(() => jest.advanceTimersByTime(0));
+}
+
+/** The bubble fades out first. */
+function expectBubbleToLeave() {
+  const { exitDurationMs } = captureTheme().components.tooltip;
+
+  act(() => jest.advanceTimersByTime(exitDurationMs));
+
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+}
+
 function getAnchor() {
   return screen.getByRole('tooltip').closest('[style*="position: absolute"]');
 }
 
+/** A tooltip of an earlier test must not make this one show at once. */
+let testStartsAt = 0;
+
 describe('Tooltip', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    testStartsAt += MINUTE_MS;
+    jest.useFakeTimers({ now: testStartsAt });
   });
 
   afterEach(() => {
@@ -44,11 +70,51 @@ describe('Tooltip', () => {
       it('THEN the bubble shows the hint and hides again', () => {
         const wrapper = renderTooltip();
 
-        fireEvent.pointerEnter(wrapper);
+        hover(wrapper);
 
         expect(screen.getByRole('tooltip')).toHaveTextContent(HINT);
 
         fireEvent.pointerLeave(wrapper);
+
+        expectBubbleToLeave();
+      });
+    });
+
+    describe('WHEN a pointer only passes over the trigger', () => {
+      it('THEN the bubble never appears', () => {
+        const wrapper = renderTooltip();
+        const { hoverDelayMs } = captureTheme().components.tooltip;
+
+        fireEvent.pointerEnter(wrapper);
+        act(() => jest.advanceTimersByTime(hoverDelayMs - 1));
+        fireEvent.pointerLeave(wrapper);
+        act(() => jest.advanceTimersByTime(hoverDelayMs));
+
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a pointer comes back right after the bubble has left', () => {
+      it('THEN the bubble does not make it wait again', () => {
+        const wrapper = renderTooltip();
+
+        hover(wrapper);
+        fireEvent.pointerLeave(wrapper);
+        expectBubbleToLeave();
+        fireEvent.pointerEnter(wrapper);
+        act(() => jest.advanceTimersByTime(0));
+
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+      });
+
+      it('THEN a tap still shows nothing, because only a pointer is quick', () => {
+        const wrapper = renderTooltip();
+
+        hover(wrapper);
+        fireEvent.pointerLeave(wrapper);
+        expectBubbleToLeave();
+        fireEvent.touchStart(wrapper);
+        act(() => jest.advanceTimersByTime(LONG_PRESS_MS - 1));
 
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
@@ -58,13 +124,13 @@ describe('Tooltip', () => {
       it('THEN the bubble follows the focus', () => {
         const wrapper = renderTooltip();
 
-        fireEvent.focus(wrapper);
+        focus(wrapper);
 
         expect(screen.getByRole('tooltip')).toBeInTheDocument();
 
         fireEvent.blur(wrapper);
 
-        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        expectBubbleToLeave();
       });
     });
 
@@ -85,7 +151,7 @@ describe('Tooltip', () => {
 
         act(() => jest.advanceTimersByTime(1));
 
-        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        expectBubbleToLeave();
       });
     });
 
@@ -110,7 +176,7 @@ describe('Tooltip', () => {
         act(() => jest.advanceTimersByTime(LONG_PRESS_MS));
         fireEvent.touchCancel(wrapper);
 
-        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        expectBubbleToLeave();
       });
     });
 
@@ -135,7 +201,7 @@ describe('Tooltip', () => {
         fireEvent.touchStart(wrapper);
         act(() => jest.advanceTimersByTime(LONG_PRESS_MS));
         fireEvent.touchEnd(wrapper);
-        fireEvent.focus(wrapper);
+        focus(wrapper);
         act(() => jest.advanceTimersByTime(visibleDurationMs));
 
         expect(screen.getByRole('tooltip')).toBeInTheDocument();
@@ -148,7 +214,7 @@ describe('Tooltip', () => {
       it('THEN the bubble stays hidden', () => {
         const wrapper = renderTooltip({ disabled: true });
 
-        fireEvent.pointerEnter(wrapper);
+        hover(wrapper);
 
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
@@ -175,7 +241,7 @@ describe('Tooltip', () => {
       it('THEN the bubble stays hidden', () => {
         const wrapper = renderTooltip({ visible: false });
 
-        fireEvent.pointerEnter(wrapper);
+        hover(wrapper);
 
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
@@ -210,7 +276,7 @@ describe('Tooltip', () => {
       it('THEN the bubble closes, and other keys leave it alone', () => {
         Platform.OS = 'web';
         const wrapper = renderTooltip();
-        fireEvent.pointerEnter(wrapper);
+        hover(wrapper);
 
         fireEvent.keyDown(document.body, { key: 'Shift' });
 
@@ -218,7 +284,31 @@ describe('Tooltip', () => {
 
         fireEvent.keyDown(document.body, { key: 'Escape' });
 
+        expectBubbleToLeave();
+      });
+    });
+
+    describe('WHEN a mouse or a finger brings the focus', () => {
+      it('THEN the bubble stays hidden', () => {
+        Platform.OS = 'web';
+        const wrapper = renderTooltip();
+
+        fireEvent.pointerDown(wrapper);
+        focus(wrapper);
+
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a key brings the focus', () => {
+      it('THEN the bubble shows the hint', () => {
+        Platform.OS = 'web';
+        const wrapper = renderTooltip();
+
+        fireEvent.keyDown(document.body, { key: 'Tab' });
+        focus(wrapper);
+
+        expect(screen.getByRole('tooltip')).toHaveTextContent(HINT);
       });
     });
   });

@@ -12,7 +12,8 @@ import radioGroupSource from '../examples/Radio/RadioGroup.tsx?raw';
 import withoutLabelSource from '../examples/Radio/WithoutLabel.tsx?raw';
 
 const meta: Meta<RadioProps> = {
-  title: 'Components/Radio',
+  id: 'components-radio',
+  title: 'Components/Selection/Radio',
   component: Radio,
   parameters: {
     docs: {
@@ -32,11 +33,6 @@ const meta: Meta<RadioProps> = {
           '',
           '### Note',
           'Radio is a controlled component - manage selected state in the parent. Use multiple Radio components in a group.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Radio } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

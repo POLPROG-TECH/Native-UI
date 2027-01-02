@@ -13,10 +13,14 @@ export const SLIDER_DIRECTION = { up: 1, down: -1 } as const;
 export type SliderDirection = (typeof SLIDER_DIRECTION)[keyof typeof SLIDER_DIRECTION];
 
 function clamp(value: number, min: number, max: number): number {
+  'worklet';
+
   return Math.min(Math.max(value, min), max);
 }
 
 export function snapToStep(value: number, range: SliderRange): number {
+  'worklet';
+
   const clamped = clamp(value, range.min, range.max);
 
   if (range.step <= 0) {
@@ -30,6 +34,8 @@ export function snapToStep(value: number, range: SliderRange): number {
 }
 
 export function fractionOf(value: number, range: SliderRange): number {
+  'worklet';
+
   const span = range.max - range.min;
 
   if (span <= 0) {
@@ -40,6 +46,8 @@ export function fractionOf(value: number, range: SliderRange): number {
 }
 
 export function valueAtFraction(fraction: number, range: SliderRange): number {
+  'worklet';
+
   return snapToStep(range.min + clamp(fraction, 0, 1) * (range.max - range.min), range);
 }
 
@@ -54,6 +62,19 @@ export function nudgeValue(direction: SliderDirection, context: NudgeContext): n
   const delta = range.step > 0 ? range.step : (range.max - range.min) * continuousStepRatio;
 
   return snapToStep(value + direction * delta, range);
+}
+
+const READABLE_STEPS = 100;
+
+/** Without steps a finger leaves a value like 18.574637: a hundredth of the range is enough to read. */
+export function readableValue(value: number, { min, max, step }: SliderRange): string {
+  if (step > 0 || max <= min) {
+    return String(value);
+  }
+
+  const decimals = Math.max(0, Math.ceil(Math.log10(READABLE_STEPS / (max - min))));
+
+  return String(Number(value.toFixed(decimals)));
 }
 
 /**

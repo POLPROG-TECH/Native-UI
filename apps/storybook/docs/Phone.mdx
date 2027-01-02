@@ -1,0 +1,112 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Translated } from './components/i18n/Translated';
+import { PhoneCard } from './components/phone/PhoneCard';
+
+<Meta id="phone" title="Guides/On your phone" />
+
+<Translated lang="en">
+
+# On your phone
+
+Storybook shows the components in a browser. The example app runs the same examples
+on iOS and Android, where touch, the keyboard and screen readers are real. Every
+component page has a button **On your phone** with a code like this one:
+
+</Translated>
+
+<Translated lang="pl">
+
+# Na telefonie
+
+Storybook pokazuje komponenty w przeglądarce. Aplikacja przykładowa uruchamia te same
+przykłady na iOS i Androidzie, gdzie dotyk, klawiatura i czytnik ekranu są prawdziwe.
+Każda strona komponentu ma przycisk **Na telefonie** z takim kodem:
+
+</Translated>
+
+<PhoneCard name="Button" />
+
+<Translated lang="en">
+
+## Get the app
+
+Build it from the repository. It needs Xcode for an iPhone, or Android Studio for
+Android, and the phone connected with a cable:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Skąd wziąć aplikację
+
+Zbuduj ją z repozytorium. Potrzebny jest Xcode dla iPhone'a albo Android Studio dla
+Androida oraz telefon podłączony kablem:
+
+</Translated>
+
+```bash
+git clone https://github.com/POLPROG-TECH/Native-UI.git && cd Native-UI
+npm ci
+npm run android --workspace=@polprog/example -- --device --variant release
+npm run ios --workspace=@polprog/example -- --device --configuration Release
+```
+
+<Translated lang="en">
+
+A release build works without the computer. The app lists every component under
+**All components**, so the code is only a shortcut.
+
+## The links
+
+| Link | What opens |
+|---|---|
+| `nativeui://component/Button` | All examples of `Button`. Use the name of any component. |
+| `nativeui://component/Unknown` | The list of all components. |
+
+Some cameras show a link like this only as text. Then open this page on the phone
+and tap the link next to the code. In a simulator or an emulator, open it from the
+terminal:
+
+</Translated>
+
+<Translated lang="pl">
+
+Wersja release działa bez komputera. Aplikacja ma listę wszystkich komponentów pod
+**All components**, więc kod to tylko skrót.
+
+## Linki
+
+| Link | Co się otwiera |
+|---|---|
+| `nativeui://component/Button` | Wszystkie przykłady `Button`. Działa z nazwą każdego komponentu. |
+| `nativeui://component/Unknown` | Lista wszystkich komponentów. |
+
+Niektóre aparaty pokazują taki link tylko jako tekst. Otwórz wtedy tę stronę na
+telefonie i dotknij linku obok kodu. W symulatorze albo emulatorze otwórz go z
+terminala:
+
+</Translated>
+
+```bash
+xcrun simctl openurl booted nativeui://component/Button
+adb shell am start -a android.intent.action.VIEW -d nativeui://component/Button
+```
+
+<Translated lang="en">
+
+## When the app is published
+
+Put its page into `installUrl` in `apps/storybook/docs/components/phone/phoneApp.ts`.
+The note next to every code then links there instead of to this guide.
+
+</Translated>
+
+<Translated lang="pl">
+
+## Kiedy aplikacja zostanie opublikowana
+
+Wpisz adres jej strony w `installUrl` w pliku
+`apps/storybook/docs/components/phone/phoneApp.ts`. Notka obok każdego kodu będzie
+wtedy prowadzić tam, a nie do tego przewodnika.
+
+</Translated>

@@ -23,6 +23,7 @@
     "types": ["jest", "node", "@testing-library/jest-dom"],
     "paths": {
       "@polprog/native-ui": ["./src/index.ts"],
+      "@polprog/native-ui/gesture-handler": ["./src/modules/gestureHandler/index.tsx"],
       "@polprog/native-ui/*": ["./src/*", "./src/modules/*"]
     }
   },

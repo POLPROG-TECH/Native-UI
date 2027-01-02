@@ -1,0 +1,216 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ToastStories from '../../../packages/native-ui/stories/components/Toast.stories';
+import { Guidelines } from './components/component-page/Guidelines';
+import { LazyThemeTokens } from './components/component-page/LazyThemeTokens';
+import { Translated } from './components/i18n/Translated';
+import { PhoneButton } from './components/phone/PhoneButton';
+
+<Meta of={ToastStories} />
+
+<Translated lang="en">
+
+# Toast
+
+Short messages that never block the screen. New ones stack in front of older ones,
+a swipe towards the edge dismisses one, and the time stands still while the user
+reads.
+
+</Translated>
+
+<Translated lang="pl">
+
+# Toast
+
+Krótkie komunikaty, które nigdy nie blokują ekranu. Nowe układają się przed
+starszymi, pociągnięcie w stronę krawędzi zamyka jeden z nich, a czas stoi, gdy
+użytkownik czyta.
+
+</Translated>
+
+<div className="nui-docs-actions">
+  <PhoneButton name="Toast" className="nui-docs-source" />
+</div>
+
+<Canvas of={ToastStories.Stacking} />
+
+<Guidelines name="Toast" />
+
+<Translated lang="en">
+
+## Setup
+
+Render `<Toast />` once near the root, inside `SafeAreaProvider` and
+`NativeUIProvider`:
+
+</Translated>
+
+<Translated lang="pl">
+
+## Przygotowanie
+
+Wyrenderuj `<Toast />` raz blisko korzenia, wewnątrz `SafeAreaProvider` i
+`NativeUIProvider`:
+
+</Translated>
+
+```tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider, Toast } from '@polprog/native-ui';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaProvider>
+      <NativeUIProvider>
+        {children}
+        <Toast />
+      </NativeUIProvider>
+    </SafeAreaProvider>
+  );
+}
+```
+
+<Translated lang="en">
+
+## Showing messages
+
+Import `toast` anywhere, also outside React. `useToast()` returns the same
+functions.
+
+</Translated>
+
+<Translated lang="pl">
+
+## Pokazywanie komunikatów
+
+Zaimportuj `toast` w dowolnym miejscu, także poza Reactem. `useToast()` zwraca te
+same funkcje.
+
+</Translated>
+
+```tsx
+import { toast } from '@polprog/native-ui';
+
+const UPLOAD = 'upload';
+
+export const messages = {
+  saved: () => toast.success('Profile saved'),
+  deleted: (restore: () => void) =>
+    toast.show({ message: 'Report deleted', actionLabel: 'Undo', onAction: restore }),
+  progress: (percent: number) =>
+    toast.show({ id: UPLOAD, message: `Uploaded ${percent}%`, loading: true, duration: 0 }),
+  uploaded: () => toast.success('Uploaded', { id: UPLOAD }),
+  follow: (work: Promise<{ name: string }>) =>
+    toast.promise(work, {
+      loading: 'Preparing the file',
+      success: ({ name }) => `${name} is ready`,
+      error: 'The file could not be prepared',
+    }),
+};
+```
+
+<Translated lang="en">
+
+| Call | What it does |
+|---|---|
+| `show(config)` | Shows a toast and returns its id |
+| `success`, `error`, `warning`, `info` | The same with a color and an icon: `(message, options)` |
+| `promise(work, messages, options)` | Spinner, then the result in the same toast. Returns `work` |
+| `dismiss(id)` | Dismisses one toast |
+| `hide()` | Dismisses all of them |
+
+| Option | Default | Meaning |
+|---|---|---|
+| `id` | generated | Showing the same id again changes the toast in place |
+| `duration` | 3000 | Milliseconds; `0` keeps the toast |
+| `actionLabel`, `onAction` | - | One action. The toast closes before it runs |
+| `position` | `'bottom'` | `'top'` or `'bottom'` |
+| `icon` | from the variant | Render function or `null` |
+| `accent` | from the variant | Color of the edge and the action |
+| `loading` | `false` | Spinner instead of the icon |
+| `dismissible` | `true` | Whether a swipe dismisses it |
+| `announce` | `true` | Whether VoiceOver reads it |
+
+| Prop of `<Toast />` | Default | Meaning |
+|---|---|---|
+| `maxVisible` | 3 | Toasts drawn at the same time; `1` shows only the newest |
+| `expanded` | `false` | Shows every toast in full instead of a stack |
+| `swipeToDismiss` | `true` | Whether a swipe dismisses a toast |
+| `defaultPosition` | `'bottom'` | Edge for toasts without a `position` |
+| `defaultDuration` | 3000 | Time for toasts without a `duration` |
+| `offset` | 80 | Distance from the edge, on top of the safe area |
+
+## Details that matter
+
+- **Reading comes first.** No toast leaves while a finger holds it, a mouse is over
+  the stack, the keyboard focus is on an action or the app is in the background.
+- **The stack opens** with a tap, under the mouse and with keyboard focus. While
+  VoiceOver or TalkBack runs it is always open, and a toast with an action stays
+  until it is dismissed.
+- **A flick is enough.** The speed counts, not only the distance. In the other
+  direction the toast resists and returns.
+- **An endless toast gives way** to the next one, unless it has an `id` of its own.
+  Nothing else would ever take it away.
+- **Less motion.** With `reduceAnimations` toasts appear and go at once.
+
+More examples: [promise](./?path=/story/components-toast--promise-result),
+[update in place](./?path=/story/components-toast--update-in-place),
+[always expanded](./?path=/story/components-toast--expanded) and
+[positions](./?path=/story/components-toast--positions). Times and distances are
+tokens, see [Motion](./?path=/docs/motion--docs).
+
+</Translated>
+
+<Translated lang="pl">
+
+| Wywołanie | Co robi |
+|---|---|
+| `show(config)` | Pokazuje toast i zwraca jego id |
+| `success`, `error`, `warning`, `info` | To samo z kolorem i ikoną: `(message, options)` |
+| `promise(work, messages, options)` | Spinner, potem wynik w tym samym toaście. Zwraca `work` |
+| `dismiss(id)` | Zamyka jeden toast |
+| `hide()` | Zamyka wszystkie |
+
+| Opcja | Domyślnie | Znaczenie |
+|---|---|---|
+| `id` | generowane | Ponowne pokazanie tego samego id zmienia toast w miejscu |
+| `duration` | 3000 | Milisekundy; `0` zostawia toast na ekranie |
+| `actionLabel`, `onAction` | - | Jedna akcja. Toast zamyka się, zanim się wykona |
+| `position` | `'bottom'` | `'top'` albo `'bottom'` |
+| `icon` | z wariantu | Funkcja renderująca albo `null` |
+| `accent` | z wariantu | Kolor krawędzi i akcji |
+| `loading` | `false` | Spinner zamiast ikony |
+| `dismissible` | `true` | Czy pociągnięcie zamyka toast |
+| `announce` | `true` | Czy VoiceOver go czyta |
+
+| Prop `<Toast />` | Domyślnie | Znaczenie |
+|---|---|---|
+| `maxVisible` | 3 | Toasty widoczne naraz; `1` pokazuje tylko najnowszy |
+| `expanded` | `false` | Pokazuje każdy toast w całości zamiast stosu |
+| `swipeToDismiss` | `true` | Czy pociągnięcie zamyka toast |
+| `defaultPosition` | `'bottom'` | Krawędź dla toastów bez `position` |
+| `defaultDuration` | 3000 | Czas dla toastów bez `duration` |
+| `offset` | 80 | Odległość od krawędzi, ponad bezpieczny obszar |
+
+## Ważne szczegóły
+
+- **Najpierw czytanie.** Żaden toast nie znika, gdy trzyma go palec, mysz jest nad
+  stosem, fokus klawiatury jest na akcji albo aplikacja jest w tle.
+- **Stos otwiera się** po dotknięciu, pod myszą i z fokusem klawiatury. Gdy działa
+  VoiceOver albo TalkBack, jest zawsze otwarty, a toast z akcją zostaje do
+  zamknięcia.
+- **Wystarczy krótkie pociągnięcie.** Liczy się prędkość, nie tylko odległość. W
+  drugą stronę toast stawia opór i wraca.
+- **Toast bez końca ustępuje** następnemu, chyba że ma własne `id`. Nic innego nigdy
+  by go nie zamknęło.
+- **Mniej ruchu.** Z `reduceAnimations` toasty pojawiają się i znikają od razu.
+
+Więcej przykładów: [promise](./?path=/story/components-toast--promise-result),
+[zmiana w miejscu](./?path=/story/components-toast--update-in-place),
+[zawsze rozwinięte](./?path=/story/components-toast--expanded) i
+[pozycje](./?path=/story/components-toast--positions). Czasy i odległości to tokeny,
+zobacz [Ruch](./?path=/docs/motion--docs).
+
+</Translated>
+
+<LazyThemeTokens name="Toast" />

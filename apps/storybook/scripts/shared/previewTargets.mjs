@@ -4,7 +4,8 @@
  * pages (`BottomSheet` becomes `bottom-sheet`).
  */
 
-const CATALOG_TITLE = /^(Components|Primitives)\/([A-Za-z0-9]+)$/;
+/* Components stand in a folder of their group, primitives do not. */
+const CATALOG_TITLE = /^(?:Components\/[\w ]+|Primitives)\/(\w+)$/;
 const STORY_TYPE = 'story';
 
 /**
@@ -24,7 +25,14 @@ const PREFERRED_STORY = {
 };
 
 /** Overlays whose story only shows them after its trigger button is pressed. */
-const OPENED_BY_TRIGGER = new Set(['ActionSheet', 'BottomSheet', 'Modal', 'Toast']);
+const OPENED_BY_TRIGGER = new Set([
+  'ActionSheet',
+  'BottomSheet',
+  'Menu',
+  'Modal',
+  'Popover',
+  'Toast',
+]);
 
 export function previewSlug(name) {
   return name.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase();
@@ -52,7 +60,7 @@ export function previewTargets(entries) {
       continue;
     }
 
-    storiesByName.set(match[2], [...(storiesByName.get(match[2]) ?? []), entry]);
+    storiesByName.set(match[1], [...(storiesByName.get(match[1]) ?? []), entry]);
   }
 
   return [...storiesByName].map(([name, stories]) => ({

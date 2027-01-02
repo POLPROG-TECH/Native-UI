@@ -22,6 +22,7 @@ a new build of the app is part of the setup.
 | `react-native-worklets` | set by Reanimated | See the pairs below |
 | `react-native-safe-area-context` | 5.0 | |
 | `@react-native-community/datetimepicker` | 9.0 | Optional, only for the date fields |
+| `react-native-gesture-handler` | 3.0 | Optional, [gestures on the UI thread](./?path=/docs/motion--docs) |
 
 Reanimated decides which React Native versions it supports. These are the
 newest pairs that npm accepts:
@@ -63,6 +64,7 @@ dlatego częścią konfiguracji jest ponowne zbudowanie aplikacji.
 | `react-native-worklets` | zależy od Reanimated | Zobacz pary poniżej |
 | `react-native-safe-area-context` | 5.0 | |
 | `@react-native-community/datetimepicker` | 9.0 | Opcjonalnie, tylko dla pól daty |
+| `react-native-gesture-handler` | 3.0 | Opcjonalnie, [gesty na wątku UI](./?path=/docs/motion--docs) |
 
 O obsługiwanych wersjach React Native decyduje Reanimated. To najnowsze pary,
 które przyjmuje npm:
@@ -200,6 +202,7 @@ name and does not ship them.
 - **Aurora** (the default theme) expects Space Grotesk.
 - **Bloom** expects Outfit for headings and numbers, and Plus Jakarta Sans for
   the rest.
+- **Lumen** uses the system font, so there is nothing to load.
 
 With Expo, install `@expo-google-fonts/space-grotesk` and `expo-font`, and wait
 for the files before the first render:
@@ -220,6 +223,7 @@ tylko po nazwie i nie dostarcza plików.
 - **Aurora** (motyw domyślny) oczekuje Space Grotesk.
 - **Bloom** oczekuje Outfit dla nagłówków i liczb oraz Plus Jakarta Sans dla
   reszty.
+- **Lumen** używa fontu systemowego, więc nie trzeba nic ładować.
 
 W Expo zainstaluj `@expo-google-fonts/space-grotesk` i `expo-font`, a z
 pierwszym renderowaniem poczekaj na pliki:
@@ -385,9 +389,9 @@ export function CustomCard({ children }: { children: ReactNode }) {
 
 | Option | Type | Default | What it does |
 |---|---|---|---|
-| `theme` | `'default'`, `'bloom'` or a `ThemeVariant` | `'default'` (Aurora) | Colors, radii, elevation, density and fonts together |
+| `theme` | `'default'`, `'bloom'`, `'lumen'` or a `ThemeVariant` | `'default'` (Aurora) | Colors, radii, elevation, density, fonts and motion together |
 | `colorMode` | `'light'`, `'dark'`, `'system'` | `'system'` | `system` follows the setting of the device |
-| `preset` | `ThemePreset` or `BloomPreset` | per theme | Accent colors; Aurora has 7 presets, Bloom 4 |
+| `preset` | `ThemePreset`, `BloomPreset` or `LumenPreset` | per theme | Accent colors; Aurora has 7 presets, Bloom 4, Lumen 5 |
 | `customAccent` | `string` or `null` | `null` | Hex color that replaces the primary color |
 | `fontColor` | `'default'`, `'warm'`, `'cool'` | `'default'` | Tint of the text colors |
 | `fontSize` | `'default'`, `'medium'`, `'large'` | `'default'` | Text size on top of the setting of the device |
@@ -395,6 +399,7 @@ export function CustomCard({ children }: { children: ReactNode }) {
 | `fontFamilies` | `Partial<FontFamilies>` | per theme | Font names per weight |
 | `highContrast` | `boolean` | `false` | Stronger text and borders |
 | `minTextContrast` | `number` | `4.5` | Lowest contrast of text on colored fills |
+| `motion` | `'calm'`, `'balanced'`, `'lively'` or `{ preset, speed, bounce }` | per theme | How fast everything moves and how much it bounces |
 | `reduceAnimations` | `boolean` | `false` | Turns animations off |
 | `labels`, `locale` | `Partial<NativeUILabels>`, `string` | English, `'en-US'` | Strings of the library and the date format |
 | `semanticTokens`, `components` | partial overrides |  | Aliases and tokens of single components |
@@ -418,9 +423,9 @@ export function CustomCard({ children }: { children: ReactNode }) {
 
 | Opcja | Typ | Domyślnie | Działanie |
 |---|---|---|---|
-| `theme` | `'default'`, `'bloom'` lub `ThemeVariant` | `'default'` (Aurora) | Kolory, promienie, elewacja, gęstość i fonty razem |
+| `theme` | `'default'`, `'bloom'`, `'lumen'` lub `ThemeVariant` | `'default'` (Aurora) | Kolory, promienie, elewacja, gęstość, fonty i ruch razem |
 | `colorMode` | `'light'`, `'dark'`, `'system'` | `'system'` | `system` podąża za ustawieniem urządzenia |
-| `preset` | `ThemePreset` lub `BloomPreset` | zależnie od motywu | Kolory akcentu; Aurora ma 7 presetów, Bloom 4 |
+| `preset` | `ThemePreset`, `BloomPreset` lub `LumenPreset` | zależnie od motywu | Kolory akcentu; Aurora ma 7 presetów, Bloom 4, Lumen 5 |
 | `customAccent` | `string` lub `null` | `null` | Kolor hex, który zastępuje kolor główny |
 | `fontColor` | `'default'`, `'warm'`, `'cool'` | `'default'` | Odcień kolorów tekstu |
 | `fontSize` | `'default'`, `'medium'`, `'large'` | `'default'` | Rozmiar tekstu ponad ustawienie urządzenia |
@@ -428,6 +433,7 @@ export function CustomCard({ children }: { children: ReactNode }) {
 | `fontFamilies` | `Partial<FontFamilies>` | zależnie od motywu | Nazwy fontów dla grubości |
 | `highContrast` | `boolean` | `false` | Mocniejszy tekst i obramowania |
 | `minTextContrast` | `number` | `4.5` | Najniższy kontrast tekstu na kolorowych tłach |
+| `motion` | `'calm'`, `'balanced'`, `'lively'` lub `{ preset, speed, bounce }` | zależnie od motywu | Jak szybko wszystko się rusza i jak mocno się odbija |
 | `reduceAnimations` | `boolean` | `false` | Wyłącza animacje |
 | `labels`, `locale` | `Partial<NativeUILabels>`, `string` | angielski, `'en-US'` | Napisy biblioteki i format dat |
 | `semanticTokens`, `components` | częściowe nadpisania |  | Aliasy i tokeny pojedynczych komponentów |

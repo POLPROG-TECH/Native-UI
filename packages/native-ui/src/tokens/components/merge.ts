@@ -1,12 +1,15 @@
-import type { duration } from '../spacing';
+import type { MotionTokens } from '../motion';
 import { typedKeys } from '../../utils/typedKeys';
-import type { BorderRadiusScale, SpacingScale } from '../spacing';
+import type { BorderRadiusScale, DurationScale, SpacingScale } from '../spacing';
 
 /** Scales the component token builders derive their defaults from. */
 export interface ComponentTokenContext {
   spacing: SpacingScale;
   borderRadius: BorderRadiusScale;
-  duration: typeof duration;
+  /** Times at normal speed. `motion.speed` divides them, so leave it out with `theme.duration`. */
+  duration: DurationScale;
+  /** @default the motion of the default theme */
+  motion?: MotionTokens;
 }
 
 /** Each component's tokens may be overridden partially and independently. */

@@ -4,11 +4,6 @@ import { DOCS_GROUP } from '../../shared/docsGroup';
 import type { DocsLanguage } from '../../shared/docsGlobals';
 import { STATUS_TAG, type StatusTag } from '../statusTags';
 
-export interface Guidelines {
-  do: ReadonlyArray<string>;
-  dont: ReadonlyArray<string>;
-}
-
 export interface PublicApi {
   imports: ReadonlyArray<string>;
   /** File below `src/<group>/` without its extension, when it differs from the title. */
@@ -47,9 +42,6 @@ export interface DocsPageCopy {
   setupLink: string;
   usedBy: string;
   axeChecked: string;
-  guidelinesLabel: string;
-  doTitle: string;
-  dontTitle: string;
   statusTags: Record<StatusTag, string>;
 }
 
@@ -70,9 +62,6 @@ export const DOCS_PAGE_COPY: Record<DocsLanguage, DocsPageCopy> = {
     setupLink: 'Getting Started',
     usedBy: 'Part of the UI kit of',
     axeChecked: 'axe checked',
-    guidelinesLabel: 'Usage guidelines',
-    doTitle: 'Do',
-    dontTitle: "Don't",
     statusTags: {
       new: 'New',
       beta: 'Beta',
@@ -98,9 +87,6 @@ export const DOCS_PAGE_COPY: Record<DocsLanguage, DocsPageCopy> = {
     setupLink: 'Getting Started',
     usedBy: 'Część zestawu UI aplikacji',
     axeChecked: 'sprawdzone przez axe',
-    guidelinesLabel: 'Wytyczne użycia',
-    doTitle: 'Zalecane',
-    dontTitle: 'Niezalecane',
     statusTags: {
       new: 'Nowy',
       beta: 'Beta',
@@ -118,16 +104,6 @@ const SOURCE_FOLDERS: ReadonlyMap<string, string> = new Map([
 
 function isStringArray(value: unknown): value is ReadonlyArray<string> {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
-}
-
-export function readGuidelines(value: unknown): Guidelines | null {
-  if (typeof value !== 'object' || value === null || !('do' in value) || !('dont' in value)) {
-    return null;
-  }
-
-  return isStringArray(value.do) && isStringArray(value.dont)
-    ? { do: value.do, dont: value.dont }
-    : null;
 }
 
 export function readPublicApi(value: unknown, name: string): PublicApi {
@@ -151,14 +127,24 @@ export function isStatusTag(tag: string): tag is StatusTag {
   return Object.values(STATUS_TAG).some((status) => status === tag);
 }
 
-export function splitTitle(title: string): { group: string; name: string } {
-  const parts = title.split('/');
-
-  return { group: parts.slice(0, -1).join(' / '), name: parts[parts.length - 1] ?? title };
+export interface TitleParts {
+  section: string;
+  group: string;
+  name: string;
 }
 
-export function sourceHref(group: string, name: string): string | null {
-  const folder = SOURCE_FOLDERS.get(group);
+export function splitTitle(title: string): TitleParts {
+  const parts = title.split('/');
+
+  return {
+    section: parts[0] ?? title,
+    group: parts.slice(0, -1).join(' / '),
+    name: parts[parts.length - 1] ?? title,
+  };
+}
+
+export function sourceHref(section: string, name: string): string | null {
+  const folder = SOURCE_FOLDERS.get(section);
 
   return folder === undefined ? null : `${SOURCE_REPOSITORY}/${folder}/${name}.tsx`;
 }

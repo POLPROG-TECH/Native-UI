@@ -16,7 +16,8 @@ import customLabelsSource from '../examples/InputPrompt/CustomLabels.tsx?raw';
 import hiddenSource from '../examples/InputPrompt/Hidden.tsx?raw';
 
 const meta: Meta<InputPromptProps> = {
-  title: 'Components/InputPrompt',
+  id: 'components-inputprompt',
+  title: 'Components/Overlays/InputPrompt',
   tags: ['native-only'],
   component: InputPrompt,
   parameters: {
@@ -36,11 +37,6 @@ const meta: Meta<InputPromptProps> = {
           '### When to use',
           '- Quick single-value input (rename, set amount, add note)',
           '- When a full form screen would be overkill',
-          '',
-          '### Import',
-          '```tsx',
-          "import { InputPrompt } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

@@ -118,9 +118,19 @@ function storiesByLibraryPath(files: RefFiles): Map<string, ReadonlyArray<RawTok
   );
 }
 
+function usesOf(name: string, sources: ReadonlyArray<ScannedSource>): Set<string> {
+  const owned = sources.filter(({ owner }) => ownsSource(name, owner));
+
+  return new Set(owned.flatMap(({ refs }) => [...refs]));
+}
+
+/** Paths of the tokens that the source of one component reads, such as `colors.primary`. */
+export function tokensReadBy(name: string, files: RefFiles, known: KnownTokenKeys): Set<string> {
+  return usesOf(name, scanComponentSources(files, known));
+}
+
 function usageOf(doc: ComponentDoc, { sources, stories, known }: LibraryScan): TokenUsage {
-  const owned = sources.filter(({ owner }) => ownsSource(doc.name, owner));
-  const uses = new Set(owned.flatMap(({ refs }) => [...refs]));
+  const uses = usesOf(doc.name, sources);
   const storyPath = libraryRelativePath(doc.importPath);
   const story = storyPath === null ? undefined : stories.get(storyPath);
   const documents = story === undefined ? new Set<string>() : knownRefs(story, known);

@@ -73,4 +73,6 @@ if (process.argv.includes('--check')) {
 const program = compile(missing.map(({ source }) => source));
 const written = missing.filter((component) => writeStub(program, component)).length;
 
-console.log(`${written} stub(s) written. Add a description and real variants to each.`);
+console.log(
+  `${written} stub(s) written. Add a description and real variants to each, and put it into a group in apps/storybook/shared/componentCatalog.ts.`,
+);

@@ -1,10 +1,13 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { renderIconSlot, type IconSlot } from '../../primitives/iconSlot';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
 import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
+import { FadePressable } from '../press/FadePressable';
+import { useItemArrival } from './useItemArrival';
 
 export interface ActionSheetAction {
   label: string;
@@ -20,7 +23,8 @@ export interface ActionSheetAction {
 export interface ActionSheetItemProps {
   action: ActionSheetAction;
   onSelect: (action: ActionSheetAction) => void;
-  divided: boolean;
+  /** Position in the menu, counted from 0. */
+  index: number;
 }
 
 function itemStyle(theme: Theme, divided: boolean, disabled: boolean) {
@@ -29,7 +33,6 @@ function itemStyle(theme: Theme, divided: boolean, disabled: boolean) {
   return [
     styles.item,
     {
-      gap: tokens.itemGap,
       minHeight: tokens.itemMinHeight,
       paddingHorizontal: tokens.itemPaddingHorizontal,
     },
@@ -38,37 +41,43 @@ function itemStyle(theme: Theme, divided: boolean, disabled: boolean) {
   ];
 }
 
-export function ActionSheetItem({ action, onSelect, divided }: ActionSheetItemProps) {
+export function ActionSheetItem({ action, onSelect, index }: ActionSheetItemProps) {
   const theme = useTheme();
   const tokens = theme.components.actionSheet;
   const { focusProps, focusRingStyle } = usePlacedFocusRing(FOCUS_RING_PLACEMENT.inset);
+  const arrivalStyle = useItemArrival(index);
   const disabled = action.disabled === true;
   const color = action.destructive ? theme.colors.errorText : theme.colors.textPrimary;
 
   return (
-    <Pressable
+    <FadePressable
       testID={action.testID}
       onPress={() => onSelect(action)}
       {...focusProps}
       disabled={disabled}
       accessibilityLabel={action.label}
       {...accessibilityStateProps('menuitem', { disabled })}
-      style={[itemStyle(theme, divided, disabled), focusRingStyle]}
+      style={[itemStyle(theme, index > 0, disabled), focusRingStyle]}
     >
-      {action.icon ? (
-        <View {...hiddenFromAccessibility}>
-          {renderIconSlot(action.icon, { color, size: tokens.iconSize })}
-        </View>
-      ) : null}
-      <Text style={[theme.typography[tokens.labelVariant], styles.label, { color }]}>
-        {action.label}
-      </Text>
-    </Pressable>
+      <Animated.View style={[styles.content, { gap: tokens.itemGap }, arrivalStyle]}>
+        {action.icon ? (
+          <View {...hiddenFromAccessibility}>
+            {renderIconSlot(action.icon, { color, size: tokens.iconSize })}
+          </View>
+        ) : null}
+        <Text style={[theme.typography[tokens.labelVariant], styles.label, { color }]}>
+          {action.label}
+        </Text>
+      </Animated.View>
+    </FadePressable>
   );
 }
 
 const styles = StyleSheet.create({
   item: {
+    justifyContent: 'center',
+  },
+  content: {
     flexDirection: 'row',
     alignItems: 'center',
   },

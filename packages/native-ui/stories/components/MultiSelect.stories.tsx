@@ -9,7 +9,8 @@ import limitSource from '../examples/MultiSelect/Limit.tsx?raw';
 import thousandOptionsSource from '../examples/MultiSelect/ThousandOptions.tsx?raw';
 
 const meta: Meta<MultiSelectProps> = {
-  title: 'Components/MultiSelect',
+  id: 'components-multiselect',
+  title: 'Components/Selection/MultiSelect',
   tags: ['new'],
   component: MultiSelect,
   parameters: {
@@ -30,11 +31,6 @@ const meta: Meta<MultiSelectProps> = {
           '',
           '### In a product',
           '[Profile](?path=/story/product-examples-profile--profile) searches skills on a simulated server.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { MultiSelect } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

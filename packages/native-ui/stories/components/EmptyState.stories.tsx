@@ -15,7 +15,8 @@ import noProjectSource from '../examples/EmptyState/NoProject.tsx?raw';
 import allVariationsSource from '../examples/EmptyState/AllVariations.tsx?raw';
 
 const meta: Meta<EmptyStateProps> = {
-  title: 'Components/EmptyState',
+  id: 'components-emptystate',
+  title: 'Components/Feedback/EmptyState',
   component: EmptyState,
   parameters: {
     docs: {
@@ -34,11 +35,6 @@ const meta: Meta<EmptyStateProps> = {
           '- No search results',
           '- Error/failed load states',
           '- Post-deletion states',
-          '',
-          '### Import',
-          '```tsx',
-          "import { EmptyState } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

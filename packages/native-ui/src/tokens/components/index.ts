@@ -48,3 +48,4 @@ export type * from './controls';
 export type * from './layout';
 export type * from './inputs';
 export type * from './disclosure';
+export type * from './track';

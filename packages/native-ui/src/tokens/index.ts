@@ -18,6 +18,7 @@ export type {
   ThemeColors,
   ThemePreset,
   BloomPreset,
+  LumenPreset,
   ThemePresetConfig,
   ColorPalette,
   TextRamp,
@@ -27,6 +28,7 @@ export type {
   ResolveColorOptions,
 } from './colors';
 export { bloomColorPalette, BLOOM_PRESETS } from './bloomPalette';
+export { lumenColorPalette, LUMEN_PRESETS } from './lumenPalette';
 export { textColorOf } from './textTokens';
 export type { TextColorToken } from './textTokens';
 
@@ -73,10 +75,14 @@ export type {
   SpacingScale,
   BorderRadius,
   BorderRadiusScale,
+  DurationScale,
   IconSize,
   Elevation,
   ElevationScale,
 } from './spacing';
+
+export { MOTION_KIND, MOTION_PRESET, MOTION_PRESETS, resolveMotion, springOf } from './motion';
+export type { MotionConfig, MotionKind, MotionPreset, MotionTokens, SpringShape } from './motion';
 
 export {
   defaultSemanticTokens,

@@ -1,14 +1,9 @@
 import type React from 'react';
 import { useCallback } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import { useFocusRing } from '../hooks/useFocusRing';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useColorTransition } from '../hooks/useColorTransition';
+import { PressableScale } from '../primitives/PressableScale';
 import { renderIconSlot, type IconSlot } from '../primitives/iconSlot';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
@@ -133,10 +128,16 @@ function ChipLabel({ label, size, selected, color }: ChipLabelProps) {
   const typography = size === CHIP_SIZE.sm ? theme.typography.labelSmall : theme.typography.label;
   const fontWeight = selected ? FONT_WEIGHT.semiBold : FONT_WEIGHT.medium;
 
+  const shownColor = useColorTransition(color);
+  const colorStyle = useAnimatedStyle(() => ({ color: shownColor.get() }), [shownColor]);
+
   return (
-    <Text style={[styles.label, typography, { color, fontWeight }]} numberOfLines={1}>
+    <Animated.Text
+      style={[styles.label, typography, { color, fontWeight }, colorStyle]}
+      numberOfLines={1}
+    >
       {label}
-    </Text>
+    </Animated.Text>
   );
 }
 
@@ -163,7 +164,6 @@ function useChipState({
     size,
     handlePress,
     labelColor: colors.label,
-    activeOpacity: theme.opacity.pressed,
     containerStyle: buildChipStyle(theme, { variant, size, shape, disabled, colors }, style),
   };
 }
@@ -174,22 +174,19 @@ function useChipState({
 export function Chip(props: ChipProps) {
   const { label, icon, renderIcon, testID } = props;
   const chip = useChipState(props);
-  const { focusProps, focusRingStyle } = useFocusRing();
 
   return (
-    <TouchableOpacity
-      {...focusProps}
+    <PressableScale
       testID={testID}
-      style={[chip.containerStyle, focusRingStyle]}
+      style={chip.containerStyle}
       onPress={chip.handlePress}
       disabled={chip.disabled}
-      activeOpacity={chip.activeOpacity}
       {...accessibilityStateProps('button', { selected: chip.selected, disabled: chip.disabled })}
       accessibilityLabel={label}
     >
       <ChipLeadingIcon icon={icon} renderIcon={renderIcon} color={chip.labelColor} />
       <ChipLabel label={label} size={chip.size} selected={chip.selected} color={chip.labelColor} />
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 

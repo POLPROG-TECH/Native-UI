@@ -15,6 +15,16 @@ describe('KeyboardLiftedFooter', () => {
         expect(getByText('Save')).toBeOnTheScreen();
         expect(getByTestId('footer')).not.toHaveStyle({ elevation: 12 });
       });
+
+      it('THEN Android keeps its own view for it, so a field inside stays focused in the lift', async () => {
+        const { getByTestId } = await renderWithTheme(
+          <KeyboardLiftedFooter testID="footer">
+            <Text>Save</Text>
+          </KeyboardLiftedFooter>,
+        );
+
+        expect(getByTestId('footer')).toHaveProp('collapsable', false);
+      });
     });
   });
 });

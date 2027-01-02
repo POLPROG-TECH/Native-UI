@@ -13,6 +13,8 @@ const RN_ONLY_PROPS = new Set([
   'selectionColor',
   'enabled',
   'behavior',
+  'collapsable',
+  'needsOffscreenAlphaCompositing',
 ]);
 
 function valueAria(accessibilityValue) {

@@ -1,6 +1,7 @@
 import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import type { SystemIconName } from '../../primitives/SystemIcon';
 import type { Theme } from '../../theme/types';
+import { mixHex } from '../../tokens/colorUtils';
 
 export const BANNER_VARIANTS = {
   info: 'info',
@@ -31,7 +32,9 @@ export function buildBannerStyle(
   variant: BannerVariant,
   style: StyleProp<ViewStyle>,
 ): StyleProp<ViewStyle> {
+  const { colors } = theme;
   const tokens = theme.components.banner;
+  const accent = colors[variant];
 
   return [
     styles.row,
@@ -40,10 +43,12 @@ export function buildBannerStyle(
       padding: tokens.padding,
       borderRadius: tokens.radius,
       borderWidth: tokens.borderWidth,
-      borderColor: theme.colors.border,
+      borderColor: mixHex(colors.border, accent, tokens.borderTintOpacity),
+      backgroundColor: mixHex(colors.surface, accent, tokens.tintOpacity),
+    },
+    tokens.accentWidth > 0 && {
       borderStartWidth: tokens.accentWidth,
-      borderStartColor: theme.colors[variant],
-      backgroundColor: theme.colors.surface,
+      borderStartColor: accent,
     },
     style,
   ];

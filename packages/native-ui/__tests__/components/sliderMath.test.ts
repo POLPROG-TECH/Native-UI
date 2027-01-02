@@ -2,6 +2,7 @@ import {
   SLIDER_DIRECTION,
   fractionOf,
   nudgeValue,
+  readableValue,
   sliderAccessibilityValue,
   snapToStep,
   valueAtFraction,
@@ -143,6 +144,20 @@ describe('sliderMath', () => {
 
         expect(snapToStep(-6, range)).toBe(-7);
         expect(snapToStep(-1, range)).toBe(-1);
+      });
+    });
+  });
+
+  describe('GIVEN a value that a finger left between two numbers', () => {
+    describe('WHEN it is written for a reader', () => {
+      it.each([
+        { value: 18.574637, range: { min: 0, max: 100, step: 0 }, text: '19' },
+        { value: 0.4267, range: { min: 0, max: 1, step: 0 }, text: '0.43' },
+        { value: 2.4567, range: { min: 0, max: 10, step: 0 }, text: '2.5' },
+        { value: 0.125, range: { min: 0, max: 1, step: 0.125 }, text: '0.125' },
+        { value: 3, range: { min: 3, max: 3, step: 0 }, text: '3' },
+      ])('THEN $value in $range reads $text', ({ value, range, text }) => {
+        expect(readableValue(value, range)).toBe(text);
       });
     });
   });

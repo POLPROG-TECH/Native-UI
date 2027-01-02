@@ -11,7 +11,8 @@ import differentHeightsSource from '../examples/TextArea/DifferentHeights.tsx?ra
 import withErrorSource from '../examples/TextArea/WithError.tsx?raw';
 
 const meta: Meta<TextAreaProps> = {
-  title: 'Components/TextArea',
+  id: 'components-textarea',
+  title: 'Components/Text fields/TextArea',
   component: TextArea,
   parameters: {
     docs: {
@@ -32,11 +33,6 @@ const meta: Meta<TextAreaProps> = {
           '### When NOT to use',
           '- Single-line inputs → use `Input`',
           '- Rich text editing → not supported',
-          '',
-          '### Import',
-          '```tsx',
-          "import { TextArea } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

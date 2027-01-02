@@ -1,11 +1,9 @@
 import { renderHook } from '@testing-library/react';
 import { I18nManager, Platform } from 'react-native';
 import { valueForKey, type SliderKeyContext } from '../../src/components/slider/sliderKeys';
-import {
-  useSliderKeyboard,
-  type SliderKeyEvent,
-} from '../../src/components/slider/useSliderKeyboard';
+import { useSliderKeyboard } from '../../src/components/slider/useSliderKeyboard';
 import { accessibilityValueProps } from '../../src/utils/accessibilityValueProps';
+import type { KeyDownEvent } from '../../src/utils/keyDownEvent';
 import { defined } from '../test-utils';
 
 const PERCENT = { min: 0, max: 100, step: 10 };
@@ -16,7 +14,7 @@ const AT_FORTY: SliderKeyContext = {
   isRTL: false,
 };
 
-function keyEvent(key: string): SliderKeyEvent & { preventDefault: jest.Mock } {
+function keyEvent(key: string): KeyDownEvent & { preventDefault: jest.Mock } {
   return { nativeEvent: { key }, preventDefault: jest.fn() };
 }
 

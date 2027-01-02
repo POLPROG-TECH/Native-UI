@@ -7,7 +7,8 @@ import {
   useTheme,
   VStack,
 } from '@polprog/native-ui';
-import { CATEGORIES, DAYS, formatMoney, labelOf, type Expense } from './expense';
+import { formatMoney } from '../shared/money';
+import { CATEGORIES, DAYS, labelOf, type Expense } from './expense';
 
 export interface ExpenseListProps {
   expenses: Expense[];

@@ -10,11 +10,11 @@ import {
   type IconButtonSize,
   type IconButtonVariant,
 } from './iconButton/types';
-import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 import { isAndroid } from '../utils/platform';
+import { popupButtonProps, type PopupButtonProps } from '../utils/popupKind';
 export type { IconButtonVariant, IconButtonSize } from './iconButton/types';
 
-export interface IconButtonProps {
+export interface IconButtonProps extends PopupButtonProps {
   /** Icon element to render */
   icon: React.ReactNode;
   onPress: () => void;
@@ -42,6 +42,7 @@ export const IconButton = React.memo(function IconButton({
   disabled = false,
   style,
   testID,
+  ...popup
 }: IconButtonProps) {
   const theme = useTheme();
   const tokens = theme.components.iconButton;
@@ -55,7 +56,7 @@ export const IconButton = React.memo(function IconButton({
       scaleTo={disabled ? NO_PRESS_SCALE : tokens.pressScale}
       style={containerStyle}
       accessibilityLabel={accessibilityLabel}
-      {...accessibilityStateProps('button', { disabled })}
+      {...popupButtonProps({ disabled }, popup)}
       testID={testID}
       hitSlop={isAndroid() ? theme.hitSlop.android : theme.hitSlop.ios}
     >

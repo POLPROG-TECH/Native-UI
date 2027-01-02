@@ -1,4 +1,5 @@
 import type { ComponentTokenContext } from './merge';
+import { motionClock, SLIDE_DURATION_MS } from '../motion';
 import type { TypographyVariant } from '../typography';
 import type { Elevation } from '../spacing';
 
@@ -17,6 +18,10 @@ export interface ButtonTokens {
   outlineBorderWidth: number;
   /** Press scale; `1` disables the scale feedback. */
   pressScale: number;
+  /** Light on the upper edge of a filled button, which makes it look solid; `0` keeps it flat. */
+  sheenOpacity: number;
+  /** Size the label shrinks to while the spinner is shown. */
+  loadingContentScale: number;
   /** Window in which repeated presses are ignored (double-tap guard). */
   debounceMs: number;
   /** Lines the label may wrap to before truncating. */
@@ -79,6 +84,12 @@ export interface SegmentedControlTokens {
   trackColor: string | undefined;
   /** Selected segment fill; `undefined` uses `colors.surfaceSelected`. */
   thumbColor: string | undefined;
+  /** How long the thumb takes to reach another segment. */
+  slideDurationMs: number;
+  /** How much the thumb stretches on the way: 0 keeps its width, 0.5 doubles the pull. */
+  slideStretch: number;
+  /** Size of the thumb while a finger holds it. */
+  heldThumbScale: number;
 }
 
 export interface KeyboardLiftedFooterTokens {
@@ -108,7 +119,13 @@ export interface ActionTokens {
   keyboardLiftedFooter: KeyboardLiftedFooterTokens;
 }
 
-export function buildActionTokens({ spacing, borderRadius }: ComponentTokenContext): ActionTokens {
+export function buildActionTokens({
+  spacing,
+  borderRadius,
+  motion,
+}: ComponentTokenContext): ActionTokens {
+  const time = motionClock(motion);
+
   return {
     focusRing: {
       width: 2,
@@ -122,6 +139,8 @@ export function buildActionTokens({ spacing, borderRadius }: ComponentTokenConte
       gap: spacing.sm,
       outlineBorderWidth: 1.5,
       pressScale: 0.97,
+      sheenOpacity: 0,
+      loadingContentScale: 0.9,
       debounceMs: 400,
       maxLabelLines: 1,
     },
@@ -179,6 +198,9 @@ export function buildActionTokens({ spacing, borderRadius }: ComponentTokenConte
       thumbElevation: 'sm',
       trackColor: undefined,
       thumbColor: undefined,
+      slideDurationMs: time(SLIDE_DURATION_MS),
+      slideStretch: 0.2,
+      heldThumbScale: 0.95,
     },
     keyboardLiftedFooter: {
       liftedElevation: 12,

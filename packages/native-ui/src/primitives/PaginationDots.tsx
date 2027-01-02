@@ -22,7 +22,7 @@ export interface PaginationDotsProps {
   gap?: number;
   /** Inactive dot color. Defaults to `theme.colors.border`. */
   color?: string;
-  /** Active dot color. Defaults to `theme.colors.primary`. */
+  /** Active dot color. Defaults to `theme.colors.primaryControl`. */
   activeColor?: string;
   /** Animate the dot width change when `current` moves. @default true */
   animated?: boolean;

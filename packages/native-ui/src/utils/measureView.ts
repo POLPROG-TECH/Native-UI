@@ -15,6 +15,10 @@ export interface Rect {
   height: number;
 }
 
+export function isSameRect(a: Rect | undefined, b: Rect): boolean {
+  return a?.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
 export function measureInWindow(
   view: Pick<ViewRef, 'measureInWindow'>,
   onMeasured: (frame: Rect) => void,

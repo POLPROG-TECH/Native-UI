@@ -5,6 +5,7 @@ import {
   type ColorScheme,
 } from '../../src/tokens/colors';
 import { bloomColorPalette } from '../../src/tokens/bloomPalette';
+import { lumenColorPalette } from '../../src/tokens/lumenPalette';
 import { contrastRatio, WCAG_AA_TEXT_CONTRAST } from '../../src/tokens/colorUtils';
 
 type FillKey = 'primary' | 'success' | 'warning' | 'error' | 'info';
@@ -35,7 +36,7 @@ function schemesFor(palette: ColorPalette): Array<{ id: string; scheme: ColorSch
 describe('on-fill text contrast', () => {
   describe('GIVEN every preset x mode x contrast combination of the palette', () => {
     describe('WHEN each on-color is measured against its fill', () => {
-      it.each([defaultColorPalette, bloomColorPalette])(
+      it.each([defaultColorPalette, bloomColorPalette, lumenColorPalette])(
         'THEN no combination falls below 4.5:1 ($id)',
         (palette) => {
           const schemes = schemesFor(palette);

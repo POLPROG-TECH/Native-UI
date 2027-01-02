@@ -1,6 +1,7 @@
 import {
   bloomColorPalette,
   defaultColorPalette,
+  lumenColorPalette,
   resolveColorScheme,
   type ColorPalette,
 } from '@polprog/native-ui';
@@ -29,7 +30,11 @@ const COPY: Record<DocsLanguage, PresetTableCopy> = {
   },
 };
 
-const PALETTES = { aurora: defaultColorPalette, bloom: bloomColorPalette } as const;
+const PALETTES = {
+  aurora: defaultColorPalette,
+  bloom: bloomColorPalette,
+  lumen: lumenColorPalette,
+} as const;
 
 function schemeOf(palette: ColorPalette, preset: string, isDark: boolean) {
   return resolveColorScheme(

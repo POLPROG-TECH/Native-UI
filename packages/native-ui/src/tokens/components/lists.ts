@@ -1,4 +1,5 @@
 import type { ComponentTokenContext } from './merge';
+import { motionClock } from '../motion';
 
 export interface ListItemTokens {
   /** Minimum row height (touch target). */
@@ -76,7 +77,46 @@ export interface SettingsRowTokens {
   iconSize: number;
 }
 
+export interface SwipeableRowTokens {
+  /** Width of one action. */
+  actionWidth: number;
+  radius: number;
+  iconSize: number;
+  /** Space between the icon and the label of an action. */
+  actionGap: number;
+  /** Size of an action when the row begins to open. */
+  hiddenActionScale: number;
+  /** Share of the row width past which letting go runs the outermost action. */
+  fullSwipeRatio: number;
+  /** How far the row follows a finger at most where there is no action. */
+  dragResistance: number;
+  settleDurationMs: number;
+}
+
+/** Shared by `AnimatedList` and `ReorderableList`. */
+export interface AnimatedListTokens {
+  /** Space between the rows. */
+  gap: number;
+  /** How long the rows take to make room or to close a gap. */
+  moveDurationMs: number;
+  enterDurationMs: number;
+  exitDurationMs: number;
+  /** Size a row comes from and leaves to while it fades. */
+  hiddenScale: number;
+  /** Size of the row a finger carries. */
+  liftedScale: number;
+  /** Corners of the shadow under that row, the same as of the rows. */
+  liftedRadius: number;
+  liftDurationMs: number;
+  /** How far a carried row goes past an end of the list at most. */
+  dragResistance: number;
+  handleSize: number;
+  handleIconSize: number;
+}
+
 export interface ListTokens {
+  swipeableRow: SwipeableRowTokens;
+  animatedList: AnimatedListTokens;
   listItem: ListItemTokens;
   listHeader: ListHeaderTokens;
   listSection: ListSectionTokens;
@@ -106,8 +146,37 @@ const DEFAULT_SETTINGS_ICON_COLORS: Readonly<Record<string, string>> = {
 const SETTINGS_FALLBACK_ICON_COLOR = '#64748B';
 const SETTINGS_ICON_TINT_ALPHA = 0.094;
 
-export function buildListTokens({ spacing, borderRadius }: ComponentTokenContext): ListTokens {
+export function buildListTokens({
+  spacing,
+  borderRadius,
+  motion,
+}: ComponentTokenContext): ListTokens {
+  const time = motionClock(motion);
+
   return {
+    swipeableRow: {
+      actionWidth: 76,
+      radius: borderRadius.lg,
+      iconSize: spacing.mdPlus,
+      actionGap: spacing.xs,
+      hiddenActionScale: 0.6,
+      fullSwipeRatio: 0.55,
+      dragResistance: 40,
+      settleDurationMs: time(340),
+    },
+    animatedList: {
+      gap: spacing.sm,
+      moveDurationMs: time(340),
+      enterDurationMs: time(240),
+      exitDurationMs: time(180),
+      hiddenScale: 0.94,
+      liftedScale: 1.03,
+      liftedRadius: borderRadius.lg,
+      liftDurationMs: time(200),
+      dragResistance: 32,
+      handleSize: 44,
+      handleIconSize: spacing.mdPlus,
+    },
     listItem: {
       minHeight: 48,
       paddingVertical: spacing.md,

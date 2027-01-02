@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react';
 import { Select } from '../../src/components/Select';
 import { Text } from '../../src/primitives/Text';
-import { captureTheme, renderWithTheme } from '../test-utils';
+import { animatedStyleMock, captureTheme, renderWithTheme, settledStyles } from '../test-utils';
 
 const OPTIONS = [
   { value: 'usd', label: 'USD' },
@@ -113,6 +113,21 @@ describe('Select', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Currency' }));
 
         expect(screen.queryByText('USD')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a disabled Select under a finger', () => {
+    describe('WHEN the finger touches the trigger', () => {
+      it('THEN it does not answer like a button that works', () => {
+        animatedStyleMock().mockClear();
+        renderWithTheme(<Select label="Currency" options={OPTIONS} disabled />);
+        const atRest = settledStyles();
+
+        fireEvent.mouseDown(screen.getByRole('button'));
+
+        expect(atRest).not.toHaveLength(0);
+        expect(settledStyles()).toEqual(atRest);
       });
     });
   });

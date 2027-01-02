@@ -6,12 +6,13 @@ import { CHOICE_ROLE, type ChoiceRole } from '../selection/choiceRole';
 import { SelectRow, useSelectRowAppearance } from './SelectRow';
 import { selectStyles } from './selectStyles';
 import { useOpenAtChoice, useTopOfNewQuery } from './useListPosition';
+import { useWhileDialogOpen } from '../dialog/useWhileDialogOpen';
 import { hiddenFromAccessibility } from '../../utils/hiddenFromAccessibility';
 import { isWeb } from '../../utils/platform';
 
 export interface SelectOptionListProps<T extends string> {
   options: ReadonlyArray<SelectOption<T>>;
-  selectedValues: ReadonlyArray<T>;
+  selectedValues: ReadonlyArray<string>;
   optionRole: ChoiceRole;
   isFull?: boolean;
   onSelect: (option: SelectOption<T>) => void;
@@ -43,7 +44,7 @@ function useOptionRenderer<T extends string>(
 ) {
   const { options, selectedValues, optionRole, isFull = false, onSelect } = props;
   const appearance = useSelectRowAppearance();
-  const handleRowSelect = useOptionLookup(options, onSelect);
+  const handleRowSelect = useOptionLookup(options, useWhileDialogOpen(onSelect));
   const selected = useMemo(() => new Set<string>(selectedValues), [selectedValues]);
 
   return useCallback(

@@ -44,6 +44,8 @@ const FONTS: Record<ThemeVariantName, FontRules> = {
     PlusJakartaSans_600SemiBold: plusJakartaSans600,
     PlusJakartaSans_700Bold: plusJakartaSans700,
   },
+  /** Uses the font of the system. */
+  lumen: {},
 };
 
 function renamedRules([family, rules]: [string, string]): string {

@@ -46,6 +46,8 @@ export function KeyboardLiftedFooter({
   return (
     <View
       ref={ref}
+      /* A flattened view gets a native parent when it lifts, and a field inside would lose the focus. */
+      collapsable={false}
       testID={testID}
       style={[
         style,

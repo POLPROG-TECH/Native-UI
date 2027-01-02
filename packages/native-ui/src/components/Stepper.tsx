@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/types';
 import { announceOnIOS } from '../utils/announce';
 import { getHaptics, type HapticsInterface } from '../utils/haptics';
 import type { DescribedControlProps } from './field/fieldAccessibility';
 import { StepperButton } from './stepper/StepperButton';
+import { useValueRoll } from './stepper/useValueRoll';
 import {
   STEP_DIRECTION,
   canStep,
@@ -56,19 +58,20 @@ function frameStyle(theme: Theme, style: StyleProp<ViewStyle>): StyleProp<ViewSt
 }
 
 interface StepperValueProps {
+  props: StepperProps;
   text: string;
   spokenValue: string;
-  hint: string | undefined;
 }
 
-function StepperValue({ text, spokenValue, hint }: StepperValueProps) {
+function StepperValue({ props, text, spokenValue }: StepperValueProps) {
   const theme = useTheme();
   const tokens = theme.components.stepper;
+  const rollStyle = useValueRoll(props.value);
 
   return (
-    <Text
+    <Animated.Text
       accessibilityLabel={spokenValue}
-      accessibilityHint={hint}
+      accessibilityHint={props.accessibilityHint}
       accessibilityLiveRegion="polite"
       style={[
         theme.typography[tokens.valueVariant],
@@ -78,10 +81,11 @@ function StepperValue({ text, spokenValue, hint }: StepperValueProps) {
           paddingHorizontal: tokens.valuePaddingHorizontal,
           color: theme.colors.textPrimary,
         },
+        rollStyle,
       ]}
     >
       {text}
-    </Text>
+    </Animated.Text>
   );
 }
 
@@ -148,7 +152,7 @@ export function Stepper(props: StepperProps) {
         onPress={() => change(STEP_DIRECTION.decrease)}
         testID={testID ? `${testID}-decrease` : undefined}
       />
-      <StepperValue text={text} spokenValue={spokenValue} hint={props.accessibilityHint} />
+      <StepperValue props={props} text={text} spokenValue={spokenValue} />
       <StepperButton
         glyph="plus"
         accessibilityLabel={props.increaseAccessibilityLabel ?? nameOf(theme.labels.increase)}
@@ -170,5 +174,6 @@ const styles = StyleSheet.create({
   value: {
     flexShrink: 1,
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
 });

@@ -1,25 +1,25 @@
-import { useMemo } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useMemo, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { DragArea } from '../gestures/DragArea';
 import { useFocusRing } from '../hooks/useFocusRing';
 import { useTheme } from '../theme';
 import { accessibilityValueProps } from '../utils/accessibilityValueProps';
 import { descriptionProps, type DescribedControlProps } from './field/fieldAccessibility';
 import {
   fractionOf,
+  readableValue,
   sliderAccessibilityValue,
   sliderWebValue,
   type SliderRange,
 } from './slider/sliderMath';
-import {
-  buildFillStyle,
-  buildRowStyle,
-  buildThumbStyle,
-  buildTrackStyle,
-  styles,
-} from './slider/sliderStyles';
+import { buildRowStyle } from './slider/sliderStyles';
+import { SliderVisual } from './slider/SliderVisual';
 import { ADJUST_ACCESSIBILITY_ACTIONS, useSliderAdjust } from './slider/useSliderAdjust';
 import { useSliderDrag } from './slider/useSliderDrag';
 import { useSliderKeyboard } from './slider/useSliderKeyboard';
+import { SLIDER_EVENT, type SliderMessage } from './slider/sliderMessages';
+import { useSliderPlace } from './slider/useSliderPlace';
+import { getHaptics, type HapticsInterface } from '../utils/haptics';
 import { accessibilityStateProps } from '../utils/accessibilityStateProps';
 
 export interface SliderProps extends DescribedControlProps {
@@ -38,62 +38,81 @@ export interface SliderProps extends DescribedControlProps {
   disabled?: boolean;
   /** Accessible name of the slider (e.g. "Volume"). */
   accessibilityLabel: string;
-  /** Spoken form of the value (e.g. `(v) => `${v}%``). @default String */
+  /** Spoken and shown form of the value (e.g. `(v) => `${v}%``). @default the value, rounded when there is no `step` */
   formatValue?: (value: number) => string;
-  /** Fill of the selected range. @default theme.components.slider.fillColor ?? colors.primary */
+  /** Shows the value above the thumb while a finger holds it. @default false */
+  showValue?: boolean;
+  /** Played at every step while a finger drags, or `false`. @default 'selection' */
+  haptic?: keyof HapticsInterface | false;
+  /** Fill of the selected range. @default theme.components.slider.fillColor ?? colors.primaryControl */
   color?: string;
   style?: StyleProp<ViewStyle>;
   /** Test ID of the row; the thumb receives `{testID}-thumb`. */
   testID?: string;
 }
 
-interface SliderVisualProps {
-  fraction: number;
-  color: string | undefined;
-  thumbTestID: string | undefined;
+function useSliderRange({ minimumValue = 0, maximumValue = 1, step = 0 }: SliderProps) {
+  return useMemo<SliderRange>(
+    () => ({ min: minimumValue, max: maximumValue, step }),
+    [minimumValue, maximumValue, step],
+  );
 }
 
-function SliderVisual({ fraction, color, thumbTestID }: SliderVisualProps) {
-  const theme = useTheme();
+function useSliderMessages(props: SliderProps, range: SliderRange) {
+  const [isHeld, setHeld] = useState(false);
+  const { onValueChange, onSlidingComplete, haptic = 'selection' } = props;
+  const change = (next: number) => {
+    if (haptic && range.step > 0) {
+      getHaptics()[haptic]();
+    }
 
-  return (
-    <>
-      <View style={[styles.untouchable, buildTrackStyle(theme)]}>
-        <View style={[styles.fill, buildFillStyle(theme, fraction, color)]} />
-      </View>
-      <View testID={thumbTestID} style={buildThumbStyle(theme, fraction)} />
-    </>
-  );
+    onValueChange(next);
+  };
+
+  const onMessage = (message: SliderMessage) => {
+    switch (message.event) {
+      case SLIDER_EVENT.held:
+      case SLIDER_EVENT.released:
+        setHeld(message.event === SLIDER_EVENT.held);
+        break;
+      case SLIDER_EVENT.changed:
+        change(message.value);
+        break;
+      case SLIDER_EVENT.completed:
+        onSlidingComplete?.(message.value);
+        break;
+    }
+  };
+
+  return { isHeld, onMessage };
 }
 
 function useSliderHandlers(props: SliderProps, range: SliderRange) {
   const { value, disabled = false, onValueChange, onSlidingComplete } = props;
-  const tokens = useTheme().components.slider;
-  const adjustOptions = {
-    value,
-    range,
-    continuousStepRatio: tokens.continuousStepRatio,
-    onValueChange,
-    onSlidingComplete,
-  };
-  const drag = useSliderDrag({
-    value,
-    range,
-    disabled,
-    thumbSize: tokens.thumbSize,
-    onValueChange,
-    onSlidingComplete,
-  });
+  const { continuousStepRatio } = useTheme().components.slider;
+  const { isHeld, onMessage } = useSliderMessages(props, range);
+  const place = useSliderPlace(fractionOf(value, range), isHeld);
+  const adjustOptions = { value, range, continuousStepRatio, onValueChange, onSlidingComplete };
 
   return {
-    drag,
+    plan: useSliderDrag(place, { value, range, disabled, onMessage }),
+    visual: { place, isHeld },
     adjust: useSliderAdjust(adjustOptions),
     keyboard: useSliderKeyboard(adjustOptions, disabled),
   };
 }
 
-function sliderAccessibilityProps(props: SliderProps, range: SliderRange) {
-  const { value, disabled = false, formatValue = String } = props;
+function valueTextOf({ formatValue }: SliderProps, range: SliderRange) {
+  return formatValue ?? ((value: number) => readableValue(value, range));
+}
+
+interface SliderSemantics {
+  range: SliderRange;
+  formatValue: (value: number) => string;
+}
+
+function sliderAccessibilityProps(props: SliderProps, { range, formatValue }: SliderSemantics) {
+  const { value, disabled = false } = props;
 
   return {
     accessible: true,
@@ -129,32 +148,32 @@ function sliderAccessibilityProps(props: SliderProps, range: SliderRange) {
  * ```
  */
 export function Slider(props: SliderProps) {
-  const { value, minimumValue = 0, maximumValue = 1, step = 0, disabled = false } = props;
+  const { value, disabled = false } = props;
   const theme = useTheme();
-  const range = useMemo<SliderRange>(
-    () => ({ min: minimumValue, max: maximumValue, step }),
-    [minimumValue, maximumValue, step],
-  );
-  const { drag, adjust, keyboard } = useSliderHandlers(props, range);
+  const range = useSliderRange(props);
+  const { plan, visual, adjust, keyboard } = useSliderHandlers(props, range);
   const { focusProps, focusRingStyle } = useFocusRing();
+  const formatValue = valueTextOf(props, range);
 
   return (
-    <View
+    <DragArea
+      plan={plan}
       testID={props.testID}
-      onLayout={drag.handleLayout}
-      {...drag.panHandlers}
+      onLayout={(event) => visual.place.width.set(event.nativeEvent.layout.width)}
       {...focusProps}
       {...keyboard}
-      {...sliderAccessibilityProps(props, range)}
+      {...sliderAccessibilityProps(props, { range, formatValue })}
       onAccessibilityAction={adjust}
       needsOffscreenAlphaCompositing={disabled}
       style={[buildRowStyle(theme, disabled, props.style), focusRingStyle]}
     >
       <SliderVisual
         fraction={fractionOf(value, range)}
+        {...visual}
         color={props.color}
+        valueText={props.showValue ? formatValue(value) : undefined}
         thumbTestID={props.testID ? `${props.testID}-thumb` : undefined}
       />
-    </View>
+    </DragArea>
   );
 }

@@ -1,3 +1,11 @@
+/** For an accent that is too light or too dark to do every job by itself. */
+export interface AccentShades {
+  /** Where the accent is the only sign of a control. @default accent */
+  accentControl?: string;
+  /** Text and icons in the accent. Still moved where it is hard to read. @default accent */
+  accentText?: string;
+}
+
 export interface ThemePresetConfig {
   id: string;
   accent: string;
@@ -9,7 +17,7 @@ export interface ThemePresetConfig {
     accent: string;
     accentLight: string;
     accentDark: string;
-  };
+  } & AccentShades;
   light: {
     bg: string;
     secondary: string;
@@ -17,7 +25,7 @@ export interface ThemePresetConfig {
     accent: string;
     accentLight: string;
     accentDark: string;
-  };
+  } & AccentShades;
 }
 
 /** Values of `NativeUIConfig.fontColor`. */
@@ -47,6 +55,17 @@ export const BLOOM_PRESET = {
 } as const;
 
 export type BloomPreset = (typeof BLOOM_PRESET)[keyof typeof BLOOM_PRESET];
+
+/** Accent presets shipped with the Lumen theme variant. */
+export const LUMEN_PRESET = {
+  cobalt: 'cobalt',
+  jade: 'jade',
+  ember: 'ember',
+  orchid: 'orchid',
+  graphite: 'graphite',
+} as const;
+
+export type LumenPreset = (typeof LUMEN_PRESET)[keyof typeof LUMEN_PRESET];
 
 /** Text colour ramp (primary/secondary/tertiary) for one mode. */
 export interface TextRamp {

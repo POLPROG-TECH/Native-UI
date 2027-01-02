@@ -30,6 +30,21 @@ const PanResponder = {
   create: () => ({ panHandlers: {} }),
 };
 
+/* `changeTo` belongs to the mock: it moves the app to another state, as the system would. */
+const appStateListeners = new Set();
+const AppState = {
+  currentState: 'active',
+  addEventListener: (_event, listener) => {
+    appStateListeners.add(listener);
+
+    return { remove: () => appStateListeners.delete(listener) };
+  },
+  changeTo: (state) => {
+    AppState.currentState = state;
+    appStateListeners.forEach((listener) => listener(state));
+  },
+};
+
 const AccessibilityInfo = {
   isScreenReaderEnabled: () => Promise.resolve(false),
   isReduceMotionEnabled: () => Promise.resolve(false),
@@ -46,5 +61,6 @@ module.exports = {
   I18nManager,
   Keyboard,
   PanResponder,
+  AppState,
   AccessibilityInfo,
 };

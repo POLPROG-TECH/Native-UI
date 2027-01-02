@@ -24,15 +24,17 @@ import remoteSearchSource from '../examples/Select/RemoteSearch.tsx?raw';
 import searchableSource from '../examples/Select/Searchable.tsx?raw';
 
 const meta: Meta = {
-  title: 'Components/Select',
+  id: 'components-select',
+  title: 'Components/Selection/Select',
   parameters: {
+    publicApi: { imports: ['Select', 'type SelectOption'] },
     docs: {
       description: {
         component: [
           'Selection control with no native dependencies. Generic over the value type `<T>`.',
           '',
           '### Features',
-          '- Options open in a `BottomSheet`: drag handle, swipe and VoiceOver escape-gesture dismissal, keyboard avoidance, safe area',
+          '- Options open in a `BottomSheet`: a swipe on the handle or header and the VoiceOver escape gesture dismiss it, keyboard avoidance, safe area',
           '- The sheet is capped at `bottomSheet.maxWidth` (640) and centered on tablets and web',
           '- Optional icons per option: an `IconSlot` render function `({ color, size }) => node`, a node or an emoji string',
           '- Hairline separators, checkmark on the selected option',
@@ -45,12 +47,6 @@ const meta: Meta = {
           '### Design tokens',
           '- `theme.components.select` for the trigger and option rows',
           '- `theme.components.bottomSheet` for the sheet surface, handle, paddings and width cap',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Select } from '@polprog/native-ui';",
-          "import type { SelectOption } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

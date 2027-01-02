@@ -3,7 +3,6 @@ import { createContext, useContext, useMemo } from 'react';
 import {
   iconSize,
   hitSlop,
-  duration,
   zIndex,
   opacity,
   borderWidth,
@@ -35,7 +34,6 @@ export interface NativeUIProviderProps {
 const STATIC_TOKENS = {
   iconSize,
   hitSlop,
-  duration,
   zIndex,
   opacity,
   borderWidth,
@@ -59,9 +57,8 @@ function assembleTheme({ variant, color, type, scales, ...rest }: ThemeParts): T
     ...STATIC_TOKENS,
     ...scales,
     ...type,
+    ...color,
     ...rest,
-    colors: color.colors,
-    isDark: color.isDark,
     elevation: color.isDark ? variant.elevation.dark : variant.elevation.light,
   };
 }

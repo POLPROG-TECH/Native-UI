@@ -6,14 +6,17 @@ import { ProgressBarValues } from '../examples/ProgressBar/Values';
 import { ProgressBarSemanticColors } from '../examples/ProgressBar/SemanticColors';
 import { ProgressBarHeights } from '../examples/ProgressBar/Heights';
 import { ProgressBarBudgetExample } from '../examples/ProgressBar/BudgetExample';
+import { ProgressBarTracks } from '../examples/ProgressBar/Tracks';
 import playgroundSource from '../examples/ProgressBar/Playground.tsx?raw';
 import valuesSource from '../examples/ProgressBar/Values.tsx?raw';
 import semanticColorsSource from '../examples/ProgressBar/SemanticColors.tsx?raw';
 import heightsSource from '../examples/ProgressBar/Heights.tsx?raw';
 import budgetExampleSource from '../examples/ProgressBar/BudgetExample.tsx?raw';
+import tracksSource from '../examples/ProgressBar/Tracks.tsx?raw';
 
 const meta: Meta<ProgressBarProps> = {
-  title: 'Components/ProgressBar',
+  id: 'components-progressbar',
+  title: 'Components/Feedback/ProgressBar',
   component: ProgressBar,
   parameters: {
     docs: {
@@ -34,11 +37,6 @@ const meta: Meta<ProgressBarProps> = {
           '- Budget usage (green → yellow → red)',
           '- Upload/download progress',
           '- Form completion',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ProgressBar } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -82,4 +80,18 @@ export const BudgetExample: Story = {
   name: 'Budget Usage Pattern',
   render: () => <ProgressBarBudgetExample />,
   parameters: { docs: { source: { code: budgetExampleSource } } },
+};
+
+export const Tracks: Story = {
+  name: 'Strong and soft track',
+  parameters: {
+    docs: {
+      source: { code: tracksSource },
+      description: {
+        story:
+          '`components.progressBar.track` chooses the look. A soft track is light, so a dot marks its end and the shape stays visible without color. `components.slider.track` takes the same values.',
+      },
+    },
+  },
+  render: () => <ProgressBarTracks />,
 };

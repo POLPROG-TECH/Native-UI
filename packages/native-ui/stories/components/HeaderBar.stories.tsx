@@ -48,14 +48,28 @@ const withPhoneFrame = (Story: React.ComponentType) => (
 );
 
 const meta: Meta<HeaderBarProps> = {
-  title: 'Components/HeaderBar',
+  id: 'components-headerbar',
+  title: 'Components/Navigation/HeaderBar',
   component: HeaderBar,
   parameters: {
     canvasPadding: 0,
     docs: {
       description: {
-        component:
-          'Navigation bar matching the iOS `NavigationStack` title metrics (headline 17/22, semibold). Includes optional back button and a right-side slot.',
+        component: [
+          'The bar at the top of a screen: a title, a back button and room for one action on the other side. The title has the size of the iOS `NavigationStack` (17/22, semibold).',
+          '',
+          '### Layout',
+          '- The back button appears only with `onBack`. Leave it out on root screens.',
+          '- `right` takes any node, usually an `IconButton`. A centered title stays in the middle without it too.',
+          '- `renderTitle` draws a logo in place of the text. `title` then stays the name for TalkBack and browsers.',
+          '',
+          '### Accessibility',
+          '- The title is a heading, so a screen reader can jump to it.',
+          '- The back button is named by `labels.goBack`. `backAccessibilityLabel` can say where it leads.',
+          '',
+          '### Theming',
+          'Button size, gaps, title alignment and type variants come from `components.headerBar`.',
+        ].join('\n'),
       },
     },
   },

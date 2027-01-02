@@ -20,18 +20,17 @@ describe('PaginationDots animation', () => {
   describe('GIVEN a row on its first page', () => {
     describe('WHEN the last page becomes the current one', () => {
       it('THEN its dot stretches and the first one shrinks back', () => {
-        const { dotWidth, activeWidth } = captureTheme().components.paginationDots;
+        const { colors, components } = captureTheme();
+        const { dotWidth, activeWidth } = components.paginationDots;
+        const small = { width: dotWidth, backgroundColor: colors.border };
+        const wide = { width: activeWidth, backgroundColor: colors.primary };
         const { rerender } = render(dots(0));
         const before = settledStyles();
 
         rerender(dots(PAGES - 1));
 
-        expect(before).toEqual([{ width: activeWidth }, { width: dotWidth }, { width: dotWidth }]);
-        expect(settledStyles()).toEqual([
-          { width: dotWidth },
-          { width: dotWidth },
-          { width: activeWidth },
-        ]);
+        expect(before).toEqual([wide, small, small]);
+        expect(settledStyles()).toEqual([small, small, wide]);
       });
     });
   });

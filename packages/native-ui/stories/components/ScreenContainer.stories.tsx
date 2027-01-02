@@ -9,7 +9,8 @@ import defaultSource from '../examples/ScreenContainer/Default.tsx?raw';
 import noPaddingSource from '../examples/ScreenContainer/NoPadding.tsx?raw';
 
 const meta: Meta<ScreenContainerProps> = {
-  title: 'Components/ScreenContainer',
+  id: 'components-screencontainer',
+  title: 'Components/Layout/ScreenContainer',
   component: ScreenContainer,
   parameters: {
     canvasPadding: 0,
@@ -27,11 +28,6 @@ const meta: Meta<ScreenContainerProps> = {
           '### When to use',
           '- As the outermost wrapper for every screen',
           '- Provides consistent padding and safe area handling',
-          '',
-          '### Import',
-          '```tsx',
-          "import { ScreenContainer } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

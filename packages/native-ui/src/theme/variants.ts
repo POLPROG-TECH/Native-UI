@@ -1,7 +1,8 @@
-import { Platform, type ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { devWarn } from '../utils/devWarn';
-import { defaultColorPalette, type ColorPalette } from '../tokens/colors';
+import { defaultColorPalette } from '../tokens/colors';
 import { bloomColorPalette } from '../tokens/bloomPalette';
+import { MOTION_PRESETS } from '../tokens/motion';
 import {
   borderRadius,
   elevation,
@@ -9,41 +10,16 @@ import {
   type ElevationScale,
   type Elevation,
 } from '../tokens/spacing';
-import {
-  DEFAULT_TYPOGRAPHY_DENSITY,
-  TYPOGRAPHY_DENSITY,
-  type TypographyDensity,
-} from '../tokens/typography';
-import { spaceGroteskFontFamilies, bloomFontFamilies, type FontFamilies } from '../tokens/fonts';
+import { DEFAULT_TYPOGRAPHY_DENSITY, TYPOGRAPHY_DENSITY } from '../tokens/typography';
+import { platformShadow } from '../tokens/shadows';
+import { spaceGroteskFontFamilies, bloomFontFamilies } from '../tokens/fonts';
+import { lumenThemeVariant } from './lumenVariant';
+import type { ThemeVariant } from './themeVariant';
+import { THEME_VARIANT, type ThemeVariantName } from './variantName';
 
-/** Names of the built-in variants, the values of `NativeUIConfig.theme`. */
-export const THEME_VARIANT = { default: 'default', bloom: 'bloom' } as const;
-
-export type ThemeVariantName = (typeof THEME_VARIANT)[keyof typeof THEME_VARIANT];
-
-/**
- * A complete visual identity. Where `preset`/`colorMode` only swap accents,
- * a variant bundles the whole look - colour foundation, corner radii,
- * elevation, type density, and default fonts - behind a single name. The
- * `NativeUIProvider` resolves one into the `Theme` object, so every component
- * restyles without any component-level changes.
- */
-export interface ThemeVariant {
-  /** Stable identifier used by the registry and `config.theme`. */
-  id: ThemeVariantName;
-  /** friendly label, e.g. for a theme switcher. */
-  name: string;
-  /** Colour foundation resolved per mode and preset. */
-  colorPalette: ColorPalette;
-  /** Corner-radius scale applied across components. */
-  borderRadius: BorderRadiusScale;
-  /** Shadow presets; the provider picks one by colour mode. */
-  elevation: { light: ElevationScale; dark: ElevationScale };
-  /** Default typography density when the consumer doesn't override it. */
-  typographyDensity: TypographyDensity;
-  /** Default font families for the variant (still overridable via config). */
-  fontFamilies: FontFamilies;
-}
+export { THEME_VARIANT, type ThemeVariantName } from './variantName';
+export { lumenThemeVariant } from './lumenVariant';
+export type { ThemeVariant } from './themeVariant';
 
 export const defaultThemeVariant: ThemeVariant = {
   id: THEME_VARIANT.default,
@@ -68,31 +44,16 @@ const bloomBorderRadius: BorderRadiusScale = {
 type RaisedElevation = Exclude<Elevation, 'none'>;
 
 const BLOOM_SHADOWS = {
-  xs: { height: 1, radius: 3, androidElevation: 1 },
-  sm: { height: 2, radius: 6, androidElevation: 2 },
-  md: { height: 4, radius: 14, androidElevation: 3 },
-  lg: { height: 10, radius: 24, androidElevation: 6 },
-  xl: { height: 16, radius: 36, androidElevation: 10 },
+  xs: { y: 1, radius: 3, androidElevation: 1 },
+  sm: { y: 2, radius: 6, androidElevation: 2 },
+  md: { y: 4, radius: 14, androidElevation: 3 },
+  lg: { y: 10, radius: 24, androidElevation: 6 },
+  xl: { y: 16, radius: 36, androidElevation: 10 },
 } as const satisfies Record<RaisedElevation, object>;
 
-function bloomElevation(
-  shadowColor: string,
-  opacity: Record<RaisedElevation, number>,
-): ElevationScale {
-  const shadow = (step: RaisedElevation): ViewStyle => {
-    const { height, radius, androidElevation } = BLOOM_SHADOWS[step];
-
-    return Platform.select({
-      ios: {
-        shadowColor,
-        shadowOffset: { width: 0, height },
-        shadowOpacity: opacity[step],
-        shadowRadius: radius,
-      },
-      android: { elevation: androidElevation },
-      default: {},
-    });
-  };
+function bloomElevation(color: string, opacity: Record<RaisedElevation, number>): ElevationScale {
+  const shadow = (step: RaisedElevation): ViewStyle =>
+    platformShadow({ color, opacity: opacity[step], ...BLOOM_SHADOWS[step] });
 
   return {
     none: elevation.none,
@@ -127,11 +88,13 @@ export const bloomThemeVariant: ThemeVariant = {
   elevation: { light: bloomElevationLight, dark: bloomElevationDark },
   typographyDensity: TYPOGRAPHY_DENSITY.compact,
   fontFamilies: bloomFontFamilies,
+  motion: MOTION_PRESETS.lively,
 };
 
 export const THEME_VARIANTS: Record<ThemeVariantName, ThemeVariant> = {
   default: defaultThemeVariant,
   bloom: bloomThemeVariant,
+  lumen: lumenThemeVariant,
 };
 
 /**

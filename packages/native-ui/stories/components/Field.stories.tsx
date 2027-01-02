@@ -7,7 +7,8 @@ import playgroundSource from '../examples/Field/Playground.tsx?raw';
 import codeWithHintSource from '../examples/Field/CodeWithHint.tsx?raw';
 
 const meta: Meta<FieldProps> = {
-  title: 'Components/Field',
+  id: 'components-field',
+  title: 'Components/Text fields/Field',
   tags: ['new'],
   component: Field,
   parameters: {
@@ -23,11 +24,6 @@ const meta: Meta<FieldProps> = {
           '',
           '### In a product',
           '[Settings](?path=/story/product-examples-settings--settings) labels its segmented controls with it.',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Field } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

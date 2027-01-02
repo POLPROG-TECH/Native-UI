@@ -23,7 +23,7 @@ export const WrongCode: Story = {
     const code = () => canvas.getByRole('textbox', { name: /code/i });
 
     await userEvent.type(code(), '111111');
-    await expect(await canvas.findByText(/not correct/, {}, ANSWERED)).toBeVisible();
+    await waitFor(() => expect(canvas.getByText(/not correct/)).toBeVisible(), ANSWERED);
 
     await userEvent.clear(code());
     await waitFor(() => expect(canvas.queryByText(/not correct/)).toBeNull());
@@ -42,7 +42,7 @@ export const NewCode: Story = {
     await expect(canvas.queryByTestId('resend')).toBeNull();
     await userEvent.click(await canvas.findByTestId('resend', {}, ANSWERED));
     await userEvent.type(code(), '482915');
-    await expect(await canvas.findByText(/not correct/, {}, ANSWERED)).toBeVisible();
+    await waitFor(() => expect(canvas.getByText(/not correct/)).toBeVisible(), ANSWERED);
 
     await userEvent.clear(code());
     await userEvent.type(code(), '730264');

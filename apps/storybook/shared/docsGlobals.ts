@@ -41,6 +41,16 @@ export function useDocsGlobal<Value>(select: (globals: Globals) => Value): Value
   );
 }
 
+const NO_GLOBALS: Globals = {};
+
+export function useDocsGlobals(): Globals {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => NO_GLOBALS,
+  );
+}
+
 export function useDocsLanguage(): DocsLanguage {
   return useDocsGlobal(languageOf);
 }

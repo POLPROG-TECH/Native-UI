@@ -13,7 +13,8 @@ import noPaddingSource from '../examples/Card/NoPadding.tsx?raw';
 import complexContentSource from '../examples/Card/ComplexContent.tsx?raw';
 
 const meta: Meta<CardProps> = {
-  title: 'Components/Card',
+  id: 'components-card',
+  title: 'Components/Layout/Card',
   component: Card,
   parameters: {
     docs: {
@@ -31,11 +32,6 @@ const meta: Meta<CardProps> = {
           '- Border radius: `borderRadius.lg` (18px), `borderRadius.md` (14px) for `compact`',
           '- Elevation: `elevation.sm`',
           '- Padding (when `padded`): `components.card`, 16 (`compact`), 24 (`regular`, default) or 32 (`spacious`)',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Card } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },

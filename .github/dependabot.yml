@@ -84,9 +84,6 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'storybook-addon-tag-badges'
         update-types: ['version-update:semver-major']
-      # 3.0.4 accepts only msw 2, and the stories use msw 3.
-      - dependency-name: 'msw-storybook-addon'
-        versions: ['3.0.4']
   - package-ecosystem: github-actions
     directory: '/'
     schedule:

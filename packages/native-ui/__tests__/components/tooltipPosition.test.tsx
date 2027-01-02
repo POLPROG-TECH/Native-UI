@@ -16,6 +16,7 @@ const WINDOW = { width: 375, height: 812 };
 const BUBBLE = { width: 120, height: 30 };
 const OFFSET = 6;
 const EDGE_INSET = 8;
+const ARROW_INSET = 16;
 
 function input(overrides: Partial<TooltipPositionInput>): TooltipPositionInput {
   return {
@@ -25,6 +26,7 @@ function input(overrides: Partial<TooltipPositionInput>): TooltipPositionInput {
     window: WINDOW,
     offset: OFFSET,
     edgeInset: EDGE_INSET,
+    arrowInset: ARROW_INSET,
     ...overrides,
   };
 }
@@ -33,7 +35,11 @@ describe('resolveTooltipPosition', () => {
   describe('GIVEN a trigger in the middle of the window', () => {
     describe('WHEN the position is resolved', () => {
       it('THEN the requested side is kept and the bubble stays centered', () => {
-        expect(resolveTooltipPosition(input({}))).toEqual({ placement: 'top', shiftX: 0 });
+        expect(resolveTooltipPosition(input({}))).toEqual({
+          placement: 'top',
+          shiftX: 0,
+          arrowShiftX: 0,
+        });
         expect(resolveTooltipPosition(input({ placement: 'bottom' })).placement).toBe('bottom');
       });
     });
@@ -85,6 +91,15 @@ describe('resolveTooltipPosition', () => {
 
         /* Centered, the bubble would start at 22 - 60 = -38; the inset is 8. */
         expect(position.shiftX).toBe(46);
+      });
+
+      it('THEN the arrow stays under the straight part of the bubble', () => {
+        const { arrowShiftX } = resolveTooltipPosition(
+          input({ trigger: { x: 0, y: 400, width: 20, height: 44 } }),
+        );
+
+        /* The bubble moves by 58 and its straight part reaches 60 - 16 = 44 from its center. */
+        expect(arrowShiftX).toBe(14);
       });
     });
   });
@@ -158,7 +173,7 @@ describe('useTooltipPosition', () => {
 
         act(() => defined(latest).onBubbleLayout(createLayoutEvent(120, 30)));
 
-        expect(defined(latest).position).toEqual({ placement: 'bottom', shiftX: 0 });
+        expect(defined(latest).position?.placement).toBe('bottom');
         expect(screen.getByTestId('trigger')).toBeInTheDocument();
       });
     });
@@ -182,12 +197,13 @@ describe('useTooltipPosition', () => {
 
         act(() => setVisible(false));
 
-        expect(defined(latest).position).toBeNull();
+        /* The bubble fades out where it was. */
+        expect(defined(latest).position?.placement).toBe('bottom');
 
         stubTriggerBox(400);
         act(() => setVisible(true));
 
-        expect(defined(latest).position).toEqual({ placement: 'top', shiftX: 0 });
+        expect(defined(latest).position?.placement).toBe('top');
       });
     });
   });

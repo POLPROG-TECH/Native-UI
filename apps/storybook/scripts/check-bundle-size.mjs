@@ -9,14 +9,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', 'storybook-static');
 
 const BUDGETS = {
-  total: 15 * 1024 * 1024,
-  singleJs: 4 * 1024 * 1024,
+  site: 15 * 1024 * 1024,
+  films: 1.5 * 1024 * 1024,
+  previewJs: 1.3 * 1024 * 1024,
+  managerJs: 4 * 1024 * 1024,
   singleCss: 200 * 1024,
+  singleFilm: 300 * 1024,
 };
 
+const FILM = '.mp4';
+
+/* The files of the manager come ready-made with Storybook, those of the preview are ours. */
 const FILE_BUDGETS = [
-  { extension: '.js', label: 'JS chunk', limit: BUDGETS.singleJs },
-  { extension: '.css', label: 'CSS', limit: BUDGETS.singleCss },
+  { matches: /^assets\/.+\.js$/, label: 'Preview JS', limit: BUDGETS.previewJs },
+  { matches: /^sb-.+\.js$/, label: 'Manager JS', limit: BUDGETS.managerJs },
+  { matches: /\.css$/, label: 'CSS', limit: BUDGETS.singleCss },
+  { matches: /\.mp4$/, label: 'Film', limit: BUDGETS.singleFilm },
+];
+
+/* Films load only on their own page, so they must not hide growth of the code. */
+const TOTAL_BUDGETS = [
+  { label: 'Site', limit: BUDGETS.site, counts: ({ path: name }) => !name.endsWith(FILM) },
+  { label: 'Films', limit: BUDGETS.films, counts: ({ path: name }) => name.endsWith(FILM) },
 ];
 
 const HEAVIEST_SHOWN = 10;
@@ -66,25 +80,34 @@ async function readBuild() {
 
 function fileViolations(file) {
   return FILE_BUDGETS.filter(
-    ({ extension, limit }) => file.path.endsWith(extension) && file.size > limit,
+    ({ matches, limit }) => matches.test(file.path) && file.size > limit,
   ).map(({ label, limit }) => `${label} "${file.path}": ${fmt(file.size)} > budget ${fmt(limit)}`);
 }
 
-function findViolations(files, total) {
-  const violations = files.flatMap(fileViolations);
-
-  if (total > BUDGETS.total) {
-    violations.unshift(`TOTAL: ${fmt(total)} > budget ${fmt(BUDGETS.total)}`);
-  }
-
-  return violations;
+function totalsOf(files) {
+  return TOTAL_BUDGETS.map(({ label, limit, counts }) => ({
+    label,
+    limit,
+    size: files.filter(counts).reduce((sum, file) => sum + file.size, 0),
+  }));
 }
 
-function printReport(files, total) {
+function findViolations(files, totals) {
+  return [
+    ...totals
+      .filter(({ size, limit }) => size > limit)
+      .map(({ label, size, limit }) => `${label}: ${fmt(size)} > budget ${fmt(limit)}`),
+    ...files.flatMap(fileViolations),
+  ];
+}
+
+function printReport(files, totals) {
   const heaviest = [...files].sort((a, b) => b.size - a.size).slice(0, HEAVIEST_SHOWN);
 
   console.log('\nStorybook bundle report');
-  console.log(`   Total: ${fmt(total)}  (budget: ${fmt(BUDGETS.total)})`);
+  totals.forEach(({ label, size, limit }) =>
+    console.log(`   ${label}: ${fmt(size)}  (budget: ${fmt(limit)})`),
+  );
   console.log(`   Files: ${files.length}`);
   console.log(`\n   Top ${HEAVIEST_SHOWN} heaviest:`);
   heaviest.forEach((file) => console.log(`     ${fmt(file.size).padStart(10)}  ${file.path}`));
@@ -99,10 +122,10 @@ function printViolations(violations) {
 
 async function main() {
   const files = await readBuild();
-  const total = files.reduce((sum, file) => sum + file.size, 0);
-  const violations = findViolations(files, total);
+  const totals = totalsOf(files);
+  const violations = findViolations(files, totals);
 
-  printReport(files, total);
+  printReport(files, totals);
 
   if (violations.length > 0) {
     printViolations(violations);

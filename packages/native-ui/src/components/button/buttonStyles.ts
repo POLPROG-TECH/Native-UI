@@ -1,10 +1,15 @@
 import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import type { Theme } from '../../theme/types';
 import { FONT_WEIGHT } from '../../tokens/fonts';
+import { joinShadows, layeredShadow } from '../../tokens/shadows';
 import { isAndroid } from '../../utils/platform';
 import { BUTTON_SIZE, BUTTON_VARIANT, type ButtonSize, type ButtonVariant } from './types';
 
 const NO_FILL = 'transparent';
+
+const SHEEN_LIGHT = '#FFFFFF';
+const SHEEN_SHADOW = '#000000';
+const SHEEN_SHADOW_OPACITY = 0.16;
 
 interface VariantColors {
   background: string;
@@ -105,12 +110,54 @@ function glowShowsThrough(options: ButtonStyleOptions, palette: VariantColors): 
   return fill === NO_FILL;
 }
 
+function isSolid({ variant, hasCustomBackground, disabled }: ButtonStyleOptions): boolean {
+  const hasAccentFill = variant === BUTTON_VARIANT.primary || variant === BUTTON_VARIANT.danger;
+
+  return hasAccentFill && !hasCustomBackground && !disabled;
+}
+
+function sheenStyle(theme: Theme, options: ButtonStyleOptions): ViewStyle | undefined {
+  const { sheenOpacity } = theme.components.button;
+
+  if (sheenOpacity <= 0 || !isSolid(options)) {
+    return undefined;
+  }
+
+  return layeredShadow(SHEEN_SHADOW, [
+    { y: 1, blur: 0, color: SHEEN_LIGHT, opacity: sheenOpacity, inset: true },
+    { y: 1, blur: 2, opacity: SHEEN_SHADOW_OPACITY },
+  ]);
+}
+
+function glowStyle(
+  theme: Theme,
+  options: ButtonStyleOptions,
+  palette: VariantColors,
+): ViewStyle | undefined {
+  if (!options.glow || options.disabled || glowShowsThrough(options, palette)) {
+    return undefined;
+  }
+
+  return theme.glowShadow(resolveGlowColor(options.glow, options.variant, theme));
+}
+
+function shadowStyle(
+  theme: Theme,
+  options: ButtonStyleOptions,
+  palette: VariantColors,
+): ViewStyle | undefined {
+  const sheen = sheenStyle(theme, options);
+  const glow = glowStyle(theme, options, palette);
+
+  return sheen && glow ? joinShadows(sheen, glow) : (sheen ?? glow);
+}
+
 function containerModifiers(
   theme: Theme,
   options: ButtonStyleOptions,
   palette: VariantColors,
 ): StyleProp<ViewStyle>[] {
-  const modifiers: StyleProp<ViewStyle>[] = [];
+  const modifiers: StyleProp<ViewStyle>[] = [shadowStyle(theme, options, palette)];
 
   if (palette.border) {
     modifiers.push({
@@ -129,10 +176,6 @@ function containerModifiers(
 
   if (options.fullWidth) {
     modifiers.push(styles.fullWidth);
-  }
-
-  if (options.glow && !options.disabled && !glowShowsThrough(options, palette)) {
-    modifiers.push(theme.glowShadow(resolveGlowColor(options.glow, options.variant, theme)));
   }
 
   return modifiers;

@@ -71,8 +71,9 @@ component, created by `useState`:
 
 - `FormStore`, `ToastStore` and `CountdownClock` are stores that components
   read through `useSyncExternalStore`.
-- `SliderDrag` and `TabRowScroller` hold what a gesture knows between two
-  events, and `Timer` holds one delayed call.
+- `SliderDrag`, `ToastDrag` and `TabRowScroller` hold what a gesture knows
+  between two events. `Timer` holds one delayed call, and `PausableTimer` one
+  that can wait.
 
 The classes know nothing about hooks, so their rules can be tested alone.
 
@@ -81,6 +82,22 @@ and still have to use the newest props. A layout effect hands those over, throug
 `configure` or `useLatestRef`: a touch can arrive after a commit and before its
 passive effects.
 
+### Motion
+
+- `tokens/motion.ts` turns `config.motion` into a speed and a bounce for each kind
+  of move. `springOf` makes a spring of a time and a bounce.
+- `useTransition` moves a shared value to its target with that spring and bends a
+  move that is still running. The enter and exit animations of Reanimated start again
+  instead, so the library does not use them.
+- `usePresence` keeps an element mounted until it has left. Dialogs on iOS close
+  at once: the system shows one at a time and drops the next one while another is
+  still leaving.
+- Both turn into jumps with `theme.reduceAnimations`, so components do not check
+  it themselves.
+- `useAnimatedStyle` always gets the list of its inputs. Without it a style needs
+  the Babel plugin of Worklets, which web bundlers do not run. ESLint checks
+  this.
+
 ---
 
 ## Theming
@@ -88,7 +105,7 @@ passive effects.
 ```
 NativeUIProvider (config)
         │
-        ├── picks the variant (Aurora or Bloom) and the color mode
+        ├── picks the variant (Aurora, Bloom or Lumen) and the color mode
         ├── applies the accent preset or a custom accent
         ├── computes readable text and `on*` colors (WCAG contrast)
         ├── builds the type scale, spacing and radius scales
@@ -113,6 +130,7 @@ The hooks throw outside the provider, so tests and stories render inside it.
 | Accessibility | `highContrast`, `reduceAnimations`, `fontSize`, `minTextContrast` |
 | Type          | `typography`, `fontFamilies`                                      |
 | Scales        | `spacing`, `borderRadius`, `semanticTokens`                       |
+| Motion        | `motion`                                                          |
 | Components    | `components` (partial overrides, merged one component at a time)  |
 | Language      | `labels` (or a shipped pack such as `plLabels`), `locale`         |
 

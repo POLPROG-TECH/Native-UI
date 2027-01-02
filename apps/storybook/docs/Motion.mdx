@@ -1,0 +1,475 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as MotionStories from '../../../packages/native-ui/stories/patterns/Motion.stories';
+import { Translated } from './components/i18n/Translated';
+
+<Meta id="motion" title="Guides/Motion" />
+
+<Translated lang="en">
+
+# Motion
+
+Motion in Native-UI says what changed and where it came from. It is short, it
+never holds the user back, and the app can tune or turn off all of it.
+
+One spring moves every component. A single setting of the provider changes its
+character everywhere:
+
+</Translated>
+
+<Translated lang="pl">
+
+# Ruch
+
+Ruch w Native-UI mówi, co się zmieniło i skąd się wzięło. Jest krótki, nigdy nie
+zatrzymuje użytkownika, a aplikacja może go dostroić albo całkiem wyłączyć.
+
+Wszystkie komponenty porusza jedna sprężyna. Jedno ustawienie providera zmienia
+jej charakter wszędzie:
+
+</Translated>
+
+```tsx
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  motion: 'lively', // 'calm' | 'balanced' | 'lively'
+};
+```
+
+<Canvas of={MotionStories.Characters} />
+
+<Translated lang="en">
+
+**Character of motion** in the **Appearance** menu above switches every story, and
+**Motion** in its **Accessibility** part turns the animations off.
+
+---
+
+## 1. What every component keeps to
+
+- **Quick start, soft landing.** Something happens in the first frame. Small
+  elements may swing past their end a little, large surfaces hardly do.
+- **Leaving is faster than arriving.** The user has already decided.
+- **A move can be interrupted.** A second tap bends the move from where it is now
+  and keeps its speed. Nothing jumps and nothing has to finish first.
+- **A finger leads.** Sheets, toasts, sliders and segments follow it exactly and
+  give way past their end. When the finger lets go, its speed goes into the
+  spring. A short flick is enough to dismiss a sheet or a toast.
+- **Only what is there can be used.** A sheet that slides away takes no taps, and
+  an `Accordion` section that closes is hidden from screen readers at once.
+- **The first render stands still.** A selected tab or a checked box does not
+  animate when the screen opens.
+- **Surfaces move, they are not laid out again.** Sheets, dialogs and toasts
+  change their place and opacity. Only small parts change their size, such as
+  marks, fills and dots, and a section of `Accordion`.
+
+## 2. What moves
+
+| Component | Motion | Time in ms |
+|---|---|---|
+| Buttons, tiles, chips, tappable cards | Shrink to 0.97 while pressed | 220 |
+| `Button` with `loading` | The label and the spinner cross over | 200 |
+| Rows of lists and options | Dim at once, light up again | 300 |
+| `Toast` | Slides in from its edge, its icon is drawn, older ones step back | 400 in, 200 out |
+| `BottomSheet`, `Select`, `MultiSelect`, `ActionSheet` | Slides up while the backdrop fades; actions follow one another | 400 in, 250 out |
+| `Modal`, `InputPrompt` outside iOS | Rises and grows from 0.94 | 320 in, 150 out |
+| `Tooltip` | Grows out of the element it belongs to | 240 in, 100 out |
+| `Popover`, `Menu` | Grows out of the corner next to its button; the rows of a menu follow one another | 280 in, 120 out |
+| `Accordion` | Unfolds, the chevron turns | 340 open, 220 close |
+| `AnimatedList`, `ReorderableList` | A new row grows in, a removed one fades and the others close the gap; a carried row lifts, and the others step aside | 240 in, 180 out, 340 move |
+| `SwipeableRow` | The row follows the finger, its actions grow behind it and stay open or slide back | 340 |
+| `Tabs`, `SegmentedControl` | The mark stretches towards the new choice; in `SegmentedControl` a finger can drag it | 280 |
+| `BottomTabBar` | The mark unfolds behind the icon, which grows a little | 320 |
+| `Checkbox`, `Radio` | The box fills, then the mark is drawn | 240 |
+| `Switch`, themed | The thumb slides and stretches under the finger | 280 |
+| `Slider` | The thumb and the track grow under the finger | 200 |
+| `Stepper` | The new number rolls in from the side it comes from | 240 |
+| `PinInput` | Digits pop up, the ring closes around the next cell, the row shakes on a wrong code | 240, shake 350 |
+| `ProgressBar`, `PaginationDots` | The fill or the dot moves to the new value | 400 and 300 |
+| `Badge`, `FieldError` | A changed number pops, a new message slides in | 300 |
+| `Skeleton` | Light passes over it | 1600 |
+
+On iOS a sheet closed by a button or the backdrop is gone at once, because the
+system shows one dialog at a time and would drop the next one. A swipe moves it out
+first. `Popover` and `Menu` are gone at once there as well.
+
+On iOS `Switch` is the control of the system and uses its animation.
+`components.switch.appearance: 'themed'` draws the one of the library there too.
+
+## 3. Change it
+
+`speed` divides the time of every move and `bounce` says how far it swings past
+its end. The [Motion editor](./?path=/docs/motion-editor--docs) shows both on real
+components and writes the code for you:
+
+</Translated>
+
+<Translated lang="pl">
+
+**Character of motion** w menu **Appearance** u góry przełącza każdą historyjkę, a
+**Motion** w części **Accessibility** wyłącza animacje.
+
+---
+
+## 1. Zasady wszystkich komponentów
+
+- **Szybki start, miękkie zakończenie.** Coś dzieje się już w pierwszej klatce.
+  Małe elementy mogą lekko przelecieć za swój koniec, duże prawie wcale.
+- **Znikanie jest szybsze niż pojawianie się.** Użytkownik już zdecydował.
+- **Ruch można przerwać.** Drugie dotknięcie zmienia ruch od miejsca, w którym
+  jest teraz, i zachowuje jego prędkość. Nic nie przeskakuje i nic nie musi się
+  najpierw skończyć.
+- **Palec prowadzi.** Arkusze, toasty, suwaki i segmenty idą dokładnie za nim i
+  uginają się poza swoim końcem. Gdy palec puszcza, jego prędkość przechodzi na
+  sprężynę. Krótkie pociągnięcie wystarczy, żeby zamknąć arkusz albo toast.
+- **Użyć można tylko tego, co jest.** Arkusz, który się zsuwa, nie przyjmuje
+  dotknięć, a zamykana sekcja `Accordion` od razu znika dla czytników ekranu.
+- **Pierwszy render stoi w miejscu.** Wybrana karta ani zaznaczone pole nie
+  animują się po otwarciu ekranu.
+- **Duże elementy się przesuwają, a nie układają od nowa.** Arkusze, okna i toasty
+  zmieniają położenie i krycie. Rozmiar zmieniają tylko małe części, takie jak
+  znaczniki, wypełnienia i kropki, oraz sekcja `Accordion`.
+
+## 2. Co się rusza
+
+| Komponent | Ruch | Czas w ms |
+|---|---|---|
+| Przyciski, kafelki, chipy, klikalne karty | Zmniejszają się do 0.97 przy naciśnięciu | 220 |
+| `Button` z `loading` | Tekst i wskaźnik ładowania wymieniają się miejscami | 200 |
+| Wiersze list i opcji | Przygasają od razu, potem się rozjaśniają | 300 |
+| `Toast` | Wsuwa się od swojej krawędzi, ikona się rysuje, starsze się cofają | 400 wejście, 200 wyjście |
+| `BottomSheet`, `Select`, `MultiSelect`, `ActionSheet` | Wsuwa się od dołu, tło się przyciemnia; akcje wchodzą jedna po drugiej | 400 wejście, 250 wyjście |
+| `Modal`, `InputPrompt` poza iOS | Unosi się i rośnie od 0.94 | 320 wejście, 150 wyjście |
+| `Tooltip` | Wyrasta z elementu, do którego należy | 240 wejście, 100 wyjście |
+| `Popover`, `Menu` | Wyrasta z rogu przy swoim przycisku, wiersze menu wchodzą jeden po drugim | 280 wejście, 120 wyjście |
+| `Accordion` | Rozwija się, a strzałka się obraca | 340 otwarcie, 220 zamknięcie |
+| `AnimatedList`, `ReorderableList` | Nowy wiersz wyrasta, usunięty blednie, a pozostałe zamykają lukę; niesiony wiersz się unosi, a inne ustępują mu miejsca | 240 wejście, 180 wyjście, 340 przesunięcie |
+| `SwipeableRow` | Wiersz idzie za palcem, akcje rosną za nim, a potem zostaje otwarty albo wraca | 340 |
+| `Tabs`, `SegmentedControl` | Znacznik rozciąga się w stronę nowego wyboru; w `SegmentedControl` można go przeciągnąć palcem | 280 |
+| `BottomTabBar` | Znacznik rozwija się za ikoną, która lekko rośnie | 320 |
+| `Checkbox`, `Radio` | Pole się wypełnia, potem rysuje się znacznik | 240 |
+| `Switch` w wersji `themed` | Uchwyt się przesuwa i rozciąga pod palcem | 280 |
+| `Slider` | Uchwyt i tor rosną pod palcem | 200 |
+| `Stepper` | Nowa liczba wtacza się ze strony, z której przychodzi | 240 |
+| `PinInput` | Cyfry wyskakują, obwódka zamyka się wokół następnego pola, zły kod potrząsa rzędem | 240, potrząśnięcie 350 |
+| `ProgressBar`, `PaginationDots` | Wypełnienie albo kropka przechodzi do nowej wartości | 400 i 300 |
+| `Badge`, `FieldError` | Zmieniona liczba podskakuje, nowy komunikat się wsuwa | 300 |
+| `Skeleton` | Przechodzi po nim światło | 1600 |
+
+Na iOS arkusz zamknięty przyciskiem albo dotknięciem tła znika od razu, bo system
+pokazuje jedno okno naraz i pominąłby następne. Pociągnięcie palcem najpierw go
+wysuwa. `Popover` i `Menu` też znikają tam od razu.
+
+Na iOS `Switch` jest kontrolką systemu i używa jej animacji.
+`components.switch.appearance: 'themed'` rysuje tam też wersję biblioteki.
+
+## 3. Jak to zmienić
+
+`speed` dzieli czas każdego ruchu, a `bounce` mówi, jak daleko ruch przelatuje za
+swój koniec. [Edytor ruchu](./?path=/docs/motion-editor--docs) pokazuje jedno i drugie
+na prawdziwych komponentach i pisze gotowy kod:
+
+</Translated>
+
+```tsx
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  motion: {
+    preset: 'balanced', // where the other two settings start from
+    speed: 1.2, // 1 is the default, 2 is twice as fast
+    bounce: { pop: 0.5, surface: 0 }, // or one number for every kind of move
+  },
+};
+```
+
+<Canvas of={MotionStories.Tuning} />
+
+<Translated lang="en">
+
+| Kind of move | What it is | `calm` | `balanced` | `lively` |
+|---|---|---|---|---|
+| `touch` | Answers a finger: a pressed button, a sheet that was let go | 0 | 0.3 | 0.5 |
+| `slide` | Goes from one place to another: the mark of tabs, the cards of a stack | 0 | 0.2 | 0.36 |
+| `surface` | Comes in over the screen: a sheet, a dialog, a toast | 0 | 0.16 | 0.3 |
+| `pop` | Small and short: a check mark, a digit, a tooltip | 0 | 0.4 | 0.55 |
+| `grow` | Changes its size: a section that opens, a bar that fills | 0 | 0 | 0.12 |
+
+Every time and distance is also a token of its component. A value the app sets
+there is final, `speed` does not change it:
+
+</Translated>
+
+<Translated lang="pl">
+
+| Rodzaj ruchu | Co to jest | `calm` | `balanced` | `lively` |
+|---|---|---|---|---|
+| `touch` | Odpowiada palcowi: naciśnięty przycisk, puszczony arkusz | 0 | 0.3 | 0.5 |
+| `slide` | Przechodzi z miejsca na miejsce: znacznik kart, toasty w stosie | 0 | 0.2 | 0.36 |
+| `surface` | Wchodzi nad ekran: arkusz, okno, toast | 0 | 0.16 | 0.3 |
+| `pop` | Mały i krótki: znacznik wyboru, cyfra, podpowiedź | 0 | 0.4 | 0.55 |
+| `grow` | Zmienia rozmiar: otwierana sekcja, wypełniany pasek | 0 | 0 | 0.12 |
+
+Każdy czas i każda odległość to też token komponentu. Wartość ustawiona tam przez
+aplikację jest ostateczna, `speed` jej nie zmienia:
+
+</Translated>
+
+```tsx
+import type { NativeUIConfig } from '@polprog/native-ui';
+
+export const config: NativeUIConfig = {
+  components: {
+    toast: { enterDurationMs: 300, maxVisible: 1 },
+    segmentedControl: { slideStretch: 0 },
+    pressable: { scaleTo: 0.98 },
+    pinInput: { shakeDistance: 0 },
+    skeleton: { animation: 'pulse' },
+    confetti: { origin: 'top' },
+  },
+};
+```
+
+<Translated lang="en">
+
+A time of `0` turns a single animation off.
+
+## 4. Less motion
+
+`reduceAnimations: true` turns everything in the table off: changes are visible
+at once and nothing waits for an exit. The library does not read the system
+setting by itself. [Accessibility](./?path=/docs/accessibility--docs) shows how to
+pass it in.
+
+The same option makes tests of your app simple. A closed sheet or a dismissed
+toast is gone in the same step, without fake timers:
+
+</Translated>
+
+<Translated lang="pl">
+
+Czas `0` wyłącza pojedynczą animację.
+
+## 4. Mniej ruchu
+
+`reduceAnimations: true` wyłącza wszystko z tabeli: zmiany widać od razu i nic nie
+czeka na wyjście. Biblioteka sama nie odczytuje ustawienia systemowego.
+[Dostępność](./?path=/docs/accessibility--docs) pokazuje, jak je przekazać.
+
+Ta sama opcja upraszcza testy aplikacji. Zamknięty arkusz albo odrzucony toast
+znika w tym samym kroku, bez sztucznych zegarów:
+
+</Translated>
+
+```tsx
+import type { ReactNode } from 'react';
+import { NativeUIProvider } from '@polprog/native-ui';
+
+export function TestTheme({ children }: { children: ReactNode }) {
+  return <NativeUIProvider config={{ reduceAnimations: true }}>{children}</NativeUIProvider>;
+}
+```
+
+<Translated lang="en">
+
+## 5. Gestures while the app is busy
+
+Every spring of the library runs on the UI thread, whatever JavaScript does. A
+finger is different: the built-in gestures reach the app through JavaScript, so a
+drag waits while the app parses an answer or draws a long list.
+
+With `react-native-gesture-handler` the same components follow the finger on the UI
+thread too. The package is optional. Set it once, before the first render:
+
+</Translated>
+
+<Translated lang="pl">
+
+## 5. Gesty, gdy aplikacja jest zajęta
+
+Każda sprężyna biblioteki działa na wątku UI, cokolwiek robi JavaScript. Z palcem
+jest inaczej: wbudowane gesty docierają do aplikacji przez JavaScript, więc
+przeciąganie czeka, gdy aplikacja czyta odpowiedź serwera albo rysuje długą listę.
+
+Z `react-native-gesture-handler` te same komponenty także za palcem idą na wątku UI.
+Pakiet jest opcjonalny. Ustaw go raz, przed pierwszym renderem:
+
+</Translated>
+
+```tsx
+import type { ReactNode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { configureGestures, NativeUIProvider } from '@polprog/native-ui';
+import { gestureHandler } from '@polprog/native-ui/gesture-handler';
+
+configureGestures(gestureHandler);
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <NativeUIProvider>{children}</NativeUIProvider>
+    </GestureHandlerRootView>
+  );
+}
+```
+
+<Translated lang="en">
+
+Frames per second and the longest pause while JavaScript was blocked for 80 of every
+100 ms, the release build of the example app:
+
+| Move | Built-in gestures | Gesture Handler |
+| --- | --- | --- |
+| Drag of a `BottomSheet` | 46 fps, 100 ms | 60 fps, 17 ms |
+| Drag of a `Slider` | 49 fps, 67 ms | 60 fps, 17 ms |
+| Swipe of a `SwipeableRow` | 25 fps, 83 ms | 60 fps, 17 ms |
+| Carried row of a `ReorderableList` | 52 fps, 83 ms | 60 fps, 17 ms |
+| New row in an `AnimatedList`, no finger | 58 fps, 33 ms | 58 fps, 33 ms |
+
+Measured on an Android emulator with a 60 Hz screen, so a phone gives other numbers.
+What counts is the difference between the columns. With JavaScript at rest both
+engines draw 58 to 60 frames per second. The example app measures your own device
+with `npm run measure`.
+
+</Translated>
+
+<Translated lang="pl">
+
+Klatki na sekundę i najdłuższa przerwa, gdy JavaScript był zablokowany przez 80 z
+każdych 100 ms, w wydaniu produkcyjnym aplikacji przykładowej:
+
+| Ruch | Wbudowane gesty | Gesture Handler |
+| --- | --- | --- |
+| Przeciągnięcie `BottomSheet` | 46 kl./s, 100 ms | 60 kl./s, 17 ms |
+| Przeciągnięcie `Slider` | 49 kl./s, 67 ms | 60 kl./s, 17 ms |
+| Przesunięcie `SwipeableRow` | 25 kl./s, 83 ms | 60 kl./s, 17 ms |
+| Niesiony wiersz `ReorderableList` | 52 kl./s, 83 ms | 60 kl./s, 17 ms |
+| Nowy wiersz w `AnimatedList`, bez palca | 58 kl./s, 33 ms | 58 kl./s, 33 ms |
+
+Zmierzone na emulatorze Androida z ekranem 60 Hz, więc telefon da inne liczby. Liczy
+się różnica między kolumnami. Gdy JavaScript odpoczywa, oba silniki rysują od 58 do
+60 klatek na sekundę. Aplikacja przykładowa mierzy Twoje urządzenie poleceniem
+`npm run measure`.
+
+</Translated>
+
+<Translated lang="en">
+
+## 6. Your own components
+
+`springOf` turns a time and a bounce into a spring. With both taken from the theme,
+your component moves like the ones of the library and follows the same settings:
+
+</Translated>
+
+<Translated lang="pl">
+
+## 6. Twoje komponenty
+
+`springOf` zamienia czas i odbicie na sprężynę. Gdy oba pochodzą z motywu, Twój
+komponent porusza się jak te z biblioteki i słucha tych samych ustawień:
+
+</Translated>
+
+```tsx
+import { useEffect, type ReactNode } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { springOf, useTheme } from '@polprog/native-ui';
+
+export function PopIn({ children }: { children: ReactNode }) {
+  const { duration, motion, reduceAnimations } = useTheme();
+  const scale = useSharedValue(reduceAnimations ? 1 : 0.8);
+
+  useEffect(() => {
+    scale.set(
+      reduceAnimations ? 1 : withSpring(1, springOf(duration.normal, motion.bounce.pop)),
+    );
+  }, [scale, duration.normal, motion.bounce.pop, reduceAnimations]);
+
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }), [scale]);
+
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+```
+
+<Translated lang="en">
+
+What fades does not need a spring. Take a curve and a time from the theme:
+
+</Translated>
+
+<Translated lang="pl">
+
+To, co się tylko rozjaśnia, nie potrzebuje sprężyny. Weź krzywą i czas z motywu:
+
+</Translated>
+
+```tsx
+import { useEffect, type ReactNode } from 'react';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useTheme } from '@polprog/native-ui';
+
+export function Appear({ children }: { children: ReactNode }) {
+  const { duration, easing, reduceAnimations } = useTheme();
+  const opacity = useSharedValue(reduceAnimations ? 1 : 0);
+
+  useEffect(() => {
+    const curve = Easing.bezier(...easing.out);
+
+    opacity.set(reduceAnimations ? 1 : withTiming(1, { duration: duration.fast, easing: curve }));
+  }, [opacity, duration.fast, easing.out, reduceAnimations]);
+
+  const style = useAnimatedStyle(() => ({ opacity: opacity.get() }), [opacity]);
+
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+```
+
+<Translated lang="en">
+
+| Curve | Use it for |
+|---|---|
+| `easing.out` | Whatever enters, leaves or answers a touch |
+| `easing.inOut` | Whatever moves from one place on the screen to another |
+| `easing.sheet` | Large surfaces that slide in from an edge |
+
+| Time, divided by `motion.speed` | Value |
+|---|---|
+| `duration.instant` | 100 ms |
+| `duration.fast` | 200 ms |
+| `duration.normal` | 300 ms |
+| `duration.slow` | 500 ms |
+
+The list at the end of `useAnimatedStyle` names what the style reads. With it the
+style also works in a browser whose bundler does not run the Babel plugin of
+Worklets. All components of the library are written this way. iOS and Android
+always need the plugin.
+
+</Translated>
+
+<Translated lang="pl">
+
+| Krzywa | Do czego |
+|---|---|
+| `easing.out` | Wszystko, co wchodzi, wychodzi albo odpowiada na dotyk |
+| `easing.inOut` | Wszystko, co przenosi się z miejsca na miejsce |
+| `easing.sheet` | Duże powierzchnie, które wsuwają się od krawędzi |
+
+| Czas, dzielony przez `motion.speed` | Wartość |
+|---|---|
+| `duration.instant` | 100 ms |
+| `duration.fast` | 200 ms |
+| `duration.normal` | 300 ms |
+| `duration.slow` | 500 ms |
+
+Lista na końcu `useAnimatedStyle` wymienia to, co styl odczytuje. Dzięki niej styl
+działa też w przeglądarce, której bundler nie uruchamia wtyczki Babel dla
+Worklets. Tak napisane są wszystkie komponenty biblioteki. iOS i Android zawsze
+potrzebują tej wtyczki.
+
+</Translated>

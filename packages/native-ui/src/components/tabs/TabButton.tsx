@@ -1,9 +1,11 @@
 import type React from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { FOCUS_RING_PLACEMENT, usePlacedFocusRing } from '../../hooks/usePlacedFocusRing';
 import { useTheme } from '../../theme';
 import type { Theme } from '../../theme/types';
 import { accessibilityStateProps } from '../../utils/accessibilityStateProps';
+import { ChoiceLabel } from '../selection/ChoiceLabel';
+import { FadePressable } from '../press/FadePressable';
 
 export interface TabItem<T extends string> {
   value: T;
@@ -22,8 +24,10 @@ export interface TabButtonProps<T extends string> {
   selected: boolean;
   disabled: boolean;
   stretch: boolean;
+  /** Whether the shared line already lies under the tab. */
+  hasIndicator: boolean;
   onSelect: (value: T) => void;
-  onLayout?: (event: LayoutChangeEvent) => void;
+  onLayout: (event: LayoutChangeEvent) => void;
 }
 
 function buttonStyle(theme: Theme, stretch: boolean, disabled: boolean) {
@@ -41,32 +45,27 @@ function buttonStyle(theme: Theme, stretch: boolean, disabled: boolean) {
   ];
 }
 
-function indicatorStyle(theme: Theme, selected: boolean) {
+export function tabIndicatorStyle(theme: Theme): ViewStyle {
   const tokens = theme.components.tabs;
 
-  return [
-    styles.indicator,
-    {
-      height: tokens.indicatorHeight,
-      borderRadius: tokens.indicatorRadius,
-      backgroundColor: selected ? (tokens.activeColor ?? theme.colors.primary) : 'transparent',
-    },
-  ];
+  return {
+    bottom: 0,
+    height: tokens.indicatorHeight,
+    borderRadius: tokens.indicatorRadius,
+    backgroundColor: tokens.activeColor ?? theme.colors.primaryControl,
+  };
 }
 
 export function TabButton<T extends string>(props: TabButtonProps<T>) {
-  const { tab, selected, disabled } = props;
+  const { tab, selected, disabled, stretch } = props;
   const theme = useTheme();
-  const tokens = theme.components.tabs;
-  const { focusProps, focusRingStyle } = usePlacedFocusRing(
-    props.stretch ? FOCUS_RING_PLACEMENT.outside : FOCUS_RING_PLACEMENT.inset,
-  );
-  const color = selected
-    ? (tokens.activeColor ?? theme.colors.primaryText)
-    : theme.colors.textSecondary;
+  const { labelVariant, activeColor } = theme.components.tabs;
+  const hasOwnIndicator = selected && !props.hasIndicator;
+  const ringPlace = stretch ? FOCUS_RING_PLACEMENT.outside : FOCUS_RING_PLACEMENT.inset;
+  const { focusProps, focusRingStyle } = usePlacedFocusRing(ringPlace);
 
   return (
-    <Pressable
+    <FadePressable
       testID={tab.testID}
       onPress={() => props.onSelect(tab.value)}
       onLayout={props.onLayout}
@@ -74,14 +73,18 @@ export function TabButton<T extends string>(props: TabButtonProps<T>) {
       disabled={disabled}
       accessibilityLabel={tab.accessibilityLabel ?? tab.label}
       {...accessibilityStateProps('tab', { selected, disabled })}
-      style={[buttonStyle(theme, props.stretch, disabled), focusRingStyle]}
+      style={[buttonStyle(theme, stretch, disabled), focusRingStyle]}
     >
       {tab.leading}
-      <Text numberOfLines={1} style={[theme.typography[tokens.labelVariant], { color }]}>
+      <ChoiceLabel
+        isChosen={selected}
+        chosenColor={activeColor ?? theme.colors.primaryText}
+        style={theme.typography[labelVariant]}
+      >
         {tab.label}
-      </Text>
-      <View style={indicatorStyle(theme, selected)} />
-    </Pressable>
+      </ChoiceLabel>
+      {hasOwnIndicator && <View style={[styles.indicator, tabIndicatorStyle(theme)]} />}
+    </FadePressable>
   );
 }
 
@@ -98,6 +101,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
   },
 });

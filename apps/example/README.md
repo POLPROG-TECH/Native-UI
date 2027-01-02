@@ -37,14 +37,38 @@ nor with Worklets 0.15, so Reanimated stays on 4.8 until the next Expo SDK.
 
 On macOS, CocoaPods needs a UTF-8 locale (`export LANG=en_US.UTF-8`).
 
+## Every component
+
+**All components** at the top of the gallery lists the examples that Storybook shows
+and copies: the same files from `packages/native-ui/stories/examples`, found by
+Metro, so a new example needs no change here. A link opens one component, and
+component pages in Storybook have it as a QR code:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d nativeui://component/Button
+xcrun simctl openurl booted nativeui://component/Button
+```
+
+For a phone without the computer, build a release:
+
+```bash
+npm run android --workspace=@polprog/example -- --device --variant release
+npm run ios --workspace=@polprog/example -- --device --configuration Release
+```
+
+The links were checked on an Android emulator (release build) and not on iOS.
+
 ## Product examples
 
-`src/products/` holds four small screens built only from the public API. They
+`src/products/` holds seven small screens built only from the public API. They
 open from the end of the gallery, and Storybook shows the same code under
 **Product Examples**. Servers, people and codes are simulated on the device.
 
 | Folder         | What to try                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------- |
+| `payment`      | An amount above the balance, the same amount from savings, paying                                       |
+| `chat`         | A quick reply, a long press on a message, delete and undo, the keyboard over the conversation           |
+| `onboarding`   | Another brand color and mode, going back                                                                |
 | `expenses`     | Save while the simulated server is down, leave with unsaved changes (also with Back on Android), delete |
 | `profile`      | A taken handle, skills searched on a server with answers that come late                                 |
 | `settings`     | Change theme and language on the open screen, close a dialog over a sheet with Back                     |
@@ -57,6 +81,23 @@ npm run build --workspace=@polprog/native-ui       # the example reads the built
 npm run typecheck --workspace=@polprog/example
 npm run lint --workspace=@polprog/example
 ```
+
+## How smooth it is
+
+The row **Performance** at the end of the gallery opens five moves: a sheet, a
+slider, a swiped row, a moved row and a list that changes. Its switches choose
+the gesture engine and keep JavaScript busy, which is the hard case.
+
+`npm run measure` moves a finger over them on an Android device or emulator with
+the release build installed, and reads from the system which frames were drawn:
+
+```bash
+npm run measure --workspace=@polprog/example -- --serial emulator-5554 --check
+```
+
+`--check` fails when a scene is under `scripts/motion/budget.json`, and `--all`
+also measures the built-in gestures and idle JavaScript. Compare numbers only
+within one device: an emulator shares its processor with everything else.
 
 ## Maestro flow
 

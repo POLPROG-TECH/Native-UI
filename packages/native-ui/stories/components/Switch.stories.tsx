@@ -6,13 +6,16 @@ import { SwitchPlayground } from '../examples/Switch/Playground';
 import { SwitchStates } from '../examples/Switch/States';
 import { SwitchWithSubtitle } from '../examples/Switch/WithSubtitle';
 import { SwitchSettingsPattern } from '../examples/Switch/SettingsPattern';
+import { SwitchAppearance } from '../examples/Switch/Appearance';
 import playgroundSource from '../examples/Switch/Playground.tsx?raw';
 import statesSource from '../examples/Switch/States.tsx?raw';
 import withSubtitleSource from '../examples/Switch/WithSubtitle.tsx?raw';
 import settingsPatternSource from '../examples/Switch/SettingsPattern.tsx?raw';
+import appearanceSource from '../examples/Switch/Appearance.tsx?raw';
 
 const meta: Meta<SwitchProps> = {
-  title: 'Components/Switch',
+  id: 'components-switch',
+  title: 'Components/Selection/Switch',
   component: Switch,
   parameters: {
     docs: {
@@ -25,13 +28,8 @@ const meta: Meta<SwitchProps> = {
           '- 44px minimum row height for touch target',
           '',
           '### Design tokens',
-          '- Track on: `colors.primary`',
+          '- Track on: `colors.primaryControl`',
           '- Track off: `colors.border`',
-          '',
-          '### Import',
-          '```tsx',
-          "import { Switch } from '@polprog/native-ui';",
-          '```',
         ].join('\n'),
       },
     },
@@ -76,4 +74,23 @@ export const SettingsPattern: Story = {
   name: 'Settings Screen Pattern',
   render: () => <SwitchSettingsPattern />,
   parameters: { docs: { source: { code: settingsPatternSource } } },
+};
+
+export const Appearance: Story = {
+  name: 'Themed and platform look',
+  parameters: {
+    docs: {
+      source: { code: appearanceSource },
+      description: {
+        story:
+          '`components.switch.appearance` is `platform` on iOS and `themed` on Android and web. The themed switch takes its size, shadow and motion from the theme, and its thumb stretches under the finger.',
+      },
+    },
+  },
+  render: () => <SwitchAppearance />,
+  play: async ({ canvasElement }) => {
+    const { clientWidth, scrollWidth } = canvasElement.ownerDocument.documentElement;
+
+    await expect(scrollWidth).toBe(clientWidth);
+  },
 };

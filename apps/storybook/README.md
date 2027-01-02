@@ -72,14 +72,20 @@ Tag a story file with `tags: ['new']` or `tags: ['native-only']` on its `meta` t
 - **Device frame.** Pick iPhone, Pixel or iPad to render any story inside a drawn device at the device's logical width (`shared/device/`, also used by the Introduction hero).
 - **Light and dark everywhere.** Mode in the Appearance menu switches the manager, the Docs pages and the custom MDX pages as well as the stories; the default, System, follows the OS (`.storybook/schemeSync.ts`, `brand.ts`, `theme.ts`).
 - **Language.** Locale passes translated library strings and a BCP 47 locale to `NativeUIProvider` (`.storybook/globals/libraryLocales.ts`), so Cancel, Close, placeholders, required markers, Countdown units and dates change in every story. The guides are written in English and Polish and follow the same setting.
-- **Theme matrix.** `npm run test` runs the light project; `npm run test:themes` runs every project in `.storybook/globals/themeMatrix.ts` (light, dark, RTL, large text + high contrast). CI runs one job per project, and Chromatic snapshots the same runs as modes.
+- **Theme matrix.** `npm run test` runs the light project; `npm run test:themes` runs every project in `.storybook/globals/themeMatrix.ts` (light, dark, RTL, large text + high contrast, Lumen). CI runs one job per project, and Chromatic snapshots the same runs as modes, except Lumen.
 - **Preview pictures.** `npm run build && npm run previews -- --out <directory>` screenshots one story per component and primitive from the built Storybook, cropped to what the story paints, at three device pixels per CSS pixel. The marketing site (native-ui.com) turns them into its component previews and share cards. Which story represents a component is decided in `scripts/shared/previewTargets.mjs`.
 - **Copied examples.** A story renders a module from `stories/examples`, and its Copy control gives the text of the same file. `npm run examples:check` checks the pairs and their imports, `npm run typecheck:examples` compiles the files against the built library, and `npm run test:copy` presses Copy in the built Storybook and runs the result in a project outside this repository.
 - **Guides.** `npm run docs:links` checks that links and page names in the MDX pages resolve.
 - **Docs numbers.** `npm run stats` (run automatically before `dev`, `build` and the test scripts) writes `generated/stats.json` from the sources and the last Jest report (`npm run test:report -w @polprog/native-ui`). Without a report the pages print "n/a".
 - **Published stats.** The same file is served at `/stats.json` next to the Storybook, and the marketing site reads it there. Its shape is a public contract defined in `scripts/shared/statsContract.mjs`: `schemaVersion`, `version`, `generatedAt`, the inventory counts, and `tests` / `coverage`, which are `null` when no Jest report was available. Consumers must handle `null` and check `schemaVersion`; bump it for any removed or renamed field.
 - **Production usage.** `npm run scan-usage` scans the CostBoard and PhotoToPuzzle sources next to this repo and refreshes the committed `docs/data/production-usage.json`, shown as "Part of the UI kit of" on component pages.
-- **Component pages.** `.storybook/docs/ComponentDocsPage.tsx` renders every autodocs page: status badges, production usage, copyable import, source link, primary story, props, `parameters.guidelines` (Do / Don't cards) and the remaining stories.
+- **Catalog.** `shared/componentCatalog.ts` puts every component into a group. The gallery, the sidebar and the tests read it, so a new component starts there.
+- **Component pages.** `.storybook/docs/ComponentDocsPage.tsx` renders every autodocs page: status badges, production usage, copyable import, source link, primary story, props, do and don't cards, description, theme tokens and the remaining stories. The texts of the cards are in `docs/components/component-guides/`.
+- **Polish descriptions.** The English description stays in the story, where MCP and the manifest read it. `docs/components-pl/<Name>.md` is its translation, and a test compares the headings and the names of props in both.
+- **Theme tokens.** `.storybook/componentTokens/` reads the token types of the library while Storybook is built, with the comments next to them, and the page adds the values of the theme on screen. Nothing is listed by hand.
+- **Editors.** Guides / Theme editor and Guides / Motion editor change the theme of live components and write the config to copy.
+- **On your phone.** Component pages have a QR code that opens the same examples in `apps/example`. It is drawn in the browser. The address and the page of the published app are in `docs/components/phone/phoneApp.ts`.
+- **Mocked network.** A story that sends requests takes `mockNetwork(...)` from `.storybook/msw/mockNetwork.ts` as its loader. Only such stories download Mock Service Worker.
 
 ## AI agents
 
@@ -115,18 +121,19 @@ With the docgen server on, the dev server answers 404 for
 
 ## What's Inside
 
-| Section              | Description                                            |
-| -------------------- | ------------------------------------------------------ |
-| **Introduction**     | Overview, design principles, quick start               |
-| **Getting Started**  | Installation, provider setup, imports                  |
-| **Guides**           | Theming, accessibility, moving from your own UI layer  |
-| **Project**          | Dashboard, changelog, upgrading to 2.0                 |
-| **Tokens**           | Token search, colors, typography, spacing, elevation   |
-| **Primitives**       | Box, Stack, Text, Heading, Divider, PressableScale     |
-| **Components**       | Every component with interactive controls              |
-| **Modules**          | Optional features with their own import: forms         |
-| **Patterns**         | Forms, settings, dialogs, loading states               |
-| **Product Examples** | Whole flows: expenses, profile, settings, verification |
+| Section               | Description                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| **Introduction**      | Overview, design principles, quick start                       |
+| **Getting Started**   | Installation, provider setup, imports                          |
+| **Component gallery** | Every component live, grouped by what it is for                |
+| **Guides**            | Theming, motion, both editors, accessibility, phone, migration |
+| **Project**           | Dashboard, changelog, upgrading to 2.0                         |
+| **Tokens**            | Token search, colors, typography, spacing, elevation           |
+| **Primitives**        | Box, Stack, Text, Heading, Divider, PressableScale             |
+| **Components**        | Every component with interactive controls                      |
+| **Modules**           | Optional features with their own import: forms                 |
+| **Patterns**          | Forms, settings, dialogs, loading states                       |
+| **Product Examples**  | Whole flows: expenses, profile, settings, verification         |
 
 A guide keeps its address when it moves in the sidebar: set `id` next to `title` in its `<Meta>`.
 

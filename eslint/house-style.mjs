@@ -7,6 +7,9 @@ import { noLineComments } from './no-line-comments.mjs';
 
 const LOOP = 'ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoWhileStatement';
 
+/** What an animated style may call: functions of Reanimated and our own with a 'worklet' line. */
+const WORKLETS = ['interpolate', 'interpolateColor', 'poseAt', 'lowestRestOf'];
+
 export const housePlugin = {
   rules: {
     'layer-borders': layerBorders,
@@ -46,6 +49,14 @@ export const houseRules = {
     {
       selector: `:matches(${LOOP}) > BlockStatement > :matches(${LOOP})`,
       message: 'Do not nest loops: extract the inner loop into a helper.',
+    },
+    {
+      selector: 'CallExpression[callee.name="useAnimatedStyle"][arguments.length<2]',
+      message: 'List the inputs: without the Babel plugin of Worklets the style needs them.',
+    },
+    {
+      selector: `CallExpression[callee.name="useAnimatedStyle"] > ArrowFunctionExpression CallExpression[callee.type="Identifier"][callee.name!=/^(${WORKLETS.join('|')})$/]`,
+      message: 'Call it before the style: on the UI thread a function that is no worklet crashes.',
     },
   ],
 };

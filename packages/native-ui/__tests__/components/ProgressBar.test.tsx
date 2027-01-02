@@ -1,7 +1,13 @@
 import { screen } from '@testing-library/react';
 import { ProgressBar, type ProgressBarProps } from '../../src/components/ProgressBar';
 import { PROGRESS_BAR_COLOR } from '../../src/components/progressBar/types';
-import { captureTheme, px, renderWithTheme } from '../test-utils';
+import {
+  animatedStyleMock,
+  captureTheme,
+  evaluateAnimatedStyles,
+  px,
+  renderWithTheme,
+} from '../test-utils';
 
 function renderBar(props: ProgressBarProps = {}) {
   renderWithTheme(<ProgressBar testID="bar" {...props} />);
@@ -10,6 +16,11 @@ function renderBar(props: ProgressBarProps = {}) {
 }
 
 describe('ProgressBar', () => {
+  beforeEach(evaluateAnimatedStyles);
+  afterEach(() => {
+    animatedStyleMock().mockImplementation(() => ({}));
+  });
+
   describe('GIVEN a ProgressBar', () => {
     describe('WHEN its progress is drawn', () => {
       it.each([

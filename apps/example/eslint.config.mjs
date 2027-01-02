@@ -9,7 +9,7 @@ export default [
   },
   js.configs.recommended,
   untypedTsHouseStyle({
-    files: ['src/**/*.{ts,tsx}', '*.{ts,js,mjs}'],
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', '*.{ts,js,mjs}'],
     globals: { ...globals.node, __DEV__: 'readonly' },
     plugins: { 'react-hooks': reactHooks },
     rules: { ...reactHooks.configs['recommended-latest'].rules, ...vocabularyRules },
