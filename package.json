@@ -62,7 +62,7 @@
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@storybook/react-vite": "^10.6.11",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
     "@typescript-eslint/parser": "^8.76.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
